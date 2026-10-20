@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# NEET AI — rules for Claude
+# InfinitMind AI — rules for Claude
 
 Solo-founder project: an agentic study app for NEET UG aspirants. Read `docs/PLAN.md` for the
 product and `docs/LOG.md` for what was done last, before starting any task.

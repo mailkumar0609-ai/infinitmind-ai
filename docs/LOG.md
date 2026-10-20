@@ -2,6 +2,8 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-20 — Renamed project to InfinitMind AI (infinitmind-ai)
+
 ## 2026-10-20 — S1 Project skeleton
 **Done**
 - Next.js 16 (App Router, TypeScript, Tailwind) app with a placeholder home page.

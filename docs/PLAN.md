@@ -1,4 +1,4 @@
-# NEET AI — product plan (short)
+# InfinitMind AI — product plan (short)
 
 Full plan: the "NEET Agentic AI — Development Plan" doc in Claude (claude.ai artifact).
 This file keeps the decisions Claude Code needs while building.

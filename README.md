@@ -1,4 +1,4 @@
-# NEET AI
+# InfinitMind AI
 
 An agentic study app for NEET UG aspirants: forecasts high-probability topics from past papers,
 builds practice tests, marks them exactly like NTA (+4 / −1), and gives NCERT-linked feedback.
@@ -55,7 +55,7 @@ Then paste `supabase/seed/questions.sql` into the Supabase SQL Editor and Run. R
 
 ## Put it on GitHub
 ```bash
-git remote add origin https://github.com/<you>/neet-ai.git
+git remote add origin https://github.com/<you>/infinitmind-ai.git
 git push -u origin main
 ```
 Keep the repository **private**.

@@ -1,4 +1,4 @@
--- NEET AI — initial schema
+-- InfinitMind AI — initial schema
 -- Run in Supabase: Dashboard → SQL Editor → paste this file → Run (or `supabase db push` with the CLI).
 -- Conventions: snake_case, timestamptz, RLS on every table.
 
