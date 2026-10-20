@@ -1,0 +1,32 @@
+@AGENTS.md
+
+# NEET AI — rules for Claude
+
+Solo-founder project: an agentic study app for NEET UG aspirants. Read `docs/PLAN.md` for the
+product and `docs/LOG.md` for what was done last, before starting any task.
+
+## Product rules (never break these)
+1. **Biology-only MVP** (Botany + Zoology) until NEET 2027. Don't build Physics/Chemistry features yet.
+2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
+3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
+4. **Students only see `approved` questions.** Generated questions are saved as `draft`; a human approves them.
+5. **Never guess an answer key.** No matching official key → `answer = null`, `needs_review = true`.
+6. **No scraped or copyrighted content.** Only official NTA/CBSE papers, NCERT text, and original questions.
+   Never copy coaching-institute solutions or modules.
+7. **All LLM calls go through `src/lib/llm.ts`** so the provider can be swapped in one place.
+8. **Minors' data:** collect the minimum; parental consent before tracking under-18s (DPDP Act).
+9. **Forecast language:** "high-probability topics", never "questions that will come".
+
+## Code conventions
+- TypeScript strict, Next.js App Router in `src/app`, shared types in `src/lib/types.ts`.
+- Agents are plain async functions in `src/lib/agents/` with typed input/output.
+- Database: Supabase Postgres. Every schema change is a new numbered file in `supabase/migrations/`.
+  Never edit a migration that has already been run.
+- Offline data / ML jobs are Python in `scripts/` (pandas, scikit-learn).
+- Question data hand-off format: `docs/DATA_FORMAT.md` (JSONL).
+- Secrets only in `.env.local` (never committed). `SUPABASE_SERVICE_ROLE_KEY` and `ANTHROPIC_API_KEY` are server-only.
+
+## Before you say a task is done
+- `npm test` passes, `npm run typecheck` passes, `npm run build` passes.
+- Python changes: `python scripts/data/test_questions_to_sql.py` (and any new tests) pass.
+- Add a dated entry to `docs/LOG.md`: what changed, what's next, anything unsure.

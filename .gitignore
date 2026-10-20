@@ -32,6 +32,20 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# data: raw papers and generated outputs stay local (they are large and some are copyrighted)
+/data/raw/**
+!/data/raw/README.md
+/data/processed/**
+!/data/processed/.gitkeep
+/data/cache/
+/supabase/seed/*.sql
 
 # vercel
 .vercel

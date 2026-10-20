@@ -1,0 +1,115 @@
+import type { SubjectId } from "@/config/neetPattern";
+
+export type OptionLabel = "A" | "B" | "C" | "D";
+
+/** Answer stored for a question: a label, BONUS for a dropped question, or null when no key is known. */
+export type AnswerKey = OptionLabel | "BONUS" | null;
+
+export type QuestionStyle =
+  | "direct"
+  | "assertion-reason"
+  | "statement-based"
+  | "match-the-column"
+  | "multi-statement"
+  | "diagram"
+  | "numerical"
+  | "other";
+
+export type QuestionSource = "pyq" | "generated" | "manual";
+export type QuestionStatus = "draft" | "approved" | "rejected";
+
+export interface Option {
+  label: OptionLabel;
+  textEn: string;
+  textHi?: string | null;
+}
+
+export interface Question {
+  id: string;
+  source: QuestionSource;
+  subject: SubjectId;
+  chapterId?: string | null;
+  conceptIds?: string[];
+  stemEn: string;
+  stemHi?: string | null;
+  options: Option[];
+  answer: AnswerKey;
+  style: QuestionStyle;
+  difficulty?: number | null; // 0 (easy) – 1 (hard)
+  ncertRef?: string | null;
+  hasDiagram?: boolean;
+  diagramPath?: string | null;
+  status: QuestionStatus;
+}
+
+/** The minimum the marker needs to know about each question in a test. */
+export interface TestQuestion {
+  questionId: string;
+  subject: SubjectId;
+  chapterId?: string | null;
+  answer: AnswerKey;
+}
+
+export interface Test {
+  id: string;
+  patternId: string;
+  questions: TestQuestion[];
+}
+
+export interface StudentResponse {
+  questionId: string;
+  /** null = viewed but left blank. */
+  chosen: OptionLabel | null;
+  timeTakenSec?: number;
+  /** ISO timestamp; when present, the latest response for a question wins. */
+  answeredAt?: string;
+  /** Self-reported confidence 0–1 (optional, used by the Coach). */
+  confidence?: number;
+}
+
+export type QuestionOutcome = "correct" | "wrong" | "unattempted" | "bonus" | "ungraded";
+
+export interface QuestionResult {
+  questionId: string;
+  subject: SubjectId;
+  chapterId: string | null;
+  outcome: QuestionOutcome;
+  marks: number;
+  chosen: OptionLabel | null;
+  answer: AnswerKey;
+  timeTakenSec: number | null;
+  confidence: number | null;
+}
+
+export interface Tally {
+  score: number;
+  maxScore: number;
+  correct: number;
+  wrong: number;
+  unattempted: number;
+  bonus: number;
+  ungraded: number;
+}
+
+export interface MarkingResult {
+  testId: string;
+  patternId: string;
+  total: Tally;
+  /** correct / (correct + wrong); 0 when nothing attempted. */
+  accuracy: number;
+  /** (correct + wrong) / gradable questions. */
+  attemptRate: number;
+  totalTimeSec: number;
+  bySubject: Partial<Record<SubjectId, Tally>>;
+  byChapter: Record<string, Tally>;
+  questions: QuestionResult[];
+  wrongQuestionIds: string[];
+  warnings: string[];
+}
+
+export type MistakeType =
+  | "concept-gap"
+  | "careless"
+  | "calculation"
+  | "guessing-loss"
+  | "time-pressure";
