@@ -2,6 +2,20 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S15 deploy preparation (deploy itself needs the founder's Vercel login)
+**Done**
+- `next.config.ts`: security headers on every response — CSP (self only; no nonces so partial prerendering keeps
+  working), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS (production), no X-Powered-By.
+  Checked in headless Chromium: no CSP violations, pages hydrate, client navigation works.
+- `/api/health`: 200 when env is configured and the database answers, else 503; no data exposed.
+- `public/robots.txt`: only / and /privacy crawlable.
+- `docs/DEPLOY.md`: Vercel (bom1) + env vars, domain, Supabase URL config, Resend SMTP, backups, health check.
+  PostHog deliberately not added (DPDP: most users are minors); Sentry optional later.
+- Pull request S8–S15 → main opened for review.
+
+**Next**
+- Founder: review/merge the PR, then follow docs/DEPLOY.md.
+
 ## 2026-10-21 — S14 Coach (rule-based; LLM explanations wait for API funds)
 **Done**
 - `src/lib/agents/coach.ts` (pure, 6 tests): per wrong answer a mistake type — guessing-loss (< 15 s),

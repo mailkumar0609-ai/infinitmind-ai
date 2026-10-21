@@ -1,0 +1,85 @@
+# Deploying InfinitMind AI (S15)
+
+Target: the Next.js app on **Vercel** (Mumbai region), the existing **Supabase** project as the database,
+your own domain. Everything below is done in web dashboards; nothing needs a terminal except the last check.
+
+## 0. Before you start
+
+- All work is merged into `main` on GitHub (pull request "S8–S15").
+- The database already has every migration (0001–0008). Check in Supabase → Database → Migrations.
+- `supabase/data/key_status.sql` has been run once in the SQL Editor (disputed answer keys).
+- `npm run db:load-ncert` has been run once (NCERT passages).
+
+## 1. Vercel project
+
+1. vercel.com → sign in with GitHub → **Add New… → Project** → import `mailkumar0609-ai/infinitmind-ai`.
+2. Framework: Next.js (detected). Root directory: `/`. Build command and output: leave the defaults.
+3. **Settings → Functions → Region**: `bom1` (Mumbai), the same region as the Supabase project, so database
+   calls stay fast.
+4. **Settings → Environment Variables** (Production, and Preview if you use preview links):
+
+   | Name | Value | Notes |
+   |---|---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | from Supabase → Project settings → API | public |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page, `anon` / publishable key | public |
+   | `SUPABASE_SERVICE_ROLE_KEY` | same page, `service_role` / secret key | **secret**: never paste anywhere else |
+   | `APP_URL` | `https://your-domain` | links in emails |
+   | `EMAIL_PROVIDER` | `resend` | parent consent emails (step 4) |
+   | `RESEND_API_KEY` | from resend.com | secret |
+   | `EMAIL_FROM` | `InfinitMind AI <no-reply@your-domain>` | must be a verified domain in Resend |
+   | `NEXT_PUBLIC_GRIEVANCE_EMAIL` | your grievance contact | shown on the privacy page (DPDP Act) |
+   | `ADMIN_EMAILS` | `mail.kumar0609@gmail.com` | who can open /admin |
+   | `LLM_PROVIDER` | `anthropic` | |
+   | `ANTHROPIC_API_KEY` | from console.anthropic.com | secret; set a monthly spend limit there |
+   | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
+
+5. **Deploy**. The first build takes a few minutes. Open the `*.vercel.app` link it gives you.
+
+## 2. Domain
+
+1. Vercel → Project → **Settings → Domains** → add `your-domain` (and `www.your-domain`).
+2. At your domain registrar, add the DNS records Vercel shows. HTTPS is automatic.
+3. Change `APP_URL` to the final domain and redeploy.
+
+## 3. Supabase settings for the live site
+
+Supabase → **Authentication → URL Configuration**:
+- **Site URL**: `https://your-domain`
+- **Redirect URLs**: add `https://your-domain/**` (keep `http://localhost:3000/**` for local work).
+
+Supabase → **Authentication → Rate Limits**: emails per hour ≥ 30 (needs custom SMTP, step 4).
+
+Supabase → **Database → Backups**: check daily backups are on (paid plans) or export weekly
+(Database → Backups → download) while on the free plan.
+
+## 4. Email (sign-in links and parent consent)
+
+Gmail SMTP is fine for testing but not for real students (daily cap, spam filters). For launch:
+1. resend.com → add and verify `your-domain` (DNS records) → create an API key.
+2. Supabase → Authentication → Emails → **SMTP Settings**: host `smtp.resend.com`, port `465`,
+   user `resend`, password = the Resend API key, sender `no-reply@your-domain`.
+3. Same API key in Vercel as `RESEND_API_KEY` (the app sends parent-consent emails itself).
+
+## 5. Check it works
+
+```powershell
+curl https://your-domain/api/health
+```
+should return `{"ok":true,"configured":true,"database":true,...}`. Then, on your phone:
+sign in → onboarding (18+) → Practice tests → start a paper → submit → report card → 7-day plan.
+Repeat once as an under-18 student with a second email to check the parent-consent email arrives.
+
+## 6. Monitoring (optional, later)
+
+- **Uptime**: any free uptime service pinging `/api/health` every 5 minutes, alerting your email.
+- **Errors**: Vercel → Project → Logs shows server errors. Sentry can be added later; it needs its own account
+  and a change to the security headers in `next.config.ts` (allow its ingest URL in `connect-src`).
+- **Analytics**: not added on purpose. Most students are under 18; under the DPDP Act, tracking them needs
+  verifiable parental consent, and behavioural tracking of children is restricted. If you add analytics later,
+  keep it cookie-less and aggregate, enable it only for consented accounts, and update the privacy notice first.
+
+## 7. What changes in production
+
+- The security headers in `next.config.ts` (CSP, HSTS, no framing) apply automatically.
+- `robots.txt` lets search engines see only the home and privacy pages.
+- Do not run the local Postgres test scripts against production.
