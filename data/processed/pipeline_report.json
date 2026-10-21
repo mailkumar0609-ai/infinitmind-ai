@@ -1,7 +1,12 @@
 {
- "generated_at": "2026-10-21T19:37:41+00:00",
+ "generated_at": "2026-10-21T19:50:18+00:00",
  "ok": true,
- "stages": {},
+ "stages": {
+  "tests": {
+   "files": 12,
+   "failed": []
+  }
+ },
  "counts": {
   "links": 1426,
   "lines": 6892,
