@@ -1,0 +1,33 @@
+rank,chapter_id,chapter,expected_questions_of_90,p_at_least_one
+1,bio12-ch05,Molecular Basis of Inheritance,5.6,0.996
+2,bio12-ch04,Principles of Inheritance and Variation,4.71,0.991
+3,bio11-ch08,Cell: The Unit of Life,4.08,0.983
+4,bio11-ch04,Animal Kingdom,3.9,0.98
+5,bio12-ch09,Biotechnology: Principles and Processes,3.88,0.979
+6,bio12-ch01,Sexual Reproduction in Flowering Plants,3.69,0.975
+7,bio12-ch06,Evolution,3.54,0.971
+8,bio12-ch02,Human Reproduction,3.53,0.971
+9,bio11-ch05,Morphology of Flowering Plants,3.52,0.97
+10,bio11-ch03,Plant Kingdom,3.46,0.969
+11,bio12-ch07,Human Health and Disease,3.35,0.965
+12,bio11-ch02,Biological Classification,3.09,0.955
+13,bio11-ch09,Biomolecules,2.98,0.949
+14,bio11-ch07,Structural Organisation in Animals,2.85,0.942
+15,bio11-ch10,Cell Cycle and Cell Division,2.68,0.932
+16,bio11-ch13,Plant Growth and Development,2.62,0.927
+17,bio11-ch19,Chemical Coordination and Integration,2.58,0.924
+18,bio12-ch11,Organisms and Populations,2.58,0.924
+19,bio11-ch11,Photosynthesis in Higher Plants,2.57,0.923
+20,bio12-ch13,Biodiversity and Conservation,2.48,0.916
+21,bio11-ch06,Anatomy of Flowering Plants,2.43,0.912
+22,bio12-ch12,Ecosystem,2.37,0.906
+23,bio11-ch15,Body Fluids and Circulation,2.29,0.899
+24,bio12-ch10,Biotechnology and its Applications,2.23,0.892
+25,bio12-ch08,Microbes in Human Welfare,2.09,0.877
+26,bio12-ch03,Reproductive Health,1.91,0.852
+27,bio11-ch17,Locomotion and Movement,1.75,0.827
+28,bio11-ch18,Neural Control and Coordination,1.72,0.821
+29,bio11-ch14,Breathing and Exchange of Gases,1.65,0.808
+30,bio11-ch16,Excretory Products and their Elimination,1.51,0.78
+31,bio11-ch12,Respiration in Plants,1.42,0.759
+32,bio11-ch01,The Living World,0.91,0.597

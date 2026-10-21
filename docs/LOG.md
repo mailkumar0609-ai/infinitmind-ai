@@ -2,6 +2,137 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — NEET 2026 syllabus check, NCERT sections, section-level study plan
+**Done**
+- Founder uploaded the NMC NEET UG 2026 syllabus and the rationalised NCERT Biology books (2026-27 reprint, 19 + 13 chapters).
+  Syllabus Biology = exactly our 32 current chapters (the 6 removed chapters stay removed).
+- Inside current chapters, 6 sub-topics have no NCERT text and are not in the syllabus → `REMOVED_CONCEPTS` in
+  `ncert_bio_concepts.py`; `concepts.in_current_syllabus = false` in DB: taxonomical aids, secondary growth,
+  cockroach/earthworm, photoperiodism/vernalisation, sense organs, succession/nutrient cycles.
+  (v2 forecast was giving cockroach and secondary growth ~57% — fixed.) Concept forecast `s7-recency-v3` (120 concepts).
+- `scripts/data/ncert_sections.py`: 387 numbered NCERT sections (379 with ≥ 30 words, 133k words), Summary/Exercises dropped.
+- `scripts/data/map_questions_to_sections.py`: 3,461 of 4,065 PYQs (1988–2026) mapped to a section (TF-IDF + concept
+  keywords, inside the tagged chapter); hand check of 30: ~72% exact, most misses are a neighbouring section.
+  The rest are removed chapters/sub-topics.
+- `scripts/forecast/section_forecast.py`: rank sections by expected questions per 1,000 words (recency half-life 8).
+  Rolling backtest 2021–2026, share of the paper covered when reading the top X% of NCERT words:
+  10% → 22% (random 9%) · 25% → 44% (23%) · 50% → 69% (46%) · 75% → 85% (69%) · ceiling 92% (8% removed topics).
+  Better than chapter-level ranking and random in every one of the 6 years; insensitive to half-life (4–16).
+- Migration `0002_ncert_sections.sql` (tested on local Postgres incl. RLS, applied to Supabase): `ncert_sections`,
+  `question_sections`, `section_forecasts`. Loaded: 379 sections, 1,656 question→section links (DB questions),
+  `sec-recency-v1` 2027 study plan (379 rows). All DB checksums match local.
+- `src/lib/agents/forecaster.ts`: `getStudyPlan()` + `toStudyPlan()` (word budget, subject filter); 3 new tests.
+
+**Next**
+- Founder: spot-check `study_plan_2027.csv` (top 30) and a sample of question→section links.
+- A "study plan" screen: "read these sections first — in past papers they gave the most questions per page".
+- Load NCERT section text into `ncert_chunks` (needs an embeddings provider) for the Generator/Coach.
+
+**Unsure**
+- Section links are automatic (`mapped_by = 'auto'`); errors blur the ranking a little but the backtest already includes them.
+- Sections with no past question get probability 0 → show as "rarely asked", never "skip".
+- The syllabus lists families Malvaceae/Cruciferae/Leguminosae/Compositae/Gramineae while NCERT describes
+  Fabaceae/Solanaceae/Liliaceae; 2026 asked Solanaceae. Kept the NCERT families.
+
+## 2026-10-20 — 1988–2020 chapterwise book added to forecasting history; forecast v2
+**Done**
+- Founder uploaded the MTG "Chapterwise Topicwise Solutions Biology" PDF (440 pages, 1988–2020).
+  `scripts/data/extract_chapterwise_book.py` extracts 3,404 questions with stem, options, year labels and the book's
+  topic heading (16 have no readable year label and are skipped). The book's Hints & Explanations are NOT extracted.
+- Checked against our hand-tagged 2007–2020 papers: the book contains 94% of our questions (1,238 / 1,320, gaps
+  spread evenly over chapters); chapter agrees with our hand tag for 92%.
+- `scripts/data/book_to_tags.py`: concept = topic-heading prior (learned from the matched questions) + keyword score.
+  Leave-one-year-out agreement with hand tags: 82% (89% when the chapter agrees). Rows marked `source: book-auto`.
+- New history: 1988–2006 (1,692 rows → `biology_tags_book_1988_2006.jsonl`) and extra papers not in the DB
+  (Mains 2010–12, Karnataka 2013, AIPMT 2015 cancelled, NEET-II 2016, Odisha 2019: 474 rows →
+  `biology_tags_book_extra_papers.jsonl`). 2007–2020 main papers are not double-counted.
+- S7 now tunes the recency half-life on 2016–2020 (was fixed at 12). Same models, same rule. On the unchanged
+  test years: calibrated concept Brier 2021–25 0.223 → 0.219, holdout 2026 0.219 → 0.211; top-40-concept coverage
+  2021–25 42% → 45%; top-10-chapter coverage 2026 42% → 44%. Recency (half-life 8) still wins.
+- `forecasts`: added `s7-recency-v2`, target 2027, 126 rows (v1 kept). DB checksum matches local.
+- Tests: `scripts/data/test_book_to_tags.py` (new); all Python and npm checks pass.
+
+**Next**
+- Decide whether the 1988–2006 question text goes into `questions` (see Unsure); not needed for forecasting.
+- NCERT textbooks → paragraph-level topics (the remaining room at concept level).
+
+**Unsure**
+- The book is a publisher compilation. Only the exam questions, year labels and topic grouping were used. Its answer
+  key is not official (rule 5), so any 1988–2006 question shown to students would need `answer = null` + review.
+- Book-derived tags are automatic (82% agreement), not hand-checked.
+
+## 2026-10-20 — S7 better models; NEET 2027 forecast written to `forecasts`
+**Done**
+- `scripts/forecast/s7_models.py` on the S6 harness. Candidates: hierarchical shrinkage (concept ← chapter),
+  hazard (Poisson GLM with "years since asked"), LightGBM (Poisson), ensemble; isotonic calibration fitted only on
+  earlier years. Settings and winner chosen on 2016–2020 only (rule fixed in advance: lowest calibrated concept
+  Brier, ties < 0.002 go to the simpler model).
+- Result: **no candidate beat the recency baseline.** Calibrated concept Brier (lower is better):
+  validation recency 0.233 · hier 0.234 · ensemble 0.235 · hazard 0.239 · lgbm 0.242;
+  test 2021–25 recency 0.221 · hazard 0.220 · hier/ensemble 0.222 · lgbm 0.229;
+  holdout 2026 recency 0.213 · hazard/hier 0.219 · ensemble 0.220 · lgbm 0.224. LightGBM overfits ~19 papers.
+- Tagged the 2026 re-exam paper (90 Q; `data/processed/biology_tags_2026.jsonl`; Q176 is a printed duplicate of Q163,
+  not counted). Used as an untouched holdout, then as training data.
+- `forecasts`: 126 rows, `model_version = 's7-recency-v1'`, `target_year = 2027` (probability of ≥1 question +
+  expected questions out of 90). DB checksums match local for 2026 tags and forecasts.
+- `src/lib/agents/forecaster.ts`: `getForecast()` reads the latest model version for a year, joins concept + chapter
+  names, filters by subject, sorts. 3 new Vitest tests. `lightgbm` added to `scripts/requirements.txt`.
+- Tests: `scripts/forecast/test_s7_models.py` (no leakage in features or calibration, winner rule), all others pass.
+
+**Next**
+- Founder: check the 2026 tags with the 10% spot-check.
+- Re-run `s7_models.py` after each new paper (NEET 2027) and write a new `model_version`.
+- S8 Auth + profiles; a "high-probability topics" screen can use `getForecast()` once sign-in exists.
+
+**Unsure**
+- Isotonic calibration gives step-shaped probabilities (many concepts share e.g. 62%). Rank by expected questions in the UI.
+- The 2026 paper in the DB is the re-exam set; if there was also a main 2026 paper, add and tag it before the next run.
+- Forecasts are readable by signed-in users only (RLS); `getForecast()` has not been run against the live API from here.
+
+## 2026-10-20 — S6 backtest harness + frequency baseline
+**Done**
+- `scripts/data/backtest_frequency.py`: rolling backtest. For each test year 2021–2025 the model sees only earlier papers.
+  Models: uniform (chance), last_year, freq_07_20 (frozen 2007–2020), freq_all, recency (exponential weights, half-life
+  picked on 2016–2020 only → 12 years). Removed-syllabus chapters are never predicted.
+- Metrics: recall@K (chapters K=5/10/15, concepts K=20/40), perfect-hindsight ceiling, Brier on "≥1 question", MAE, calibration.
+- Results (mean over 2021–2025), recency model vs chance vs ceiling:
+  chapters top-10 cover 40% of questions (chance 29%, ceiling 48%); concepts top-40 cover 44% (chance 30%, ceiling 70%).
+  Concept probabilities are well calibrated (predicted 30/50/68/85% → observed 33/47/67/88%).
+  Frozen 2007–2020 model is weaker (35% / 38%), so keep re-fitting every year. 6.8% of 2021–2025 questions came from removed chapters.
+- Outputs in `data/processed/backtest/` (by-year, summary, calibration, 2026 forecast for chapters + concepts).
+- Tests: `scripts/data/test_backtest_frequency.py` (no leakage, renormalisation, metrics).
+
+**Next**
+- Show forecasts as a study-priority list with probabilities ("high-probability topics"), never as "skip the rest".
+- S7: better models (hierarchical / hazard / LightGBM) must beat recency on this harness before replacing it; then write to `forecasts`.
+
+**Unsure**
+- Only 5 test years; differences between frequency variants (±2 points) are within noise.
+- Tags are unverified (`verified = false`); spot-check could shift concept numbers slightly.
+
+## 2026-10-20 — S2 finished, S4 concept map, S5 tagging (Biology PYQs 2007–2025)
+**Done**
+- 1,810 Biology PYQs (2007–2025, 19 papers) in Supabase. 2023–2025 came from scanned PDFs (OCR + checked against page images).
+- Review queue cleared: 47 figure questions now have a cropped image in `public/diagrams/<id>.png` (`diagram_path`);
+  11 questions set to `rejected` (no correct option, two correct options, missing figure/table, duplicate) — kept for trends.
+- S4: `scripts/data/ncert_bio_concepts.py` — 38 chapters (32 current rationalised NCERT + 6 removed, flagged
+  `in_current_syllabus = false`) and 141 concepts. Loaded into `chapters` / `concepts`.
+- S5: every one of the 1,810 PYQs hand-tagged to a main concept (+ optional secondary). Tag sources in
+  `data/processed/tags/YEAR.txt` → `scripts/data/expand_tags.py` → `tag_concepts.py` → `tags_to_sql.py`.
+  `questions.chapter_id` and `question_concepts` (1,880 rows, `tagged_by = 'llm'`, `verified = false`) loaded; DB checksum matches local.
+- Outputs: `data/processed/chapter_trends_2007_2025.csv`, `data/processed/tag_spotcheck_10pct.csv` (181 questions).
+- Tests: `scripts/data/test_tag_concepts.py` (new) and `test_questions_to_sql.py` pass.
+
+**Next**
+- Founder: approve the concept map; spot-check the 10% tag sample (S5 acceptance).
+- S6: backtest harness + frequency baseline on chapter/concept counts.
+
+**Unsure**
+- 32 answer keys were corrected by NCERT reasoning where the coaching source key looked wrong (see
+  `review_decisions_2007_2025.csv`). CLAUDE.md rule 5 says keys must come from official keys — these should be
+  checked against NTA/CBSE final keys, or moved back to `draft`.
+- `diagram_path` files live in `public/diagrams/` for now; the schema comment says Supabase Storage.
+
 ## 2026-10-20 — Renamed project to InfinitMind AI (infinitmind-ai)
 
 ## 2026-10-20 — S1 Project skeleton

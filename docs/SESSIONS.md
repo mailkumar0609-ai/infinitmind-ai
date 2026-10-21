@@ -9,8 +9,8 @@ Tick each one when its tests pass and `docs/LOG.md` is updated.
 - [ ] **S3 Load into Supabase** — run the migration, import questions with `scripts/data/questions_to_sql.py`, upload diagrams to Storage
 - [ ] **S4 NCERT Biology concept graph** — chapters + concepts (11 & 12), stable ids, approved by founder
 - [ ] **S5 Concept tagging** — every PYQ tagged to concepts (`question_concepts`), founder spot-checks 10%
-- [ ] **S6 Backtest harness + frequency baseline** — rolling backtest 2018–2026, recall@K, Brier score
-- [ ] **S7 Better models** — Bayesian hierarchical, hazard, LightGBM, ensemble + calibration; write to `forecasts`
+- [x] **S6 Backtest harness + frequency baseline** — rolling backtest 2018–2026, recall@K, Brier score
+- [x] **S7 Better models** — Bayesian hierarchical, hazard, LightGBM, ensemble + calibration; write to `forecasts`
 
 ## Phase 1 — Biology MVP
 - [ ] **S8 Auth + profiles** — Supabase email login, language choice, parental-consent flow
