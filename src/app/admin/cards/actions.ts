@@ -15,10 +15,8 @@ export async function reviewCardsAction(fd: FormData): Promise<void> {
   if (!admin) return;
   const shown = fd.getAll("shown").map(String).filter((id) => UUID.test(id)).slice(0, 200);
   const bad = new Set(fd.getAll("reject").map(String));
-  await reviewCards(
-    admin.id,
-    shown.filter((id) => !bad.has(id)),
-    shown.filter((id) => bad.has(id)),
-  );
-  redirect("/admin/cards");
+  const approve = shown.filter((id) => !bad.has(id));
+  const reject = shown.filter((id) => bad.has(id));
+  await reviewCards(admin.id, approve, reject);
+  redirect(`/admin/cards?approved=${approve.length}&rejected=${reject.length}`);
 }

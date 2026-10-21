@@ -2,19 +2,24 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { listDraftCards } from "@/lib/admin/cards";
-import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
+import { Shell, Loading, linkCls } from "@/app/ui";
 import { reviewCardsAction } from "./actions";
+import { SubmitButton } from "./SubmitButton";
 
-export default function AdminCardsPage() {
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export default function AdminCardsPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
-      <AdminCards />
+      <AdminCards searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdminCards() {
+async function AdminCards({ searchParams }: { searchParams: SP }) {
   await requireAdmin("/admin/cards");
+  const sp = await searchParams;
+  const saved = typeof sp.approved === "string" ? { a: Number(sp.approved) || 0, r: Number(sp.rejected) || 0 } : null;
   const { cards, counts } = await listDraftCards(50);
   return (
     <Shell title="Review NCERT line cards" lang="en" wide>
@@ -23,6 +28,11 @@ async function AdminCards() {
         word blanked. <strong>Tick only the bad cards</strong> (blank is not a key term, the sentence is garbled, or the answer is
         ambiguous) and press the button: ticked cards are rejected, all others on this page are approved.
       </p>
+      {saved && (
+        <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+          ✓ Saved: {saved.a} approved, {saved.r} rejected. Here are the next cards.
+        </p>
+      )}
       {cards.length === 0 ? (
         <p className="text-sm">Nothing to review.</p>
       ) : (
@@ -43,9 +53,7 @@ async function AdminCards() {
               </li>
             ))}
           </ol>
-          <button type="submit" className={`${buttonCls} self-start`}>
-            Approve this page (reject the ticked ones)
-          </button>
+          <SubmitButton />
         </form>
       )}
       <Link href="/admin/review" className={linkCls}>
