@@ -15,17 +15,17 @@ export interface GenerateState extends GenerateOutcome {
 
 export async function generateAction(_prev: GenerateState, fd: FormData): Promise<GenerateState> {
   const admin = await currentAdmin();
-  if (!admin) return { ran: true, created: 0, rejected: [], error: "Not allowed." };
+  if (!admin) return { ran: true, created: 0, autoApproved: 0, rejected: [], error: "Not allowed." };
   const sectionId = String(fd.get("section") ?? "");
   const style = String(fd.get("style") ?? "direct") as GeneratorStyle;
   const difficulty = String(fd.get("difficulty") ?? "medium") as DifficultyLevel;
   const count = Number(fd.get("count") ?? 3);
-  if (!SECTION_ID.test(sectionId)) return { ran: true, created: 0, rejected: [], error: "Pick a section." };
+  if (!SECTION_ID.test(sectionId)) return { ran: true, created: 0, autoApproved: 0, rejected: [], error: "Pick a section." };
   if (!GENERATOR_STYLES.includes(style) || !["easy", "medium", "hard"].includes(difficulty)) {
-    return { ran: true, created: 0, rejected: [], error: "Bad style or difficulty." };
+    return { ran: true, created: 0, autoApproved: 0, rejected: [], error: "Bad style or difficulty." };
   }
   if (!Number.isInteger(count) || count < 1 || count > MAX_PER_REQUEST) {
-    return { ran: true, created: 0, rejected: [], error: `Count must be 1–${MAX_PER_REQUEST}.` };
+    return { ran: true, created: 0, autoApproved: 0, rejected: [], error: `Count must be 1–${MAX_PER_REQUEST}.` };
   }
   const out = await generateDrafts(admin.id, sectionId, style, difficulty, count);
   revalidatePath("/admin/review");

@@ -7,12 +7,14 @@ import {
   type DifficultyLevel,
   type GeneratorStyle,
 } from "@/lib/agents/generator";
+import { GATE_VERSION, questionDecision, verifyQuestions, type Verdict } from "@/lib/agents/qualityGate";
 import type { OptionLabel } from "@/lib/types";
 
 /**
- * Admin side of the generator (S13). Service role, called only after requireAdmin / currentAdmin.
- * Drafts are saved with status 'draft' and needs_review = true; students never see them (RLS shows only
- * approved questions) until an admin approves them here.
+ * Admin / cron side of the generator. Service role, called only after requireAdmin / currentAdmin or from the
+ * protected content cron. Each draft goes through the quality gate (src/lib/agents/qualityGate.ts): if every
+ * automatic check passes it is approved at once (auto_approved = true, founder decision 2026-10-22); otherwise it
+ * stays a draft that students never see (RLS shows only approved questions) and can be reviewed by hand.
  */
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
@@ -103,12 +105,14 @@ async function nextPassage(db: SupabaseClient, sectionId: string) {
 
 export interface GenerateOutcome {
   created: number;
+  /** Drafts that passed the quality gate and went live. */
+  autoApproved: number;
   rejected: { stem: string; reason: string }[];
   error?: string;
 }
 
 export async function generateDrafts(
-  adminId: string,
+  adminId: string | null,
   sectionId: string,
   style: GeneratorStyle,
   difficulty: DifficultyLevel,
@@ -116,7 +120,7 @@ export async function generateDrafts(
 ): Promise<GenerateOutcome> {
   const db = getSupabaseAdminServer();
   const p = await nextPassage(db, sectionId);
-  if (!p) return { created: 0, rejected: [], error: "No NCERT passages for this section. Run npm run db:load-ncert first." };
+  if (!p) return { created: 0, autoApproved: 0, rejected: [], error: "No NCERT passages for this section. Run npm run db:load-ncert first." };
 
   const existing = await pageAll<{ stem_en: string }>((f, t) =>
     db.from("questions").select("stem_en").eq("chapter_id", p.chapter_id).neq("status", "rejected").order("id").range(f, t),
@@ -133,12 +137,26 @@ export async function generateDrafts(
       existingStems: existing.map((e) => e.stem_en),
     });
   } catch (e) {
-    return { created: 0, rejected: [], error: `The model call failed: ${(e as Error).message.slice(0, 300)}` };
+    return { created: 0, autoApproved: 0, rejected: [], error: `The model call failed: ${(e as Error).message.slice(0, 300)}` };
+  }
+
+  // Quality gate: a strict checker that sees the key (the blind solver already ran inside the generator).
+  let verdicts: (Verdict | null)[] = result.drafts.map(() => null);
+  try {
+    const v = await verifyQuestions(p.content, result.drafts);
+    verdicts = v.verdicts;
+    result.inputTokens += v.inputTokens;
+    result.outputTokens += v.outputTokens;
+  } catch {
+    // No verdict → the gate keeps the draft back.
   }
 
   let created = 0;
+  let autoApproved = 0;
   const perDraft = result.drafts.length || 1;
-  for (const d of result.drafts) {
+  for (const [i, d] of result.drafts.entries()) {
+    const gate = questionDecision({ answer: d.answer, warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i] });
+    const now = new Date().toISOString();
     const { data: q, error } = await db
       .from("questions")
       .insert({
@@ -149,11 +167,15 @@ export async function generateDrafts(
         style: d.style,
         difficulty: d.difficulty,
         answer: d.answer,
-        answer_source: "Written from NCERT by the generator; key not yet checked by a reviewer",
+        answer_source: gate.approve
+          ? "Written from NCERT; key confirmed by a blind solver and a strict checker (automatic)"
+          : "Written from NCERT by the generator; key not confirmed by the automatic checks",
         explanation_en: d.explanation,
         ncert_ref: `NCERT ${chapterName}, ${p.heading}`,
-        status: "draft",
-        needs_review: true,
+        status: gate.approve ? "approved" : "draft",
+        needs_review: !gate.approve,
+        auto_approved: gate.approve,
+        review_reason: gate.approve ? null : gate.reasons.join("; ").slice(0, 500),
       })
       .select("id")
       .single();
@@ -169,7 +191,8 @@ export async function generateDrafts(
         model: result.model,
         prompt_version: PROMPT_VERSION,
         evidence: d.evidence,
-        checks: { warnings: d.warnings, solverAnswer: d.solverAnswer },
+        checks: { warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i], gate: GATE_VERSION, gateReasons: gate.reasons },
+        ...(gate.approve ? { reviewed_at: now, review_decision: "approved", review_note: `automatic (${GATE_VERSION})` } : {}),
         input_tokens: Math.round(result.inputTokens / perDraft),
         output_tokens: Math.round(result.outputTokens / perDraft),
         created_by: adminId,
@@ -177,13 +200,14 @@ export async function generateDrafts(
       db.from("question_chunks").insert({ question_id: q.id, chunk_id: p.id, rank: 1, score: null, linked_by: "generator" }),
     ]);
     if (writes.some((w) => w.error)) {
-      await db.from("questions").delete().eq("id", q.id).eq("status", "draft");
+      await db.from("questions").delete().eq("id", q.id).eq("source", "generated");
       result.rejected.push({ stem: d.stem.slice(0, 200), reason: "could not be saved" });
       continue;
     }
     created++;
+    if (gate.approve) autoApproved++;
   }
-  return { created, rejected: result.rejected };
+  return { created, autoApproved, rejected: result.rejected };
 }
 
 export interface PendingDraft {

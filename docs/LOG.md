@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-22 — Automatic approval with safety nets (migration 0017; CLAUDE.md rule 4 changed by founder)
+**Done**
+- Founder decision (no teacher available): generated questions and line cards are approved automatically when every
+  check passes. CLAUDE.md rule 4 updated; rule 5 (official keys only) unchanged; past-paper questions never touched.
+- `src/lib/agents/qualityGate.ts` (`gate-v1`): question approval needs no generator warnings + blind solver = key +
+  strict checker (sees the key, passage only) ok. Card rules (no blank / >3 blanks / headings, tables, page headers /
+  >60 words) block 0 of the 1,100 reviewed cards; context problems go to the card checker LLM. Health rules:
+  ≥30 answers and (≤25% correct with ≥50% on one wrong option) or discrimination < −0.05 → withdraw. Tests added.
+- Generation (`src/lib/admin/generation.ts`) auto-approves passing drafts (`auto_approved`, review_note automatic);
+  the rest stay drafts with the reasons in `review_reason`.
+- `src/lib/agent/content.ts` Content Agent, run at the end of the daily cron (also `/api/agent/content`):
+  health sweep, check new cards (rules + LLM, 100/run), write up to `CONTENT_QUESTIONS_PER_RUN` (default 6) new
+  questions for high-probability sections (forecast ≥ 0.3, < 6 generated). Daily route `maxDuration = 300`.
+- "Report a problem" on the test report (each question) and after each card; 2 different students → withdrawn
+  (generated questions and cards; PYQ reports only listed). 30 reports per student per day max.
+- Migration **0017** (applied, tested locally): `auto_approved`, `withdrawn_reason/at` on questions and line_cards,
+  `content_reports`, `question_item_stats()` (service role only). Loader: checked cards go live automatically,
+  live cards that fail the check are withdrawn (the 10 weak earlier approvals), withdrawn cards are kept as a record.
+- `/admin/quality`: read-only record of what went live, what was taken back and why, open reports.
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert` → 1,100 cards go live. Deploy so the daily Content Agent runs; add
+  API credit (generation and the card checker need it; without it they skip safely).
+**Unsure**
+- Automatic checks are LLM-based and can miss errors; the reports and statistics are the backstop. Statistics need
+  ≥30 answers per question, so early on reports matter most.
+
 ## 2026-10-22 — Line cards checked by Claude; bulk approve on /admin/cards (migration 0016)
 **Done**
 - Every one of the 2,074 draft line cards read by Claude (AI, not a teacher), gold lines first, then by reading rank:

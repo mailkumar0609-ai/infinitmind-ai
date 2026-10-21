@@ -133,11 +133,34 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
       if (e) throw new Error(e.message);
     }
     console.log(`Reviewed cards flagged by the check: ${flagged}`);
+    // Automatic approval (CLAUDE.md rule 4, founder decision 2026-10-22): flagged live cards are withdrawn, checked
+    // drafts go live. Cards withdrawn after student reports (withdrawn_at set) are never re-approved here.
+    const now = new Date().toISOString();
+    {
+      const { count, error: w } = await db
+        .from("line_cards")
+        .update({ status: "draft", withdrawn_reason: "failed the card check", withdrawn_at: now }, { count: "exact" })
+        .eq("status", "approved")
+        .eq("check_ok", false);
+      if (w) throw new Error(w.message);
+      console.log(`Live cards withdrawn (failed the check): ${count ?? 0}`);
+    }
+    {
+      const { count, error: a } = await db
+        .from("line_cards")
+        .update({ status: "approved", auto_approved: true, reviewed_by: null, reviewed_at: now }, { count: "exact" })
+        .eq("status", "draft")
+        .eq("check_ok", true)
+        .is("withdrawn_at", null);
+      if (a) throw new Error(a.message);
+      console.log(`Checked cards approved automatically: ${count ?? 0}`);
+    }
     const { count, error: d } = await db
       .from("line_cards")
       .delete({ count: "exact" })
       .eq("status", "draft")
       .eq("source", "auto")
+      .is("withdrawn_at", null) // withdrawn cards stay, as a record of what was taken back and why
       .or("check_ok.is.null,check_ok.eq.false");
     if (d) throw new Error(d.message);
     console.log(`Old unchecked drafts removed: ${count ?? 0}`);

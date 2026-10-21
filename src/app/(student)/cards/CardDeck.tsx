@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { checkCardAction } from "./actions";
+import { ReportProblem } from "@/app/(student)/report/ReportProblem";
 import type { CardCheck, DueCard } from "@/lib/lines/server";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls, linkCls } from "@/app/ui";
@@ -79,6 +80,7 @@ export function CardDeck({ cards, dueTotal, lang }: { cards: DueCard[]; dueTotal
             {result.correct ? t(lang, "cardsRight") : tf(lang, "cardsWrong", { a: result.expected })}
           </p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">NCERT: {result.lineText}</p>
+          <ReportProblem key={card.cardId} kind="card" itemId={card.cardId} lang={lang} />
           <button type="button" onClick={next} autoFocus className={`${buttonCls} self-start`}>
             {t(lang, "cardsNext")}
           </button>

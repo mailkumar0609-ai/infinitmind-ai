@@ -6,7 +6,7 @@ import { generateAction, type GenerateState } from "@/app/admin/actions";
 import type { SectionChoice } from "@/lib/admin/generation";
 import { buttonCls, inputCls, linkCls } from "@/app/ui";
 
-const initial: GenerateState = { ran: false, created: 0, rejected: [] };
+const initial: GenerateState = { ran: false, created: 0, autoApproved: 0, rejected: [] };
 
 export function GenerateForm(props: { sections: SectionChoice[]; defaultSection: string; disabled: boolean }) {
   const [state, action, pending] = useActionState(generateAction, initial);
@@ -65,7 +65,7 @@ export function GenerateForm(props: { sections: SectionChoice[]; defaultSection:
             <p className="text-red-700 dark:text-red-400">{state.error}</p>
           ) : (
             <p>
-              {state.created} draft(s) saved for review.{" "}
+              {state.created} question(s) saved: {state.autoApproved} passed every automatic check and are live; {state.created - state.autoApproved} held back as drafts.{" "}
               {state.created > 0 && (
                 <Link href="/admin/review" className={linkCls}>
                   Review now

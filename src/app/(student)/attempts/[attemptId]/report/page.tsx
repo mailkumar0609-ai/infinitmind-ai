@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ReportProblem } from "@/app/(student)/report/ReportProblem";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
@@ -294,6 +295,9 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
           NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}
         </p>
       )}
+      <div className="ml-6">
+        <ReportProblem kind="question" itemId={q.questionId} lang={lang} />
+      </div>
     </li>
   );
 }
