@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — NCERT data loaded, keys applied, search ranking fixed
+**Done**
+- Founder merged PR #1 (S8–S15) into main, ran `npm run db:load-ncert` (932 passages, 2,120 links for 1,683
+  questions) and `key_status.sql` (53 disputed keys; 2021 q172 = 'B,C'). The one earlier attempt will be re-marked
+  with the new keys when its report is next opened.
+- With the full books loaded, `search_ncert` ranked "3.4 STIs" above "7.3 AIDS" for an HIV question.
+  Migrations 0009 (rank by number of query words matched, then ts_rank) and 0010 (+0.5 per query word in the section
+  heading), both applied. 8 of 9 sample queries now give the right section first (old ranking: 3 of 6);
+  "double fertilisation" still puts the chapter introduction first and 1.3 second.
+
+**Next**
+- Founder: official NTA keys; API funds for generator + explanations; deploy (docs/DEPLOY.md).
+
 ## 2026-10-21 — S15 deploy preparation (deploy itself needs the founder's Vercel login)
 **Done**
 - `next.config.ts`: security headers on every response — CSP (self only; no nonces so partial prerendering keeps
