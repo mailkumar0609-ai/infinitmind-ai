@@ -56,6 +56,14 @@ describe("updateMastery", () => {
     expect(updateMastery(markTest(test, resp([["q1", "A", 30]]), BIOLOGY_PYQ_PATTERN), links, new Map()).get("c1")!.mastery).toBe(0.58);
   });
 
+  it("counts quick guesses only a quarter as much, and not as an attempt", () => {
+    const guessed = updateMastery(markTest(test, resp([["q1", "B", 5]]), BIOLOGY_PYQ_PATTERN), links, new Map()).get("c1")!;
+    // 0.3 + 0.4 * 0.25 * (0 - 0.3) = 0.27
+    expect(guessed).toEqual({ mastery: 0.27, attempts: 0 });
+    const real = updateMastery(markTest(test, resp([["q1", "B", 40]]), BIOLOGY_PYQ_PATTERN), links, new Map()).get("c1")!;
+    expect(real).toEqual({ mastery: 0.18, attempts: 1 });
+  });
+
   it("takes smaller steps as evidence grows, never below 0.1", () => {
     expect(learningRate(0)).toBe(0.4);
     expect(learningRate(5)).toBe(0.2);

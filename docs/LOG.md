@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Coach: quick guesses barely move topic strength
+- The founder's test run (89 answers in 4 min) pulled 65 concept strengths down to ~0.28. Now an answer given in
+  under 15 s counts 25% (GUESS_WEIGHT) and does not count as an attempt, so the next real answer still moves strength
+  fully. It is still labelled "Quick guess" on the report. Test added (82 unit tests).
+- The founder's derived strengths were cleared and the attempt's coach_report reset; both are rebuilt with the new rule
+  the next time that report is opened. Founder also moved their PC to `main` (old local main kept as `old-local-main`).
+
 ## 2026-10-21 — Study Agent: autonomous daily missions (migration 0011 applied)
 **Done**
 - `src/lib/agents/studyAgent.ts` (pure, 9 tests): observe → decide → act → learn. Warm-up for new students;

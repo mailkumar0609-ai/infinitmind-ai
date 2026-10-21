@@ -9,6 +9,8 @@
  *     - time-pressure : left blank at the end of a test that ran out of time
  *  2. updateMastery: per concept, mastery moves towards 1 after a correct answer and towards 0 after a wrong one,
  *     weighted by the question→concept weight; big steps while there is little evidence, smaller later.
+ *     Answers given in under GUESS_SECONDS count only GUESS_WEIGHT as much (a quick click says little about
+ *     what the student knows, right or wrong), and do not count as a full attempt.
  *  3. weeklyPlan: 6 study days of the two highest-priority concepts each (2027 forecast probability ×
  *     (1 − mastery), at most 2 concepts per chapter), then a full mock on day 7.
  * Forecast wording follows CLAUDE.md rule 9: "high-probability topics", never "questions that will come".
@@ -20,6 +22,7 @@ export const CARELESS_MASTERY = 0.7;
 export const DEFAULT_MASTERY = 0.3; // concept_mastery.mastery default
 export const TIME_PRESSURE_TAIL = 0.25; // last quarter of the paper
 export const COACH_VERSION = "coach-v1";
+export const GUESS_WEIGHT = 0.25;
 
 export interface MistakeDiagnosis {
   questionId: string;
@@ -119,10 +122,16 @@ export function updateMastery(
   for (const q of result.questions) {
     if (q.outcome !== "correct" && q.outcome !== "wrong") continue; // blanks, bonus, ungraded, excluded: no evidence
     const target = q.outcome === "correct" ? 1 : 0;
+    const guess = q.timeTakenSec !== null && q.timeTakenSec < GUESS_SECONDS;
+    const evidence = guess ? GUESS_WEIGHT : 1;
     for (const l of byQuestion.get(q.questionId) ?? []) {
       const s = next.get(l.conceptId) ?? { mastery: DEFAULT_MASTERY, attempts: 0 };
-      const step = learningRate(s.attempts) * Math.min(1, Math.max(0, l.weight));
-      next.set(l.conceptId, { mastery: round3(Math.min(1, Math.max(0, s.mastery + step * (target - s.mastery)))), attempts: s.attempts + 1 });
+      const step = learningRate(s.attempts) * Math.min(1, Math.max(0, l.weight)) * evidence;
+      // attempts counts real evidence: a quick guess adds nothing, so the next real answer still moves strength a lot
+      next.set(l.conceptId, {
+        mastery: round3(Math.min(1, Math.max(0, s.mastery + step * (target - s.mastery)))),
+        attempts: s.attempts + (guess ? 0 : 1),
+      });
     }
   }
   return next;
