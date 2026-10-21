@@ -63,7 +63,8 @@ jobs:
           if git diff --cached --quiet; then echo "No data changes."; else git commit -m "Data pipeline: rebuilt data and report" && git push; fi
       - name: Record the failure for the weekly digest and alerts
         if: ${{ failure() && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
-        run: node scripts/db/log_run.mjs pipeline false "GitHub data pipeline failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+        run: |
+          node scripts/db/log_run.mjs pipeline false "GitHub data pipeline failed - ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
