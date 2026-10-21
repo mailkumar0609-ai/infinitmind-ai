@@ -60,7 +60,10 @@ jobs:
           git config user.name "infinitmind-pipeline"
           git config user.email "actions@users.noreply.github.com"
           git add data/processed
-          if git diff --cached --quiet; then echo "No data changes."; else git commit -m "Data pipeline: rebuilt data and report" && git push; fi
+          if git diff --cached --quiet; then echo "No data changes."; exit 0; fi
+          git commit -m "Data pipeline: rebuilt data and report"
+          # main may have moved while the pipeline ran: replay this commit on top, then push (retry once).
+          git pull --rebase origin main && git push origin HEAD:main || (sleep 10 && git pull --rebase origin main && git push origin HEAD:main)
       - name: Record the failure for the weekly digest and alerts
         if: ${{ failure() && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: |
