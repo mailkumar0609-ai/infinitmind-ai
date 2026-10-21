@@ -2,7 +2,7 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
-## 2026-10-21 — S8 sign-in, student profiles, parental consent (code done; DB migration NOT yet applied)
+## 2026-10-21 — S8 sign-in, student profiles, parental consent (code done; migrations 0003 + 0004 applied)
 **Done**
 - Sign-in: Supabase email OTP — 6-digit code typed in the app, or the link in the same email (`/auth/confirm`
   handles `token_hash` and PKCE `code`). `@supabase/ssr` session cookies, refreshed in `src/proxy.ts` (Next 16
@@ -23,8 +23,14 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   10 s timeout on every Supabase call, bilingual error pages. 15 new unit tests (31 total). Lint, typecheck, build pass.
   Smoke-tested in headless Chromium with an unreachable Supabase: pages render, redirects work, errors are friendly.
 
+- 0003 applied by the founder in the Supabase SQL editor; verified (table, functions, policies, column grants).
+- Migration `0004_harden_functions.sql` (applied, verified): Supabase security advisor showed `can_track(uid)` answered
+  for ANY uid via /rest/v1/rpc → now only for the caller's own id; `set_updated_at` gets a fixed search_path.
+  Remaining advisor notes are intended: `can_track` must stay executable (used by RLS policies); `papers`,
+  `question_concepts`, `ncert_chunks` have no student policy (server-only for now); `vector` in public (pre-existing).
+  RLS test now 25 scenarios, all pass.
+
 **Next**
-- Founder: approve applying migration 0003 to Supabase (the apply was cancelled at the approval prompt).
 - Founder, Supabase dashboard → Authentication: Site URL + Redirect URL `…/auth/confirm`; email template "Magic Link"
   must include `{{ .Token }}` (the 6-digit code); custom SMTP (e.g. Resend) before real users — the built-in sender is
   heavily rate-limited. Fill `.env.local` (URL, anon key, service-role key, APP_URL, EMAIL_* , grievance email).

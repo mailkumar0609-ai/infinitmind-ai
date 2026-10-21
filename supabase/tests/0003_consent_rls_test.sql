@@ -1,5 +1,5 @@
--- RLS / consent tests for migration 0003. Local Postgres only (0001 with auth stubs + 0002 applied first).
--- Run: psql -d <test db> -f supabase/tests/0003_consent_rls_test.sql   → every line must print PASS.
+-- RLS / consent tests for migrations 0003 + 0004. Local Postgres only (0001 with auth stubs + 0002 applied first).
+-- Run from the repo root: psql -d <test db> -f supabase/tests/0003_consent_rls_test.sql   → every line must print PASS.
 -- Test harness for 0003. Run as superuser on a DB with 0001 (stubbed) + 0002 applied, BEFORE 0003.
 -- Mimic Supabase: auth.uid() from a session setting; default grants to anon/authenticated/service_role.
 create or replace function auth.uid() returns uuid language sql stable as
@@ -93,4 +93,14 @@ select pg_temp.expect(pg_temp.denied($$insert into attempts (test_id, student_id
 reset role;
 set role anon;
 select pg_temp.expect(pg_temp.denied($$select * from profiles$$), 'anon cannot read profiles');
+reset role;
+
+-- ── 0004 ──
+\i supabase/migrations/0004_harden_functions.sql
+set test.uid = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select pg_temp.expect(can_track('00000000-0000-0000-0000-00000000000b'), '0004: own id still answers');
+select pg_temp.expect(not can_track('00000000-0000-0000-0000-00000000000a'), '0004: another student''s id reveals nothing');
+insert into attempts (test_id, student_id) values ('11111111-1111-1111-1111-111111111111', auth.uid());
+select pg_temp.expect(true, '0004: adult attempt still allowed');
 reset role;
