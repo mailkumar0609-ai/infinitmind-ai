@@ -13,6 +13,7 @@ export interface KeyRow {
   subject: SubjectId;
   chapterId: string | null;
   answer: string | null;
+  qNo?: number | null;
   /** questions.key_status: 'disputed' keys are not used for marking (rule 5: never guess a key). */
   keyStatus?: string | null;
 }
@@ -58,6 +59,7 @@ export function toMarkingInput(
       subject: k.subject,
       chapterId: k.chapterId,
       answer: k.keyStatus === "disputed" ? null : toAnswerKey(k.answer),
+      qNo: k.qNo ?? null,
     })),
   };
   const responses: StudentResponse[] = rows.map((r) => ({
@@ -70,6 +72,7 @@ export function toMarkingInput(
   return { test, responses };
 }
 
+/** Questions in a tally, not counting Section B questions that were not evaluated. */
 export const tallyQuestions = (t: Tally) => t.correct + t.wrong + t.unattempted + t.bonus + t.ungraded;
 
 /** Share of the available marks scored; can be negative. null when nothing in this group was gradable. */

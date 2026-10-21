@@ -51,6 +51,8 @@ export interface TestQuestion {
   subject: SubjectId;
   chapterId?: string | null;
   answer: AnswerKey;
+  /** Question number as printed in the source paper; needed for "answer any N" groups (Section B). */
+  qNo?: number | null;
 }
 
 export interface Test {
@@ -70,7 +72,8 @@ export interface StudentResponse {
   confidence?: number;
 }
 
-export type QuestionOutcome = "correct" | "wrong" | "unattempted" | "bonus" | "ungraded";
+/** excluded = not evaluated under an "answer any N" rule (Section B): neither marks nor max marks. */
+export type QuestionOutcome = "correct" | "wrong" | "unattempted" | "bonus" | "ungraded" | "excluded";
 
 export interface QuestionResult {
   questionId: string;
@@ -92,6 +95,7 @@ export interface Tally {
   unattempted: number;
   bonus: number;
   ungraded: number;
+  excluded: number;
 }
 
 export interface MarkingResult {

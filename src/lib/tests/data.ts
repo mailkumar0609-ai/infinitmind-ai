@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
-import { ANSWER_GRACE_SEC, getPattern } from "@/config/neetPattern";
+import { ANSWER_GRACE_SEC, getPattern, optionalGroupOf } from "@/config/neetPattern";
 import { markTest } from "@/lib/agents/marker";
 import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
@@ -22,6 +22,9 @@ export interface TestListItem {
   state: TestState;
   attemptId: string | null;
   submittedAt: string | null;
+  /** Built by this student (S11), not a shared past paper. */
+  mine: boolean;
+  createdAt: string;
 }
 
 interface AttemptRow {
@@ -58,7 +61,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const [{ data: keyRows, error: e1 }, { data: respRows, error: e2 }] = await Promise.all([
     admin
       .from("test_questions")
-      .select("position, questions(id, subject_id, chapter_id, answer, key_status)")
+      .select("position, questions(id, q_no, subject_id, chapter_id, answer, key_status)")
       .eq("test_id", a.test_id)
       .order("position"),
     admin
@@ -76,6 +79,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
       chapterId: r.questions!.chapter_id,
       answer: r.questions!.answer,
       keyStatus: r.questions!.key_status,
+      qNo: r.questions!.q_no,
     }));
   const { test, responses } = toMarkingInput(a.test_id, pattern.id, keys, (respRows ?? []) as ResponseRow[]);
   const result = markTest(test, responses, pattern);
@@ -99,6 +103,7 @@ interface KeyJoin {
   position: number;
   questions: {
     id: string;
+    q_no: number | null;
     subject_id: SubjectId;
     chapter_id: string | null;
     answer: string | null;
@@ -109,7 +114,10 @@ interface KeyJoin {
 export async function listTests(studentId: string): Promise<TestListItem[]> {
   const supabase = await getSupabaseServer();
   const [{ data: tests }, { data: attempts }] = await Promise.all([
-    supabase.from("tests").select("id, title, duration_min, created_at, test_questions(count)").order("title", { ascending: false }),
+    supabase
+      .from("tests")
+      .select("id, title, duration_min, created_at, created_for, test_questions(count)")
+      .order("title", { ascending: false }),
     supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
   ]);
   const durations = new Map((tests ?? []).map((t) => [t.id as string, t.duration_min as number]));
@@ -133,6 +141,8 @@ export async function listTests(studentId: string): Promise<TestListItem[]> {
       state: !a ? "new" : a.submitted_at ? "submitted" : "in_progress",
       attemptId: a?.id ?? null,
       submittedAt: a?.submitted_at ?? null,
+      mine: t.created_for === studentId,
+      createdAt: t.created_at as string,
     };
   });
 }
@@ -141,6 +151,8 @@ export interface PlayerQuestion {
   id: string;
   position: number;
   subject: SubjectId;
+  /** "Answer any N" block this question belongs to (Section B), if any. */
+  group: { id: string; evaluateFirst: number; size: number } | null;
   stemEn: string;
   stemHi: string | null;
   diagramUrl: string | null;
@@ -163,6 +175,7 @@ interface QRow {
   position: number;
   questions: {
     id: string;
+    q_no: number | null;
     subject_id: SubjectId;
     stem_en: string;
     stem_hi: string | null;
@@ -176,11 +189,12 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
   const supabase = await getSupabaseServer();
   const { data: a } = await supabase
     .from("attempts")
-    .select("id, test_id, started_at, submitted_at, tests(title, duration_min)")
+    .select("id, test_id, started_at, submitted_at, tests(title, duration_min, pattern_id)")
     .eq("id", attemptId)
     .maybeSingle();
   if (!a) return null;
-  const test = a.tests as unknown as { title: string; duration_min: number };
+  const test = a.tests as unknown as { title: string; duration_min: number; pattern_id: string };
+  const pattern = getPattern(test.pattern_id);
   let submitted = a.submitted_at !== null;
   if (!submitted && isExpired(a.started_at, test.duration_min, new Date())) {
     await finishAttempt(a.id, studentId);
@@ -190,7 +204,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
   const [{ data: rows }, { data: resp }] = await Promise.all([
     supabase
       .from("test_questions")
-      .select("position, questions(id, subject_id, stem_en, stem_hi, diagram_path, question_options(label, text_en, text_hi))")
+      .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, diagram_path, question_options(label, text_en, text_hi))")
       .eq("test_id", a.test_id)
       .order("position"),
     supabase.from("responses").select("question_id, chosen, marked_for_review").eq("attempt_id", a.id),
@@ -200,10 +214,12 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
     .filter((r) => r.questions)
     .map((r) => {
       const q = r.questions!;
+      const g = pattern ? optionalGroupOf(pattern, q.subject_id, q.q_no) : null;
       return {
         id: q.id,
         position: r.position,
         subject: q.subject_id,
+        group: g ? { id: g.id, evaluateFirst: g.evaluateFirst, size: g.toQ - g.fromQ + 1 } : null,
         stemEn: q.stem_en,
         stemHi: q.stem_hi,
         diagramUrl: q.diagram_path ? `/${q.diagram_path.replace(/^\/+/, "")}` : null,

@@ -135,7 +135,7 @@ async function Report({ params }: { params: Params }) {
         <ReviewGroup
           lang={lang}
           label="reviewOther"
-          items={d.questions.filter((q) => q.outcome === "bonus" || q.outcome === "ungraded")}
+          items={d.questions.filter((q) => q.outcome === "bonus" || q.outcome === "ungraded" || q.outcome === "excluded")}
         />
       </section>
 
@@ -251,6 +251,7 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
       </p>
       {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
+      {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}
       {(q.chapterName || q.section || q.ncertRef) && (
         <p className="ml-6 text-xs text-zinc-500">
           NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}

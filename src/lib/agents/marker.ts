@@ -8,9 +8,12 @@
  *  - BONUS    -> pattern.marking.bonus to everyone, whatever they answered
  *  - several accepted options (official key) -> any of them is correct
  *  - no key   -> "ungraded": excluded from score and max score, with a warning
+ *  - "answer any N of M" groups (Section B, pattern.optionalGroups): only the first N attempted questions,
+ *    in question-number order, are evaluated; extra answers are "excluded". If fewer than N are attempted,
+ *    the first unanswered ones fill the N places (0 marks, but they count towards max score).
  */
 
-import type { ExamPattern } from "@/config/neetPattern";
+import { optionalGroupOf, type ExamPattern } from "@/config/neetPattern";
 import type {
   AnswerKey,
   MarkingResult,
@@ -36,16 +39,18 @@ const emptyTally = (): Tally => ({
   unattempted: 0,
   bonus: 0,
   ungraded: 0,
+  excluded: 0,
 });
 
 function addToTally(t: Tally, r: QuestionResult, correctMarks: number) {
   t.score += r.marks;
-  if (r.outcome !== "ungraded") t.maxScore += correctMarks;
+  if (r.outcome !== "ungraded" && r.outcome !== "excluded") t.maxScore += correctMarks;
   if (r.outcome === "correct") t.correct++;
   else if (r.outcome === "wrong") t.wrong++;
   else if (r.outcome === "unattempted") t.unattempted++;
   else if (r.outcome === "bonus") t.bonus++;
-  else t.ungraded++;
+  else if (r.outcome === "ungraded") t.ungraded++;
+  else t.excluded++;
 }
 
 /** Keep one response per question: the latest by answeredAt, else the last one in the array. */
@@ -76,6 +81,37 @@ function latestResponses(
   return byId;
 }
 
+/** Questions not evaluated under the pattern's "answer any N" groups (see header). */
+function excludedByGroups(
+  test: Test,
+  pattern: ExamPattern,
+  latest: Map<string, StudentResponse>,
+  warnings: string[],
+): Set<string> {
+  const excluded = new Set<string>();
+  for (const g of pattern.optionalGroups ?? []) {
+    const ids = new Set<string>();
+    const members = test.questions
+      .filter((q) => !ids.has(q.questionId) && ids.add(q.questionId) && optionalGroupOf(pattern, q.subject, q.qNo)?.id === g.id)
+      .sort((a, b) => (a.qNo ?? 0) - (b.qNo ?? 0));
+    const answered = members.filter((q) => (latest.get(q.questionId)?.chosen ?? null) !== null);
+    const extra = answered.slice(g.evaluateFirst);
+    for (const q of extra) excluded.add(q.questionId);
+    if (extra.length > 0) {
+      warnings.push(
+        `${extra.length} answer(s) in ${g.id} not evaluated: only the first ${g.evaluateFirst} attempted questions count.`,
+      );
+    }
+    let freePlaces = g.evaluateFirst - Math.min(answered.length, g.evaluateFirst);
+    for (const q of members) {
+      if ((latest.get(q.questionId)?.chosen ?? null) !== null) continue;
+      if (freePlaces > 0) freePlaces--;
+      else excluded.add(q.questionId);
+    }
+  }
+  return excluded;
+}
+
 export function markTest(
   test: Test,
   responses: StudentResponse[],
@@ -95,6 +131,7 @@ export function markTest(
   }
 
   const latest = latestResponses(responses, seen, warnings);
+  const excludedIds = excludedByGroups(test, pattern, latest, warnings);
 
   const total = emptyTally();
   const bySubject: MarkingResult["bySubject"] = {};
@@ -112,7 +149,10 @@ export function markTest(
 
     let outcome: QuestionOutcome;
     let marks: number;
-    if (q.answer === null) {
+    if (excludedIds.has(q.questionId)) {
+      outcome = "excluded";
+      marks = 0;
+    } else if (q.answer === null) {
       outcome = "ungraded";
       marks = 0;
       warnings.push(`Question "${q.questionId}" has no answer key; it was not graded.`);

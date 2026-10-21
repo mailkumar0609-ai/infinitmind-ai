@@ -15,8 +15,8 @@ Tick each one when its tests pass and `docs/LOG.md` is updated.
 ## Phase 1 — Biology MVP
 - [x] **S8 Auth + profiles** — Supabase email login, language choice, parental-consent flow
 - [x] **S9 Test player** — timer, question palette, mark-for-review, OMR-style mode, saves responses
-- [ ] **S10 Submit + marking** — server route runs the Marker, stores result, report card screen
-- [ ] **S11 Test builder** — chapter tests and 90-question Biology mocks from approved questions
+- [x] **S10 Submit + marking** — server route runs the Marker, stores result, report card screen
+- [x] **S11 Test builder** — chapter tests and 90-question Biology mocks from approved questions
 - [ ] **S12 NCERT retrieval** — chunk + embed NCERT (bge-m3), search function
 - [ ] **S13 Generator + review screen** — draft MCQs grounded on NCERT, admin approve/reject page
 - [ ] **S14 Coach** — mistake diagnosis, cached explanations, concept mastery, 7-day plan

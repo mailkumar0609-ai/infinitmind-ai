@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BIOLOGY_MOCK_PATTERN, NEET_UG_PATTERN, type SubjectId } from "@/config/neetPattern";
+import { BIOLOGY_MOCK_PATTERN, BIOLOGY_PYQ_SECTION_B_PATTERN, NEET_UG_PATTERN, type SubjectId } from "@/config/neetPattern";
 import { markTest } from "@/lib/agents/marker";
 import type { OptionLabel, StudentResponse, Test, TestQuestion } from "@/lib/types";
 
@@ -159,5 +159,47 @@ describe("markTest", () => {
     const r = markTest(bio, answerAll(bio, "A"), BIOLOGY_MOCK_PATTERN);
     expect(r.total.score).toBe(360);
     expect(r.warnings).toEqual([]);
+  });
+
+  describe("Section B (answer any 10 of 15)", () => {
+    const pattern = BIOLOGY_PYQ_SECTION_B_PATTERN;
+    // Botany 101–150 of a 2021–2024 paper: 35 in Section A, 15 in Section B (136–150). All keys "A".
+    const test: Test = {
+      id: "s",
+      patternId: pattern.id,
+      questions: Array.from({ length: 50 }, (_, i) => ({
+        questionId: `b${101 + i}`,
+        subject: "botany" as const,
+        answer: "A" as const,
+        qNo: 101 + i,
+      })),
+    };
+    const answer = (nums: number[], chosen: OptionLabel = "A"): StudentResponse[] =>
+      nums.map((n) => ({ questionId: `b${n}`, chosen }));
+    const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+    it("evaluates only the first 10 attempted questions in Section B", () => {
+      const r = markTest(test, answer([...range(101, 135), ...range(136, 147)]), pattern);
+      expect(r.total.correct).toBe(45);
+      expect(r.total.excluded).toBe(5); // 146, 147 answered but over the limit + 148–150 unanswered
+      expect(r.total.score).toBe(180);
+      expect(r.total.maxScore).toBe(180);
+      expect(r.questions.find((q) => q.questionId === "b146")?.outcome).toBe("excluded");
+      expect(r.warnings.some((w) => w.includes("botany-B"))).toBe(true);
+    });
+
+    it("counts unanswered places when fewer than 10 are attempted", () => {
+      const r = markTest(test, answer([...range(101, 135), 140, 150]), pattern);
+      expect(r.total.correct).toBe(37);
+      expect(r.total.unattempted).toBe(8);
+      expect(r.total.excluded).toBe(5);
+      expect(r.total.maxScore).toBe(180);
+    });
+
+    it("applies negative marks to evaluated wrong answers only", () => {
+      const r = markTest(test, answer(range(136, 150), "B"), pattern);
+      expect(r.total.wrong).toBe(10);
+      expect(r.total.score).toBe(-10);
+    });
   });
 });

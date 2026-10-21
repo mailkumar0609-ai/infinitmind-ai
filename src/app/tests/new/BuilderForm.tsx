@@ -1,0 +1,96 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { buildTest, type BuildState } from "@/app/tests/actions";
+import type { ChapterOption } from "@/lib/tests/builder";
+import { t, tf, type Lang } from "@/lib/i18n";
+import { ErrorText, buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
+
+const initial: BuildState = { error: null };
+
+export function BuilderForm({ lang, chapters, sizes }: { lang: Lang; chapters: ChapterOption[]; sizes: number[] }) {
+  const [state, action, pending] = useActionState(buildTest, initial);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const available = chapters.filter((c) => picked.has(c.id)).reduce((s, c) => s + c.available, 0);
+
+  const groups = (["botany", "zoology"] as const).flatMap((subject) =>
+    [11, 12].map((cls) => ({
+      key: `${subject}-${cls}`,
+      label: `${t(lang, subject)} · ${t(lang, cls === 11 ? "class11" : "class12")}`,
+      items: chapters.filter((c) => c.subject === subject && c.ncertClass === cls && c.available > 0),
+    })),
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ErrorText lang={lang} error={state.error} />
+
+      <form action={action} className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <input type="hidden" name="kind" value="mock" />
+        <h2 className="text-lg font-semibold">{t(lang, "buildMock")}</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildMockHelp")}</p>
+        <button type="submit" disabled={pending} className={`${buttonCls} self-start`}>
+          {pending ? "…" : t(lang, "buildMockStart")}
+        </button>
+      </form>
+
+      <form action={action} className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <input type="hidden" name="kind" value="chapter" />
+        <div>
+          <h2 className="text-lg font-semibold">{t(lang, "buildChapter")}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildChapterHelp")}</p>
+        </div>
+        {groups.map(
+          (g) =>
+            g.items.length > 0 && (
+              <fieldset key={g.key} className="flex flex-col gap-1">
+                <legend className="mb-1 text-sm font-semibold">{g.label}</legend>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {g.items.map((c) => (
+                    <label key={c.id} className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        name="chapter"
+                        value={c.id}
+                        className="mt-1"
+                        checked={picked.has(c.id)}
+                        onChange={(e) => {
+                          const next = new Set(picked);
+                          if (e.target.checked) next.add(c.id);
+                          else next.delete(c.id);
+                          setPicked(next);
+                        }}
+                      />
+                      <span>
+                        {c.name} <span className="text-xs text-zinc-500">({tf(lang, "availableQs", { n: c.available })})</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ),
+        )}
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {t(lang, "questionCount")}
+            <select name="count" defaultValue={sizes[2] ?? sizes[0]} className={inputCls}>
+              {sizes.map((n) => (
+                <option key={n} value={n} disabled={picked.size > 0 && n > available}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={pending || picked.size === 0} className={buttonCls}>
+            {pending ? "…" : t(lang, "buildStart")}
+          </button>
+          {picked.size > 0 && (
+            <button type="button" className={secondaryButtonCls} onClick={() => setPicked(new Set())}>
+              {t(lang, "clearResponse")}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}

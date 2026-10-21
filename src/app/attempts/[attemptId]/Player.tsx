@@ -16,7 +16,7 @@ import {
   type PlayerResponse,
 } from "@/lib/player";
 import type { OptionLabel } from "@/lib/types";
-import { t, type Lang, type MsgKey } from "@/lib/i18n";
+import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
 
 const PALETTE_CLS: Record<PaletteStatus, string> = {
@@ -207,6 +207,17 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
             <p className="text-sm text-zinc-500">
               {t(lang, "questionWord")} {idx + 1} {t(lang, "ofWord")} {questions.length} · {subjectName(current.subject)}
             </p>
+            {current.group && (
+              <p className="rounded-md bg-sky-50 p-2 text-sm dark:bg-sky-950/40">
+                {tf(lang, "sectionBNote", { n: current.group.evaluateFirst, m: current.group.size })}{" "}
+                <strong>
+                  {tf(lang, "sectionBCount", {
+                    a: questions.filter((q) => q.group?.id === current.group!.id && responses[q.id]?.chosen).length,
+                    n: current.group.evaluateFirst,
+                  })}
+                </strong>
+              </p>
+            )}
             <QuestionBody q={current} lang={lang} />
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>

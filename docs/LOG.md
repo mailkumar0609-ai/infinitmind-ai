@@ -2,6 +2,38 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Answer-key check + S11 test builder + Section B
+**Done — answer keys (rule 5)**
+- Migration `0006_answer_key_status.sql` (applied): `questions.key_status` official / published / disputed,
+  `key_note`; `answer` may hold several options ('B,C') when the official key accepts more than one.
+- Marker: any accepted option of a multi-option key is correct; `disputed` keys are not counted (shown as
+  "not counted" on the report). `MARKER_VERSION` s10-v2.
+- `scripts/data/cross_check_keys.py`: our keys vs the MTG 1988–2020 book (mapped by option text):
+  1,089 agree, 26 disagree, 107 could not be aligned. Output `data/processed/keys/mtg_crosscheck.csv`.
+- `scripts/data/key_status.py` → `supabase/data/key_status.sql`: 53 disputed keys (26 disagreements + keys we settled
+  by our own reasoning in review) + 2021 q172 = 'B,C'. **NOT yet applied** (MCP run cancelled) — founder pastes it.
+- `scripts/data/official_keys.py`: compares with an official NTA/CBSE final key (`data/raw/keys/<paper_id>.csv|txt`)
+  and writes `supabase/data/official_keys_<paper_id>.sql` (official key wins, key_status = 'official').
+  Waiting for the official PDFs. Tests: `scripts/data/test_answer_keys.py`.
+
+**Done — S11**
+- Section B rule in config (`BIOLOGY_PYQ_SECTION_B_PATTERN`, `optionalGroups`) and in the Marker: only the first 10
+  attempted of the 15 are evaluated; the rest are `excluded` (no marks, no max marks). Player shows a Section B note
+  with a live count. 2021–2024 papers added as tests (21 past-paper tests, 1,989 questions).
+- Test builder (`src/lib/agents/testBuilder.ts`, pure + tests): full Biology mock (45 + 45, chapters in past-paper
+  proportion) or chapter test (10–45 questions from chosen chapters). Fresh questions first; disputed keys and
+  out-of-syllabus chapters left out. `/tests/new`; built tests listed under "Your tests"; 20 builds/day limit.
+- 55 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: paste `supabase/data/key_status.sql`; download official final keys (NTA 2019–2026, CBSE where available).
+- Merge the S8–S11 branch into main after an end-to-end check.
+- S12 NCERT retrieval.
+
+**Unsure**
+- Options are not shuffled in built tests (keys are tied to labels).
+- Mocks follow past-paper chapter frequency, not yet the 2027 forecast or the student's weak chapters (S14).
+
 ## 2026-10-21 — S10 Submit + marking + report card (code done; needs a real test by the founder)
 **Done**
 - Submit (and time-up auto-close) now runs the deterministic Marker (`markTest`, +4 / −1 / 0 from
