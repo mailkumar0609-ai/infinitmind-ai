@@ -1,4 +1,5 @@
-// Load NCERT passages and question→passage links into Supabase (S12).
+// Load NCERT passages, question→passage links, NCERT lines, question→line links, line cards and the line
+// reading order into Supabase.
 // Reads data/processed/ncert_chunks.jsonl and question_chunks.jsonl (from scripts/data/ncert_chunks.py)
 // and the Supabase URL + service-role key from .env.local. Safe to re-run: passages are upserted,
 // automatic links are replaced, links set by a human (linked_by = 'human') are kept.
@@ -103,6 +104,23 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
   const cards = readJsonl("data/processed/line_cards.jsonl").map((c) => ({ line_id: c.line_id, prompt: c.prompt, answer: c.answer, source: "auto" }));
   console.log(`Line cards (drafts for review): ${cards.length}`);
   await inBatches(cards, 500, (b) => db.from("line_cards").upsert(b, { onConflict: "line_id,prompt", ignoreDuplicates: true }));
+  // Reading order (scripts/forecast/line_forecast.py): replace this model + year.
+  if (existsSync("data/processed/line_forecast.jsonl")) {
+    const MODEL = "line-mix-v1"; // keep in step with LINE_FORECAST in src/lib/lines.ts
+    const YEAR = 2027;
+    const fc = readJsonl("data/processed/line_forecast.jsonl").map((r) => ({
+      model_version: MODEL,
+      target_year: YEAR,
+      line_id: r.line_id,
+      rank: r.rank,
+      score: r.score,
+      read_pct: r.read_pct,
+    }));
+    console.log(`Line reading order (${MODEL}, ${YEAR}): ${fc.length}`);
+    const { error } = await db.from("line_forecasts").delete().eq("model_version", MODEL).eq("target_year", YEAR);
+    if (error) throw new Error(error.message);
+    await inBatches(fc, 500, (b) => db.from("line_forecasts").insert(b));
+  }
   const { count: lc } = await db.from("ncert_lines").select("id", { count: "exact", head: true });
   console.log(`ncert_lines in the database: ${lc}`);
 }

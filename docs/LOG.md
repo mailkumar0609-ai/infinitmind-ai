@@ -2,6 +2,34 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-22 — Reviewed NCERT line links, "Read first" reading order, "Repeat lines" card pack (migration 0015)
+**Done**
+- Line links v2 `scripts/data/line_links.py`: every line competes (other chapters ×0.8), stem + correct option(s) ×2,
+  no distractors, word + character + passage TF-IDF; questions from removed chapters get no link. On 113 hand labels
+  (`line_link_gold_sample.json`) exact-line accuracy 71→79% (tuning) and 62→70% (fresh 40).
+- **Review without a teacher:** links with margin ≥ 0.18 (~96% right on the labels) kept automatic (385); all 1,240
+  others reviewed one by one by Claude (AI), not a teacher → `data/processed/line_link_reviews.json` (by
+  `claude-review-2026-10`, null = no NCERT line fits). Final 1,426 links (1,041 reviewed); 786 same as before,
+  163 dropped, 76 new. Spot check of 30 random final links: all point at a line holding (part of) the answer.
+- Pipeline order is now `ncert_chunks.py → line_links.py → ncert_lines.py → forecast/line_forecast.py`;
+  `ncert_lines.py` no longer writes links, it reads them (tiers: 272 gold, 2,234 high; 2,074 draft cards).
+- Line-repeat test re-run on the reviewed links: same line asked before 35–45% (those lines 13–16% of NCERT).
+  Mix (line 1, paragraph 0.25, section 2; chosen on 2017–21 only) vs section, mean 2022–26:
+  5% 21 vs 9 · 10% 30 vs 20 · 25% 52 vs 44 · 50% 75 vs 70.
+- `scripts/forecast/line_forecast.py` → `data/processed/line_forecast.jsonl` (model `line-mix-v1`, 2027; top 10% =
+  704 lines, 677 asked before). Test `scripts/forecast/test_line_forecast.py`; `scripts/data/test_line_links.py`.
+- Migration **0015** (applied to Supabase): `line_forecasts` + `read_first_progress(model, year, budget)` (security
+  invoker, own mastery only; anon denied — tested on local Postgres).
+- App: `/ncert/first` "Read first" — top 5 / 10 / 25% of NCERT per chapter with mastery colours and honest track
+  record; Coverage shows read-first mastery; NCERT hub tile; `/cards?pack=repeat` "Repeat lines" pack (approved cards
+  of lines NEET asked before, fading first, then reading rank). Loader loads `line_forecasts`.
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert` (loads reviewed links, tiers, new draft cards, reading order — the 47
+  approved cards keep their status), then approve cards at /admin/cards (gold first) so the repeat pack fills.
+**Unsure**
+- The reviews are an AI's judgement, not a teacher's; ~1 in 10 may still be a neighbouring line. A teacher pass on
+  `line_link_reviews.json` notes would still help. Model version/year are in `src/lib/lines.ts` and the loader.
+
 ## 2026-10-21 — Line-repeat test (no app change yet)
 **Done**
 - `scripts/forecast/line_repeat_test.py` (rolling, years < Y only; tiers recomputed, not read from ncert_lines.jsonl).

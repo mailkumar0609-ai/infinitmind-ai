@@ -1,20 +1,47 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
-import { dueCards } from "@/lib/lines/server";
-import { t } from "@/lib/i18n";
+import { dueCards, repeatCards } from "@/lib/lines/server";
+import { REPEAT_LINE_SHARE } from "@/lib/lines";
+import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { CardDeck } from "./CardDeck";
 
-export default function CardsPage() {
+type SP = Promise<Record<string, string | string[] | undefined>>;
+type Pack = "due" | "repeat";
+
+export default function CardsPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Cards />
+      <Cards searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Cards() {
+function PackSwitch({ lang, pack }: { lang: Lang; pack: Pack }) {
+  const tabs: [Pack, string, string][] = [
+    ["due", "/cards", t(lang, "cardsPackDue")],
+    ["repeat", "/cards?pack=repeat", t(lang, "cardsPackRepeat")],
+  ];
+  return (
+    <nav className="flex w-fit overflow-hidden rounded-md border border-zinc-300 text-sm dark:border-zinc-700">
+      {tabs.map(([id, href, label]) => (
+        <Link
+          key={id}
+          href={href}
+          aria-current={id === pack ? "page" : undefined}
+          className={`px-3 py-1.5 ${id === pack ? "bg-emerald-700 text-white dark:bg-emerald-600" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+async function Cards({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const pack: Pack = sp.pack === "repeat" ? "repeat" : "due";
   const { user, profile } = await requireStudent("/cards");
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
@@ -30,11 +57,18 @@ async function Cards() {
       </Shell>
     );
   }
-  const { cards, dueTotal } = await dueCards(user.id, 10);
+  const { cards, dueTotal } = pack === "repeat" ? await repeatCards(user.id, 10) : await dueCards(user.id, 10);
   return (
     <Shell nav title={t(lang, "cardsTitle")} lang={lang}>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "cardsHelp")}</p>
-      {cards.length === 0 ? <p className="text-sm">{t(lang, "cardsNone")}</p> : <CardDeck cards={cards} dueTotal={dueTotal} lang={lang} />}
+      <PackSwitch lang={lang} pack={pack} />
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        {pack === "repeat" ? tf(lang, "cardsRepeatHelp", { lo: REPEAT_LINE_SHARE.low, hi: REPEAT_LINE_SHARE.high }) : t(lang, "cardsHelp")}
+      </p>
+      {cards.length === 0 ? (
+        <p className="text-sm">{t(lang, pack === "repeat" ? "cardsRepeatNone" : "cardsNone")}</p>
+      ) : (
+        <CardDeck key={pack} cards={cards} dueTotal={dueTotal} lang={lang} />
+      )}
     </Shell>
   );
 }

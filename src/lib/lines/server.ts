@@ -2,7 +2,19 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
-import { answerMatches, applyLineEvent, linePriority, lineStatus, type LineState, type LineStatus, type Tier } from "@/lib/lines";
+import {
+  LINE_FORECAST,
+  answerMatches,
+  applyLineEvent,
+  bookOrder,
+  linePriority,
+  lineStatus,
+  repeatPackOrder,
+  type LineState,
+  type LineStatus,
+  type ReadBudget,
+  type Tier,
+} from "@/lib/lines";
 import { indiaDate } from "@/lib/agents/studyAgent";
 import type { MarkingResult } from "@/lib/types";
 
@@ -93,12 +105,13 @@ export interface DueCard {
   status: LineStatus;
 }
 
-/** Approved cards for gold/high lines the student has not mastered (or that are fading), most needed first. */
-export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+type CardRow = { id: string; line_id: string; prompt: string; ncert_lines: { tier: Tier; chapter_id: string; asked: number } | null };
+
+async function approvedCardsAndMastery(studentId: string) {
   const db = getSupabaseAdminServer();
   const [cards, mastery] = await Promise.all([
-    pageAll<{ id: string; line_id: string; prompt: string; ncert_lines: { tier: Tier; chapter_id: string } | null }>((f, t) =>
-      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id)").eq("status", "approved").order("id").range(f, t),
+    pageAll<CardRow>((f, t) =>
+      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id, asked)").eq("status", "approved").order("id").range(f, t),
     ),
     pageAll<MasteryRow>((f, t) =>
       db
@@ -109,33 +122,73 @@ export async function dueCards(studentId: string, limit = 10): Promise<{ cards: 
         .range(f, t),
     ),
   ]);
+  return { db, cards: cards.filter((c) => c.ncert_lines), states: new Map(mastery.map((r) => [r.line_id, toState(r)])) };
+}
+
+const touchedOn = (s: LineState | undefined, day: string) => [s?.lastCorrectAt, s?.lastWrongAt].some((x) => x && indiaDate(new Date(x)) === day);
+
+function firstPerLine<T extends { c: CardRow }>(xs: T[]): T[] {
+  const seen = new Set<string>();
+  return xs.filter((x) => (seen.has(x.c.line_id) ? false : (seen.add(x.c.line_id), true)));
+}
+
+const toDue = ({ c, status }: { c: CardRow; status: LineStatus }): DueCard => ({
+  cardId: c.id,
+  lineId: c.line_id,
+  prompt: c.prompt,
+  tier: c.ncert_lines!.tier,
+  chapterId: c.ncert_lines!.chapter_id,
+  status,
+});
+
+/** Approved cards for gold/high lines the student has not mastered (or that are fading), most needed first. */
+export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const { cards, states } = await approvedCardsAndMastery(studentId);
   const now = new Date();
   const today = indiaDate(now);
-  const states = new Map(mastery.map((r) => [r.line_id, toState(r)]));
-  const seenLine = new Set<string>();
-  const due = cards
-    .filter((c) => c.ncert_lines && (c.ncert_lines.tier === "gold" || c.ncert_lines.tier === "high"))
-    .map((c) => {
-      const s = states.get(c.line_id);
-      const status = lineStatus(s, now);
-      const touchedToday = [s?.lastCorrectAt, s?.lastWrongAt].some((x) => x && indiaDate(new Date(x)) === today);
-      return { c, status, touchedToday, p: linePriority(c.ncert_lines!.tier, status) };
-    })
-    .filter((x) => x.p > 0 && !x.touchedToday)
-    .filter((x) => (seenLine.has(x.c.line_id) ? false : (seenLine.add(x.c.line_id), true)))
+  const due = firstPerLine(
+    cards
+      .filter((c) => c.ncert_lines!.tier === "gold" || c.ncert_lines!.tier === "high")
+      .map((c) => {
+        const s = states.get(c.line_id);
+        const status = lineStatus(s, now);
+        return { c, status, touchedToday: touchedOn(s, today), p: linePriority(c.ncert_lines!.tier, status) };
+      })
+      .filter((x) => x.p > 0 && !x.touchedToday),
+  )
     // stable "random" order within the same priority, different each day
     .sort((a, b) => b.p - a.p || hash(a.c.id + today) - hash(b.c.id + today));
-  return {
-    dueTotal: due.length,
-    cards: due.slice(0, limit).map(({ c, status }) => ({
-      cardId: c.id,
-      lineId: c.line_id,
-      prompt: c.prompt,
-      tier: c.ncert_lines!.tier,
-      chapterId: c.ncert_lines!.chapter_id,
-      status,
-    })),
-  };
+  return { dueTotal: due.length, cards: due.slice(0, limit).map(toDue) };
+}
+
+/**
+ * Repeat-lines pack: approved cards for NCERT lines that NEET has already asked at least once, not yet mastered
+ * (fading first), in reading-order rank. Lines already answered today wait until tomorrow.
+ */
+export async function repeatCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const { db, cards, states } = await approvedCardsAndMastery(studentId);
+  const asked = cards.filter((c) => c.ncert_lines!.asked > 0);
+  const rank = new Map<string, number>();
+  const ids = [...new Set(asked.map((c) => c.line_id))];
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await db
+      .from("line_forecasts")
+      .select("line_id, rank")
+      .eq("model_version", LINE_FORECAST.model)
+      .eq("target_year", LINE_FORECAST.targetYear)
+      .in("line_id", ids.slice(i, i + 150));
+    for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
+  }
+  const now = new Date();
+  const today = indiaDate(now);
+  const pack = firstPerLine(
+    repeatPackOrder(
+      asked
+        .filter((c) => !touchedOn(states.get(c.line_id), today))
+        .map((c) => ({ c, status: lineStatus(states.get(c.line_id), now), rank: rank.get(c.line_id) ?? null })),
+    ),
+  );
+  return { dueTotal: pack.length, cards: pack.slice(0, limit).map(toDue) };
 }
 
 function hash(s: string): number {
@@ -232,4 +285,75 @@ export async function chapterLines(chapterId: string): Promise<ReadingSection[]>
     sections.set(l.section_id, sec);
   }
   return [...sections.values()];
+}
+
+export interface FirstLine extends ReadingLine {
+  rank: number;
+  lastAsked: number | null;
+}
+
+/** One chapter's read-first lines (top `budget`% of the reading order) in book order, with the student's status. */
+export async function readFirstLines(budget: ReadBudget, chapterId: string): Promise<FirstLine[]> {
+  const supabase = await getSupabaseServer();
+  const rows = await pageAll<{
+    line_id: string;
+    rank: number;
+    ncert_lines: { text: string; chunk_id: string; seq: number; tier: Tier; asked: number; last_asked: number | null };
+  }>((f, t) =>
+    supabase
+      .from("line_forecasts")
+      .select("line_id, rank, ncert_lines!inner(text, chunk_id, seq, tier, asked, last_asked, chapter_id)")
+      .eq("model_version", LINE_FORECAST.model)
+      .eq("target_year", LINE_FORECAST.targetYear)
+      .lte("read_pct", budget)
+      .eq("ncert_lines.chapter_id", chapterId)
+      .order("rank")
+      .range(f, t),
+  );
+  const states = new Map<string, LineState>();
+  const ids = rows.map((r) => r.line_id);
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await supabase
+      .from("line_mastery")
+      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .in("line_id", ids.slice(i, i + 150));
+    for (const r of (data ?? []) as MasteryRow[]) states.set(r.line_id, toState(r));
+  }
+  const now = new Date();
+  return rows
+    .map((r) => ({
+      id: r.line_id,
+      chunkId: r.ncert_lines.chunk_id,
+      seq: r.ncert_lines.seq,
+      text: r.ncert_lines.text,
+      tier: r.ncert_lines.tier,
+      asked: r.ncert_lines.asked,
+      lastAsked: r.ncert_lines.last_asked,
+      rank: r.rank,
+      status: lineStatus(states.get(r.line_id), now),
+    }))
+    .sort(bookOrder)
+    .map(({ chunkId: _c, seq: _s, ...l }) => l);
+}
+
+export interface FirstChapter {
+  chapterId: string;
+  total: number;
+  practised: number;
+  mastered: number;
+  fading: number;
+}
+
+/** Read-first lines per chapter and how many the signed-in student has mastered (most read-first lines first). */
+export async function readFirstSummary(budget: ReadBudget): Promise<FirstChapter[]> {
+  const supabase = await getSupabaseServer();
+  const { data, error } = await supabase.rpc("read_first_progress", {
+    p_model: LINE_FORECAST.model,
+    p_year: LINE_FORECAST.targetYear,
+    p_budget: budget,
+  });
+  if (error) throw new Error("database read failed");
+  return ((data ?? []) as { chapter_id: string; total: number; practised: number; mastered: number; fading: number }[])
+    .map((r) => ({ chapterId: r.chapter_id, total: r.total, practised: r.practised, mastered: r.mastered, fading: r.fading }))
+    .sort((a, b) => b.total - a.total || a.chapterId.localeCompare(b.chapterId));
 }

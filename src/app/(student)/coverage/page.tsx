@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
-import { coverageByChapter, coverageByTier, highYieldShare, type CoverageRow } from "@/lib/lines";
+import { DEFAULT_BUDGET, coverageByChapter, coverageByTier, highYieldShare, type CoverageRow } from "@/lib/lines";
+import { readFirstSummary } from "@/lib/lines/server";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
 
@@ -29,10 +30,14 @@ async function Coverage() {
   const { profile } = await requireStudent("/coverage");
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();
-  const [{ data }, { data: chapters }] = await Promise.all([
+  const [{ data }, { data: chapters }, first] = await Promise.all([
     supabase.rpc("line_coverage"),
     supabase.from("chapters").select("id, name_en, name_hi, ncert_class, ncert_chapter_no").order("ncert_class").order("ncert_chapter_no"),
+    readFirstSummary(DEFAULT_BUDGET),
   ]);
+  const firstTotal = first.reduce((a, c) => a + c.total, 0);
+  const firstMastered = first.reduce((a, c) => a + c.mastered, 0);
+  const firstFading = first.reduce((a, c) => a + c.fading, 0);
   const rows = (data ?? []) as CoverageRow[];
   const tiers = coverageByTier(rows);
   const hy = highYieldShare(tiers);
@@ -52,6 +57,21 @@ async function Coverage() {
           {t(lang, "cardsTitle")}
         </Link>
       </section>
+
+      {firstTotal > 0 && (
+        <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <p className="flex items-baseline gap-2">
+            <span className="text-2xl font-semibold tabular-nums">
+              {firstMastered}/{firstTotal}
+            </span>
+            <span className="text-sm">{tf(lang, "readFirstMeter", { b: DEFAULT_BUDGET })}</span>
+          </p>
+          <Bar share={firstMastered / firstTotal} fading={firstFading / firstTotal} />
+          <Link href="/ncert/first" className={`${linkCls} mt-1 self-start`}>
+            {t(lang, "readFirstOpen")}
+          </Link>
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         {tiers.map((x) => (

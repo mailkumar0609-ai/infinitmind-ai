@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   answerMatches,
   applyLineEvent,
+  bookOrder,
   coverageByChapter,
   coverageByTier,
   highYieldShare,
   linePriority,
   lineStatus,
+  parseBudget,
+  repeatPackOrder,
   type CoverageRow,
 } from "./lines";
 
@@ -74,5 +77,38 @@ describe("answerMatches", () => {
     expect(answerMatches("mitochondria", "ribosome")).toBe(false);
     expect(answerMatches("ATP", "ADP")).toBe(false); // short words must be exact
     expect(answerMatches("", "plasmid")).toBe(false);
+  });
+});
+
+describe("reading order helpers", () => {
+  it("accepts only the offered budgets", () => {
+    expect(parseBudget("5")).toBe(5);
+    expect(parseBudget(["25"])).toBe(25);
+    expect(parseBudget("50")).toBe(10);
+    expect(parseBudget(undefined)).toBe(10);
+  });
+  it("sorts lines in book order with numeric sections", () => {
+    const xs = [
+      { chunkId: "bio11-ch08-s8.5.10-p1", seq: 1 },
+      { chunkId: "bio11-ch08-s8.5.4-p2", seq: 1 },
+      { chunkId: "bio11-ch08-s8.5.4-p1", seq: 3 },
+      { chunkId: "bio11-ch08-s8.5.4-p1", seq: 1 },
+    ].sort(bookOrder);
+    expect(xs.map((x) => `${x.chunkId}#${x.seq}`)).toEqual([
+      "bio11-ch08-s8.5.4-p1#1",
+      "bio11-ch08-s8.5.4-p1#3",
+      "bio11-ch08-s8.5.4-p2#1",
+      "bio11-ch08-s8.5.10-p1#1",
+    ]);
+  });
+  it("repeat pack drops mastered lines, puts fading first, then reading rank", () => {
+    const out = repeatPackOrder([
+      { id: "a", status: "unseen" as const, rank: 1 },
+      { id: "b", status: "mastered" as const, rank: 2 },
+      { id: "c", status: "fading" as const, rank: 50 },
+      { id: "d", status: "unseen" as const, rank: null },
+      { id: "e", status: "practised" as const, rank: 9 },
+    ]);
+    expect(out.map((x) => x.id)).toEqual(["c", "e", "a", "d"]);
   });
 });

@@ -1,6 +1,7 @@
 /** Small shared UI pieces for the student pages (Tailwind). */
 import Link from "next/link";
 import { t, type Lang, type MsgKey } from "@/lib/i18n";
+import type { LineStatus } from "@/lib/lines";
 
 export const inputCls =
   "rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
@@ -83,4 +84,33 @@ export function Tile(props: { href: string; label: string; value: string; detail
 
 export function Loading() {
   return <PageSkeleton />;
+}
+
+/** Background for an NCERT line by the student's mastery status (reading pages). */
+export const STATUS_CLS: Record<LineStatus, string> = {
+  mastered: "bg-emerald-100 dark:bg-emerald-900/40",
+  practised: "bg-amber-100 dark:bg-amber-900/40",
+  fading: "bg-orange-200 dark:bg-orange-900/50",
+  unseen: "",
+};
+
+const LEGEND: Record<LineStatus, MsgKey> = {
+  mastered: "legendMastered",
+  practised: "legendPractised",
+  fading: "legendFading",
+  unseen: "legendUnseen",
+};
+
+export function StatusLegend({ lang, children }: { lang: Lang; children?: React.ReactNode }) {
+  return (
+    <ul className="flex flex-wrap gap-3 text-xs">
+      {(Object.keys(LEGEND) as LineStatus[]).map((s) => (
+        <li key={s} className="flex items-center gap-1">
+          <span className={`inline-block h-3 w-5 rounded border border-zinc-300 dark:border-zinc-700 ${STATUS_CLS[s]}`} />
+          {t(lang, LEGEND[s])}
+        </li>
+      ))}
+      {children}
+    </ul>
+  );
 }

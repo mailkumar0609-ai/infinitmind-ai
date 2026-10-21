@@ -115,6 +115,39 @@ export function coverageByChapter(rows: CoverageRow[]): ChapterCoverage[] {
   return [...by.values()];
 }
 
+/**
+ * NCERT reading order (table line_forecasts, from scripts/forecast/line_forecast.py). Change here when a new model is
+ * loaded. These are high-probability lines to read first, not predicted questions.
+ */
+export const LINE_FORECAST = { model: "line-mix-v1", targetYear: 2027 } as const;
+export const READ_BUDGETS = [5, 10, 25] as const;
+export type ReadBudget = (typeof READ_BUDGETS)[number];
+export const DEFAULT_BUDGET: ReadBudget = 10;
+/**
+ * Honest track record, from scripts/forecast/line_repeat_test.py on the 2022-2026 papers (never used to tune):
+ * % of questions whose NCERT line was inside the top X% of the reading order, and % that hit a line asked before.
+ */
+export const READ_FIRST_BACKTEST: Record<ReadBudget, number> = { 5: 21, 10: 30, 25: 52 };
+export const REPEAT_LINE_SHARE = { low: 35, high: 45 };
+
+export function parseBudget(v: unknown): ReadBudget {
+  const n = Number(Array.isArray(v) ? v[0] : v);
+  return (READ_BUDGETS as readonly number[]).includes(n) ? (n as ReadBudget) : DEFAULT_BUDGET;
+}
+
+/** Book order of two lines: chunk ids sort with their section numbers as numbers (8.5.4 before 8.5.10). */
+export function bookOrder(a: { chunkId: string; seq: number }, b: { chunkId: string; seq: number }): number {
+  return a.chunkId.localeCompare(b.chunkId, undefined, { numeric: true }) || a.seq - b.seq;
+}
+
+/** Repeat-lines pack order: mastered lines leave the pack; fading, then practised, then unseen; then reading rank. */
+export function repeatPackOrder<T extends { status: LineStatus; rank: number | null }>(items: T[]): T[] {
+  const need = { fading: 0, practised: 1, unseen: 2, mastered: 3 };
+  return items
+    .filter((x) => x.status !== "mastered")
+    .sort((a, b) => need[a.status] - need[b.status] || (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}
+
 /** How much a line needs work: gold before high before core; fading and wrong lines before unseen ones. */
 export function linePriority(tier: Tier, status: LineStatus): number {
   const tierWeight = { gold: 3, high: 2, core: 1, rest: 0 }[tier];

@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { chapterLines } from "@/lib/lines/server";
-import type { LineStatus } from "@/lib/lines";
 import { t, tf } from "@/lib/i18n";
-import { Shell, Loading, linkCls } from "@/app/ui";
+import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
 
 type Params = Promise<{ chapterId: string }>;
 
@@ -17,13 +16,6 @@ export default function ReadPage({ params }: { params: Params }) {
     </Suspense>
   );
 }
-
-const STATUS_CLS: Record<LineStatus, string> = {
-  mastered: "bg-emerald-100 dark:bg-emerald-900/40",
-  practised: "bg-amber-100 dark:bg-amber-900/40",
-  fading: "bg-orange-200 dark:bg-orange-900/50",
-  unseen: "",
-};
 
 async function Read({ params }: { params: Params }) {
   const { chapterId } = await params;
@@ -40,15 +32,9 @@ async function Read({ params }: { params: Params }) {
 
   return (
     <Shell nav title={title} lang={lang} wide>
-      <ul className="flex flex-wrap gap-3 text-xs">
-        {(["mastered", "practised", "fading", "unseen"] as LineStatus[]).map((s) => (
-          <li key={s} className="flex items-center gap-1">
-            <span className={`inline-block h-3 w-5 rounded border border-zinc-300 dark:border-zinc-700 ${STATUS_CLS[s]}`} />
-            {t(lang, s === "mastered" ? "legendMastered" : s === "practised" ? "legendPractised" : s === "fading" ? "legendFading" : "legendUnseen")}
-          </li>
-        ))}
+      <StatusLegend lang={lang}>
         <li>★ = {t(lang, "tier_gold")}</li>
-      </ul>
+      </StatusLegend>
       {sections.map((s) => (
         <section key={s.sectionId} className="flex flex-col gap-1">
           <h2 className="font-semibold">{s.heading}</h2>

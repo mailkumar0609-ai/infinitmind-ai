@@ -78,6 +78,18 @@ def model_scores(d, a, b, c):
     return {k: a * v[0] + b * v[1] + c * v[2] for k, v in d.items()}
 
 
+def tune_mix(lines, dens, targets):
+    """Mix weights (line, paragraph, section) with the best mean coverage at 10% and 25% budgets over VAL_YEARS."""
+    best = None
+    for a, b, c in itertools.product(MIX_GRID, repeat=3):
+        if a == b == c == 0:
+            continue
+        s = sum(coverage(lines, model_scores(dens[y], a, b, c), targets[y], bud) for y in VAL_YEARS for bud in (0.10, 0.25))
+        if best is None or s > best[0] + 1e-9:
+            best = (s, (a, b, c))
+    return best[1]
+
+
 def run(argv):
     lines, links = load()
     years = sorted({k['year'] for k in links})
@@ -105,15 +117,8 @@ def run(argv):
         print(f'   {y}: {len(cur)} questions | same LINE asked before {row["line_repeat"]:.0%} (those lines = {row["line_share_of_ncert"]:.0%} of NCERT)'
               f' | same PARAGRAPH {row["chunk_repeat"]:.0%} (= {row["chunk_share_of_ncert"]:.0%} of NCERT)')
 
-    # 2) tune the mix on validation years only (objective: mean coverage over budgets 10% and 25%)
-    best = None
-    for a, b, c in itertools.product(MIX_GRID, repeat=3):
-        if a == b == c == 0:
-            continue
-        s = sum(coverage(lines, model_scores(dens[y], a, b, c), targets[y], bud) for y in VAL_YEARS for bud in (0.10, 0.25))
-        if best is None or s > best[0] + 1e-9:
-            best = (s, (a, b, c))
-    mix = best[1]
+    # 2) tune the mix on validation years only
+    mix = tune_mix(lines, dens, targets)
     models = {'section': (0, 0, 1), 'paragraph': (0, 1, 0), 'line': (1, 0, 0), 'mix': mix}
     print(f'\n2) READING-LIST RACE (test years {TEST_YEARS[0]}-{TEST_YEARS[-1]}; mix weights line/paragraph/section = {mix}, chosen on {VAL_YEARS[0]}-{VAL_YEARS[-1]})')
     out = []

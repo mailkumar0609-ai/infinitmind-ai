@@ -1,13 +1,12 @@
 """NCERT line map: every NCERT Biology sentence as a trackable "line", its tier, the past questions that test it,
 and a fill-the-blank "line card" for the important ones.
 
-Inputs (data/processed/): ncert_chunks.jsonl, question_chunks.jsonl (question -> passage links from ncert_chunks.py),
-biology_2007_2025.jsonl + biology_2026_questions.jsonl (stems/options), keys/db_answers_snapshot.json,
-supabase/data/key_status.sql (disputed keys -> stem only).
+Inputs (data/processed/): ncert_chunks.jsonl, question_lines.jsonl (question -> line links from line_links.py,
+reviewed), biology_2007_2025.jsonl + biology_2026_questions.jsonl (stems/options, for card vocabulary).
+Run line_links.py first; this script only reads its links.
 
 Outputs (data/processed/):
   ncert_lines.jsonl     {id, chunk_id, section_id, chapter_id, seq, text, tier, asked, last_asked}
-  question_lines.jsonl  {question_id, line_id, score}
   line_cards.jsonl      {line_id, prompt, answer}
 
 Tiers (from 1,500+ past questions linked to passages, 2005–2026):
@@ -15,8 +14,7 @@ Tiers (from 1,500+ past questions linked to passages, 2005–2026):
   high  - other lines of the passages that gave 80% of past questions (most questions come from these passages)
   core  - other lines of any passage a past question came from
   rest  - everything else
-A line is a sentence of at least MIN_WORDS words. Question -> line: the line of the linked passage most similar
-(TF-IDF) to the question text plus its correct option(s) (stem only when the key is disputed).
+A line is a sentence of at least MIN_WORDS words. "Passages" for the high tier are the passages of the linked lines.
 
 Line cards: the exact NCERT sentence with one key term blanked. The term must be NEET vocabulary — a word that past
 NEET/AIPMT questions use (answer options count most) — that also appears elsewhere in the book but not too often
@@ -35,19 +33,16 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import numpy as np
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from wordfreq import zipf_frequency
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ncert_chunks import disputed_ids, sentences  # noqa: E402
+from ncert_chunks import sentences  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 P = ROOT / "data" / "processed"
 
 MIN_WORDS = 6
-MIN_LINK_SCORE = 0.12  # passage links below this are not trusted (same threshold as the report card)
-MIN_LINE_SCORE = 0.10  # question -> line similarity needed to call it "the" line
 HIGH_SHARE = 0.80
 CARD_TIERS = ("gold", "high")
 TERM_MIN_DF, TERM_MAX_DF = 2, 60
@@ -72,32 +67,6 @@ def build_lines(chunks: list[dict]) -> list[dict]:
             out.append(
                 {"id": f"{c['id']}-l{n}", "chunk_id": c["id"], "section_id": c["section_id"], "chapter_id": c["chapter_id"], "seq": n, "text": s}
             )
-    return out
-
-
-def question_text(q: dict, answer: str | None) -> str:
-    opts = q.get("options_en") or {}
-    labels = [x for x in (answer or "").split(",") if x in opts]
-    return (q.get("stem_en") or "") + " " + " ".join(opts[x] for x in labels)
-
-
-def link_lines(lines: list[dict], links: list[dict], questions: dict, answers: dict, disputed: set) -> list[dict]:
-    by_chunk: dict[str, list[int]] = defaultdict(list)
-    for i, l in enumerate(lines):
-        by_chunk[l["chunk_id"]].append(i)
-    vec = TfidfVectorizer(stop_words="english", sublinear_tf=True).fit([l["text"] for l in lines])
-    X = vec.transform([l["text"] for l in lines])
-    out = []
-    for lk in links:
-        q = questions.get(lk["question_id"])
-        idx = by_chunk.get(lk["chunk_id"], [])
-        if not q or not idx:
-            continue
-        key = None if lk["question_id"] in disputed else answers.get(lk["question_id"])
-        sc = (X[idx] @ vec.transform([question_text(q, key if key not in (None, "-", "BONUS") else None)]).T).toarray().ravel()
-        best = int(np.argmax(sc))
-        if sc[best] >= MIN_LINE_SCORE:
-            out.append({"question_id": lk["question_id"], "line_id": lines[idx[best]]["id"], "score": round(float(sc[best]), 4)})
     return out
 
 
@@ -183,17 +152,17 @@ def load_jsonl(path: Path) -> list[dict]:
 def main() -> int:
     chunks = load_jsonl(P / "ncert_chunks.jsonl")
     lines = build_lines(chunks)
-    links = [l for l in load_jsonl(P / "question_chunks.jsonl") if l["rank"] == 1 and l["score"] >= MIN_LINK_SCORE]
     questions = {}
     for name in ("biology_2007_2025.jsonl", "biology_2026_questions.jsonl"):
         for q in load_jsonl(P / name):
             questions[q["id"]] = q
-    answers = json.loads((P / "keys" / "db_answers_snapshot.json").read_text(encoding="utf-8"))
-    qlines = link_lines(lines, links, questions, answers, disputed_ids())
+    known = {l["id"]: l for l in lines}
+    qlines = [q for q in load_jsonl(P / "question_lines.jsonl") if q["line_id"] in known]
+    links = [{"chunk_id": known[q["line_id"]]["chunk_id"]} for q in qlines]
     assign_tiers(lines, qlines, links, {k: int(v.get("year") or 0) for k, v in questions.items()})
     cards = build_cards(lines, questions)
 
-    for name, rows in (("ncert_lines.jsonl", lines), ("question_lines.jsonl", qlines), ("line_cards.jsonl", cards)):
+    for name, rows in (("ncert_lines.jsonl", lines), ("line_cards.jsonl", cards)):
         with (P / name).open("w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
