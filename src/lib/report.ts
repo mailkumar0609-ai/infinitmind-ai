@@ -6,13 +6,15 @@ import type { ExamPattern, SubjectId } from "@/config/neetPattern";
 import type { AnswerKey, MarkingResult, OptionLabel, StudentResponse, Tally, Test } from "@/lib/types";
 
 /** Bump when the stored report shape or marking inputs change, so old reports can be re-marked if needed. */
-export const MARKER_VERSION = "s10-v1";
+export const MARKER_VERSION = "s10-v2"; // v2: multi-option keys, disputed keys not counted
 
 export interface KeyRow {
   questionId: string;
   subject: SubjectId;
   chapterId: string | null;
   answer: string | null;
+  /** questions.key_status: 'disputed' keys are not used for marking (rule 5: never guess a key). */
+  keyStatus?: string | null;
 }
 
 export interface ResponseRow {
@@ -25,11 +27,22 @@ export interface ResponseRow {
 
 const LABELS = new Set(["A", "B", "C", "D"]);
 
-/** Anything that is not A–D or BONUS is treated as "no key" (null), so the Marker leaves it ungraded. */
+/**
+ * DB answer text -> Marker key. "A" -> "A"; "A,C" (official key accepts both) -> ["A","C"]; "BONUS";
+ * anything else -> null ("no key"), so the Marker leaves the question ungraded.
+ */
 export function toAnswerKey(v: string | null | undefined): AnswerKey {
   if (v === "BONUS") return "BONUS";
-  return v && LABELS.has(v) ? (v as OptionLabel) : null;
+  if (!v) return null;
+  const parts = [...new Set(v.split(",").map((x) => x.trim()))];
+  if (parts.length === 0 || !parts.every((x) => LABELS.has(x))) return null;
+  const labels = (parts as OptionLabel[]).sort();
+  return labels.length === 1 ? labels[0] : labels;
 }
+
+/** How a key is shown to the student: "B", "A or C". */
+export const formatKey = (k: AnswerKey, or = "or"): string =>
+  k === null ? "" : Array.isArray(k) ? k.join(` ${or} `) : k;
 
 export function toMarkingInput(
   testId: string,
@@ -44,7 +57,7 @@ export function toMarkingInput(
       questionId: k.questionId,
       subject: k.subject,
       chapterId: k.chapterId,
-      answer: toAnswerKey(k.answer),
+      answer: k.keyStatus === "disputed" ? null : toAnswerKey(k.answer),
     })),
   };
   const responses: StudentResponse[] = rows.map((r) => ({

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
 import { getReport, type ReviewQuestion } from "@/lib/tests/report";
-import { formatDuration, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
+import { acceptsAnswer } from "@/lib/agents/marker";
+import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { SubjectId } from "@/config/neetPattern";
 import type { Tally } from "@/lib/types";
@@ -224,7 +225,7 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
       )}
       <ul className="ml-6 flex flex-col gap-1">
         {q.options.map((o) => {
-          const isKey = q.answer === o.label;
+          const isKey = acceptsAnswer(q.answer, o.label);
           const isChosen = q.chosen === o.label;
           const cls = isKey
             ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40"
@@ -243,7 +244,7 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
         {q.answer && q.answer !== "BONUS" && (
           <>
             {" · "}
-            {t(lang, "correctAnswer")}: <strong>{q.answer}</strong>
+            {t(lang, "correctAnswer")}: <strong>{formatKey(q.answer, t(lang, "orWord"))}</strong>
           </>
         )}
         {q.timeTakenSec != null && q.timeTakenSec > 0 && <> · {tf(lang, "timeOnQuestion", { t: formatDuration(q.timeTakenSec) })}</>}

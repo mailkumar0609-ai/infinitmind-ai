@@ -6,18 +6,27 @@
  *  - wrong    -> pattern.marking.wrong       (-1 in NEET)
  *  - blank    -> pattern.marking.unattempted (0)
  *  - BONUS    -> pattern.marking.bonus to everyone, whatever they answered
+ *  - several accepted options (official key) -> any of them is correct
  *  - no key   -> "ungraded": excluded from score and max score, with a warning
  */
 
 import type { ExamPattern } from "@/config/neetPattern";
 import type {
+  AnswerKey,
   MarkingResult,
+  OptionLabel,
   QuestionOutcome,
   QuestionResult,
   StudentResponse,
   Tally,
   Test,
 } from "@/lib/types";
+
+/** True when `label` is an accepted answer for `key` (one label, or one of several the official key accepts). */
+export function acceptsAnswer(key: AnswerKey, label: OptionLabel | null): boolean {
+  if (label === null || key === null || key === "BONUS") return false;
+  return Array.isArray(key) ? key.includes(label) : key === label;
+}
 
 const emptyTally = (): Tally => ({
   score: 0,
@@ -113,7 +122,7 @@ export function markTest(
     } else if (chosen === null) {
       outcome = "unattempted";
       marks = marking.unattempted;
-    } else if (chosen === q.answer) {
+    } else if (acceptsAnswer(q.answer, chosen)) {
       outcome = "correct";
       marks = marking.correct;
     } else {

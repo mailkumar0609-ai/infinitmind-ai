@@ -81,6 +81,18 @@ describe("markTest", () => {
     expect(r.wrongQuestionIds).toEqual([]);
   });
 
+  it("accepts any option the official key accepts", () => {
+    const t = fullTest();
+    t.questions[0].answer = ["A", "C"];
+    t.questions[1].answer = ["B", "D"];
+    const resp = answerAll(t, "A");
+    resp[0] = { questionId: t.questions[0].questionId, chosen: "C" };
+    const r = markTest(t, resp, NEET_UG_PATTERN);
+    expect(r.questions[0].outcome).toBe("correct");
+    expect(r.questions[1].outcome).toBe("wrong");
+    expect(r.total.score).toBe(179 * 4 - 1);
+  });
+
   it("excludes questions with no answer key from score and max score", () => {
     const t = fullTest();
     t.questions[0].answer = null;

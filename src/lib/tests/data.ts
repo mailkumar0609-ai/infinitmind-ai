@@ -58,7 +58,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const [{ data: keyRows, error: e1 }, { data: respRows, error: e2 }] = await Promise.all([
     admin
       .from("test_questions")
-      .select("position, questions(id, subject_id, chapter_id, answer)")
+      .select("position, questions(id, subject_id, chapter_id, answer, key_status)")
       .eq("test_id", a.test_id)
       .order("position"),
     admin
@@ -75,6 +75,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
       subject: r.questions!.subject_id,
       chapterId: r.questions!.chapter_id,
       answer: r.questions!.answer,
+      keyStatus: r.questions!.key_status,
     }));
   const { test, responses } = toMarkingInput(a.test_id, pattern.id, keys, (respRows ?? []) as ResponseRow[]);
   const result = markTest(test, responses, pattern);
@@ -96,7 +97,13 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
 
 interface KeyJoin {
   position: number;
-  questions: { id: string; subject_id: SubjectId; chapter_id: string | null; answer: string | null } | null;
+  questions: {
+    id: string;
+    subject_id: SubjectId;
+    chapter_id: string | null;
+    answer: string | null;
+    key_status: string | null;
+  } | null;
 }
 
 export async function listTests(studentId: string): Promise<TestListItem[]> {

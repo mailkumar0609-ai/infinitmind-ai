@@ -8,6 +8,7 @@ import {
   negativeMarksLost,
   sectionsToRevise,
   toAnswerKey,
+  formatKey,
   toMarkingInput,
   type KeyRow,
   type ResponseRow,
@@ -40,6 +41,10 @@ describe("report helpers", () => {
     expect(toAnswerKey("BONUS")).toBe("BONUS");
     expect(toAnswerKey("E")).toBeNull();
     expect(toAnswerKey(null)).toBeNull();
+    expect(toAnswerKey("C,A")).toEqual(["A", "C"]);
+    expect(toAnswerKey("B,B")).toBe("B");
+    expect(toAnswerKey("A,E")).toBeNull();
+    expect(formatKey(["A", "C"])).toBe("A or C");
   });
 
   it("marks DB rows with the deterministic Marker", () => {
@@ -51,6 +56,14 @@ describe("report helpers", () => {
     expect(r.totalTimeSec).toBe(30 + 30 + 12 + 30);
     expect(negativeMarksLost(r, BIOLOGY_PYQ_PATTERN)).toBe(1);
     expect(marksMissed(r, BIOLOGY_PYQ_PATTERN)).toBe(3 * 4 + 1);
+  });
+
+  it("does not mark questions whose key is disputed", () => {
+    const disputed = keys.map((k) => (k.questionId === "q1" ? { ...k, keyStatus: "disputed" } : k));
+    const { test, responses } = toMarkingInput("t1", BIOLOGY_PYQ_PATTERN.id, disputed, [row("q1", "A")]);
+    const r = markTest(test, responses, BIOLOGY_PYQ_PATTERN);
+    expect(r.questions[0].outcome).toBe("ungraded");
+    expect(r.total.maxScore).toBe(12);
   });
 
   it("orders chapters weakest first", () => {
