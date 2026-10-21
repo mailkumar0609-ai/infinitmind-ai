@@ -3,6 +3,8 @@ import "server-only";
 /**
  * Outgoing email (parental-consent links). Provider via EMAIL_PROVIDER:
  *   "resend"  → https://resend.com API (RESEND_API_KEY, EMAIL_FROM)
+ *   "smtp"    → any SMTP server, e.g. Gmail with an app password (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS,
+ *               EMAIL_FROM). Fine for a pilot; Gmail caps sending at about 500 emails a day.
  *   "console" → prints the email to the server log (local development only)
  * Sign-in codes are NOT sent from here: Supabase Auth sends those.
  */
@@ -29,6 +31,21 @@ export async function sendEmail(mail: Email): Promise<{ ok: boolean }> {
       body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text }),
     });
     return { ok: res.ok };
+  }
+  if (provider === "smtp") {
+    const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASS: pass } = process.env;
+    const from = process.env.EMAIL_FROM ?? user;
+    if (!host || !user || !pass) throw new Error("Set SMTP_HOST, SMTP_USER and SMTP_PASS");
+    const port = Number(process.env.SMTP_PORT ?? 465);
+    const nodemailer = await import("nodemailer");
+    const transport = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
+    try {
+      await transport.sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text });
+      return { ok: true };
+    } catch (e) {
+      console.error("[email] smtp send failed", e instanceof Error ? e.message : e);
+      return { ok: false };
+    }
   }
   throw new Error(`Unknown EMAIL_PROVIDER ${provider}`);
 }

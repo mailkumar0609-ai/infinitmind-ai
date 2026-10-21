@@ -1,6 +1,6 @@
 # Deploying InfinitMind AI (S15)
 
-Target: the Next.js app on **Vercel** (Mumbai region), the existing **Supabase** project as the database,
+Target: the Next.js app on **Vercel** (Seoul region `icn1`, next to the database), the existing **Supabase** project as the database,
 your own domain. Everything below is done in web dashboards; nothing needs a terminal except the last check.
 
 ## 0. Before you start
@@ -14,8 +14,9 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
 
 1. vercel.com → sign in with GitHub → **Add New… → Project** → import `mailkumar0609-ai/infinitmind-ai`.
 2. Framework: Next.js (detected). Root directory: `/`. Build command and output: leave the defaults.
-3. **Settings → Functions → Region**: `bom1` (Mumbai), the same region as the Supabase project, so database
-   calls stay fast.
+3. Region: `vercel.json` sets `icn1` (Seoul) because the Supabase project is in `ap-northeast-2` (Seoul). Each page
+   makes several database calls, so the server must sit next to the database; students in India still get the page
+   from Vercel's nearest edge. (If the database is ever moved to Mumbai, change it to `bom1`.)
 4. **Settings → Environment Variables** (Production, and Preview if you use preview links):
 
    | Name | Value | Notes |
@@ -24,9 +25,11 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page, `anon` / publishable key | public |
    | `SUPABASE_SERVICE_ROLE_KEY` | same page, `service_role` / secret key | **secret**: never paste anywhere else |
    | `APP_URL` | `https://your-domain` | links in emails |
-   | `EMAIL_PROVIDER` | `resend` | parent consent emails (step 4) |
+   | `EMAIL_PROVIDER` | `smtp` for the pilot (Gmail), `resend` at launch | parent consent + reminder emails (step 4) |
+   | `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `465` | only with `smtp` |
+   | `SMTP_USER` / `SMTP_PASS` | your Gmail / its 16-letter app password | only with `smtp`; secret |
    | `RESEND_API_KEY` | from resend.com | secret |
-   | `EMAIL_FROM` | `InfinitMind AI <no-reply@your-domain>` | must be a verified domain in Resend |
+   | `EMAIL_FROM` | `InfinitMind AI <your Gmail>` (pilot) or `<no-reply@your-domain>` | Resend: verified domain |
    | `NEXT_PUBLIC_GRIEVANCE_EMAIL` | your grievance contact | shown on the privacy page (DPDP Act) |
    | `ADMIN_EMAILS` | `mail.kumar0609@gmail.com` | who can open /admin |
    | `LLM_PROVIDER` | `anthropic` | |

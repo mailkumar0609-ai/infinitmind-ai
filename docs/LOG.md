@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Ready for Vercel: Seoul region, Gmail SMTP for app emails (no migration)
+**Done**
+- Found the Supabase project is in `ap-northeast-2` (Seoul), not Mumbai: `vercel.json` region `bom1` → `icn1` so the
+  server sits next to the database (several DB calls per page). DEPLOY.md updated.
+- `src/lib/email.ts`: new `EMAIL_PROVIDER=smtp` (nodemailer; SMTP_HOST/PORT/USER/PASS) so parent-consent and reminder
+  emails work in production with the Gmail app password, before buying a domain for Resend. `console` still refuses
+  to run in production.
+**Next**
+- Founder: create the Vercel project, set env vars, deploy; Supabase redirect URL for the vercel.app address.
+**Unsure**
+- Gmail sends about 500 emails/day; move to Resend + own domain before more than ~100 active students.
+
 ## 2026-10-21 — Smoother navigation + language change shows at once (no migration)
 **Done**
 - Fix: changing the language in Profile saved it, but the page kept the old language until a manual reload. The save
