@@ -47,6 +47,10 @@ async function Account() {
       {profile?.onboarded && (
         <>
           {" · "}
+          <Link href="/today" className={linkCls}>
+            {t(lang, "todayLink")}
+          </Link>
+          {" · "}
           <Link href="/tests" className={linkCls}>
             {t(lang, "testsTitle")}
           </Link>

@@ -4,6 +4,7 @@ import { ANSWER_GRACE_SEC, getPattern, optionalGroupOf } from "@/config/neetPatt
 import { markTest } from "@/lib/agents/marker";
 import type { CoachReport } from "@/lib/agents/coach";
 import { applyCoach } from "./coach";
+import { completeMission } from "@/lib/agent/missions";
 import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
 import type { MarkingResult, OptionLabel } from "@/lib/types";
@@ -106,6 +107,11 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
     const deadline = Date.parse(deadlineOf(a.started_at, testRow.duration_min));
     const timedOut = Date.parse(submittedAt) >= deadline - 30_000;
     await applyCoach(admin, { id: a.id, studentId, previousReport: (a.coach_report as CoachReport | null) ?? null }, result, pattern, timedOut);
+    try {
+      await completeMission(admin, studentId, a.id, a.test_id, result);
+    } catch (e) {
+      console.error(`[study-agent] attempt ${a.id}:`, (e as Error).message);
+    }
   }
   return true;
 }

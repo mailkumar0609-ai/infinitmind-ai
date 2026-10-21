@@ -2,6 +2,26 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Study Agent: autonomous daily missions (migration 0011 applied)
+**Done**
+- `src/lib/agents/studyAgent.ts` (pure, 9 tests): observe → decide → act → learn. Warm-up for new students;
+  2 focus concepts by forecast × weakness (2-day cooldown unless very weak); up to 5 earlier wrong answers brought
+  back (spaced repetition; 3+ = review day); a 90-question mock after 6 missions and then weekly; a shorter day after
+  a missed one; strategy tips from the last Coach report. Every decision carries its reasons (shown to the student).
+- `src/lib/agent/missions.ts`: builds the mission test from approved, non-disputed questions (fresh first), stores
+  `daily_missions`, logs `agent_events`; only for trackable students (DPDP). Marking a mission test completes it.
+- Triggers: `/api/agent/daily` (CRON_SECRET; `vercel.json` cron 06:00 IST) and on-demand when the student opens `/today`.
+- `/today`: mission, "why this mission", start/continue, score when done, 7-day streak bar. Linked from home and tests.
+- Migration `0011_study_agent.sql`: daily_missions, agent_events (students read their own).
+- docs/AGENTS_OVERVIEW.md; DEPLOY.md: CRON_SECRET + schedule. 81 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: `git pull`, open /today, take the mission. After deploy, set CRON_SECRET in Vercel.
+- With API funds: explanation agent, tutor chat with tools, generator gap-filling loop.
+
+**Unsure**
+- Rule thresholds (mock every 7 days, 5 retries, 20 questions) are first guesses.
+
 ## 2026-10-21 — NCERT data loaded, keys applied, search ranking fixed
 **Done**
 - Founder merged PR #1 (S8–S15) into main, ran `npm run db:load-ncert` (932 passages, 2,120 links for 1,683

@@ -32,6 +32,7 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
    | `LLM_PROVIDER` | `anthropic` | |
    | `ANTHROPIC_API_KEY` | from console.anthropic.com | secret; set a monthly spend limit there |
    | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
+   | `CRON_SECRET` | any long random string (e.g. from a password generator) | **secret**; lets the 6 am Study Agent run |
 
 5. **Deploy**. The first build takes a few minutes. Open the `*.vercel.app` link it gives you.
 
@@ -78,7 +79,13 @@ Repeat once as an under-18 student with a second email to check the parent-conse
   verifiable parental consent, and behavioural tracking of children is restricted. If you add analytics later,
   keep it cookie-less and aggregate, enable it only for consented accounts, and update the privacy notice first.
 
-## 7. What changes in production
+## 7. Study Agent schedule
+
+`vercel.json` schedules `/api/agent/daily` at 00:30 UTC (06:00 IST) every day. Vercel calls it with
+`Authorization: Bearer <CRON_SECRET>`; without the secret the route answers 401. Check Vercel → Project → **Cron Jobs**
+after the first deploy. Students who open the app before the run still get their mission (it is made on the spot).
+
+## 8. What changes in production
 
 - The security headers in `next.config.ts` (CSP, HSTS, no framing) apply automatically.
 - `robots.txt` lets search engines see only the home and privacy pages.

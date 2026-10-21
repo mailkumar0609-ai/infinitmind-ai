@@ -29,6 +29,9 @@ async function Tests() {
           <Link href="/tests/new" className={buttonCls}>
             {t(lang, "buildYourOwn")}
           </Link>
+          <Link href="/today" className={linkCls}>
+            {t(lang, "todayLink")}
+          </Link>
           <Link href="/plan" className={linkCls}>
             {t(lang, "planLink")}
           </Link>

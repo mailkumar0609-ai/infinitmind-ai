@@ -1,0 +1,298 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { BIOLOGY_CHAPTER_PATTERN, BIOLOGY_MOCK_PATTERN, MINUTES_PER_QUESTION, type SubjectId } from "@/config/neetPattern";
+import { canTrack } from "@/lib/consent";
+import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
+import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
+import {
+  decideMission,
+  indiaDate,
+  pickForConcepts,
+  type AgentState,
+  type ConceptPoolQuestion,
+  type MissionDecision,
+  type PastMission,
+  type ReviewCandidate,
+} from "@/lib/agents/studyAgent";
+import type { MarkingResult } from "@/lib/types";
+
+/**
+ * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
+ * mix: every query is scoped to one student id). Missions are created only for students whose progress may be
+ * tracked (adults, or minors with parental consent — DPDP Act).
+ */
+
+const FORECAST_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
+const PAGE = 1000;
+const HISTORY_DAYS = 21;
+
+async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await q(from, from + PAGE - 1);
+    if (error) throw new Error("database read failed");
+    out.push(...(data ?? []));
+    if (!data || data.length < PAGE) return out;
+  }
+}
+
+export async function logEvent(db: SupabaseClient, studentId: string | null, agent: string, action: string, detail: object = {}) {
+  await db.from("agent_events").insert({ student_id: studentId, agent, action, detail });
+}
+
+async function mayTrack(db: SupabaseClient, studentId: string): Promise<boolean> {
+  const { data } = await db
+    .from("profiles")
+    .select("onboarded_at, is_minor, parental_consent_at")
+    .eq("id", studentId)
+    .maybeSingle();
+  if (!data) return false;
+  return canTrack({ onboarded: data.onboarded_at !== null, isMinor: data.is_minor, parentalConsentAt: data.parental_consent_at });
+}
+
+interface Shared {
+  concepts: ConceptInfo[];
+  chapterOrder: Map<string, number>;
+  pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null }[];
+}
+
+/** Data that is the same for every student (cached per process run, e.g. one cron run). */
+async function loadShared(db: SupabaseClient): Promise<Shared> {
+  const [concepts, chapters, forecasts, questions, links] = await Promise.all([
+    db.from("concepts").select("id, chapter_id, name_en").eq("in_current_syllabus", true),
+    db.from("chapters").select("id, ncert_class, ncert_chapter_no, in_current_syllabus").order("ncert_class").order("ncert_chapter_no"),
+    db.from("forecasts").select("model_version, concept_id, probability").eq("target_year", 2027),
+    pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null }>((f, t) =>
+      db
+        .from("questions")
+        .select("id, subject_id, chapter_id, q_no")
+        .eq("status", "approved")
+        .in("subject_id", ["botany", "zoology"])
+        .neq("key_status", "disputed")
+        .not("answer", "is", null)
+        .not("chapter_id", "is", null)
+        .order("id")
+        .range(f, t),
+    ),
+    pageAll<{ question_id: string; concept_id: string; weight: number }>((f, t) =>
+      db.from("question_concepts").select("question_id, concept_id, weight").order("question_id").range(f, t),
+    ),
+  ]);
+  const live = new Set((chapters.data ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
+  const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
+  const model = FORECAST_MODELS.find((m) => (forecasts.data ?? []).some((f) => f.model_version === m));
+  const prob = new Map((forecasts.data ?? []).filter((f) => f.model_version === model).map((f) => [f.concept_id as string, Number(f.probability)]));
+  const main = new Map<string, { c: string; w: number }>();
+  for (const l of links) {
+    const cur = main.get(l.question_id);
+    if (!cur || l.weight > cur.w) main.set(l.question_id, { c: l.concept_id, w: Number(l.weight) });
+  }
+  return {
+    concepts: (concepts.data ?? [])
+      .filter((c) => live.has(c.chapter_id as string))
+      .map((c) => ({ id: c.id as string, chapterId: c.chapter_id as string, name: c.name_en as string, probability: prob.get(c.id as string) ?? 0 })),
+    chapterOrder,
+    pool: questions
+      .filter((q) => live.has(q.chapter_id))
+      .map((q) => ({ id: q.id, subject: q.subject_id, chapterId: q.chapter_id, conceptId: main.get(q.id)?.c ?? null, qNo: q.q_no })),
+  };
+}
+
+async function loadStudent(db: SupabaseClient, studentId: string, today: string, shared: Shared) {
+  const since = new Date(Date.now() - HISTORY_DAYS * 86_400_000).toISOString();
+  const [mastery, missions, attempts, answered] = await Promise.all([
+    db.from("concept_mastery").select("concept_id, mastery, attempts_count").eq("student_id", studentId),
+    db
+      .from("daily_missions")
+      .select("mission_date, kind, status, focus, completed_at")
+      .eq("student_id", studentId)
+      .order("mission_date", { ascending: false })
+      .limit(30),
+    db
+      .from("attempts")
+      .select("submitted_at, result, coach_report, tests(kind)")
+      .eq("student_id", studentId)
+      .not("result", "is", null)
+      .gte("submitted_at", since)
+      .order("submitted_at"),
+    pageAll<{ question_id: string }>((f, t) =>
+      db
+        .from("responses")
+        .select("question_id, attempts!inner(student_id)")
+        .eq("attempts.student_id", studentId)
+        .not("chosen", "is", null)
+        .order("question_id")
+        .range(f, t),
+    ),
+  ]);
+
+  // Spaced repetition: a question answered wrong, not answered correctly in any later attempt.
+  const lastOutcome = new Map<string, { outcome: string; date: string }>();
+  let lastCoach: CoachReport | null = null;
+  let lastMockDate: string | null = null;
+  for (const a of attempts.data ?? []) {
+    const date = indiaDate(new Date(a.submitted_at as string));
+    for (const q of (a.result as MarkingResult).questions) {
+      if (q.outcome === "correct" || q.outcome === "wrong") lastOutcome.set(q.questionId, { outcome: q.outcome, date });
+    }
+    if (a.coach_report) lastCoach = a.coach_report as CoachReport;
+    const kind = (a.tests as unknown as { kind: string } | null)?.kind;
+    if (kind === "mock" && (a.result as MarkingResult).questions.length >= 85) lastMockDate = date;
+  }
+  const inPool = new Set(shared.pool.map((q) => q.id));
+  const reviewCandidates: ReviewCandidate[] = [...lastOutcome]
+    .filter(([id, o]) => o.outcome === "wrong" && inPool.has(id))
+    .map(([questionId, o]) => ({ questionId, wrongOn: o.date }));
+
+  const past: PastMission[] = (missions.data ?? []).map((m) => ({
+    date: m.mission_date as string,
+    kind: m.kind as PastMission["kind"],
+    status: m.status as PastMission["status"],
+    focusIds: ((m.focus as { conceptId: string }[]) ?? []).map((f) => f.conceptId),
+  }));
+  const mockMission = past.find((m) => m.kind === "mock" && m.status === "done");
+  if (mockMission && (!lastMockDate || mockMission.date > lastMockDate)) lastMockDate = mockMission.date;
+
+  const state: AgentState = {
+    today,
+    concepts: shared.concepts,
+    mastery: new Map<string, MasteryState>(
+      (mastery.data ?? []).map((r) => [r.concept_id as string, { mastery: Number(r.mastery), attempts: Number(r.attempts_count) }]),
+    ),
+    missions: past,
+    lastMockDate,
+    reviewCandidates,
+    lastCoach: lastCoach?.summary ?? null,
+  };
+  return { state, seen: new Set(answered.map((r) => r.question_id)) };
+}
+
+function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<string>): string[] {
+  if (decision.kind === "mock") {
+    const pool: PoolQuestion[] = shared.pool.map((q) => ({
+      id: q.id,
+      subject: q.subject,
+      chapterId: q.chapterId,
+      chapterOrder: shared.chapterOrder.get(q.chapterId) ?? 0,
+      qNo: q.qNo,
+      seen: seen.has(q.id),
+    }));
+    return pickQuestions(pool, { kind: "mock", perSubject: BIOLOGY_MOCK_PATTERN.sections[0].questions }).ids;
+  }
+  const conceptPool: ConceptPoolQuestion[] = shared.pool
+    .filter((q) => q.conceptId)
+    .map((q) => ({ id: q.id, conceptId: q.conceptId!, chapterId: q.chapterId, seen: seen.has(q.id) }));
+  const fresh = pickForConcepts(conceptPool, decision.focus, decision.totalQuestions - decision.reviewIds.length, new Set(decision.reviewIds));
+  return [...decision.reviewIds, ...fresh];
+}
+
+export type EnsureOutcome = "exists" | "created" | "not_tracked" | "no_questions";
+
+/** Create today's mission for a student if there isn't one. Safe to call often (one per student per day). */
+export async function ensureTodayMission(studentId: string, shared?: Shared, db: SupabaseClient = getSupabaseAdminServer()): Promise<EnsureOutcome> {
+  const today = indiaDate();
+  const { data: existing } = await db
+    .from("daily_missions")
+    .select("id")
+    .eq("student_id", studentId)
+    .eq("mission_date", today)
+    .maybeSingle();
+  if (existing) return "exists";
+  if (!(await mayTrack(db, studentId))) return "not_tracked";
+
+  // Yesterday's unfinished missions expire, so "missed yesterday" is visible to the agent and the student.
+  await db.from("daily_missions").update({ status: "expired" }).eq("student_id", studentId).lt("mission_date", today).in("status", ["ready", "started"]);
+
+  const s = shared ?? (await loadShared(db));
+  const { state, seen } = await loadStudent(db, studentId, today, s);
+  const decision = decideMission(state);
+  const ids = buildQuestionIds(decision, s, seen);
+  if (ids.length < Math.min(10, decision.totalQuestions)) {
+    await logEvent(db, studentId, "study", "no_questions", { kind: decision.kind, found: ids.length });
+    return "no_questions";
+  }
+
+  const isMock = decision.kind === "mock";
+  const label = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  const { data: test, error } = await db
+    .from("tests")
+    .insert({
+      kind: isMock ? "mock" : "daily",
+      pattern_id: isMock ? BIOLOGY_MOCK_PATTERN.id : BIOLOGY_CHAPTER_PATTERN.id,
+      title: isMock ? `Daily mission · ${label} · Biology mock (${ids.length} questions)` : `Daily mission · ${label} (${ids.length} questions)`,
+      created_for: studentId,
+      duration_min: isMock ? BIOLOGY_MOCK_PATTERN.durationMin : Math.max(5, Math.round(ids.length * MINUTES_PER_QUESTION)),
+    })
+    .select("id")
+    .single();
+  if (error || !test) throw new Error("could not create the mission test");
+  const { error: e2 } = await db.from("test_questions").insert(ids.map((question_id, i) => ({ test_id: test.id, question_id, position: i + 1 })));
+  if (e2) {
+    await db.from("tests").delete().eq("id", test.id);
+    throw new Error("could not add questions to the mission test");
+  }
+  const { error: e3 } = await db.from("daily_missions").insert({
+    student_id: studentId,
+    mission_date: today,
+    kind: decision.kind,
+    test_id: test.id,
+    focus: decision.focus,
+    reasons: decision.reasons,
+    review_count: decision.reviewIds.length,
+  });
+  if (e3) {
+    // Another request created today's mission first (unique student + date): keep theirs.
+    await db.from("tests").delete().eq("id", test.id);
+    return "exists";
+  }
+  await logEvent(db, studentId, "study", "mission_created", {
+    date: today,
+    kind: decision.kind,
+    questions: ids.length,
+    review: decision.reviewIds.length,
+    focus: decision.focus.map((f) => f.conceptId),
+  });
+  return "created";
+}
+
+/** Called after an attempt is marked: if it was a mission's test, the mission is done (agent learns from it). */
+export async function completeMission(db: SupabaseClient, studentId: string, attemptId: string, testId: string, result: MarkingResult) {
+  const { data } = await db
+    .from("daily_missions")
+    .update({
+      status: "done",
+      attempt_id: attemptId,
+      score: result.total.score,
+      max_score: result.total.maxScore,
+      completed_at: new Date().toISOString(),
+    })
+    .eq("student_id", studentId)
+    .eq("test_id", testId)
+    .neq("status", "done")
+    .select("mission_date, kind");
+  if (data && data.length > 0) {
+    await logEvent(db, studentId, "study", "mission_done", { date: data[0].mission_date, score: result.total.score, max: result.total.maxScore });
+  }
+}
+
+/** The scheduled morning run: today's mission for every recently active, trackable student. */
+export async function runDailyAgent(maxStudents = 500): Promise<Record<EnsureOutcome | "failed", number>> {
+  const db = getSupabaseAdminServer();
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const { data: active } = await db.from("attempts").select("student_id").gte("started_at", since).limit(5000);
+  const students = [...new Set((active ?? []).map((a) => a.student_id as string))].slice(0, maxStudents);
+  const counts = { exists: 0, created: 0, not_tracked: 0, no_questions: 0, failed: 0 };
+  if (students.length === 0) return counts;
+  const shared = await loadShared(db);
+  for (const id of students) {
+    try {
+      counts[await ensureTodayMission(id, shared, db)]++;
+    } catch (e) {
+      counts.failed++;
+      await logEvent(db, id, "study", "failed", { message: (e as Error).message.slice(0, 200) });
+    }
+  }
+  await logEvent(db, null, "study", "daily_run", counts);
+  return counts;
+}
