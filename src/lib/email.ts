@@ -1,0 +1,36 @@
+import "server-only";
+
+/**
+ * Outgoing email (parental-consent links). Provider via EMAIL_PROVIDER:
+ *   "resend"  → https://resend.com API (RESEND_API_KEY, EMAIL_FROM)
+ *   "console" → prints the email to the server log (local development only)
+ * Sign-in codes are NOT sent from here: Supabase Auth sends those.
+ */
+export interface Email {
+  to: string;
+  subject: string;
+  text: string;
+}
+
+export async function sendEmail(mail: Email): Promise<{ ok: boolean }> {
+  const provider = process.env.EMAIL_PROVIDER ?? "console";
+  if (provider === "console") {
+    if (process.env.NODE_ENV === "production") throw new Error("EMAIL_PROVIDER=console is not allowed in production");
+    console.info(`[email] to=${mail.to} subject=${mail.subject}\n${mail.text}`);
+    return { ok: true };
+  }
+  if (provider === "resend") {
+    const key = process.env.RESEND_API_KEY;
+    const from = process.env.EMAIL_FROM;
+    if (!key || !from) throw new Error("Set RESEND_API_KEY and EMAIL_FROM in .env.local");
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text }),
+    });
+    return { ok: res.ok };
+  }
+  throw new Error(`Unknown EMAIL_PROVIDER ${provider}`);
+}
+
+export { consentEmail } from "@/lib/emailTemplates";

@@ -1,0 +1,78 @@
+import { Suspense } from "react";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { t, type MsgKey } from "@/lib/i18n";
+import { targetYearOptions } from "@/lib/validation/profile";
+import type { ConsentView } from "@/lib/consent";
+import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
+import { signOut } from "@/app/login/actions";
+import { DeleteAccountForm, EditProfileForm, ResendConsentForm } from "./ProfileForms";
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Profile />
+    </Suspense>
+  );
+}
+
+const CONSENT_TEXT: Record<ConsentView, MsgKey> = {
+  not_needed: "consentNotNeeded",
+  granted: "consentGranted",
+  waiting: "consentWaiting",
+  expired: "consentExpired",
+  declined: "consentDeclined",
+  withdrawn: "consentWithdrawn",
+  not_requested: "consentNotRequested",
+};
+
+async function Profile() {
+  const { user, profile } = await requireStudent("/profile");
+  const lang = profile.preferredLanguage;
+  const consent = await getConsentState(profile);
+  const canResend = profile.isMinor === true && consent.view !== "granted";
+
+  return (
+    <Shell title={t(lang, "profileTitle")} lang={lang}>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{user.email}</p>
+
+      {!consent.tracking && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
+          {t(lang, "trackingOff")}
+        </p>
+      )}
+
+      <section className="flex flex-col gap-3">
+        <EditProfileForm
+          lang={lang}
+          years={targetYearOptions(new Date())}
+          displayName={profile.displayName}
+          preferredLanguage={profile.preferredLanguage}
+          studyStage={profile.studyStage}
+          targetYear={profile.targetYear}
+        />
+      </section>
+
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold">{t(lang, "consentTitle")}</h2>
+        <p className="text-sm">
+          {t(lang, CONSENT_TEXT[consent.view])}
+          {consent.view === "waiting" && consent.parentEmail ? ` ${consent.parentEmail}.` : ""}
+        </p>
+        {canResend && <ResendConsentForm lang={lang} parentEmail={consent.parentEmail} />}
+      </section>
+
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <form action={signOut}>
+          <button type="submit" className={secondaryButtonCls}>
+            {t(lang, "signOut")}
+          </button>
+        </form>
+      </section>
+
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold">{t(lang, "deleteTitle")}</h2>
+        <DeleteAccountForm lang={lang} />
+      </section>
+    </Shell>
+  );
+}

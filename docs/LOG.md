@@ -2,6 +2,41 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S8 sign-in, student profiles, parental consent (code done; DB migration NOT yet applied)
+**Done**
+- Sign-in: Supabase email OTP — 6-digit code typed in the app, or the link in the same email (`/auth/confirm`
+  handles `token_hash` and PKCE `code`). `@supabase/ssr` session cookies, refreshed in `src/proxy.ts` (Next 16
+  renamed middleware → proxy). Signed-out visitors to /profile, /onboarding → /login. No open redirects (`safeNextPath`).
+- Onboarding (once): first name (optional), language en/hi, class, target NEET year, age group (18+ / under 18),
+  privacy notice tick. Under 18 → parent/guardian email (must differ from the student's) → consent email.
+- Parent page `/consent/[token]` (no login): what we store and why, declaration "I am the parent/guardian and 18+",
+  Agree / Do not agree, and Withdraw later from the same link. Bilingual; email has both languages.
+- Profile: edit details, consent status, re-send link (max 3 emails / 24 h, older links superseded), sign out,
+  delete account (deletes the auth user; profile, consents, attempts, answers cascade). Draft privacy notice `/privacy`.
+- Migration `0003_auth_profiles_consent.sql`:
+  students can no longer write `is_minor` after onboarding or `parental_consent_at` ever (column grants — the 0001
+  "own profile" policy allowed both); `parental_consents` (token stored only as SHA-256; service-role writes only);
+  `decide_parental_consent()` (atomic, refuses expired/decided links); `can_track()` gate on attempts and responses:
+  no tests or answers stored for an under-18 until a parent consents, enforced in the database.
+  `supabase/tests/0003_consent_rls_test.sql`: 22 scenarios pass on local Postgres (all denials are 42501, not errors).
+- `src/lib/auth/dal.ts` (verified `getUser`), Cache Components rules followed (session reads inside `<Suspense>`),
+  10 s timeout on every Supabase call, bilingual error pages. 15 new unit tests (31 total). Lint, typecheck, build pass.
+  Smoke-tested in headless Chromium with an unreachable Supabase: pages render, redirects work, errors are friendly.
+
+**Next**
+- Founder: approve applying migration 0003 to Supabase (the apply was cancelled at the approval prompt).
+- Founder, Supabase dashboard → Authentication: Site URL + Redirect URL `…/auth/confirm`; email template "Magic Link"
+  must include `{{ .Token }}` (the 6-digit code); custom SMTP (e.g. Resend) before real users — the built-in sender is
+  heavily rate-limited. Fill `.env.local` (URL, anon key, service-role key, APP_URL, EMAIL_* , grievance email).
+- End-to-end test with real accounts (adult, minor → parent agrees → withdraws), then tick S8. Then S9 test player.
+
+**Unsure**
+- DPDP Rules 2025, Rule 10 (in force ~May 2027) requires *verifiable* parental consent — identity and age of the
+  parent (e.g. DigiLocker token). Today we record `email_declaration`; a student could type their own second
+  address. Add DigiLocker (or similar) before May 2027; get the privacy notice and flow reviewed by a lawyer.
+- Age is self-declared; a minor can tick "18 or older". Changing `is_minor` later needs a support/admin path.
+- With Supabase unreachable, sending a code fails after ~30 s (library retries) — acceptable for an outage.
+
 ## 2026-10-21 — NEET 2026 syllabus check, NCERT sections, section-level study plan
 **Done**
 - Founder uploaded the NMC NEET UG 2026 syllabus and the rationalised NCERT Biology books (2026-27 reprint, 19 + 13 chapters).
