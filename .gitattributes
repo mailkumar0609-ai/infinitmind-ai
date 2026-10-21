@@ -1,0 +1,5 @@
+# Keep line endings stable across Windows and Linux (shell scripts must stay LF to run).
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
