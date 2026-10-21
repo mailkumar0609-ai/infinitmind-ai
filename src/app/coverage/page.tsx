@@ -1,0 +1,97 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireStudent } from "@/lib/auth/dal";
+import { getSupabaseServer } from "@/lib/supabaseServer";
+import { coverageByChapter, coverageByTier, highYieldShare, type CoverageRow } from "@/lib/lines";
+import { t, tf, type MsgKey } from "@/lib/i18n";
+import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
+
+export default function CoveragePage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Coverage />
+    </Suspense>
+  );
+}
+
+const pct = (x: number) => Math.round(x * 100);
+
+function Bar({ share, fading = 0 }: { share: number; fading?: number }) {
+  return (
+    <div className="flex h-2 overflow-hidden rounded bg-zinc-200 dark:bg-zinc-800" aria-hidden>
+      <div className="bg-emerald-600" style={{ width: `${pct(share)}%` }} />
+      <div className="bg-orange-400" style={{ width: `${pct(fading)}%` }} />
+    </div>
+  );
+}
+
+async function Coverage() {
+  const { profile } = await requireStudent("/coverage");
+  const lang = profile.preferredLanguage;
+  const supabase = await getSupabaseServer();
+  const [{ data }, { data: chapters }] = await Promise.all([
+    supabase.rpc("line_coverage"),
+    supabase.from("chapters").select("id, name_en, name_hi, ncert_class, ncert_chapter_no").order("ncert_class").order("ncert_chapter_no"),
+  ]);
+  const rows = (data ?? []) as CoverageRow[];
+  const tiers = coverageByTier(rows);
+  const hy = highYieldShare(tiers);
+  const byChapter = new Map(coverageByChapter(rows).map((c) => [c.chapterId, c]));
+
+  return (
+    <Shell title={t(lang, "coverageTitle")} lang={lang} wide>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "coverageHelp")}</p>
+
+      <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+        <p className="flex items-baseline gap-2">
+          <span className="text-4xl font-semibold tabular-nums">{pct(hy)}%</span>
+          <span className="text-sm">{t(lang, "highYieldLabel")}</span>
+        </p>
+        <Bar share={hy} />
+        <Link href="/cards" className={`${buttonCls} mt-2 self-start`}>
+          {t(lang, "cardsTitle")}
+        </Link>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        {tiers.map((x) => (
+          <div key={x.tier} className="text-sm">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium">{t(lang, `tier_${x.tier}` as MsgKey)}</span>
+              <span className="tabular-nums text-zinc-600 dark:text-zinc-400">{tf(lang, "tierRow", { m: x.mastered, t: x.total, f: x.fading })}</span>
+            </div>
+            <Bar share={x.share} fading={x.total ? x.fading / x.total : 0} />
+          </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t(lang, "coverageChapters")}</h2>
+        <ul className="flex flex-col gap-2">
+          {(chapters ?? [])
+            .filter((c) => (byChapter.get(c.id as string)?.highYieldTotal ?? 0) > 0)
+            .map((c) => {
+              const cv = byChapter.get(c.id as string)!;
+              const share = cv.highYieldMastered / cv.highYieldTotal;
+              return (
+                <li key={c.id} className="text-sm">
+                  <div className="flex justify-between gap-2">
+                    <span>
+                      {c.ncert_class}.{c.ncert_chapter_no} {(lang === "hi" && c.name_hi) || c.name_en}
+                    </span>
+                    <span className="flex gap-3 tabular-nums">
+                      {cv.highYieldMastered}/{cv.highYieldTotal}
+                      <Link href={`/ncert/read/${c.id}`} className={linkCls}>
+                        {t(lang, "readChapter")}
+                      </Link>
+                    </span>
+                  </div>
+                  <Bar share={share} fading={cv.highYieldTotal ? Math.min(cv.fading, cv.highYieldTotal) / cv.highYieldTotal : 0} />
+                </li>
+              );
+            })}
+        </ul>
+      </section>
+    </Shell>
+  );
+}

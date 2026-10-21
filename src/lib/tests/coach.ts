@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ExamPattern } from "@/config/neetPattern";
 import { buildCoachReport, type CoachReport, type MasteryState, type QuestionConcept } from "@/lib/agents/coach";
 import type { MarkingResult } from "@/lib/types";
+import { applyLineMastery } from "@/lib/lines/server";
 
 /**
  * Run the Coach for a freshly marked attempt (service role): store the diagnosis on attempts.coach_report and,
@@ -61,6 +62,13 @@ export async function applyCoach(
         { onConflict: "student_id,concept_id" },
       );
       if (error) throw error;
+    }
+    if (applyMastery) {
+      try {
+        await applyLineMastery(admin, attempt.studentId, result);
+      } catch (e) {
+        console.error(`[coach] line mastery for attempt ${attempt.id}:`, (e as Error).message);
+      }
     }
     await admin.from("attempts").update({ coach_report: report }).eq("id", attempt.id).eq("student_id", attempt.studentId);
   } catch (e) {

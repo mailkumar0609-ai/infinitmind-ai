@@ -192,6 +192,8 @@ export interface ConceptPoolQuestion {
   conceptId: string;
   chapterId: string;
   seen: boolean;
+  /** How much the NCERT line(s) this question tests need work (lines.linePriority); higher goes first. */
+  priority?: number;
 }
 
 function shuffle<T>(xs: T[], rng: Rng): T[] {
@@ -204,8 +206,9 @@ function shuffle<T>(xs: T[], rng: Rng): T[] {
 }
 
 /**
- * Questions for the focus concepts, shared out evenly; fresh questions first, then seen ones; if a concept runs
- * short, the rest come from the same chapter. Review questions go first and are never picked twice.
+ * Questions for the focus concepts, shared out evenly; fresh questions first, then seen ones; within each group,
+ * questions on NCERT lines that most need work (gold / high lines not mastered) first. If a concept runs short, the
+ * rest come from the same chapter. Review questions go first and are never picked twice.
  */
 export function pickForConcepts(
   pool: ConceptPoolQuestion[],
@@ -216,8 +219,9 @@ export function pickForConcepts(
 ): string[] {
   const picked: string[] = [];
   const used = new Set(exclude);
+  const byNeed = (xs: ConceptPoolQuestion[]) => shuffle(xs, rng).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   const take = (qs: ConceptPoolQuestion[], n: number) => {
-    const ordered = [...shuffle(qs.filter((q) => !q.seen && !used.has(q.id)), rng), ...shuffle(qs.filter((q) => q.seen && !used.has(q.id)), rng)];
+    const ordered = [...byNeed(qs.filter((q) => !q.seen && !used.has(q.id))), ...byNeed(qs.filter((q) => q.seen && !used.has(q.id)))];
     for (const q of ordered.slice(0, n)) {
       picked.push(q.id);
       used.add(q.id);

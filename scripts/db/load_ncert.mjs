@@ -73,5 +73,39 @@ const rows = links
 console.log(`Question → passage links: ${rows.length} (skipped ${links.length - rows.length} for unknown questions)`);
 await inBatches(rows, 500, (b) => db.from("question_chunks").upsert(b, { onConflict: "question_id,chunk_id", ignoreDuplicates: true }));
 
+// ── NCERT lines (S: line-level mastery) ─────────────────────────────────────
+if (existsSync("data/processed/ncert_lines.jsonl")) {
+  const lines = readJsonl("data/processed/ncert_lines.jsonl").map((l) => ({
+    id: l.id,
+    chunk_id: l.chunk_id,
+    section_id: l.section_id,
+    chapter_id: l.chapter_id,
+    seq: l.seq,
+    text: l.text,
+    tier: l.tier,
+    asked: l.asked,
+    last_asked: l.last_asked ?? null,
+  }));
+  console.log(`NCERT lines: ${lines.length}`);
+  await inBatches(lines, 500, (b) => db.from("ncert_lines").upsert(b, { onConflict: "id" }));
+
+  console.log("Replacing automatic question → line links");
+  {
+    const { error } = await db.from("question_lines").delete().eq("linked_by", "auto");
+    if (error) throw new Error(error.message);
+  }
+  const qlines = readJsonl("data/processed/question_lines.jsonl")
+    .filter((l) => known.has(l.question_id))
+    .map((l) => ({ question_id: l.question_id, line_id: l.line_id, score: l.score, linked_by: "auto" }));
+  await inBatches(qlines, 500, (b) => db.from("question_lines").upsert(b, { onConflict: "question_id,line_id", ignoreDuplicates: true }));
+
+  // New cards are added as drafts; cards already there keep their approve / reject decision.
+  const cards = readJsonl("data/processed/line_cards.jsonl").map((c) => ({ line_id: c.line_id, prompt: c.prompt, answer: c.answer, source: "auto" }));
+  console.log(`Line cards (drafts for review): ${cards.length}`);
+  await inBatches(cards, 500, (b) => db.from("line_cards").upsert(b, { onConflict: "line_id,prompt", ignoreDuplicates: true }));
+  const { count: lc } = await db.from("ncert_lines").select("id", { count: "exact", head: true });
+  console.log(`ncert_lines in the database: ${lc}`);
+}
+
 const { count } = await db.from("ncert_chunks").select("id", { count: "exact", head: true });
 console.log(`Done. ncert_chunks in the database: ${count}`);

@@ -1,0 +1,235 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
+import { GUESS_SECONDS } from "@/lib/agents/coach";
+import { answerMatches, applyLineEvent, linePriority, lineStatus, type LineState, type LineStatus, type Tier } from "@/lib/lines";
+import { indiaDate } from "@/lib/agents/studyAgent";
+import type { MarkingResult } from "@/lib/types";
+
+/** Line-level mastery on the server. Writes use the service role, always scoped to one student. */
+
+const PAGE = 1000;
+/** All rows of a query, 1,000 at a time. Embedded joins come back loosely typed, so rows are cast to T. */
+async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await q(from, from + PAGE - 1);
+    if (error) throw new Error("database read failed");
+    out.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGE) return out;
+  }
+}
+
+interface MasteryRow {
+  line_id: string;
+  correct_count: number;
+  wrong_count: number;
+  first_correct_at: string | null;
+  last_correct_at: string | null;
+  last_wrong_at: string | null;
+  mastered_at: string | null;
+}
+const toState = (r: MasteryRow): LineState => ({
+  correctCount: r.correct_count,
+  wrongCount: r.wrong_count,
+  firstCorrectAt: r.first_correct_at,
+  lastCorrectAt: r.last_correct_at,
+  lastWrongAt: r.last_wrong_at,
+  masteredAt: r.mastered_at,
+});
+const toRow = (studentId: string, lineId: string, s: LineState) => ({
+  student_id: studentId,
+  line_id: lineId,
+  correct_count: s.correctCount,
+  wrong_count: s.wrongCount,
+  first_correct_at: s.firstCorrectAt,
+  last_correct_at: s.lastCorrectAt,
+  last_wrong_at: s.lastWrongAt,
+  mastered_at: s.masteredAt,
+  updated_at: new Date().toISOString(),
+});
+
+async function loadStates(db: SupabaseClient, studentId: string, lineIds: string[]): Promise<Map<string, LineState>> {
+  const out = new Map<string, LineState>();
+  for (let i = 0; i < lineIds.length; i += 150) {
+    const { data } = await db
+      .from("line_mastery")
+      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .eq("student_id", studentId)
+      .in("line_id", lineIds.slice(i, i + 150));
+    for (const r of (data ?? []) as MasteryRow[]) out.set(r.line_id, toState(r));
+  }
+  return out;
+}
+
+/** After marking: every real (not quick-guess) correct / wrong answer counts for the NCERT line(s) it tests. */
+export async function applyLineMastery(db: SupabaseClient, studentId: string, result: MarkingResult, at: Date = new Date()) {
+  const graded = result.questions.filter(
+    (q) => (q.outcome === "correct" || q.outcome === "wrong") && !(q.timeTakenSec !== null && q.timeTakenSec < GUESS_SECONDS),
+  );
+  if (graded.length === 0) return 0;
+  const links: { question_id: string; line_id: string }[] = [];
+  const ids = graded.map((q) => q.questionId);
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await db.from("question_lines").select("question_id, line_id").in("question_id", ids.slice(i, i + 150));
+    links.push(...(data ?? []));
+  }
+  if (links.length === 0) return 0;
+  const states = await loadStates(db, studentId, [...new Set(links.map((l) => l.line_id))]);
+  const outcome = new Map(graded.map((q) => [q.questionId, q.outcome === "correct"]));
+  for (const l of links) states.set(l.line_id, applyLineEvent(states.get(l.line_id), outcome.get(l.question_id)!, at));
+  const rows = [...states].map(([lineId, s]) => toRow(studentId, lineId, s));
+  const { error } = await db.from("line_mastery").upsert(rows, { onConflict: "student_id,line_id" });
+  if (error) throw new Error(`line mastery: ${error.message}`);
+  return rows.length;
+}
+
+export interface DueCard {
+  cardId: string;
+  lineId: string;
+  prompt: string;
+  tier: Tier;
+  chapterId: string;
+  status: LineStatus;
+}
+
+/** Approved cards for gold/high lines the student has not mastered (or that are fading), most needed first. */
+export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const db = getSupabaseAdminServer();
+  const [cards, mastery] = await Promise.all([
+    pageAll<{ id: string; line_id: string; prompt: string; ncert_lines: { tier: Tier; chapter_id: string } | null }>((f, t) =>
+      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id)").eq("status", "approved").order("id").range(f, t),
+    ),
+    pageAll<MasteryRow>((f, t) =>
+      db
+        .from("line_mastery")
+        .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+        .eq("student_id", studentId)
+        .order("line_id")
+        .range(f, t),
+    ),
+  ]);
+  const now = new Date();
+  const today = indiaDate(now);
+  const states = new Map(mastery.map((r) => [r.line_id, toState(r)]));
+  const seenLine = new Set<string>();
+  const due = cards
+    .filter((c) => c.ncert_lines && (c.ncert_lines.tier === "gold" || c.ncert_lines.tier === "high"))
+    .map((c) => {
+      const s = states.get(c.line_id);
+      const status = lineStatus(s, now);
+      const touchedToday = [s?.lastCorrectAt, s?.lastWrongAt].some((x) => x && indiaDate(new Date(x)) === today);
+      return { c, status, touchedToday, p: linePriority(c.ncert_lines!.tier, status) };
+    })
+    .filter((x) => x.p > 0 && !x.touchedToday)
+    .filter((x) => (seenLine.has(x.c.line_id) ? false : (seenLine.add(x.c.line_id), true)))
+    // stable "random" order within the same priority, different each day
+    .sort((a, b) => b.p - a.p || hash(a.c.id + today) - hash(b.c.id + today));
+  return {
+    dueTotal: due.length,
+    cards: due.slice(0, limit).map(({ c, status }) => ({
+      cardId: c.id,
+      lineId: c.line_id,
+      prompt: c.prompt,
+      tier: c.ncert_lines!.tier,
+      chapterId: c.ncert_lines!.chapter_id,
+      status,
+    })),
+  };
+}
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+export interface CardCheck {
+  correct: boolean;
+  expected: string;
+  lineText: string;
+  status: LineStatus;
+}
+
+export async function checkCard(studentId: string, cardId: string, given: string): Promise<CardCheck | null> {
+  const db = getSupabaseAdminServer();
+  const { data: card } = await db
+    .from("line_cards")
+    .select("id, line_id, answer, status, ncert_lines(text)")
+    .eq("id", cardId)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (!card) return null;
+  const correct = answerMatches(given.slice(0, 80), card.answer as string);
+  const states = await loadStates(db, studentId, [card.line_id as string]);
+  const next = applyLineEvent(states.get(card.line_id as string), correct, new Date());
+  const { error } = await db.from("line_mastery").upsert(toRow(studentId, card.line_id as string, next), { onConflict: "student_id,line_id" });
+  if (error) throw new Error(`line mastery: ${error.message}`);
+  return {
+    correct,
+    expected: card.answer as string,
+    lineText: (card.ncert_lines as unknown as { text: string } | null)?.text ?? "",
+    status: lineStatus(next, new Date()),
+  };
+}
+
+export interface ReadingLine {
+  id: string;
+  text: string;
+  tier: Tier;
+  asked: number;
+  status: LineStatus;
+}
+export interface ReadingSection {
+  sectionId: string;
+  heading: string;
+  lines: ReadingLine[];
+}
+
+/** A chapter's lines grouped by section, each with the signed-in student's status (reads AS the student). */
+export async function chapterLines(chapterId: string): Promise<ReadingSection[]> {
+  const supabase = await getSupabaseServer();
+  const [lines, chunks, mastery] = await Promise.all([
+    pageAll<{ id: string; chunk_id: string; section_id: string; seq: number; text: string; tier: Tier; asked: number }>((f, t) =>
+      supabase
+        .from("ncert_lines")
+        .select("id, chunk_id, section_id, seq, text, tier, asked")
+        .eq("chapter_id", chapterId)
+        .order("chunk_id")
+        .order("seq")
+        .range(f, t),
+    ),
+    supabase.from("ncert_chunks").select("id, heading, section_id, seq").eq("chapter_id", chapterId),
+    pageAll<MasteryRow & { ncert_lines: { chapter_id: string } | null }>((f, t) =>
+      supabase
+        .from("line_mastery")
+        .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at, ncert_lines!inner(chapter_id)")
+        .eq("ncert_lines.chapter_id", chapterId)
+        .order("line_id")
+        .range(f, t),
+    ),
+  ]);
+  const now = new Date();
+  const states = new Map(mastery.map((r) => [r.line_id, toState(r)]));
+  const chunkOrder = new Map((chunks.data ?? []).map((c) => [c.id as string, c]));
+  const sections = new Map<string, ReadingSection>();
+  const sorted = [...lines].sort((a, b) => {
+    const ca = chunkOrder.get(a.chunk_id);
+    const cb = chunkOrder.get(b.chunk_id);
+    return (
+      a.section_id.localeCompare(b.section_id, undefined, { numeric: true }) ||
+      ((ca?.seq as number) ?? 0) - ((cb?.seq as number) ?? 0) ||
+      a.seq - b.seq
+    );
+  });
+  for (const l of sorted) {
+    const sec = sections.get(l.section_id) ?? {
+      sectionId: l.section_id,
+      heading: (chunkOrder.get(l.chunk_id)?.heading as string) ?? l.section_id,
+      lines: [],
+    };
+    sec.lines.push({ id: l.id, text: l.text, tier: l.tier, asked: l.asked, status: lineStatus(states.get(l.id), now) });
+    sections.set(l.section_id, sec);
+  }
+  return [...sections.values()];
+}

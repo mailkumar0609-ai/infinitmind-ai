@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getToday } from "@/lib/agent/today";
+import { dueCards } from "@/lib/lines/server";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/tests/actions";
@@ -28,6 +29,7 @@ async function Today() {
   const consent = await getConsentState(profile);
   const v = await getToday(user.id, consent.tracking);
   const m = v.mission;
+  const cardsDue = consent.tracking ? (await dueCards(user.id, 0)).dueTotal : 0;
 
   return (
     <Shell title={t(lang, "todayTitle")} lang={lang}>
@@ -88,6 +90,12 @@ async function Today() {
         </section>
       )}
 
+      {cardsDue > 0 && (
+        <Link href="/cards" className={`${secondaryButtonCls} self-start`}>
+          {tf(lang, "cardsDueToday", { n: Math.min(cardsDue, 10) })}
+        </Link>
+      )}
+
       <section className="flex flex-col gap-2">
         <p className="text-sm font-medium">{tf(lang, "streakLabel", { n: v.streak })}</p>
         <div className="flex gap-2" aria-hidden>
@@ -98,6 +106,9 @@ async function Today() {
       </section>
 
       <p className="flex flex-wrap gap-4">
+        <Link href="/coverage" className={linkCls}>
+          {t(lang, "coverageLink")}
+        </Link>
         <Link href="/plan" className={linkCls}>
           {t(lang, "planLink")}
         </Link>

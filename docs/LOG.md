@@ -2,6 +2,34 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — NCERT line-level mastery (migration 0013 applied; lines NOT yet loaded)
+**Why**: in 2023–2026 only 36–46% of questions came from the exact NCERT line asked before, but 82–84% from the same
+~150-word passage and 92–98% from the same section. So we track every line and weight the passages, not just old lines.
+
+**Done**
+- `scripts/data/ncert_lines.py` (+ tests): 6,892 lines; tiers gold 273 (asked 2+ times) / high 2,320 (passages that
+  gave 80% of questions) / core 1,847 / rest 2,452; 1,513 question → line links; 2,123 fill-the-blank line cards for
+  gold + high lines (blank = NEET vocabulary from past options/stems, not everyday English via word frequency, df 2–60;
+  no cards for questions / figure-label lines). Needs `wordfreq` (scripts/requirements.txt).
+- Migration 0013: ncert_lines, question_lines, line_cards (drafts; students read approved cards without the answer),
+  line_mastery, line_coverage(). Loader `npm run db:load-ncert` now also loads lines, links and new cards (keeps review
+  decisions).
+- `src/lib/lines.ts` (pure, 6 tests): mastered = 2 real correct answers ≥ 3 days apart, wrong resets, fading after 30
+  days; coverage per tier / chapter; line priority; forgiving card-answer check.
+- Line mastery updated from marked tests (not quick guesses) inside the Coach, once per attempt, and from line cards.
+- Pages: `/coverage` (high-yield % meter, tiers, chapters), `/ncert/read/[chapter]` (lines coloured by status, ★ gold),
+  `/cards` (10 due cards: gold first, fading/wrong before unseen), `/admin/cards` (tick the bad cards, approve the page).
+- Study Agent: within each mission, questions on gold/high lines the student has not mastered come first; reason
+  "today's questions cover N high-yield lines you have not mastered". Today page: "Revise N NCERT lines".
+- 93 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert`, approve cards at /admin/cards (gold first), then /coverage and /cards.
+- With API funds: generator writes MCQs for high-yield lines that have no past question.
+
+**Unsure**
+- Auto line links / card blanks are heuristics; spot-check and reject bad cards. Tier thresholds are first choices.
+
 ## 2026-10-21 — Notifications: daily mission reminders + weekly parent report (migration 0012 applied)
 **Verified first**: the founder's first mission worked end to end (warm-up, 15 questions, 3 concepts, done 40/60,
 mastery updated for 3 concepts, mission_created + mission_done logged).

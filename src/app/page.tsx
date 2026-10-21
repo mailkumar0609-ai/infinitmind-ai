@@ -58,6 +58,10 @@ async function Account() {
           <Link href="/plan" className={linkCls}>
             {t(lang, "planLink")}
           </Link>
+          {" · "}
+          <Link href="/coverage" className={linkCls}>
+            {t(lang, "coverageLink")}
+          </Link>
         </>
       )}
     </p>

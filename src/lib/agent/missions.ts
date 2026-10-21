@@ -16,6 +16,7 @@ import {
   type ReviewCandidate,
 } from "@/lib/agents/studyAgent";
 import type { MarkingResult } from "@/lib/types";
+import { linePriority, lineStatus, type LineStatus, type Tier } from "@/lib/lines";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -27,12 +28,12 @@ const FORECAST_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
 const PAGE = 1000;
 const HISTORY_DAYS = 21;
 
-async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await q(from, from + PAGE - 1);
     if (error) throw new Error("database read failed");
-    out.push(...(data ?? []));
+    out.push(...((data ?? []) as T[]));
     if (!data || data.length < PAGE) return out;
   }
 }
@@ -55,11 +56,13 @@ interface Shared {
   concepts: ConceptInfo[];
   chapterOrder: Map<string, number>;
   pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null }[];
+  /** question → the NCERT lines it tests, with their tier */
+  questionLines: Map<string, { lineId: string; tier: Tier }[]>;
 }
 
 /** Data that is the same for every student (cached per process run, e.g. one cron run). */
 async function loadShared(db: SupabaseClient): Promise<Shared> {
-  const [concepts, chapters, forecasts, questions, links] = await Promise.all([
+  const [concepts, chapters, forecasts, questions, links, qlines] = await Promise.all([
     db.from("concepts").select("id, chapter_id, name_en").eq("in_current_syllabus", true),
     db.from("chapters").select("id, ncert_class, ncert_chapter_no, in_current_syllabus").order("ncert_class").order("ncert_chapter_no"),
     db.from("forecasts").select("model_version, concept_id, probability").eq("target_year", 2027),
@@ -78,7 +81,15 @@ async function loadShared(db: SupabaseClient): Promise<Shared> {
     pageAll<{ question_id: string; concept_id: string; weight: number }>((f, t) =>
       db.from("question_concepts").select("question_id, concept_id, weight").order("question_id").range(f, t),
     ),
+    pageAll<{ question_id: string; line_id: string; ncert_lines: { tier: Tier } | null }>((f, t) =>
+      db.from("question_lines").select("question_id, line_id, ncert_lines(tier)").order("question_id").order("line_id").range(f, t),
+    ),
   ]);
+  const questionLines = new Map<string, { lineId: string; tier: Tier }[]>();
+  for (const l of qlines) {
+    if (!l.ncert_lines) continue;
+    questionLines.set(l.question_id, [...(questionLines.get(l.question_id) ?? []), { lineId: l.line_id, tier: l.ncert_lines.tier }]);
+  }
   const live = new Set((chapters.data ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
   const model = FORECAST_MODELS.find((m) => (forecasts.data ?? []).some((f) => f.model_version === m));
@@ -93,6 +104,7 @@ async function loadShared(db: SupabaseClient): Promise<Shared> {
       .filter((c) => live.has(c.chapter_id as string))
       .map((c) => ({ id: c.id as string, chapterId: c.chapter_id as string, name: c.name_en as string, probability: prob.get(c.id as string) ?? 0 })),
     chapterOrder,
+    questionLines,
     pool: questions
       .filter((q) => live.has(q.chapter_id))
       .map((q) => ({ id: q.id, subject: q.subject_id, chapterId: q.chapter_id, conceptId: main.get(q.id)?.c ?? null, qNo: q.q_no })),
@@ -165,10 +177,52 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     reviewCandidates,
     lastCoach: lastCoach?.summary ?? null,
   };
-  return { state, seen: new Set(answered.map((r) => r.question_id)) };
+  const lineRows = await pageAll<{ line_id: string; correct_count: number; wrong_count: number; first_correct_at: string | null; last_correct_at: string | null; last_wrong_at: string | null; mastered_at: string | null }>((f, t) =>
+    db
+      .from("line_mastery")
+      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .eq("student_id", studentId)
+      .order("line_id")
+      .range(f, t),
+  );
+  const now = new Date();
+  const lineStatusOf = new Map(
+    lineRows.map((r) => [
+      r.line_id,
+      lineStatus(
+        {
+          correctCount: r.correct_count,
+          wrongCount: r.wrong_count,
+          firstCorrectAt: r.first_correct_at,
+          lastCorrectAt: r.last_correct_at,
+          lastWrongAt: r.last_wrong_at,
+          masteredAt: r.mastered_at,
+        },
+        now,
+      ),
+    ]),
+  );
+  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf };
 }
 
-function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<string>): string[] {
+/** How much the NCERT lines a question tests need work for this student (0 when it has no line or all are mastered). */
+function questionNeed(qid: string, shared: Shared, lineStatusOf: Map<string, LineStatus>): number {
+  return Math.max(0, ...(shared.questionLines.get(qid) ?? []).map((l) => linePriority(l.tier, lineStatusOf.get(l.lineId) ?? "unseen")));
+}
+
+/** Gold / high NCERT lines in these questions that the student has not mastered yet. */
+function unmasteredHighYieldLines(ids: string[], shared: Shared, lineStatusOf: Map<string, LineStatus>): number {
+  const lines = new Set<string>();
+  for (const id of ids) {
+    for (const l of shared.questionLines.get(id) ?? []) {
+      const st = lineStatusOf.get(l.lineId) ?? "unseen";
+      if ((l.tier === "gold" || l.tier === "high") && st !== "mastered") lines.add(l.lineId);
+    }
+  }
+  return lines.size;
+}
+
+function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<string>, lineStatusOf: Map<string, LineStatus>): string[] {
   if (decision.kind === "mock") {
     const pool: PoolQuestion[] = shared.pool.map((q) => ({
       id: q.id,
@@ -182,7 +236,13 @@ function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<s
   }
   const conceptPool: ConceptPoolQuestion[] = shared.pool
     .filter((q) => q.conceptId)
-    .map((q) => ({ id: q.id, conceptId: q.conceptId!, chapterId: q.chapterId, seen: seen.has(q.id) }));
+    .map((q) => ({
+      id: q.id,
+      conceptId: q.conceptId!,
+      chapterId: q.chapterId,
+      seen: seen.has(q.id),
+      priority: questionNeed(q.id, shared, lineStatusOf),
+    }));
   const fresh = pickForConcepts(conceptPool, decision.focus, decision.totalQuestions - decision.reviewIds.length, new Set(decision.reviewIds));
   return [...decision.reviewIds, ...fresh];
 }
@@ -205,9 +265,11 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   await db.from("daily_missions").update({ status: "expired" }).eq("student_id", studentId).lt("mission_date", today).in("status", ["ready", "started"]);
 
   const s = shared ?? (await loadShared(db));
-  const { state, seen } = await loadStudent(db, studentId, today, s);
+  const { state, seen, lineStatusOf } = await loadStudent(db, studentId, today, s);
   const decision = decideMission(state);
-  const ids = buildQuestionIds(decision, s, seen);
+  const ids = buildQuestionIds(decision, s, seen, lineStatusOf);
+  const lineTargets = decision.kind === "mock" ? 0 : unmasteredHighYieldLines(ids, s, lineStatusOf);
+  if (lineTargets > 0) decision.reasons.push({ key: "rsLines", vars: { n: lineTargets } });
   if (ids.length < Math.min(10, decision.totalQuestions)) {
     await logEvent(db, studentId, "study", "no_questions", { kind: decision.kind, found: ids.length });
     return "no_questions";

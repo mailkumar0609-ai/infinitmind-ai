@@ -53,6 +53,9 @@ async function Generate() {
       <Link href="/admin/review" className={linkCls}>
         Review drafts →
       </Link>
+      <Link href="/admin/cards" className={linkCls}>
+        Review NCERT line cards →
+      </Link>
     </Shell>
   );
 }

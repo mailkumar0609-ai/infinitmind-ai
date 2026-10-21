@@ -126,4 +126,16 @@ describe("pickForConcepts", () => {
     expect(ids.filter((id) => id.startsWith("b"))).toHaveLength(3);
     expect(ids.filter((id) => id.startsWith("y"))).toHaveLength(5);
   });
+
+  it("puts questions on NCERT lines that need work first", () => {
+    const p2: ConceptPoolQuestion[] = Array.from({ length: 10 }, (_, i) => ({
+      id: `q${i}`,
+      conceptId: "A",
+      chapterId: "x",
+      seen: false,
+      priority: i === 7 || i === 3 ? 3 : 0,
+    }));
+    const ids = pickForConcepts(p2, [focus[0]], 2, new Set(), seededRng(9));
+    expect(ids.sort()).toEqual(["q3", "q7"]);
+  });
 });
