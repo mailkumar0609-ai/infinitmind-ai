@@ -24,6 +24,8 @@ export interface StudentProfile {
   isMinor: boolean | null;
   parentalConsentAt: string | null;
   onboarded: boolean;
+  /** Email when today's mission is ready (S: notifications). */
+  missionReminders: boolean;
 }
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -45,7 +47,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
   const supabase = await getSupabaseServer();
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, preferred_language, study_stage, target_year, is_minor, parental_consent_at, onboarded_at")
+    .select("display_name, preferred_language, study_stage, target_year, is_minor, parental_consent_at, onboarded_at, mission_reminders")
     .eq("id", user.id)
     .maybeSingle();
   if (!data) return null;
@@ -57,6 +59,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
     isMinor: data.is_minor,
     parentalConsentAt: data.parental_consent_at,
     onboarded: data.onboarded_at !== null,
+    missionReminders: data.mission_reminders !== false,
   };
 });
 

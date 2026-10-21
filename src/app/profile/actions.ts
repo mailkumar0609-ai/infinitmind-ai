@@ -60,3 +60,13 @@ export async function deleteAccount(_prev: FormState, fd: FormData): Promise<For
   await supabase.auth.signOut();
   redirect("/");
 }
+
+/** Turn the daily mission email on or off (the student's own setting). */
+export async function setMissionReminders(fd: FormData): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/profile");
+  const on = fd.get("on") === "1";
+  const supabase = await getSupabaseServer();
+  await supabase.from("profiles").update({ mission_reminders: on }).eq("id", user.id);
+  redirect("/profile");
+}

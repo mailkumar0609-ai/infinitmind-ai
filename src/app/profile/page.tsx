@@ -6,6 +6,7 @@ import type { ConsentView } from "@/lib/consent";
 import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
 import { signOut } from "@/app/login/actions";
 import { DeleteAccountForm, EditProfileForm, ResendConsentForm } from "./ProfileForms";
+import { setMissionReminders } from "./actions";
 
 export default function ProfilePage() {
   return (
@@ -50,6 +51,17 @@ async function Profile() {
           studyStage={profile.studyStage}
           targetYear={profile.targetYear}
         />
+      </section>
+
+      <section className="flex flex-col gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold">{t(lang, "remindersTitle")}</h2>
+        <p className="text-sm">{t(lang, profile.missionReminders ? "remindersOn" : "remindersOff")}</p>
+        <form action={setMissionReminders}>
+          <input type="hidden" name="on" value={profile.missionReminders ? "0" : "1"} />
+          <button type="submit" className={secondaryButtonCls}>
+            {t(lang, profile.missionReminders ? "remindersTurnOff" : "remindersTurnOn")}
+          </button>
+        </form>
       </section>
 
       <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">

@@ -2,6 +2,26 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Notifications: daily mission reminders + weekly parent report (migration 0012 applied)
+**Verified first**: the founder's first mission worked end to end (warm-up, 15 questions, 3 concepts, done 40/60,
+mastery updated for 3 concepts, mission_created + mission_done logged).
+
+**Done**
+- `src/lib/notify.ts` (pure, 4 tests): HMAC-signed unsubscribe links, weekly summary (missions, tests, accuracy,
+  marks %, strongest / weakest topics with real evidence only), mission-reminder and parent-report email text (en/hi).
+- `src/lib/agent/notifications.ts`: reminders for today's "ready" missions when `profiles.mission_reminders` is on;
+  parent reports for granted consents with `weekly_report` on and the student still a consented minor. Every send
+  logged in agent_events and de-duplicated (once a day / once in 6 days). Failures logged, never block the run.
+- `/api/agent/daily` now also sends reminders; new `/api/agent/weekly` (Sunday 18:30 IST in vercel.json).
+- `/unsubscribe` (public, confirm button so mail scanners can't unsubscribe), profile toggle for mission emails.
+- Migration `0012_notifications.sql`. 86 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: Resend on own domain before real students (docs/DEPLOY.md step 4); test after deploy.
+
+**Unsure**
+- Reminders default ON for the student's own email; review against the privacy notice before launch.
+
 ## 2026-10-21 — Coach: quick guesses barely move topic strength
 - The founder's test run (89 answers in 4 min) pulled 65 concept strengths down to ~0.28. Now an answer given in
   under 15 s counts 25% (GUESS_WEIGHT) and does not count as an attempt, so the next real answer still moves strength

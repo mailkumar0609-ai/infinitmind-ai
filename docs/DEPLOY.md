@@ -81,7 +81,8 @@ Repeat once as an under-18 student with a second email to check the parent-conse
 
 ## 7. Study Agent schedule
 
-`vercel.json` schedules `/api/agent/daily` at 00:30 UTC (06:00 IST) every day. Vercel calls it with
+`vercel.json` schedules `/api/agent/daily` at 00:30 UTC (06:00 IST) every day (missions + reminder emails) and
+`/api/agent/weekly` at 13:00 UTC on Sundays (18:30 IST, parent progress emails). Vercel calls it with
 `Authorization: Bearer <CRON_SECRET>`; without the secret the route answers 401. Check Vercel → Project → **Cron Jobs**
 after the first deploy. Students who open the app before the run still get their mission (it is made on the spot).
 
