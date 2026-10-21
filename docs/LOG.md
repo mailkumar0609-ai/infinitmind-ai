@@ -2,6 +2,23 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Line-repeat test (no app change yet)
+**Done**
+- `scripts/forecast/line_repeat_test.py` (rolling, years < Y only; tiers recomputed, not read from ncert_lines.jsonl).
+  Output `data/processed/backtest/line_repeat_test.csv`.
+- Repeats 2022–2026: 36–46% of linked questions tested an NCERT line asked in an earlier year; those lines are only
+  14–18% of NCERT words (≈2.6× more questions per word). 80–84% hit a paragraph asked before (56–62% of NCERT).
+- Reading-list race, mean 2022–2026, share of questions whose line was in the list (random = budget):
+  5%: section 13 · paragraph 15 · line 19 · mix 16 | 10%: 21 · 27 · 32 · 28 | 25%: 45 · 47 · 50 · 51 | 50%: 72 · 76 · 68 · 76.
+  Mix weights (line 0.25, paragraph 0.5, section 2) chosen on 2017–2021 only; it beats section at every budget.
+- A "repeat lines first, then mix" rule (designed after seeing results) was best on 2022–26 (19/32/54/76) but not on
+  2017–21 (18/24/44/70 vs mix 16/25/46/69) → not adopted.
+- Hand check of 25 random repeat links: 15 same fact, 6 neighbouring fact, 4 wrong link.
+**Next**
+- Founder decision: use the mix ranking for NCERT reading order / cards, and a "repeat lines" revision pack.
+**Unsure**
+- Links are TF-IDF; ~1 in 6 repeat links is wrong, which blurs (does not create) the signal.
+
 ## 2026-10-21 — Forecast backtest report 2022–2026 (no migration, no model change)
 **Done**
 - `scripts/forecast/backtest_report.py`: plain-language rolling backtest of the live model (recency, half-life 8;
