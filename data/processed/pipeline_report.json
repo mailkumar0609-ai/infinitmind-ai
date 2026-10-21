@@ -1,0 +1,116 @@
+{
+ "generated_at": "2026-10-21T19:37:41+00:00",
+ "ok": true,
+ "stages": {},
+ "counts": {
+  "links": 1426,
+  "lines": 6892,
+  "cards": 1100
+ },
+ "models": {
+  "line": {
+   "version": "line-mix-v1",
+   "target_year": 2027,
+   "mix": [
+    1,
+    0.25,
+    2
+   ],
+   "rows": 6892,
+   "file": "data/processed/line_forecast.jsonl",
+   "val_years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+   ],
+   "test_years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "metrics": {
+    "coverage": 0.413,
+    "section_baseline": 0.3178,
+    "challenger": 0.413,
+    "champion": 0.413
+   },
+   "promoted": false
+  },
+  "section": {
+   "version": "sec-recency-v1",
+   "target_year": 2027,
+   "rows": 379,
+   "file": "data/processed/backtest/study_plan_2027.csv",
+   "metrics": {
+    "coverage": 0.4419
+   }
+  },
+  "concept": {
+   "version": "s7-recency-v3",
+   "target_year": 2027,
+   "rows": 120,
+   "winner": "recency",
+   "file": "data/processed/backtest/forecast_2027_recency.csv",
+   "metrics": {
+    "brier": 0.2189,
+    "recall": 0.3878
+   }
+  }
+ },
+ "gates": [
+  {
+   "name": "line ranking beats section ranking",
+   "ok": true,
+   "detail": "0.413 vs 0.3178"
+  },
+  {
+   "name": "one reading-order row per NCERT line",
+   "ok": true,
+   "detail": "6892 / 6892"
+  },
+  {
+   "name": "forecasts are for the next exam",
+   "ok": true,
+   "detail": "{'line': 2027, 'section': 2027, 'concept': 2027}"
+  },
+  {
+   "name": "links did not collapse",
+   "ok": true,
+   "detail": "1426 vs last 1426"
+  },
+  {
+   "name": "lines did not collapse",
+   "ok": true,
+   "detail": "6892 vs last 6892"
+  },
+  {
+   "name": "cards did not collapse",
+   "ok": true,
+   "detail": "1100 vs last 1100"
+  },
+  {
+   "name": "line accuracy held",
+   "ok": true,
+   "detail": "0.413 vs last 0.413"
+  },
+  {
+   "name": "section accuracy held",
+   "ok": true,
+   "detail": "0.4419 vs last 0.4419"
+  },
+  {
+   "name": "concept calibration held",
+   "ok": true,
+   "detail": "0.2189 vs last 0.2189"
+  },
+  {
+   "name": "chapter recall held",
+   "ok": true,
+   "detail": "0.3878 vs last 0.3878"
+  }
+ ]
+}

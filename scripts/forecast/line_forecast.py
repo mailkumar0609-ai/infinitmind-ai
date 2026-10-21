@@ -20,7 +20,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
-from line_repeat_test import DP, TEST_YEARS, VAL_YEARS, densities, load, model_scores, tune_mix  # noqa: E402
+from line_repeat_test import DP, densities, load, model_scores, split_years, tune_mix  # noqa: E402
 
 MODEL_VERSION = "line-mix-v1"
 
@@ -43,11 +43,12 @@ def reading_order(lines, links, year, mix):
 
 
 def main(argv):
-    year = int(argv[argv.index("--year") + 1]) if "--year" in argv else TEST_YEARS[-1] + 1
     lines, links = load()
-    dens = {y: densities(lines, links, y) for y in VAL_YEARS}
-    targets = {y: [k["line"] for k in links if k["year"] == y] for y in VAL_YEARS}
-    mix = tune_mix(lines, dens, targets)
+    val, test = split_years(links)
+    year = int(argv[argv.index("--year") + 1]) if "--year" in argv else test[-1] + 1
+    dens = {y: densities(lines, links, y) for y in val}
+    targets = {y: [k["line"] for k in links if k["year"] == y] for y in val}
+    mix = tune_mix(lines, dens, targets, val)
     rows = reading_order(lines, links, year, mix)
     with open(DP("line_forecast.jsonl"), "w", encoding="utf-8") as f:
         for r in rows:

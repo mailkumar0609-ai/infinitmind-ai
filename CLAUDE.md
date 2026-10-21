@@ -25,12 +25,15 @@ product and `docs/LOG.md` for what was done last, before starting any task.
 - TypeScript strict, Next.js App Router in `src/app`, shared types in `src/lib/types.ts`.
 - Agents are plain async functions in `src/lib/agents/` with typed input/output.
 - Database: Supabase Postgres. Every schema change is a new numbered file in `supabase/migrations/`.
-  Never edit a migration that has already been run.
+  Never edit a migration that has already been run. After applying one, lock it: `npm run check:migrations -- --add`.
+- Derived data: run `npm run pipeline` (all stages + safety gates), not single scripts; GitHub runs it weekly and
+  publishes. What runs by itself: `docs/AUTOMATION.md`.
 - Offline data / ML jobs are Python in `scripts/` (pandas, scikit-learn).
 - Question data hand-off format: `docs/DATA_FORMAT.md` (JSONL).
 - Secrets only in `.env.local` (never committed). `SUPABASE_SERVICE_ROLE_KEY` and `ANTHROPIC_API_KEY` are server-only.
 
 ## Before you say a task is done
-- `npm test` passes, `npm run typecheck` passes, `npm run build` passes.
+- `npm test` passes, `npm run typecheck` passes, `npm run build` passes, `npm run check:migrations` passes
+  (CI runs all of these on every push).
 - Python changes: `python scripts/data/test_questions_to_sql.py` (and any new tests) pass.
 - Add a dated entry to `docs/LOG.md`: what changed, what's next, anything unsure.

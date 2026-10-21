@@ -10,7 +10,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "db:load-ncert": "node scripts/db/load_ncert.mjs"
+    "db:load-ncert": "node scripts/db/load_ncert.mjs",
+    "db:load-forecasts": "node scripts/db/load_forecasts.mjs",
+    "pipeline": "python3 scripts/pipeline/run_pipeline.py",
+    "check:migrations": "node scripts/ci/check_migrations.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

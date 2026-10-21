@@ -2,6 +2,35 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-22 — Maximum automation: CI, data pipeline with gates, model auto-promotion, monitoring, AI budget (0018)
+**Done**
+- **CI** (`.github/workflows/ci.yml`): every push/PR runs migration lock, lint, typecheck, tests, build, Python tests.
+- **Migration lock** (`supabase/migrations.lock.json`, `npm run check:migrations`): fails if an applied migration
+  is edited, deleted or renumbered (tamper test passed). 0001–0018 locked.
+- **Data pipeline** (`scripts/pipeline/run_pipeline.py`, `npm run pipeline`, ~50 s): tests → links → lines/cards →
+  line reading order (champion/challenger on test years) → section plan → topic forecast → gates (counts and
+  accuracy vs last good run, line beats section, one target year). Reproduces every published file byte for byte.
+  Report `data/processed/pipeline_report.json`, registry `data/processed/models/registry.json`. Years come from
+  the data (a 2027 paper moves all windows on). Gate tests `scripts/pipeline/test_pipeline.py`.
+- **GitHub pipeline workflow** (`pipeline.yml`): Mondays 02:00 IST + on data/script changes + by hand; publishes
+  with `db:load-ncert` + new `db:load-forecasts` (skips unchanged models, switches `active_models`), commits rebuilt
+  data, logs failures (`scripts/db/log_run.mjs`).
+- Migration **0018** (applied, tested locally): `agent_runs`, `llm_usage` + `record_llm_usage()`, `active_models`
+  (seeded s7-recency-v3 / sec-recency-v1 / line-mix-v1, 2027). App reads models from there (`src/lib/models.ts`):
+  missions, weekly mock prediction, generation sections, reading order, read-first page.
+- **Monitoring** (`src/lib/agent/runs.ts`): crons wrapped in `runJob` (logged; crash or failed step → email to
+  ADMIN_EMAILS); Sunday founder digest with a "Needs you" list (daily job misses, pipeline stale > 10 days, AI budget
+  ≥ 80%, no API key, many reports). `/admin/quality` shows runs, usage and models.
+- **AI budget** (`src/lib/llmBudget.ts`, `LLM_MONTHLY_TOKEN_BUDGET`, default 3M tokens): automatic generation and
+  checks stop at the cap; usage recorded per purpose.
+- `docs/AUTOMATION.md`: every job, every check, one-time setup, what still needs a person.
+**Next**
+- Founder (once): GitHub secrets `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`; Vercel env per
+  AUTOMATION.md; run "Data pipeline" once from GitHub Actions. Then deploy.
+- Later: automate adding a new paper (extraction + tagging) — the last yearly manual job besides the official key.
+**Unsure**
+- Vercel plan limits on cron duration (routes ask for 300 s); if the daily run times out, lower CONTENT_QUESTIONS_PER_RUN.
+
 ## 2026-10-22 — Automatic approval with safety nets (migration 0017; CLAUDE.md rule 4 changed by founder)
 **Done**
 - Founder decision (no teacher available): generated questions and line cards are approved automatically when every

@@ -17,6 +17,7 @@ import {
 } from "@/lib/agents/studyAgent";
 import type { MarkingResult } from "@/lib/types";
 import { linePriority, lineStatus, type LineStatus, type Tier } from "@/lib/lines";
+import { activeModels } from "@/lib/models";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -62,10 +63,11 @@ export interface Shared {
 
 /** Data that is the same for every student (cached per process run, e.g. one cron run). */
 export async function loadShared(db: SupabaseClient): Promise<Shared> {
+  const { concept } = await activeModels(db);
   const [concepts, chapters, forecasts, questions, links, qlines] = await Promise.all([
     db.from("concepts").select("id, chapter_id, name_en").eq("in_current_syllabus", true),
     db.from("chapters").select("id, ncert_class, ncert_chapter_no, in_current_syllabus").order("ncert_class").order("ncert_chapter_no"),
-    db.from("forecasts").select("model_version, concept_id, probability").eq("target_year", 2027),
+    db.from("forecasts").select("model_version, concept_id, probability").eq("target_year", concept.targetYear),
     pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null }>((f, t) =>
       db
         .from("questions")
@@ -92,7 +94,7 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
   }
   const live = new Set((chapters.data ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
-  const model = FORECAST_MODELS.find((m) => (forecasts.data ?? []).some((f) => f.model_version === m));
+  const model = [concept.model, ...FORECAST_MODELS].find((m) => (forecasts.data ?? []).some((f) => f.model_version === m));
   const prob = new Map((forecasts.data ?? []).filter((f) => f.model_version === model).map((f) => [f.concept_id as string, Number(f.probability)]));
   const main = new Map<string, { c: string; w: number }>();
   for (const l of links) {

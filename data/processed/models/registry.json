@@ -1,0 +1,32 @@
+{
+ "line": {
+  "version": "line-mix-v1",
+  "target_year": 2027,
+  "mix": [
+   1,
+   0.25,
+   2
+  ],
+  "metrics": {
+   "coverage": 0.413,
+   "section_baseline": 0.3178,
+   "challenger": 0.413,
+   "champion": 0.413
+  }
+ },
+ "section": {
+  "version": "sec-recency-v1",
+  "target_year": 2027,
+  "metrics": {
+   "coverage": 0.4419
+  }
+ },
+ "concept": {
+  "version": "s7-recency-v3",
+  "target_year": 2027,
+  "metrics": {
+   "brier": 0.2189,
+   "recall": 0.3878
+  }
+ }
+}

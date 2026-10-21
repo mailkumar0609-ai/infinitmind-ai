@@ -7,6 +7,8 @@ import {
   type DifficultyLevel,
   type GeneratorStyle,
 } from "@/lib/agents/generator";
+import { activeModels } from "@/lib/models";
+import { budgetedLLM } from "@/lib/llmBudget";
 import { GATE_VERSION, questionDecision, verifyQuestions, type Verdict } from "@/lib/agents/qualityGate";
 import type { OptionLabel } from "@/lib/types";
 
@@ -27,7 +29,7 @@ export interface SectionChoice {
   heading: string;
   passages: number;
   generated: number;
-  /** Forecast probability for 2027, when the section is in the forecast. */
+  /** Forecast probability for the next exam, when the section is in the forecast. */
   forecast: number | null;
 }
 
@@ -43,13 +45,14 @@ async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: T
 
 export async function listSections(): Promise<SectionChoice[]> {
   const db = getSupabaseAdminServer();
+  const { section } = await activeModels(db);
   const [chunks, chapters, gens, forecasts] = await Promise.all([
     pageAll<{ id: string; section_id: string; chapter_id: string; heading: string }>((f, t) =>
       db.from("ncert_chunks").select("id, section_id, chapter_id, heading").order("id").range(f, t),
     ),
     db.from("chapters").select("id, name_en, ncert_class, ncert_chapter_no").order("ncert_class").order("ncert_chapter_no"),
     pageAll<{ chunk_id: string }>((f, t) => db.from("question_generation").select("chunk_id").order("question_id").range(f, t)),
-    db.from("section_forecasts").select("section_id, probability, model_version").eq("model_version", "sec-recency-v1").eq("target_year", 2027),
+    db.from("section_forecasts").select("section_id, probability, model_version").eq("model_version", section.model).eq("target_year", section.targetYear),
   ]);
   const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
   const chapterName = new Map((chapters.data ?? []).map((c) => [c.id as string, `${c.ncert_class}.${c.ncert_chapter_no} ${c.name_en}`]));
@@ -135,7 +138,7 @@ export async function generateDrafts(
       difficulty,
       count,
       existingStems: existing.map((e) => e.stem_en),
-    });
+    }, budgetedLLM("generate", db));
   } catch (e) {
     return { created: 0, autoApproved: 0, rejected: [], error: `The model call failed: ${(e as Error).message.slice(0, 300)}` };
   }
@@ -143,7 +146,7 @@ export async function generateDrafts(
   // Quality gate: a strict checker that sees the key (the blind solver already ran inside the generator).
   let verdicts: (Verdict | null)[] = result.drafts.map(() => null);
   try {
-    const v = await verifyQuestions(p.content, result.drafts);
+    const v = await verifyQuestions(p.content, result.drafts, budgetedLLM("check-question", db));
     verdicts = v.verdicts;
     result.inputTokens += v.inputTokens;
     result.outputTokens += v.outputTokens;

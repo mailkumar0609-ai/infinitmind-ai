@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { generateDrafts, listSections } from "@/lib/admin/generation";
 import { GENERATOR_STYLES } from "@/lib/agents/generator";
+import { budgetedLLM } from "@/lib/llmBudget";
 import { GATE_VERSION, REPORTS_TO_WITHDRAW, cardRuleProblem, checkCards, healthProblem } from "@/lib/agents/qualityGate";
 
 /**
@@ -119,9 +120,9 @@ async function checkNewCards() {
     const batch = forLlm.slice(i, i + CARD_BATCH);
     let verdicts;
     try {
-      verdicts = (await checkCards(batch)).verdicts;
+      verdicts = (await checkCards(batch, budgetedLLM("check-card", db))).verdicts;
     } catch {
-      break; // no LLM (e.g. no API key or credit): leave the rest unchecked for the next run
+      break; // no LLM (no API key, no credit, or the monthly budget is used up): the rest wait for the next run
     }
     for (const [j, c] of batch.entries()) {
       const v = verdicts[j];

@@ -14,7 +14,7 @@ export default function QualityPage() {
 
 async function Quality() {
   await requireAdmin("/admin/quality");
-  const { counts, withdrawn, reports } = await qualitySummary();
+  const { counts, withdrawn, reports, runs, usage, models } = await qualitySummary();
   return (
     <Shell title="Automatic quality control" lang="en" wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -35,6 +35,28 @@ async function Quality() {
           </div>
         ))}
       </dl>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Scheduled jobs (latest 20)</h2>
+        {runs.length === 0 ? (
+          <p className="text-sm">No runs yet. They start once the app is deployed (daily 06:00 IST) and the GitHub data pipeline has secrets.</p>
+        ) : (
+          <ul className="flex flex-col text-sm">
+            {runs.map((r, i) => (
+              <li key={i} className="flex gap-2">
+                <span className={r.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}>{r.ok ? "✓" : "✗"}</span>
+                <span className="tabular-nums text-zinc-500">{r.started_at.slice(0, 16).replace("T", " ")}</span>
+                <span className="font-medium">{r.job}</span>
+                {r.error && <span className="text-zinc-600 dark:text-zinc-400">{r.error.slice(0, 160)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          AI usage this month: {usage.used.toLocaleString("en-IN")} of {usage.budget.toLocaleString("en-IN")} tokens ({Math.round((100 * usage.used) / usage.budget)}%).
+          Models in use: {models.concept.model}, {models.section.model}, {models.line.model} (NEET {models.line.targetYear}).
+        </p>
+      </section>
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Taken back ({withdrawn.length})</h2>

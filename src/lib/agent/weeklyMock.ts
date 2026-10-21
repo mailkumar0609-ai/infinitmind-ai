@@ -1,4 +1,5 @@
 import "server-only";
+import { activeModels } from "@/lib/models";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { BIOLOGY_MOCK_PATTERN } from "@/config/neetPattern";
@@ -139,14 +140,15 @@ export async function getMockView(): Promise<MockView> {
 /** The signed-in student's predicted Biology score (reads AS the student). */
 export async function getPrediction(): Promise<Prediction & { chapterNames: Map<string, string> }> {
   const supabase = await getSupabaseServer();
+  const { concept } = await activeModels(supabase);
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
   const [{ data: attempts }, { data: forecasts }, { data: concepts }, { data: chapters }] = await Promise.all([
     supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since),
-    supabase.from("forecasts").select("model_version, concept_id, expected_questions").eq("target_year", 2027),
+    supabase.from("forecasts").select("model_version, concept_id, expected_questions").eq("target_year", concept.targetYear),
     supabase.from("concepts").select("id, chapter_id").eq("in_current_syllabus", true),
     supabase.from("chapters").select("id, name_en, in_current_syllabus"),
   ]);
-  const model = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"].find((m) => (forecasts ?? []).some((f) => f.model_version === m));
+  const model = [concept.model, "s7-recency-v3", "s7-recency-v2", "s7-recency-v1"].find((m) => (forecasts ?? []).some((f) => f.model_version === m));
   const live = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const chapterOf = new Map((concepts ?? []).filter((c) => live.has(c.chapter_id as string)).map((c) => [c.id as string, c.chapter_id as string]));
   const weights = chapterWeightsFromForecast(

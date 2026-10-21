@@ -39,7 +39,7 @@ async function Generate() {
       )}
       {top.length > 0 && (
         <section className="text-sm">
-          <h2 className="font-semibold">High-probability sections for 2027</h2>
+          <h2 className="font-semibold">High-probability sections for the next exam</h2>
           <ul className="list-disc pl-5">
             {top.map((s) => (
               <li key={s.id}>

@@ -24,6 +24,17 @@ if (!url || !key) {
 }
 const db = createClient(url, key, { auth: { persistSession: false } });
 
+// Never publish data from a pipeline run that failed its checks (scripts/pipeline/run_pipeline.py).
+if (existsSync("data/processed/pipeline_report.json")) {
+  const report = JSON.parse(readFileSync("data/processed/pipeline_report.json", "utf8"));
+  if (!report.ok) {
+    console.error(`Pipeline report is not ok (${report.error ?? "unknown"}). Nothing loaded.`);
+    await db.from("agent_runs").insert({ job: "pipeline-ncert", ok: false, finished_at: new Date().toISOString(), error: `refused: ${report.error ?? "report not ok"}` });
+    process.exit(1);
+  }
+}
+const startedAt = new Date().toISOString();
+
 const readJsonl = (p) =>
   readFileSync(p, "utf8")
     .split(/\r?\n/)
@@ -165,26 +176,11 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
     if (d) throw new Error(d.message);
     console.log(`Old unchecked drafts removed: ${count ?? 0}`);
   }
-  // Reading order (scripts/forecast/line_forecast.py): replace this model + year.
-  if (existsSync("data/processed/line_forecast.jsonl")) {
-    const MODEL = "line-mix-v1"; // keep in step with LINE_FORECAST in src/lib/lines.ts
-    const YEAR = 2027;
-    const fc = readJsonl("data/processed/line_forecast.jsonl").map((r) => ({
-      model_version: MODEL,
-      target_year: YEAR,
-      line_id: r.line_id,
-      rank: r.rank,
-      score: r.score,
-      read_pct: r.read_pct,
-    }));
-    console.log(`Line reading order (${MODEL}, ${YEAR}): ${fc.length}`);
-    const { error } = await db.from("line_forecasts").delete().eq("model_version", MODEL).eq("target_year", YEAR);
-    if (error) throw new Error(error.message);
-    await inBatches(fc, 500, (b) => db.from("line_forecasts").insert(b));
-  }
   const { count: lc } = await db.from("ncert_lines").select("id", { count: "exact", head: true });
   console.log(`ncert_lines in the database: ${lc}`);
 }
 
 const { count } = await db.from("ncert_chunks").select("id", { count: "exact", head: true });
 console.log(`Done. ncert_chunks in the database: ${count}`);
+await db.from("agent_runs").insert({ job: "pipeline-ncert", started_at: startedAt, finished_at: new Date().toISOString(), ok: true, summary: { ncert_chunks: count } });
+console.log("Next: npm run db:load-forecasts (reading order and forecasts).");

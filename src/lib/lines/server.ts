@@ -2,8 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
+import { activeModels } from "@/lib/models";
 import {
-  LINE_FORECAST,
   answerMatches,
   applyLineEvent,
   bookOrder,
@@ -169,13 +169,14 @@ export async function repeatCards(studentId: string, limit = 10): Promise<{ card
   const { db, cards, states } = await approvedCardsAndMastery(studentId);
   const asked = cards.filter((c) => c.ncert_lines!.asked > 0);
   const rank = new Map<string, number>();
+  const { line } = await activeModels(db);
   const ids = [...new Set(asked.map((c) => c.line_id))];
   for (let i = 0; i < ids.length; i += 150) {
     const { data } = await db
       .from("line_forecasts")
       .select("line_id, rank")
-      .eq("model_version", LINE_FORECAST.model)
-      .eq("target_year", LINE_FORECAST.targetYear)
+      .eq("model_version", line.model)
+      .eq("target_year", line.targetYear)
       .in("line_id", ids.slice(i, i + 150));
     for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
   }
@@ -295,6 +296,7 @@ export interface FirstLine extends ReadingLine {
 /** One chapter's read-first lines (top `budget`% of the reading order) in book order, with the student's status. */
 export async function readFirstLines(budget: ReadBudget, chapterId: string): Promise<FirstLine[]> {
   const supabase = await getSupabaseServer();
+  const { line } = await activeModels(supabase);
   const rows = await pageAll<{
     line_id: string;
     rank: number;
@@ -303,8 +305,8 @@ export async function readFirstLines(budget: ReadBudget, chapterId: string): Pro
     supabase
       .from("line_forecasts")
       .select("line_id, rank, ncert_lines!inner(text, chunk_id, seq, tier, asked, last_asked, chapter_id)")
-      .eq("model_version", LINE_FORECAST.model)
-      .eq("target_year", LINE_FORECAST.targetYear)
+      .eq("model_version", line.model)
+      .eq("target_year", line.targetYear)
       .lte("read_pct", budget)
       .eq("ncert_lines.chapter_id", chapterId)
       .order("rank")
@@ -347,9 +349,10 @@ export interface FirstChapter {
 /** Read-first lines per chapter and how many the signed-in student has mastered (most read-first lines first). */
 export async function readFirstSummary(budget: ReadBudget): Promise<FirstChapter[]> {
   const supabase = await getSupabaseServer();
+  const { line } = await activeModels(supabase);
   const { data, error } = await supabase.rpc("read_first_progress", {
-    p_model: LINE_FORECAST.model,
-    p_year: LINE_FORECAST.targetYear,
+    p_model: line.model,
+    p_year: line.targetYear,
     p_budget: budget,
   });
   if (error) throw new Error("database read failed");

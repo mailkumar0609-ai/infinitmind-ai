@@ -1,5 +1,7 @@
 # Deploying InfinitMind AI (S15)
 
+After deploying, follow `docs/AUTOMATION.md` once (GitHub secrets, alerts) so everything runs by itself.
+
 Target: the Next.js app on **Vercel** (Seoul region `icn1`, next to the database), the existing **Supabase** project as the database,
 your own domain. Everything below is done in web dashboards; nothing needs a terminal except the last check.
 

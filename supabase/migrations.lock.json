@@ -1,0 +1,20 @@
+{
+ "0001_init.sql": "da00c31d8cd0e3dd5b8682dba3633efa47b0a01c3103a570cf2cae3a69085b6f",
+ "0002_ncert_sections.sql": "e02f341d763b5eb2066bb81d70d501b2927a2d2803ed9476b9179afaada001f5",
+ "0003_auth_profiles_consent.sql": "6626d738af0f9db1e35b45e9c7e8a7a1229ccb9827e4688d7db07503e4b5508a",
+ "0004_harden_functions.sql": "a35f01c1c78826c0f05b2714a7f443f35c04c7a682a33ed198de41a04739f0ba",
+ "0005_test_player.sql": "7e39c73c4dfa6b4aad7e78c436cf904cc5e01bb440145adc553ce61d6b71c0a7",
+ "0006_answer_key_status.sql": "b148303906ea84c2cf78b42e6580abe65c5eb1b88c9298b28d5f24d7d102b370",
+ "0007_ncert_search.sql": "e8f55caa7d90c757f3d038518f1e41258e604468ff7e029a11d2faf3823913e3",
+ "0008_question_generation.sql": "69520cf3faff646fde3cb2d4085d8ce7895729ef85bec80b4257dca208b6b070",
+ "0009_ncert_search_rank.sql": "c9f3381483175473defd2becc304ff25f729edc4f15262fd76bec8d70b30c444",
+ "0010_ncert_search_heading.sql": "f0aede9bd95504dffdbaf25780ae8a8c57fbbf270b0a1a5008e8437c3f216150",
+ "0011_study_agent.sql": "d8aa53ab91d0fee7e05c23f43aa817d78087c527aced6bb475c87a17412bfa02",
+ "0012_notifications.sql": "7e3ab4532c3d3f13bd4a75117866dab4b5326dbbc5569dbe266441594203b087",
+ "0013_ncert_lines.sql": "ded0b8e9841590577a21ce79b57b3a4aac1e4bb02ab8078d554c449573298c99",
+ "0014_weekly_mock.sql": "ce23c9e49b8f66a3ea55ca9459d1781c079fbb39843bb73ab3e311543310d74f",
+ "0015_line_forecasts.sql": "1abc1c472a49999ad0be1b700014cb4cb4c1d6296aee64a7b00b5eb5250c42ee",
+ "0016_line_card_check.sql": "624bfae507dceb68863eb2ef53fbc6aee6ad1a7a4c11988e219692d61fcac2ad",
+ "0017_auto_approval.sql": "9b531c63159395bcf18a8bb0ca12c135152705e6539a60b5bd74283b6261c7fe",
+ "0018_automation.sql": "88b74da18e287fab1f33cee36e37539a2bb25eb52f2ad5c4c5a0f356ac342f3a"
+}

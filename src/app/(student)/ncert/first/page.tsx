@@ -3,7 +3,8 @@ import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { readFirstLines, readFirstSummary } from "@/lib/lines/server";
-import { LINE_FORECAST, READ_BUDGETS, READ_FIRST_BACKTEST, parseBudget, type ReadBudget } from "@/lib/lines";
+import { READ_BUDGETS, READ_FIRST_BACKTEST, parseBudget, type ReadBudget } from "@/lib/lines";
+import { activeModels } from "@/lib/models";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
 
@@ -58,9 +59,10 @@ async function ReadFirst({ searchParams }: { searchParams: SP }) {
   const chapter = rawChapter && /^bio1[12]-ch\d{2}$/.test(rawChapter) ? rawChapter : undefined;
 
   const supabase = await getSupabaseServer();
-  const [{ data: chapters }, summary] = await Promise.all([
+  const [{ data: chapters }, summary, models] = await Promise.all([
     supabase.from("chapters").select("id, name_en, name_hi, ncert_class, ncert_chapter_no"),
     readFirstSummary(budget),
+    activeModels(supabase),
   ]);
   const title = new Map(
     (chapters ?? []).map((c) => [c.id as string, `${c.ncert_class}.${c.ncert_chapter_no} ${(lang === "hi" && c.name_hi) || c.name_en}`]),
@@ -68,7 +70,7 @@ async function ReadFirst({ searchParams }: { searchParams: SP }) {
 
   return (
     <Shell nav title={t(lang, "readFirstTitle")} lang={lang} wide>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "readFirstHelp", { y: LINE_FORECAST.targetYear })}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "readFirstHelp", { y: models.line.targetYear })}</p>
       <p className="text-sm">{tf(lang, "readFirstTrack", { b: budget, h: READ_FIRST_BACKTEST[budget] })}</p>
       <BudgetSwitch lang={lang} budget={budget} chapter={chapter} />
       {summary.length === 0 ? (

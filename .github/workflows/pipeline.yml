@@ -1,0 +1,71 @@
+# Data pipeline: rebuild every derived data file, check it, pick the best forecast models and publish them to the
+# database — every Monday early morning (IST), whenever data or pipeline scripts change on main, or by hand
+# (Actions → Data pipeline → Run workflow). Nothing is published if any check fails (scripts/pipeline/run_pipeline.py).
+# Needs repository secrets NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (docs/AUTOMATION.md); without them
+# it still rebuilds and checks, but does not publish.
+name: Data pipeline
+on:
+  schedule:
+    - cron: "30 20 * * 0" # Sunday 20:30 UTC = Monday 02:00 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/processed/biology_*.jsonl"
+      - "data/processed/keys/**"
+      - "data/processed/question_sections.jsonl"
+      - "data/processed/ncert_chunks.jsonl"
+      - "data/processed/ncert_sections.jsonl"
+      - "data/processed/line_link_reviews.json"
+      - "data/processed/line_card_reviews.json"
+      - "scripts/data/**"
+      - "scripts/forecast/**"
+      - "scripts/pipeline/**"
+      - "scripts/db/**"
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: false
+permissions:
+  contents: write
+env:
+  NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Rebuild and check (tests, links, cards, forecasts, gates)
+        run: python scripts/pipeline/run_pipeline.py
+      - name: Publish to the database
+        if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        run: |
+          npm run db:load-ncert
+          npm run db:load-forecasts
+      - name: Commit rebuilt data
+        if: ${{ always() }}
+        run: |
+          git config user.name "infinitmind-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/processed
+          if git diff --cached --quiet; then echo "No data changes."; else git commit -m "Data pipeline: rebuilt data and report" && git push; fi
+      - name: Record the failure for the weekly digest and alerts
+        if: ${{ failure() && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        run: node scripts/db/log_run.mjs pipeline false "GitHub data pipeline failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: pipeline-report
+          path: data/processed/pipeline_report.json
