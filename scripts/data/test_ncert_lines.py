@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ncert_lines import assign_tiers, build_lines, card_worthy, make_card, pick_term  # noqa: E402
+from ncert_lines import assign_tiers, build_cards, build_lines, card_worthy, make_card, pick_term  # noqa: E402
 
 CHUNKS = [
     {"id": "c1", "section_id": "s1", "chapter_id": "ch", "content": "Mitochondria are the sites of aerobic respiration. Short one. They produce ATP for the cell."},
@@ -44,7 +44,31 @@ def test_cards():
     print("ok test_cards")
 
 
+def test_card_reviews():
+    lines = [
+        {"id": "x1", "tier": "gold", "text": "Plasmids are used as cloning vectors in recombinant DNA work."},
+        {"id": "x2", "tier": "gold", "text": "Ribosomes are the sites of protein synthesis in the cell."},
+        {"id": "x3", "tier": "high", "text": "Mitochondria are the sites of aerobic respiration in cells."},
+        {"id": "x4", "tier": "high", "text": "Lysosomes are rich in hydrolytic enzymes such as lipases."},
+    ]
+    q = {"q": {"stem_en": "plasmids ribosomes mitochondria lysosomes vectors", "options_en": {"A": "plasmids ribosomes mitochondria lysosomes"}}}
+    auto = {c["line_id"]: c["answer"] for c in build_cards(lines * 3, q)}  # repeat lines so terms pass the DF window
+    rev = {"by": "rev", "cards": {
+        "x1": {"verdict": "ok", "for_answer": auto["x1"]},
+        "x2": {"verdict": "fix", "for_answer": auto["x2"], "answer": "protein synthesis"},
+        "x3": {"verdict": "reject", "for_answer": auto["x3"]},
+        "x4": {"verdict": "ok", "for_answer": "not-the-current-blank"},
+    }}
+    out = {c["line_id"]: c for c in build_cards(lines * 3, q, rev)}
+    assert out["x1"]["check_ok"] is True and out["x1"]["checked_by"] == "rev"
+    assert out["x2"]["answer"] == "protein synthesis" and "_____" in out["x2"]["prompt"] and out["x2"]["check_ok"] is True
+    assert "x3" not in out
+    assert out["x4"]["check_ok"] is None  # blank changed since the check -> unchecked
+    print("ok test_card_reviews")
+
+
 if __name__ == "__main__":
     test_lines_skip_short_sentences()
     test_tiers()
     test_cards()
+    test_card_reviews()

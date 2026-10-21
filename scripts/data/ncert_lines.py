@@ -20,7 +20,9 @@ Line cards: the exact NCERT sentence with one key term blanked. The term must be
 NEET/AIPMT questions use (answer options count most) — that also appears elsewhere in the book but not too often
 (so it is specific) and is not everyday English (word frequency, MAX_ZIPF); among those, the least common English
 word wins. Questions ("…?") and lines with figure labels get no card.
-Cards are drafts; a human approves them before students see them (CLAUDE.md rule 4).
+Cards are drafts; a human approves them before students see them (CLAUDE.md rule 4). line_card_reviews.json (a check
+by Claude, not a teacher) drops bad cards, swaps weak blanks for key terms and marks the rest check_ok, so the admin can
+approve the checked cards in bulk.
 
 usage: python3 scripts/data/ncert_lines.py
 """
@@ -130,7 +132,12 @@ def card_worthy(text: str) -> bool:
     return not text.rstrip().endswith("?") and not re.search(r"\bFig(ure)?\.?\s*\d", text)
 
 
-def build_cards(lines: list[dict], questions: dict) -> list[dict]:
+def build_cards(lines: list[dict], questions: dict, reviews: dict | None = None) -> list[dict]:
+    """Draft cards. A review (line_card_reviews.json) for the same auto blank decides: ok keeps it, fix uses the
+    reviewer's blank, reject drops it. Cards carry check_ok (True / None = not checked) for the admin page."""
+    reviews = reviews or {}
+    by = reviews.get("by")
+    checked = reviews.get("cards", {})
     df = Counter()
     for l in lines:
         df.update({w.lower() for w in WORD.findall(l["text"])})
@@ -140,8 +147,15 @@ def build_cards(lines: list[dict], questions: dict) -> list[dict]:
         if l["tier"] not in CARD_TIERS or not card_worthy(l["text"]):
             continue
         term = pick_term(l["text"], df, option_vocab, stem_vocab)
-        if term:
-            cards.append({"line_id": l["id"], **make_card(l["text"], term)})
+        if not term:
+            continue
+        r = checked.get(l["id"])
+        if not r or r.get("for_answer") != term:  # not checked, or the auto blank changed since the check
+            cards.append({"line_id": l["id"], **make_card(l["text"], term), "check_ok": None, "checked_by": None, "check_note": None})
+        elif r["verdict"] == "ok":
+            cards.append({"line_id": l["id"], **make_card(l["text"], term), "check_ok": True, "checked_by": by, "check_note": None})
+        elif r["verdict"] == "fix":
+            cards.append({"line_id": l["id"], **make_card(l["text"], r["answer"]), "check_ok": True, "checked_by": by, "check_note": r.get("note")})
     return cards
 
 
@@ -160,14 +174,16 @@ def main() -> int:
     qlines = [q for q in load_jsonl(P / "question_lines.jsonl") if q["line_id"] in known]
     links = [{"chunk_id": known[q["line_id"]]["chunk_id"]} for q in qlines]
     assign_tiers(lines, qlines, links, {k: int(v.get("year") or 0) for k, v in questions.items()})
-    cards = build_cards(lines, questions)
+    rp = P / "line_card_reviews.json"
+    cards = build_cards(lines, questions, json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None)
 
     for name, rows in (("ncert_lines.jsonl", lines), ("line_cards.jsonl", cards)):
         with (P / name).open("w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
     tiers = Counter(l["tier"] for l in lines)
-    print(json.dumps({"lines": len(lines), **tiers, "question_links": len(qlines), "cards": len(cards)}))
+    print(json.dumps({"lines": len(lines), **tiers, "question_links": len(qlines), "cards": len(cards),
+                      "cards_checked_ok": sum(c["check_ok"] is True for c in cards), "cards_unchecked": sum(c["check_ok"] is None for c in cards)}))
     return 0
 
 

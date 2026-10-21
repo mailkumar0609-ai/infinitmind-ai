@@ -2,6 +2,28 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-22 — Line cards checked by Claude; bulk approve on /admin/cards (migration 0016)
+**Done**
+- Every one of the 2,074 draft line cards read by Claude (AI, not a teacher), gold lines first, then by reading rank:
+  1,034 ok, 66 fixed (blank moved to the key term, e.g. "differ" → "cell wall", "digestive" → "gizzard"), 974 left
+  out (weak blank, "it/this/they" with no referent, tables/headings/figure labels inside the sentence, ambiguous lists).
+  Stored in `data/processed/line_card_reviews.json` (keyed by line + the auto blank it judged).
+- `ncert_lines.py` applies the reviews → 1,100 cards, all `check_ok` (195 gold, 905 high; 392 on top-10% read-first
+  lines, 515 on lines asked before). Test `test_card_reviews`.
+- The 47 cards approved earlier were checked too: 10 flagged (garbled Five Kingdoms table, "differ", "digestive",
+  "precursor", "gametes", "floral", "limbs", "eukaryotic", two with section numbers, one "It …"). Not changed by
+  Claude — shown to the admin.
+- Migration **0016** (applied): `line_cards.check_ok / checked_by / check_note` (students cannot read them).
+- Loader: upserts card checks (status never sent, so approvals stay), copies checks onto approved cards, deletes old
+  automatic drafts that are unchecked or failed.
+- `/admin/cards`: "Approve all N checked cards" (10 random samples shown + required confirmation tick) and
+  "Reject these N flagged cards"; each card shows its check result. Approval is still a human action (rule 4).
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert`, open /admin/cards → look at the sample → tick → approve; reject the
+  flagged ones. Then /cards and /cards?pack=repeat should be full.
+**Unsure**
+- An AI check is not a teacher's; I was strict (about half left out). Lines with no passing card can be re-carded later.
+
 ## 2026-10-22 — Reviewed NCERT line links, "Read first" reading order, "Repeat lines" card pack (migration 0015)
 **Done**
 - Line links v2 `scripts/data/line_links.py`: every line competes (other chapters ×0.8), stem + correct option(s) ×2,

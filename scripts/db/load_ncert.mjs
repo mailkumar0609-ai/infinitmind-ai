@@ -100,10 +100,48 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
     .map((l) => ({ question_id: l.question_id, line_id: l.line_id, score: l.score, linked_by: "auto" }));
   await inBatches(qlines, 500, (b) => db.from("question_lines").upsert(b, { onConflict: "question_id,line_id", ignoreDuplicates: true }));
 
-  // New cards are added as drafts; cards already there keep their approve / reject decision.
-  const cards = readJsonl("data/processed/line_cards.jsonl").map((c) => ({ line_id: c.line_id, prompt: c.prompt, answer: c.answer, source: "auto" }));
+  // New cards are added as drafts; cards already there keep their approve / reject decision (status is never sent).
+  // The pre-check (check_ok / checked_by / check_note) is refreshed on every card in the file.
+  const cards = readJsonl("data/processed/line_cards.jsonl").map((c) => ({
+    line_id: c.line_id,
+    prompt: c.prompt,
+    answer: c.answer,
+    source: "auto",
+    check_ok: c.check_ok ?? null,
+    checked_by: c.checked_by ?? null,
+    check_note: c.check_note ?? null,
+  }));
   console.log(`Line cards (drafts for review): ${cards.length}`);
-  await inBatches(cards, 500, (b) => db.from("line_cards").upsert(b, { onConflict: "line_id,prompt", ignoreDuplicates: true }));
+  await inBatches(cards, 500, (b) => db.from("line_cards").upsert(b, { onConflict: "line_id,prompt" }));
+
+  // Approved / rejected cards not in the file: copy the check result from line_card_reviews.json (advice only;
+  // a human decides). Then remove old automatic drafts that nobody reviewed and that the check did not pass.
+  if (existsSync("data/processed/line_card_reviews.json")) {
+    const rev = JSON.parse(readFileSync("data/processed/line_card_reviews.json", "utf8"));
+    const { data: reviewed, error } = await db.from("line_cards").select("id, line_id, answer").neq("status", "draft");
+    if (error) throw new Error(error.message);
+    let flagged = 0;
+    for (const c of reviewed ?? []) {
+      const r = rev.cards?.[c.line_id];
+      if (!r || r.for_answer !== c.answer) continue;
+      const ok = r.verdict === "ok";
+      if (!ok) flagged++;
+      const { error: e } = await db
+        .from("line_cards")
+        .update({ check_ok: ok, checked_by: rev.by, check_note: ok ? null : r.verdict === "fix" ? `weak blank; a better card uses "${r.answer}"` : r.note })
+        .eq("id", c.id);
+      if (e) throw new Error(e.message);
+    }
+    console.log(`Reviewed cards flagged by the check: ${flagged}`);
+    const { count, error: d } = await db
+      .from("line_cards")
+      .delete({ count: "exact" })
+      .eq("status", "draft")
+      .eq("source", "auto")
+      .or("check_ok.is.null,check_ok.eq.false");
+    if (d) throw new Error(d.message);
+    console.log(`Old unchecked drafts removed: ${count ?? 0}`);
+  }
   // Reading order (scripts/forecast/line_forecast.py): replace this model + year.
   if (existsSync("data/processed/line_forecast.jsonl")) {
     const MODEL = "line-mix-v1"; // keep in step with LINE_FORECAST in src/lib/lines.ts
