@@ -6,6 +6,7 @@ import {
   indiaDate,
   pickForConcepts,
   streak,
+  weekStart,
   type AgentState,
   type ConceptPoolQuestion,
   type PastMission,
@@ -40,6 +41,9 @@ describe("dates", () => {
     expect(indiaDate(new Date("2026-10-20T19:00:00Z"))).toBe("2026-10-21"); // 00:30 IST
     expect(indiaDate(new Date("2026-10-20T18:00:00Z"))).toBe("2026-10-20"); // 23:30 IST
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(weekStart(new Date("2026-10-21T06:00:00Z"))).toBe("2026-10-19"); // Wednesday → Monday
+    expect(weekStart(new Date("2026-10-25T18:00:00Z"))).toBe("2026-10-19"); // Sunday 23:30 IST
+    expect(weekStart(new Date("2026-10-25T18:31:00Z"))).toBe("2026-10-26"); // Monday 00:01 IST
   });
   it("counts the streak of completed missions", () => {
     const ms = [mission("2026-10-20", "done"), mission("2026-10-19", "done"), mission("2026-10-17", "done")];

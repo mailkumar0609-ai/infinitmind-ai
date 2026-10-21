@@ -52,7 +52,7 @@ async function mayTrack(db: SupabaseClient, studentId: string): Promise<boolean>
   return canTrack({ onboarded: data.onboarded_at !== null, isMinor: data.is_minor, parentalConsentAt: data.parental_consent_at });
 }
 
-interface Shared {
+export interface Shared {
   concepts: ConceptInfo[];
   chapterOrder: Map<string, number>;
   pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null }[];
@@ -61,7 +61,7 @@ interface Shared {
 }
 
 /** Data that is the same for every student (cached per process run, e.g. one cron run). */
-async function loadShared(db: SupabaseClient): Promise<Shared> {
+export async function loadShared(db: SupabaseClient): Promise<Shared> {
   const [concepts, chapters, forecasts, questions, links, qlines] = await Promise.all([
     db.from("concepts").select("id, chapter_id, name_en").eq("in_current_syllabus", true),
     db.from("chapters").select("id, ncert_class, ncert_chapter_no, in_current_syllabus").order("ncert_class").order("ncert_chapter_no"),

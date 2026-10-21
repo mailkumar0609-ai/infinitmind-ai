@@ -106,6 +106,12 @@ async function Today() {
       </section>
 
       <p className="flex flex-wrap gap-4">
+        <Link href="/mock" className={linkCls}>
+          {t(lang, "mockLink")}
+        </Link>
+        <Link href="/predict" className={linkCls}>
+          {t(lang, "predictLink")}
+        </Link>
         <Link href="/coverage" className={linkCls}>
           {t(lang, "coverageLink")}
         </Link>

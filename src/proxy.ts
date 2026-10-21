@@ -8,7 +8,7 @@ import { createServerClient } from "@supabase/ssr";
  * This is NOT the security boundary — pages and actions re-check the user (src/lib/auth/dal.ts) and the
  * database enforces Row Level Security.
  */
-const STUDENT_PATHS = ["/onboarding", "/profile", "/tests", "/attempts", "/ncert", "/admin", "/plan", "/today", "/coverage", "/cards"];
+const STUDENT_PATHS = ["/onboarding", "/profile", "/tests", "/attempts", "/ncert", "/admin", "/plan", "/today", "/coverage", "/cards", "/mock", "/predict"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

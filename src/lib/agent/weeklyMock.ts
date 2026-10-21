@@ -1,0 +1,158 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
+import { BIOLOGY_MOCK_PATTERN } from "@/config/neetPattern";
+import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
+import { addDays, weekStart } from "@/lib/agents/studyAgent";
+import { chapterWeightsFromForecast, predictScore, type Prediction } from "@/lib/agents/predictor";
+import type { MarkingResult } from "@/lib/types";
+import { loadShared, logEvent, type Shared } from "./missions";
+
+/**
+ * Weekly all-India mock: one shared 90-question Biology paper per India week (Monday–Sunday). Built by the server
+ * from approved, non-disputed questions, preferring questions not used in the last RECENT_WEEKS mocks.
+ * Only a student's first attempt submitted inside the week counts for rank.
+ */
+const RECENT_WEEKS = 6;
+const IST_OFFSET_MS = 5.5 * 3_600_000;
+
+const istMidnight = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - IST_OFFSET_MS);
+
+export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServer(), shared?: Shared): Promise<{ id: string; testId: string }> {
+  const week = weekStart();
+  const { data: existing } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).maybeSingle();
+  if (existing) return { id: existing.id, testId: existing.test_id };
+
+  const s = shared ?? (await loadShared(db));
+  const { data: recent } = await db.from("weekly_mocks").select("test_id").order("week_start", { ascending: false }).limit(RECENT_WEEKS);
+  const used = new Set<string>();
+  for (const r of recent ?? []) {
+    const { data: tq } = await db.from("test_questions").select("question_id").eq("test_id", r.test_id);
+    for (const q of tq ?? []) used.add(q.question_id as string);
+  }
+  const pool: PoolQuestion[] = s.pool.map((q) => ({
+    id: q.id,
+    subject: q.subject,
+    chapterId: q.chapterId,
+    chapterOrder: s.chapterOrder.get(q.chapterId) ?? 0,
+    qNo: q.qNo,
+    seen: used.has(q.id), // "seen" by the whole cohort recently: used only if fresh ones run out
+  }));
+  const ids = pickQuestions(pool, { kind: "mock", perSubject: BIOLOGY_MOCK_PATTERN.sections[0].questions }).ids;
+  const label = new Date(`${week}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const { data: test, error } = await db
+    .from("tests")
+    .insert({ kind: "mock", pattern_id: BIOLOGY_MOCK_PATTERN.id, title: `All-India Biology Mock · week of ${label}`, created_for: null, duration_min: BIOLOGY_MOCK_PATTERN.durationMin })
+    .select("id")
+    .single();
+  if (error || !test) throw new Error("could not create the weekly mock");
+  const { error: e2 } = await db.from("test_questions").insert(ids.map((question_id, i) => ({ test_id: test.id, question_id, position: i + 1 })));
+  if (e2) {
+    await db.from("tests").delete().eq("id", test.id);
+    throw new Error("could not add questions to the weekly mock");
+  }
+  const { data: mock, error: e3 } = await db
+    .from("weekly_mocks")
+    .insert({ week_start: week, test_id: test.id, opens_at: istMidnight(week).toISOString(), closes_at: istMidnight(addDays(week, 7)).toISOString() })
+    .select("id, test_id")
+    .single();
+  if (e3 || !mock) {
+    // Another request created this week's mock first: keep theirs.
+    await db.from("tests").delete().eq("id", test.id);
+    const { data: again } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).single();
+    return { id: again!.id, testId: again!.test_id };
+  }
+  await logEvent(db, null, "mock", "weekly_mock_created", { week, questions: ids.length });
+  return { id: mock.id, testId: mock.test_id };
+}
+
+/** After marking: the student's first attempt submitted inside the week counts for rank. */
+export async function recordMockResult(db: SupabaseClient, studentId: string, attemptId: string, testId: string, result: MarkingResult, submittedAt: string) {
+  const { data: mock } = await db.from("weekly_mocks").select("id, opens_at, closes_at").eq("test_id", testId).maybeSingle();
+  if (!mock) return;
+  const t = Date.parse(submittedAt);
+  if (t < Date.parse(mock.opens_at) || t > Date.parse(mock.closes_at)) return;
+  await db
+    .from("mock_results")
+    .upsert(
+      { mock_id: mock.id, student_id: studentId, attempt_id: attemptId, score: result.total.score, max_score: result.total.maxScore, submitted_at: submittedAt },
+      { onConflict: "mock_id,student_id", ignoreDuplicates: true },
+    );
+}
+
+export interface MockView {
+  mockId: string;
+  testId: string;
+  title: string;
+  closesAt: string;
+  state: "new" | "in_progress" | "submitted";
+  attemptId: string | null;
+  rank: { score: number; maxScore: number; rank: number; participants: number; percentile: number } | null;
+  histogram: { from: number; to: number; students: number }[];
+  past: { title: string; rank: number | null; participants: number | null; score: number | null; maxScore: number | null; attemptId: string | null }[];
+}
+
+export async function getMockView(): Promise<MockView> {
+  const current = await ensureWeeklyMock();
+  const supabase = await getSupabaseServer();
+  const [{ data: mocks }, { data: attempts }] = await Promise.all([
+    supabase.from("weekly_mocks").select("id, test_id, closes_at, week_start, tests(title)").order("week_start", { ascending: false }).limit(6),
+    supabase.from("attempts").select("id, test_id, submitted_at").order("started_at", { ascending: true }),
+  ]);
+  const firstAttempt = new Map<string, { id: string; submitted_at: string | null }>();
+  for (const a of attempts ?? []) if (!firstAttempt.has(a.test_id)) firstAttempt.set(a.test_id, a);
+  const rankOf = async (mockId: string) => {
+    const { data } = await supabase.rpc("my_mock_rank", { p_mock: mockId });
+    const r = (data ?? [])[0] as { score: number; max_score: number; rank: number; participants: number; percentile: number } | undefined;
+    return r ? { score: r.score, maxScore: r.max_score, rank: r.rank, participants: r.participants, percentile: r.percentile } : null;
+  };
+  const cur = (mocks ?? []).find((m) => m.id === current.id)!;
+  const open = (attempts ?? []).find((a) => a.test_id === current.testId && !a.submitted_at);
+  const first = firstAttempt.get(current.testId);
+  const rank = await rankOf(current.id);
+  const { data: hist } = await supabase.rpc("mock_histogram", { p_mock: current.id });
+  const past = [];
+  for (const m of (mocks ?? []).filter((x) => x.id !== current.id).slice(0, 5)) {
+    const r = await rankOf(m.id);
+    past.push({
+      title: (m.tests as unknown as { title: string }).title,
+      rank: r?.rank ?? null,
+      participants: r?.participants ?? null,
+      score: r?.score ?? null,
+      maxScore: r?.maxScore ?? null,
+      attemptId: firstAttempt.get(m.test_id)?.id ?? null,
+    });
+  }
+  return {
+    mockId: current.id,
+    testId: current.testId,
+    title: (cur?.tests as unknown as { title: string } | undefined)?.title ?? "All-India Biology Mock",
+    closesAt: cur?.closes_at ?? "",
+    state: open ? "in_progress" : first?.submitted_at ? "submitted" : "new",
+    attemptId: open?.id ?? first?.id ?? null,
+    rank,
+    histogram: ((hist ?? []) as { bucket_from: number; bucket_to: number; students: number }[]).map((h) => ({ from: h.bucket_from, to: h.bucket_to, students: h.students })),
+    past,
+  };
+}
+
+/** The signed-in student's predicted Biology score (reads AS the student). */
+export async function getPrediction(): Promise<Prediction & { chapterNames: Map<string, string> }> {
+  const supabase = await getSupabaseServer();
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const [{ data: attempts }, { data: forecasts }, { data: concepts }, { data: chapters }] = await Promise.all([
+    supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since),
+    supabase.from("forecasts").select("model_version, concept_id, expected_questions").eq("target_year", 2027),
+    supabase.from("concepts").select("id, chapter_id").eq("in_current_syllabus", true),
+    supabase.from("chapters").select("id, name_en, in_current_syllabus"),
+  ]);
+  const model = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"].find((m) => (forecasts ?? []).some((f) => f.model_version === m));
+  const live = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
+  const chapterOf = new Map((concepts ?? []).filter((c) => live.has(c.chapter_id as string)).map((c) => [c.id as string, c.chapter_id as string]));
+  const weights = chapterWeightsFromForecast(
+    (forecasts ?? []).filter((f) => f.model_version === model).map((f) => ({ conceptId: f.concept_id as string, expectedQuestions: Number(f.expected_questions) })),
+    chapterOf,
+  );
+  const p = predictScore((attempts ?? []).map((a) => a.result as MarkingResult), weights);
+  return { ...p, chapterNames: new Map((chapters ?? []).map((c) => [c.id as string, c.name_en as string])) };
+}

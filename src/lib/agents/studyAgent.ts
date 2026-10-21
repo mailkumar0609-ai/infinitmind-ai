@@ -88,6 +88,13 @@ export function indiaDate(now: Date = new Date()): string {
   return new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** Monday of the India week that contains `now` (weekly mocks run Monday–Sunday, India time). */
+export function weekStart(now: Date = new Date()): string {
+  const today = indiaDate(now);
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDays(today, -((dow + 6) % 7));
+}
+
 /** Consecutive completed missions ending today or yesterday. */
 export function streak(missions: PastMission[], today: string): number {
   const done = new Set(missions.filter((m) => m.status === "done").map((m) => m.date));

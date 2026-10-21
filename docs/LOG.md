@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Weekly all-India mock with rank + score predictor (migration 0014 applied)
+**Done**
+- Migration 0014: weekly_mocks (one shared mock per India week, Mon–Sun), mock_results (first attempt submitted inside
+  the week only), my_mock_rank() (rank, participants, NTA-style percentile = % scoring ≤ you; never other identities),
+  mock_histogram() (40-mark buckets, only with 20+ participants). Tested locally (rank 16 of 25 at 40th percentile).
+- `src/lib/agent/weeklyMock.ts`: builds the week's 90-question mock (45 + 45, past-paper chapter mix) preferring
+  questions not used in the last 6 weekly mocks; created by the morning cron or when a student opens /mock; result
+  recorded when the attempt is marked.
+- `src/lib/agents/predictor.ts` (pure, 5 tests): predicted Biology score out of 360 as a 90% range — chapter accuracy
+  shrunk towards overall (5 pseudo-answers, Laplace overall), weighted by 2027 forecast expected questions per chapter,
+  × attempt rate; variance = exam-day luck + uncertainty about each chapter. Needs ≥ 40 answered questions. Lists the
+  3 chapters with the most marks to gain (accuracy → 85%).
+- Pages: `/mock` (start / continue / report, rank, percentile, distribution, past weeks), `/predict` (range, most
+  likely score, basis, where the next marks are). Links from home, today, tests.
+- Bug avoided: hiding weekly mocks from the tests list must not hide their time limits (open attempts would have been
+  closed at once); durations now come from all visible tests and unknown limits never close an attempt.
+- 98 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: `git pull`, open /mock and take it; /predict after 40+ answered questions.
+
+**Unsure**
+- With few users, rank means little; the page says ranks firm up as more students take it. The predictor is untested
+  against real NEET outcomes: compare predictions with actual scores after NEET 2027 and recalibrate.
+
 ## 2026-10-21 — NCERT line-level mastery (migration 0013 applied; lines NOT yet loaded)
 **Why**: in 2023–2026 only 36–46% of questions came from the exact NCERT line asked before, but 82–84% from the same
 ~150-word passage and 92–98% from the same section. So we track every line and weight the passages, not just old lines.

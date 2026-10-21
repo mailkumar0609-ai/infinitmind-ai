@@ -1,5 +1,6 @@
 import { runDailyAgent } from "@/lib/agent/missions";
 import { sendMissionReminders } from "@/lib/agent/notifications";
+import { ensureWeeklyMock } from "@/lib/agent/weeklyMock";
 
 /**
  * Scheduled every morning (vercel.json → crons, 06:00 IST): the Study Agent prepares today's mission for every
@@ -11,7 +12,8 @@ export async function GET(request: Request): Promise<Response> {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Unauthorized", { status: 401 });
   }
+  const weeklyMock = await ensureWeeklyMock();
   const missions = await runDailyAgent();
   const reminders = await sendMissionReminders();
-  return Response.json({ ok: true, missions, reminders }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ok: true, weeklyMock, missions, reminders }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -5,6 +5,7 @@ import { markTest } from "@/lib/agents/marker";
 import type { CoachReport } from "@/lib/agents/coach";
 import { applyCoach } from "./coach";
 import { completeMission } from "@/lib/agent/missions";
+import { recordMockResult } from "@/lib/agent/weeklyMock";
 import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
 import type { MarkingResult, OptionLabel } from "@/lib/types";
@@ -112,6 +113,11 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
     } catch (e) {
       console.error(`[study-agent] attempt ${a.id}:`, (e as Error).message);
     }
+    try {
+      await recordMockResult(admin, studentId, a.id, a.test_id, result, submittedAt);
+    } catch (e) {
+      console.error(`[weekly-mock] attempt ${a.id}:`, (e as Error).message);
+    }
   }
   return true;
 }
@@ -145,18 +151,24 @@ interface KeyJoin {
 
 export async function listTests(studentId: string): Promise<TestListItem[]> {
   const supabase = await getSupabaseServer();
-  const [{ data: tests }, { data: attempts }] = await Promise.all([
+  const [{ data: allTests }, { data: attempts }, { data: weekly }] = await Promise.all([
     supabase
       .from("tests")
       .select("id, title, duration_min, created_at, created_for, test_questions(count)")
       .order("title", { ascending: false }),
     supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
+    supabase.from("weekly_mocks").select("test_id"),
   ]);
-  const durations = new Map((tests ?? []).map((t) => [t.id as string, t.duration_min as number]));
+  // Weekly all-India mocks have their own page (/mock); daily missions live on /today.
+  const weeklyIds = new Set((weekly ?? []).map((w) => w.test_id as string));
+  const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string));
+  // Time limits of ALL visible tests (including weekly mocks), so open attempts are only closed when really expired.
+  const durations = new Map((allTests ?? []).map((t) => [t.id as string, t.duration_min as number]));
   const now = new Date();
   const latest = new Map<string, AttemptRow>();
   for (const a of (attempts ?? []) as AttemptRow[]) {
-    if (!a.submitted_at && isExpired(a.started_at, durations.get(a.test_id) ?? 0, now)) {
+    const limit = durations.get(a.test_id);
+    if (!a.submitted_at && limit !== undefined && isExpired(a.started_at, limit, now)) {
       await finishAttempt(a.id, studentId);
       a.submitted_at = now.toISOString();
     }

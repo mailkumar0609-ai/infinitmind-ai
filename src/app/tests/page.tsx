@@ -32,6 +32,9 @@ async function Tests() {
           <Link href="/today" className={linkCls}>
             {t(lang, "todayLink")}
           </Link>
+          <Link href="/mock" className={linkCls}>
+            {t(lang, "mockLink")}
+          </Link>
           <Link href="/coverage" className={linkCls}>
             {t(lang, "coverageLink")}
           </Link>
