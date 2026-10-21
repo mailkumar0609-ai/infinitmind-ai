@@ -1,7 +1,6 @@
 /** Small shared UI pieces for the student pages (Tailwind). */
 import Link from "next/link";
 import { t, type Lang, type MsgKey } from "@/lib/i18n";
-import { AppNav } from "./AppNav";
 
 export const inputCls =
   "rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
@@ -23,45 +22,45 @@ export function ErrorText({ lang, error }: { lang: Lang; error: MsgKey | null | 
 }
 
 /**
- * Page frame. `nav` (signed-in student pages) adds the app menu: a bottom tab bar on phones, a side bar on wider
- * screens. Pages without it (sign-in, consent, privacy, unsubscribe, onboarding) stay a simple single column.
+ * Page frame. `nav` = a signed-in student page: the menu comes from the (student) layout, so here we only leave room
+ * for it (bottom bar on phones, side bar on laptops). Pages without it (sign-in, consent, privacy, unsubscribe,
+ * onboarding, the test player) stay a simple single column with the app name on top.
  */
 export function Shell(props: { children: React.ReactNode; title: string; lang: Lang; langHref?: string; wide?: boolean; nav?: boolean }) {
   const { children, title, lang, langHref, wide, nav } = props;
-  const main = (
-    <main className={`mx-auto flex w-full ${wide ? "max-w-3xl" : "max-w-xl"} flex-1 flex-col gap-6 px-4 ${nav ? "pb-28 pt-4 md:pb-12 md:pt-10" : "py-10"}`}>
-      <header className={`flex items-center justify-between gap-4 ${nav ? "md:hidden" : ""}`}>
-        <Link href={nav ? "/today" : "/"} className="text-base font-bold text-emerald-800 dark:text-emerald-400">
-          {t(lang, "appName")}
-        </Link>
-        {nav ? (
-          <Link
-            href="/profile"
-            aria-label={t(lang, "navProfile")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
-              <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0" />
-            </svg>
+  return (
+    <main className={`page-in mx-auto flex w-full ${wide ? "max-w-3xl" : "max-w-xl"} flex-1 flex-col gap-6 px-4 ${nav ? "pb-28 pt-5 md:pb-12 md:pt-10" : "py-10"}`}>
+      {!nav && (
+        <header className="flex items-center justify-between gap-4">
+          <Link href="/" className="text-base font-bold text-emerald-800 dark:text-emerald-400">
+            {t(lang, "appName")}
           </Link>
-        ) : (
-          langHref && (
+          {langHref && (
             <Link href={langHref} className={linkCls}>
               {t(lang, "switchLang")}
             </Link>
-          )
-        )}
-      </header>
+          )}
+        </header>
+      )}
       <h1 className="text-2xl font-bold leading-tight">{title}</h1>
       {children}
     </main>
   );
-  if (!nav) return main;
+}
+
+/** Grey placeholder in the shape of a page (title, a card, tiles) shown while a student page loads. */
+export function PageSkeleton() {
+  const bar = "rounded-lg bg-zinc-200/80 dark:bg-zinc-800";
   return (
-    <div className="flex w-full flex-1 md:pl-52">
-      <AppNav lang={lang} />
-      {main}
-    </div>
+    <main aria-busy="true" className="mx-auto flex w-full max-w-xl flex-1 animate-pulse flex-col gap-6 px-4 pb-28 pt-5 md:pb-12 md:pt-10">
+      <div className={`h-8 w-2/3 ${bar}`} />
+      <div className={`h-36 ${bar}`} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={`h-20 ${bar}`} />
+        ))}
+      </div>
+    </main>
   );
 }
 
@@ -83,5 +82,5 @@ export function Tile(props: { href: string; label: string; value: string; detail
 }
 
 export function Loading() {
-  return <p className="mx-auto px-4 py-10 text-sm text-zinc-500">…</p>;
+  return <PageSkeleton />;
 }

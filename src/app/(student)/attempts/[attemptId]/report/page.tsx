@@ -9,7 +9,7 @@ import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { SubjectId } from "@/config/neetPattern";
 import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/tests/actions";
+import { startTest } from "@/app/(student)/tests/actions";
 
 type Params = Promise<{ attemptId: string }>;
 

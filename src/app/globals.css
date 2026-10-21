@@ -37,3 +37,17 @@ body {
     animation: none !important;
   }
 }
+
+/* Student pages fade in softly when they replace the loading placeholder. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in { animation: page-in 180ms ease-out both; }
+
+/* Thin bar at the top while a tapped page loads. */
+@keyframes nav-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.nav-progress { animation: nav-progress 900ms ease-in-out infinite; }

@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Smoother navigation + language change shows at once (no migration)
+**Done**
+- Fix: changing the language in Profile saved it, but the page kept the old language until a manual reload. The save
+  action now calls `refresh()` (next/cache), so the page and the menu switch language straight away.
+- Student pages moved into the route group `src/app/(student)/` (URLs unchanged). Its `layout.tsx` renders the menu
+  once, so it stays on screen while the next page loads instead of vanishing and redrawing on every tap. The test
+  player (`/attempts/[id]`) stays outside the group: no menu during a test. `(student)/loading.tsx` + `PageSkeleton`
+  show a grey outline of the page instantly (it is part of the prerendered shell), and pages fade in over 180 ms.
+- `AppNav`: the tapped item lights up immediately and a thin bar runs along the top until the page arrives; the phone
+  top bar (app name + profile) is now sticky and part of the menu; active tab has a pill behind the icon; labels show
+  a grey bar (not English) until the student's language is known. Imports of tests/actions now use `@/app/(student)/…`.
+**Next**
+- Check on a phone: tap between tabs, change language in Profile → whole app should switch on Save.
+**Unsure**
+- Reduced-motion users see a still bar instead of the moving one (by design).
+
 ## 2026-10-21 — UI step 1: menu, home dashboard, Progress page (no migration)
 **Done**
 - `src/app/AppNav.tsx`: one menu for students — Today · Practice · Mock · Progress · NCERT. Bottom tab bar on phones,

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { t, type Lang, type MsgKey } from "@/lib/i18n";
 
 /**
- * Student navigation: a bottom tab bar on phones, a side bar on wider screens. Five places, each with one job:
+ * Student navigation (rendered once by the (student) layout): a bottom tab bar on phones, a side bar on wider screens. Five places, each with one job:
  * Today (what to do now), Practice (tests), Mock (weekly all-India mock), Progress (how am I doing), NCERT (read,
  * search, revise lines).
  */
@@ -44,38 +45,94 @@ const ITEMS: { href: string; label: MsgKey; match: string[]; icon: React.ReactNo
   },
 ];
 
-function Icon({ children }: { children: React.ReactNode }) {
+function Icon({ children, className = "h-6 w-6" }: { children: React.ReactNode; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {children}
     </svg>
   );
 }
 
+const PROFILE_ICON = <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0" />;
+
+/** Label, or a grey bar of the same height while the student's language is still loading (no English flash). */
+function Label({ lang, k }: { lang: Lang | null; k: MsgKey }) {
+  return lang ? <>{t(lang, k)}</> : <span className="inline-block h-3 w-10 rounded bg-zinc-200 dark:bg-zinc-800" />;
+}
+
+/**
+ * `lang` null = first paint before the profile is read. A tapped item lights up at once and a thin bar runs along the
+ * top until the new page arrives, so a tap never feels ignored on a slow phone connection.
+ */
 export function AppNav({ lang }: { lang: Lang }) {
-  const path = usePathname() ?? "";
-  const active = (m: string[]) => m.some((p) => path === p || path.startsWith(`${p}/`));
+  return <NavBody lang={lang} path={usePathname() ?? ""} />;
+}
+
+/** First paint, before the student's language is known: same layout, nothing highlighted (reads no request data). */
+export function NavPlaceholder() {
+  return <NavBody lang={null} path="" />;
+}
+
+function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
+  // Remember which item was tapped and on which page; once the path changes the tap is "done" — no effect needed.
+  const [tap, setTap] = useState<{ href: string; from: string } | null>(null);
+  const pendingHref = tap && tap.from === path ? tap.href : null;
+  const current = (it: { href: string; match: string[] }) => (pendingHref ? pendingHref === it.href : it.match.some((p) => isAt(path, p)));
+  const onTap = (href: string) => (e: React.MouseEvent) => {
+    // a new-tab click (Ctrl/⌘/Shift/middle button) does not navigate this tab
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || path === href) return;
+    setTap({ href, from: path });
+  };
+  const navLabel = lang ? t(lang, "navMenu") : undefined;
+  const profileOn = pendingHref ? pendingHref === "/profile" : isAt(path, "/profile");
+
   return (
     <>
+      {/* thin progress bar while a tapped page loads */}
+      <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden ${pendingHref ? "opacity-100" : "opacity-0"} transition-opacity`}>
+        <div className="nav-progress h-full w-1/3 bg-emerald-600" />
+      </div>
+
+      {/* phones: top bar with the app name and profile */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-200/70 bg-[#f7f8f7]/90 px-4 py-2.5 backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
+        <Link href="/today" onClick={onTap("/today")} className="text-base font-bold text-emerald-800 dark:text-emerald-400">
+          {lang ? t(lang, "appName") : "InfinitMind AI"}
+        </Link>
+        <Link
+          href="/profile"
+          onClick={onTap("/profile")}
+          aria-label={lang ? t(lang, "navProfile") : undefined}
+          aria-current={profileOn ? "page" : undefined}
+          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+            profileOn ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+          }`}
+        >
+          <Icon className="h-5 w-5">{PROFILE_ICON}</Icon>
+        </Link>
+      </header>
+
       {/* phones: bottom tab bar */}
       <nav
-        aria-label={t(lang, "navMenu")}
+        aria-label={navLabel}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/95"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {ITEMS.map((it) => {
-            const on = active(it.match);
+            const on = current(it);
             return (
               <li key={it.href}>
                 <Link
                   href={it.href}
+                  onClick={onTap(it.href)}
                   aria-current={on ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+                  className={`flex select-none flex-col items-center gap-1 pb-2 pt-1.5 text-[11px] font-medium transition-colors active:scale-95 ${
                     on ? "text-emerald-700 dark:text-emerald-400" : "text-zinc-500 dark:text-zinc-400"
                   }`}
                 >
-                  <Icon>{it.icon}</Icon>
-                  {t(lang, it.label)}
+                  <span className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-emerald-100 dark:bg-emerald-950/70" : ""}`}>
+                    <Icon className="h-5 w-5">{it.icon}</Icon>
+                  </span>
+                  <Label lang={lang} k={it.label} />
                 </Link>
               </li>
             );
@@ -83,45 +140,45 @@ export function AppNav({ lang }: { lang: Lang }) {
         </ul>
       </nav>
 
-      {/* wider screens: side bar */}
+      {/* laptops: side bar */}
       <nav
-        aria-label={t(lang, "navMenu")}
+        aria-label={navLabel}
         className="fixed inset-y-0 left-0 z-30 hidden w-52 flex-col gap-1 border-r border-zinc-200 bg-white px-3 py-6 md:flex dark:border-zinc-800 dark:bg-zinc-950"
       >
-        <Link href="/today" className="mb-6 px-3 text-base font-bold text-emerald-800 dark:text-emerald-400">
-          {t(lang, "appName")}
+        <Link href="/today" onClick={onTap("/today")} className="mb-6 px-3 text-base font-bold text-emerald-800 dark:text-emerald-400">
+          {lang ? t(lang, "appName") : "InfinitMind AI"}
         </Link>
-        {ITEMS.map((it) => {
-          const on = active(it.match);
-          return (
-            <Link
-              key={it.href}
-              href={it.href}
-              aria-current={on ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-                on
-                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-              }`}
-            >
-              <Icon>{it.icon}</Icon>
-              {t(lang, it.label)}
-            </Link>
-          );
-        })}
-        <Link
-          href="/profile"
-          aria-current={active(["/profile"]) ? "page" : undefined}
-          className={`mt-auto flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-            active(["/profile"]) ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
-          }`}
-        >
-          <Icon>
-            <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0" />
-          </Icon>
-          {t(lang, "navProfile")}
-        </Link>
+        {ITEMS.map((it) => (
+          <SideLink key={it.href} href={it.href} on={current(it)} onClick={onTap(it.href)} icon={it.icon}>
+            <Label lang={lang} k={it.label} />
+          </SideLink>
+        ))}
+        <div className="mt-auto">
+          <SideLink href="/profile" on={profileOn} onClick={onTap("/profile")} icon={PROFILE_ICON}>
+            <Label lang={lang} k="navProfile" />
+          </SideLink>
+        </div>
       </nav>
     </>
   );
+}
+
+function SideLink(props: { href: string; on: boolean; onClick: (e: React.MouseEvent) => void; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link
+      href={props.href}
+      onClick={props.onClick}
+      aria-current={props.on ? "page" : undefined}
+      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+        props.on ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+      }`}
+    >
+      <Icon>{props.icon}</Icon>
+      {props.children}
+    </Link>
+  );
+}
+
+function isAt(path: string, p: string) {
+  return path === p || path.startsWith(`${p}/`);
 }

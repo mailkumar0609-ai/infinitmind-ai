@@ -6,7 +6,7 @@ import { getDashboardStats } from "@/lib/agent/dashboard";
 import { DashboardTiles } from "@/app/DashboardTiles";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/tests/actions";
+import { startTest } from "@/app/(student)/tests/actions";
 
 export default function TodayPage() {
   return (

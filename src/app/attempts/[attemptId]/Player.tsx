@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { saveAnswers, submitAttempt } from "@/app/tests/actions";
+import { saveAnswers, submitAttempt } from "@/app/(student)/tests/actions";
 import type { PlayerData, PlayerQuestion } from "@/lib/tests/data";
 import {
   OPTION_LABELS,

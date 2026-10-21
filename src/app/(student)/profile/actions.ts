@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { requestParentalConsent } from "@/lib/auth/consentRequests";
@@ -23,7 +24,10 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
     .from("profiles")
     .update({ display_name: d.displayName, preferred_language: d.preferredLanguage, study_stage: d.studyStage, target_year: d.targetYear })
     .eq("id", user.id);
-  return error ? { error: "errSave", done: null } : { error: null, done: "saved" };
+  if (error) return { error: "errSave", done: null };
+  // Re-render the page (and the menu in the layout) so a new language shows at once, not after a manual reload.
+  refresh();
+  return { error: null, done: "saved" };
 }
 
 /** Send (or re-send) the consent link. The student may correct the parent's address here. */

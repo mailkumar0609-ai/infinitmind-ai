@@ -4,7 +4,7 @@ import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getMockView } from "@/lib/agent/weeklyMock";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/tests/actions";
+import { startTest } from "@/app/(student)/tests/actions";
 
 export default function MockPage() {
   return (

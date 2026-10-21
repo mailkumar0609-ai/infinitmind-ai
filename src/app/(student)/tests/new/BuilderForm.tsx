@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { buildTest, type BuildState } from "@/app/tests/actions";
+import { buildTest, type BuildState } from "@/app/(student)/tests/actions";
 import type { ChapterOption } from "@/lib/tests/builder";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { ErrorText, buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
