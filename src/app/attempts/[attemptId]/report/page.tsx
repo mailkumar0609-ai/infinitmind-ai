@@ -36,7 +36,7 @@ async function Report({ params }: { params: Params }) {
   const missed = marksMissed(r, d.pattern);
 
   return (
-    <Shell title={t(lang, "reportTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "reportTitle")} lang={lang} wide>
       <p className="font-medium">{d.title}</p>
 
       {/* headline */}

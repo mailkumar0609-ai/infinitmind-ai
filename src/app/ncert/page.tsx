@@ -1,10 +1,9 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { highlight } from "@/lib/report";
 import { t } from "@/lib/i18n";
-import { Shell, Loading, buttonCls, inputCls, linkCls } from "@/app/ui";
+import { Shell, Loading, Tile, buttonCls, inputCls } from "@/app/ui";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -47,7 +46,11 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
   const hits = (search.data ?? []) as Hit[];
 
   return (
-    <Shell title={t(lang, "ncertSearchTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "ncertSearchTitle")} lang={lang} wide>
+      <div className="grid grid-cols-2 gap-3">
+        <Tile href="/coverage" label={t(lang, "coverageTitle")} value={t(lang, "ncertHubRead")} />
+        <Tile href="/cards" label={t(lang, "cardsTitle")} value={t(lang, "ncertHubCards")} />
+      </div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "ncertSearchHelp")}</p>
       <form action="/ncert" className="flex flex-col gap-2 sm:flex-row">
         <input name="q" defaultValue={q} required maxLength={300} className={`${inputCls} flex-1`} aria-label={t(lang, "ncertSearchTitle")} />
@@ -75,9 +78,6 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
           </li>
         ))}
       </ol>
-      <Link href="/tests" className={linkCls}>
-        {t(lang, "backToTests")}
-      </Link>
     </Shell>
   );
 }

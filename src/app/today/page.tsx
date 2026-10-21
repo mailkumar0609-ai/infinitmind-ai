@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getToday } from "@/lib/agent/today";
-import { dueCards } from "@/lib/lines/server";
+import { getDashboardStats } from "@/lib/agent/dashboard";
+import { DashboardTiles } from "@/app/DashboardTiles";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/tests/actions";
@@ -29,10 +30,10 @@ async function Today() {
   const consent = await getConsentState(profile);
   const v = await getToday(user.id, consent.tracking);
   const m = v.mission;
-  const cardsDue = consent.tracking ? (await dueCards(user.id, 0)).dueTotal : 0;
+  const stats = consent.tracking ? await getDashboardStats(user.id, true) : null;
 
   return (
-    <Shell title={t(lang, "todayTitle")} lang={lang}>
+    <Shell nav title={t(lang, "todayTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "todayHelp")}</p>
 
       {!consent.tracking ? (
@@ -90,41 +91,15 @@ async function Today() {
         </section>
       )}
 
-      {cardsDue > 0 && (
-        <Link href="/cards" className={`${secondaryButtonCls} self-start`}>
-          {tf(lang, "cardsDueToday", { n: Math.min(cardsDue, 10) })}
-        </Link>
-      )}
+      <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
 
-      <section className="flex flex-col gap-2">
-        <p className="text-sm font-medium">{tf(lang, "streakLabel", { n: v.streak })}</p>
+      <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
         <div className="flex gap-2" aria-hidden>
           {v.week.map((d) => (
-            <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-4 flex-1 rounded ${DOT[d.status]}`} />
+            <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />
           ))}
         </div>
       </section>
-
-      <p className="flex flex-wrap gap-4">
-        <Link href="/mock" className={linkCls}>
-          {t(lang, "mockLink")}
-        </Link>
-        <Link href="/predict" className={linkCls}>
-          {t(lang, "predictLink")}
-        </Link>
-        <Link href="/coverage" className={linkCls}>
-          {t(lang, "coverageLink")}
-        </Link>
-        <Link href="/plan" className={linkCls}>
-          {t(lang, "planLink")}
-        </Link>
-        <Link href="/tests" className={linkCls}>
-          {t(lang, "testsTitle")}
-        </Link>
-        <Link href="/ncert" className={linkCls}>
-          {t(lang, "ncertSearchLink")}
-        </Link>
-      </p>
     </Shell>
   );
 }

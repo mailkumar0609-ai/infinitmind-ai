@@ -33,7 +33,7 @@ async function Profile() {
   const canResend = profile.isMinor === true && consent.view !== "granted";
 
   return (
-    <Shell title={t(lang, "profileTitle")} lang={lang}>
+    <Shell nav title={t(lang, "profileTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{user.email}</p>
 
       {!consent.tracking && (

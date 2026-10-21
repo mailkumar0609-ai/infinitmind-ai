@@ -21,7 +21,7 @@ async function Predict() {
   const lang = profile.preferredLanguage;
   const p = await getPrediction();
   return (
-    <Shell title={t(lang, "predictTitle")} lang={lang}>
+    <Shell nav title={t(lang, "predictTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "predictHelp")}</p>
       {!p.enoughData ? (
         <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">{tf(lang, "predictNotEnough", { n: MIN_ANSWERED, k: p.answered })}</p>

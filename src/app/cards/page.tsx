@@ -20,7 +20,7 @@ async function Cards() {
   const consent = await getConsentState(profile);
   if (!consent.tracking) {
     return (
-      <Shell title={t(lang, "cardsTitle")} lang={lang}>
+      <Shell nav title={t(lang, "cardsTitle")} lang={lang}>
         <p className="text-sm">
           {t(lang, "needConsentForTests")}{" "}
           <Link href="/profile" className={linkCls}>
@@ -32,7 +32,7 @@ async function Cards() {
   }
   const { cards, dueTotal } = await dueCards(user.id, 10);
   return (
-    <Shell title={t(lang, "cardsTitle")} lang={lang}>
+    <Shell nav title={t(lang, "cardsTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "cardsHelp")}</p>
       {cards.length === 0 ? <p className="text-sm">{t(lang, "cardsNone")}</p> : <CardDeck cards={cards} dueTotal={dueTotal} lang={lang} />}
     </Shell>

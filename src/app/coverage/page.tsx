@@ -39,7 +39,7 @@ async function Coverage() {
   const byChapter = new Map(coverageByChapter(rows).map((c) => [c.chapterId, c]));
 
   return (
-    <Shell title={t(lang, "coverageTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "coverageTitle")} lang={lang} wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "coverageHelp")}</p>
 
       <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">

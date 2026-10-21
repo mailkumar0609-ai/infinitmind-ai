@@ -39,7 +39,7 @@ async function Read({ params }: { params: Params }) {
   const title = `${chapter.ncert_class}.${chapter.ncert_chapter_no} ${(lang === "hi" && chapter.name_hi) || chapter.name_en}`;
 
   return (
-    <Shell title={title} lang={lang} wide>
+    <Shell nav title={title} lang={lang} wide>
       <ul className="flex flex-wrap gap-3 text-xs">
         {(["mastered", "practised", "fading", "unseen"] as LineStatus[]).map((s) => (
           <li key={s} className="flex items-center gap-1">

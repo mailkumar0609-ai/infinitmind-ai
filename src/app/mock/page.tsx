@@ -25,7 +25,7 @@ async function Mock() {
   const maxCount = Math.max(1, ...v.histogram.map((h) => h.students));
 
   return (
-    <Shell title={t(lang, "mockTitle")} lang={lang}>
+    <Shell nav title={t(lang, "mockTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "mockHelp")}</p>
       <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
         <p className="font-semibold">{v.title}</p>

@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
-import { buttonCls, linkCls } from "@/app/ui";
+import { buttonCls } from "@/app/ui";
 
 export default function Home() {
   return (
@@ -37,37 +38,6 @@ async function Account() {
     );
   }
   const profile = await getProfile();
-  const lang = profile?.preferredLanguage ?? "en";
-  return (
-    <p className="text-sm">
-      {t(lang, "homeSignedIn")}: {profile?.displayName ?? user.email} ·{" "}
-      <Link href={profile?.onboarded ? "/profile" : "/onboarding"} className={linkCls}>
-        {t(lang, "openProfile")}
-      </Link>
-      {profile?.onboarded && (
-        <>
-          {" · "}
-          <Link href="/today" className={linkCls}>
-            {t(lang, "todayLink")}
-          </Link>
-          {" · "}
-          <Link href="/mock" className={linkCls}>
-            {t(lang, "mockLink")}
-          </Link>
-          {" · "}
-          <Link href="/tests" className={linkCls}>
-            {t(lang, "testsTitle")}
-          </Link>
-          {" · "}
-          <Link href="/plan" className={linkCls}>
-            {t(lang, "planLink")}
-          </Link>
-          {" · "}
-          <Link href="/coverage" className={linkCls}>
-            {t(lang, "coverageLink")}
-          </Link>
-        </>
-      )}
-    </p>
-  );
+  // Signed-in students land on their dashboard; the welcome page is for visitors.
+  redirect(profile?.onboarded ? "/today" : "/onboarding");
 }

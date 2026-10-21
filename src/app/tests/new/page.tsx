@@ -23,7 +23,7 @@ async function NewTest({ searchParams }: { searchParams: SP }) {
   const lang = profile.preferredLanguage;
   const [consent, chapters] = await Promise.all([getConsentState(profile), getBuilderChapters(lang)]);
   return (
-    <Shell title={t(lang, "buildTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "buildTitle")} lang={lang} wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildHelp")}</p>
       {consent.tracking ? (
         <BuilderForm lang={lang} chapters={chapters} sizes={[...CHAPTER_TEST_SIZES]} preselected={pre} />

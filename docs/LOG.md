@@ -2,6 +2,25 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — UI step 1: menu, home dashboard, Progress page (no migration)
+**Done**
+- `src/app/AppNav.tsx`: one menu for students — Today · Practice · Mock · Progress · NCERT. Bottom tab bar on phones,
+  side bar on laptops (with Profile at the bottom). `Shell nav` turns it on; all student pages use it.
+- Today is now the home dashboard: mission card first, then tiles (streak, predicted score range, high-yield NCERT
+  lines mastered, this week's mock rank, lines to revise) from `src/lib/agent/dashboard.ts` `getDashboardStats`.
+- New `/progress` page: the same tiles + where the next marks are (predictor) + 5 weakest topics with bars + next 3
+  plan days, each linking to the detail page (/predict, /coverage, /plan). Added to proxy STUDENT_PATHS.
+- Practice (/tests): one clear "Build a test" box instead of a row of links. NCERT (/ncert): hub tiles for
+  "Read chapters" (coverage list) and "Revise lines" (cards) above search.
+- Signed-in students opening `/` go straight to /today (or /onboarding). Old link rows removed.
+- Styles: calmer background, system fonts incl. Devanagari (Nirmala UI / Noto Sans Devanagari), visible keyboard focus,
+  reduced-motion respected. Hindi strings added for every new label.
+**Next**
+- Check on a phone width (Chrome dev tools → device toolbar) and with Hindi selected. Then deploy (docs/DEPLOY.md).
+- Full redesign after the pilot, using real student feedback.
+**Unsure**
+- Dashboard tiles run the predictor query on every Today load (60 days of attempts); fine for a pilot, cache later.
+
 ## 2026-10-21 — Weekly all-India mock with rank + score predictor (migration 0014 applied)
 **Done**
 - Migration 0014: weekly_mocks (one shared mock per India week, Mon–Sun), mock_results (first attempt submitted inside

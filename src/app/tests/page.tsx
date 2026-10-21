@@ -22,27 +22,13 @@ async function Tests() {
   const papers = tests.filter((x) => !x.mine);
 
   return (
-    <Shell title={t(lang, "testsTitle")} lang={lang}>
+    <Shell nav title={t(lang, "testsTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "testsHelp")}</p>
       {consent.tracking ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/tests/new" className={buttonCls}>
-            {t(lang, "buildYourOwn")}
-          </Link>
-          <Link href="/today" className={linkCls}>
-            {t(lang, "todayLink")}
-          </Link>
-          <Link href="/mock" className={linkCls}>
-            {t(lang, "mockLink")}
-          </Link>
-          <Link href="/coverage" className={linkCls}>
-            {t(lang, "coverageLink")}
-          </Link>
-          <Link href="/plan" className={linkCls}>
-            {t(lang, "planLink")}
-          </Link>
-          <Link href="/ncert" className={linkCls}>
-            {t(lang, "ncertSearchLink")}
+        <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900 dark:bg-emerald-950/20">
+          <p className="text-sm">{t(lang, "practiceBuildHelp")}</p>
+          <Link href="/tests/new" className={`${buttonCls} shrink-0 self-start sm:self-auto`}>
+            {t(lang, "practiceBuild")}
           </Link>
         </div>
       ) : (

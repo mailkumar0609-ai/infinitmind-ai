@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getPlan } from "@/lib/tests/plan";
 import { t, tf } from "@/lib/i18n";
-import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
+import { Shell, Loading, linkCls } from "@/app/ui";
 
 /** Probability above which a concept is labelled a high-probability topic (CLAUDE.md rule 9 wording). */
 const HIGH = 0.7;
@@ -23,7 +23,7 @@ async function Plan() {
   const pct = (x: number) => Math.round(x * 100);
 
   return (
-    <Shell title={t(lang, "planTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "planTitle")} lang={lang} wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "planHelp")}</p>
       {!plan.hasHistory && <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">{t(lang, "noStrengthYet")}</p>}
 
@@ -90,9 +90,6 @@ async function Plan() {
           </ul>
         </section>
       )}
-      <Link href="/tests" className={`${buttonCls} self-start`}>
-        {t(lang, "backToTests")}
-      </Link>
     </Shell>
   );
 }
