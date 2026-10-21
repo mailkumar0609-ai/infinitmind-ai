@@ -11,8 +11,9 @@ import {
   type SectionToRevise,
 } from "@/lib/report";
 import type { Lang } from "@/lib/i18n";
-import type { MarkingResult, OptionLabel, QuestionResult } from "@/lib/types";
-import { finishAttempt } from "./data";
+import type { MarkingResult, MistakeType, OptionLabel, QuestionResult } from "@/lib/types";
+import { ensureCoach, finishAttempt } from "./data";
+import type { CoachReport } from "@/lib/agents/coach";
 
 /**
  * Report card for one submitted attempt. Everything is read AS the student (RLS): the marks and answer
@@ -27,6 +28,8 @@ export interface ReviewQuestion extends QuestionResult {
   ncertRef: string | null;
   chapterName: string | null;
   section: SectionRef | null;
+  /** Why this question cost marks, from the Coach (S14). */
+  mistake: MistakeType | null;
   /** NCERT passages this question tests (S12), best first; empty when the link is not confident. */
   passages: Passage[];
   options: { label: OptionLabel; textEn: string; textHi: string | null }[];
@@ -48,6 +51,7 @@ interface LinkRow {
 }
 
 export interface ReportData {
+  coach: CoachReport | null;
   attemptId: string;
   testId: string;
   title: string;
@@ -85,7 +89,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
   const readAttempt = () =>
     supabase
       .from("attempts")
-      .select("id, test_id, submitted_at, result, tests(title, pattern_id)")
+      .select("id, test_id, submitted_at, result, coach_report, tests(title, pattern_id)")
       .eq("id", attemptId)
       .maybeSingle();
 
@@ -97,6 +101,11 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
     await finishAttempt(attemptId, studentId);
     ({ data: a } = await readAttempt());
     if (!a?.result) return { kind: "missing" };
+  }
+  if (!a.coach_report) {
+    await ensureCoach(attemptId, studentId);
+    const again = await readAttempt();
+    if (again.data) a = again.data;
   }
   const test = a.tests as unknown as { title: string; pattern_id: string };
   const pattern = getPattern(test.pattern_id);
@@ -146,6 +155,8 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
   const content = new Map(
     ((qRows ?? []) as unknown as QRow[]).filter((r) => r.questions).map((r) => [r.questions!.id, r.questions!]),
   );
+  const coach = (a.coach_report as CoachReport | null) ?? null;
+  const mistakeOf = new Map((coach?.diagnoses ?? []).map((m) => [m.questionId, m.type]));
   const questions: ReviewQuestion[] = result.questions.map((qr, i) => {
     const q = content.get(qr.questionId);
     return {
@@ -157,6 +168,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
       ncertRef: q?.ncert_ref ?? null,
       chapterName: qr.chapterId ? (chapterNames.get(qr.chapterId) ?? null) : null,
       section: sectionOf.get(qr.questionId) ?? null,
+      mistake: mistakeOf.get(qr.questionId) ?? null,
       passages: passagesToShow(
         (linksOf.get(qr.questionId) ?? []).map((l) => ({ rank: l.rank, score: l.score, linkedBy: l.linked_by, chunk: l.ncert_chunks! })),
       ).map(({ chunk }) => ({ id: chunk.id, heading: chunk.heading ?? "", content: chunk.content, chapterId: chunk.chapter_id })),
@@ -170,6 +182,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
   return {
     kind: "ok",
     data: {
+      coach,
       attemptId: a.id,
       testId: a.test_id,
       title: test.title,

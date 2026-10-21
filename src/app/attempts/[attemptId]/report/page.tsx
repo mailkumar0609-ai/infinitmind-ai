@@ -62,6 +62,26 @@ async function Report({ params }: { params: Params }) {
         </ul>
       </section>
 
+      {d.coach && d.coach.summary.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t(lang, "coachTitle")}</h2>
+          <ul className="flex flex-col gap-2">
+            {d.coach.summary.map((s) => (
+              <li key={s.type} className="rounded-md border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+                <p className="flex flex-wrap justify-between gap-2 font-medium">
+                  <span>{t(lang, `mt_${s.type}` as MsgKey)}</span>
+                  <span className="text-zinc-500">{tf(lang, "coachCount", { n: s.count, m: s.marksLost })}</span>
+                </p>
+                <p className="text-zinc-600 dark:text-zinc-400">{t(lang, `ma_${s.type}` as MsgKey)}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href="/plan" className={linkCls}>
+            {t(lang, "planLink")} →
+          </Link>
+        </section>
+      )}
+
       {/* by subject */}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t(lang, "bySubjectTitle")}</h2>
@@ -252,6 +272,11 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
         )}
         {q.timeTakenSec != null && q.timeTakenSec > 0 && <> · {tf(lang, "timeOnQuestion", { t: formatDuration(q.timeTakenSec) })}</>}
       </p>
+      {q.mistake && (
+        <p className="ml-6 self-start rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
+          {t(lang, `mt_${q.mistake}` as MsgKey)}
+        </p>
+      )}
       {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
       {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}

@@ -19,5 +19,5 @@ Tick each one when its tests pass and `docs/LOG.md` is updated.
 - [x] **S11 Test builder** — chapter tests and 90-question Biology mocks from approved questions
 - [x] **S12 NCERT retrieval** — chunk + embed NCERT (bge-m3), search function
 - [x] **S13 Generator + review screen** — draft MCQs grounded on NCERT, admin approve/reject page
-- [ ] **S14 Coach** — mistake diagnosis, cached explanations, concept mastery, 7-day plan
+- [x] **S14 Coach** — mistake diagnosis, cached explanations, concept mastery, 7-day plan
 - [ ] **S15 Deploy** — Vercel + Supabase production, PostHog, Sentry, domain

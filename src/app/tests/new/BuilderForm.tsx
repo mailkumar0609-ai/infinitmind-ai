@@ -8,9 +8,12 @@ import { ErrorText, buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
 
 const initial: BuildState = { error: null };
 
-export function BuilderForm({ lang, chapters, sizes }: { lang: Lang; chapters: ChapterOption[]; sizes: number[] }) {
+export function BuilderForm(props: { lang: Lang; chapters: ChapterOption[]; sizes: number[]; preselected?: string[] }) {
+  const { lang, chapters, sizes } = props;
   const [state, action, pending] = useActionState(buildTest, initial);
-  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [picked, setPicked] = useState<Set<string>>(
+    () => new Set((props.preselected ?? []).filter((id) => chapters.some((c) => c.id === id && c.available > 0))),
+  );
   const available = chapters.filter((c) => picked.has(c.id)).reduce((s, c) => s + c.available, 0);
 
   const groups = (["botany", "zoology"] as const).flatMap((subject) =>

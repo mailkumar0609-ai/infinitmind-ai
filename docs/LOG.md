@@ -2,6 +2,29 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S14 Coach (rule-based; LLM explanations wait for API funds)
+**Done**
+- `src/lib/agents/coach.ts` (pure, 6 tests): per wrong answer a mistake type — guessing-loss (< 15 s),
+  careless (concept already mastered ≥ 0.7), concept-gap (otherwise); blanks in the last quarter of a timed-out
+  test = time-pressure. Marks lost per type. Concept mastery: mastery += rate × weight × (target − mastery),
+  rate 0.4 → floor 0.1 as evidence grows; blanks/bonus/ungraded/excluded give no evidence. 7-day plan:
+  forecast probability (s7-recency-v3, 2027) × (1 − mastery), ≤ 2 concepts per chapter, 2 per day for 6 days,
+  day 7 a full mock.
+- Runs inside `finishAttempt` only for the call that actually saved the marks; stored in `attempts.coach_report`;
+  `concept_mastery` is updated once per attempt (re-marking after key changes re-diagnoses but does not count twice).
+  Reports marked before S14 get a Coach report when first opened. Coach failures never block marking.
+- Report card: "Why you lost marks" (count, marks lost and advice per type) + a mistake label on each question.
+- `/plan`: 7-day plan (NCERT search + "practice this chapter" links, the builder opens with the chapter ticked) and
+  the 10 weakest concepts with strength bars. "High-probability topic" label for probability ≥ 0.7 (rule 9).
+- No migration needed (attempts.coach_report and concept_mastery existed). 72 unit tests; typecheck, lint, build pass.
+
+**Next**
+- With API funds: cached LLM explanations per question (S14 part 2), first generator batch (S13).
+- S15 deploy.
+
+**Unsure**
+- Thresholds (15 s guess, 0.7 mastery, learning rates) are first guesses; tune once real student data exists.
+
 ## 2026-10-21 — S13 Generator + review screen (migration 0008 applied; not yet run with a real model)
 **Done**
 - `src/lib/agents/generator.ts`: Claude (via `llm.ts`) writes 1–5 original MCQs from ONE NCERT passage

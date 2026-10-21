@@ -2,9 +2,11 @@ import "server-only";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { ANSWER_GRACE_SEC, getPattern, optionalGroupOf } from "@/config/neetPattern";
 import { markTest } from "@/lib/agents/marker";
+import type { CoachReport } from "@/lib/agents/coach";
+import { applyCoach } from "./coach";
 import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
-import type { OptionLabel } from "@/lib/types";
+import type { MarkingResult, OptionLabel } from "@/lib/types";
 import type { SubjectId } from "@/config/neetPattern";
 
 /**
@@ -48,13 +50,14 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const admin = getSupabaseAdminServer();
   const { data: a } = await admin
     .from("attempts")
-    .select("id, test_id, submitted_at, result, tests(pattern_id)")
+    .select("id, test_id, started_at, submitted_at, result, coach_report, tests(pattern_id, duration_min)")
     .eq("id", attemptId)
     .eq("student_id", studentId)
     .maybeSingle();
   if (!a) return false;
   if (a.result) return true;
-  const patternId = (a.tests as unknown as { pattern_id: string }).pattern_id;
+  const testRow = a.tests as unknown as { pattern_id: string; duration_min: number };
+  const patternId = testRow.pattern_id;
   const pattern = getPattern(patternId);
   if (!pattern) throw new Error(`Unknown exam pattern "${patternId}" for test ${a.test_id}`);
 
@@ -84,19 +87,42 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const { test, responses } = toMarkingInput(a.test_id, pattern.id, keys, (respRows ?? []) as ResponseRow[]);
   const result = markTest(test, responses, pattern);
 
-  const { error } = await admin
+  const submittedAt = a.submitted_at ?? new Date().toISOString();
+  const { data: saved, error } = await admin
     .from("attempts")
     .update({
-      submitted_at: a.submitted_at ?? new Date().toISOString(),
+      submitted_at: submittedAt,
       score: result.total.score,
       max_score: result.total.maxScore,
       result: { ...result, markerVersion: MARKER_VERSION, markedAt: new Date().toISOString() },
     })
     .eq("id", a.id)
     .eq("student_id", studentId)
-    .is("result", null);
+    .is("result", null)
+    .select("id");
   if (error) throw new Error(`Could not save marks for attempt ${a.id}`);
+  if (saved && saved.length > 0) {
+    // Only the call that actually saved the marks runs the Coach (so mastery is updated once).
+    const deadline = Date.parse(deadlineOf(a.started_at, testRow.duration_min));
+    const timedOut = Date.parse(submittedAt) >= deadline - 30_000;
+    await applyCoach(admin, { id: a.id, studentId, previousReport: (a.coach_report as CoachReport | null) ?? null }, result, pattern, timedOut);
+  }
   return true;
+}
+
+/** Run the Coach for an attempt that was marked before the Coach existed (S14). Service role, own attempt only. */
+export async function ensureCoach(attemptId: string, studentId: string): Promise<void> {
+  const admin = getSupabaseAdminServer();
+  const { data: a } = await admin
+    .from("attempts")
+    .select("id, result, coach_report, tests(pattern_id)")
+    .eq("id", attemptId)
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (!a?.result || a.coach_report) return;
+  const pattern = getPattern((a.tests as unknown as { pattern_id: string }).pattern_id);
+  if (!pattern) return;
+  await applyCoach(admin, { id: a.id, studentId, previousReport: null }, a.result as MarkingResult, pattern, false);
 }
 
 interface KeyJoin {

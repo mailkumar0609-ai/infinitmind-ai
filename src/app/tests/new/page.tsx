@@ -6,15 +6,19 @@ import { t } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { BuilderForm } from "./BuilderForm";
 
-export default function NewTestPage() {
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export default function NewTestPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
-      <NewTest />
+      <NewTest searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function NewTest() {
+async function NewTest({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const pre = [sp.chapter ?? []].flat().filter((c) => /^bio1[12]-ch\d{2}$/.test(c));
   const { profile } = await requireStudent("/tests/new");
   const lang = profile.preferredLanguage;
   const [consent, chapters] = await Promise.all([getConsentState(profile), getBuilderChapters(lang)]);
@@ -22,7 +26,7 @@ async function NewTest() {
     <Shell title={t(lang, "buildTitle")} lang={lang} wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildHelp")}</p>
       {consent.tracking ? (
-        <BuilderForm lang={lang} chapters={chapters} sizes={[...CHAPTER_TEST_SIZES]} />
+        <BuilderForm lang={lang} chapters={chapters} sizes={[...CHAPTER_TEST_SIZES]} preselected={pre} />
       ) : (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "needConsentForTests")}{" "}
