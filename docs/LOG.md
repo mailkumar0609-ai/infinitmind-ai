@@ -2,7 +2,7 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
-## 2026-10-21 — S9 test player (code done; migration 0005 + seed NOT yet applied)
+## 2026-10-21 — S9 test player (code done; migration 0005 + seed applied and verified)
 **Done**
 - `/tests`: one shared practice test per past Biology paper (approved questions only, paper order, 1 min per
   question). Start / Resume / View. Under-18s without parental consent see a notice and cannot start.
@@ -22,8 +22,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 - typecheck, lint, build pass; signed-out /tests and /attempts/* redirect to /login.
 
 **Next**
-- Founder: paste `0005_test_player.sql`, then `supabase/data/past_paper_tests.sql`, into the Supabase SQL Editor
-  (the MCP apply was cancelled). Then take one test end to end.
+- Applied by the founder in the SQL Editor; verified: 17 tests, 1,591 test questions, students cannot select
+  `answer` / explanations, cannot set `started_at`. Advisor warnings for `attempt_accepts` / `can_track` are
+  expected (RLS needs them; they only answer about the caller's own rows).
+- Founder: take one test end to end.
 - S10: mark on submit with `marker.ts` + report card.
 - S11: test builder, incl. 2021–2024 papers with Section B.
 
