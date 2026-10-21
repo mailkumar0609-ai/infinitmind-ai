@@ -107,6 +107,7 @@ describe("report helpers", () => {
     expect(passagesToShow(links).map((l) => l.rank)).toEqual([1, 2]);
     expect(passagesToShow([{ rank: 1, score: 0.05 }])).toEqual([]);
     expect(passagesToShow([{ rank: 1, score: 0.01, linkedBy: "human" }])).toHaveLength(1);
+    expect(passagesToShow([{ rank: 1, score: null, linkedBy: "generator" }])).toHaveLength(1);
   });
 
   it("highlights query words in a passage", () => {

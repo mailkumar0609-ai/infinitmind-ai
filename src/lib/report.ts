@@ -173,10 +173,13 @@ export interface PassageLink {
   linkedBy?: string | null;
 }
 
-/** Links worth showing as full passages: human links always, automatic ones above the threshold, best first. */
+/**
+ * Links worth showing as full passages: human links and the passage a generated question was written from
+ * always, automatic ones above the threshold; best first.
+ */
 export function passagesToShow<T extends PassageLink>(links: T[], max = 2): T[] {
   return links
-    .filter((l) => l.linkedBy === "human" || (l.score ?? 0) >= NCERT_PASSAGE_MIN_SCORE)
+    .filter((l) => l.linkedBy === "human" || l.linkedBy === "generator" || (l.score ?? 0) >= NCERT_PASSAGE_MIN_SCORE)
     .sort((a, b) => a.rank - b.rank)
     .slice(0, max);
 }

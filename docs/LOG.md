@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S13 Generator + review screen (migration 0008 applied; not yet run with a real model)
+**Done**
+- `src/lib/agents/generator.ts`: Claude (via `llm.ts`) writes 1–5 original MCQs from ONE NCERT passage
+  (styles: direct, statement-based, assertion–reason; easy/medium/hard). Prompt version `gen-v1`.
+  Hard checks (draft dropped, reason shown): JSON shape, 4 distinct options, answer A–D, no "all/none of the above",
+  `evidence` copied word for word from the passage, not a near-copy (≥ 60% word overlap) of any question in the chapter.
+  Soft checks (warning for the reviewer): an independent second call (temperature 0) answers each draft without the
+  key; disagreement is flagged; correct option's words missing from the evidence. 7 tests with a fake model.
+- Migration `0008_question_generation.sql`: `question_generation` (passage, model, prompt version, evidence, checks,
+  tokens, reviewer, decision) — service role only; `question_chunks.linked_by` += 'generator'.
+- `/admin/generate`: pick an NCERT section (2027 high-probability sections listed first), style, difficulty, count;
+  the generator uses the section's least-used passage. Drafts saved as `status = 'draft'`, `needs_review = true`.
+- `/admin/review`: each draft with key highlighted, warnings, explanation and the NCERT passage with the evidence
+  marked; set the correct option, Approve / Reject with a note. Approved → `approved` (enters students' built tests,
+  report shows its source passage). Admins = `ADMIN_EMAILS` in `.env.local`; anyone else gets 404.
+- 66 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: add `ANTHROPIC_API_KEY`, `LLM_MODEL` (e.g. claude-sonnet-5-5) and `ADMIN_EMAILS` to `.env.local`
+  (set a monthly spend limit in the Anthropic console); generate a first batch and review it.
+- S14 Coach.
+
+**Unsure**
+- Generated questions are English only; Hindi translation would need its own review.
+- No per-day generation cap yet (admin-only, so low risk); token use is recorded per question.
+
 ## 2026-10-21 — S12 NCERT search (migration 0007 applied; passages NOT yet loaded)
 **Done**
 - `scripts/data/ncert_chunks.py`: the 379 NCERT Biology sections → 932 passages (whole sentences, ~150 words,
