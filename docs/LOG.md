@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Forecast backtest report 2022–2026 (no migration, no model change)
+**Done**
+- `scripts/forecast/backtest_report.py`: plain-language rolling backtest of the live model (recency, half-life 8;
+  each year predicted from earlier papers only). Output `data/processed/backtest/report_2022_2026.csv`.
+- Averages 2022–2026: top-10 chapters held 41% of the paper (random 30%, perfect hindsight 48%); top-40 concepts 45%
+  (random 31%, hindsight 69%); "high-probability" (≥70%) topics appeared 78% of the time (47/60); topics under 30%
+  still appeared 26% of the time (34/129); questions per chapter off by about 1 on average (75–88% within ±2).
+  Reading the top 25% of NCERT by our section ranking covered 43–47% of each paper (random 21–25%).
+**Next**
+- Concept level has the most room (45% vs 69% hindsight); try line-level signals once more papers are linked.
+**Unsure**
+- Book-era tags (1988–2006) and section links are automatic; the backtest already includes their errors.
+
 ## 2026-10-21 — Ready for Vercel: Seoul region, Gmail SMTP for app emails (no migration)
 **Done**
 - Found the Supabase project is in `ap-northeast-2` (Seoul), not Mumbai: `vercel.json` region `bom1` → `icn1` so the
