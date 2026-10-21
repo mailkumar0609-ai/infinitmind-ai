@@ -24,6 +24,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 - **AI budget** (`src/lib/llmBudget.ts`, `LLM_MONTHLY_TOKEN_BUDGET`, default 3M tokens): automatic generation and
   checks stop at the cap; usage recorded per purpose.
 - `docs/AUTOMATION.md`: every job, every check, one-time setup, what still needs a person.
+- Verified on GitHub: CI green (app + data jobs). CI caught that typecheck needs generated route types on a clean
+  checkout → `typecheck` is now `next typegen && tsc --noEmit`. Data pipeline green on GitHub (rebuild + all gates
+  + its own commit; publish skipped until secrets exist). Only lgbm/ensemble backtest scores differ slightly between
+  machines (randomness); the live recency forecast and all published files are identical.
 **Next**
 - Founder (once): GitHub secrets `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`; Vercel env per
   AUTOMATION.md; run "Data pipeline" once from GitHub Actions. Then deploy.
