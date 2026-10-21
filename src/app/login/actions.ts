@@ -40,7 +40,10 @@ export async function login(prev: LoginState, fd: FormData): Promise<LoginState>
       email: parsed.email,
       options: { shouldCreateUser: true, emailRedirectTo: await confirmUrl(next) },
     });
-    if (error) return { step: "email", email: parsed.email, error: "errSend" };
+    if (error) {
+      const limited = error.status === 429 || error.code === "over_email_send_rate_limit";
+      return { step: "email", email: parsed.email, error: limited ? "errRateLimit" : "errSend" };
+    }
     return { step: "code", email: parsed.email, error: null };
   }
 

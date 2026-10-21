@@ -12,6 +12,9 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   forward it to `/auth/confirm` so sign-in still completes. Clearer error for expired / other-browser links.
 
 **Next**
+- Supabase's built-in email sends only 2 emails/hour (all later requests got 429). Login now says so
+  (`errRateLimit`) instead of "wait a minute". Real fix: custom SMTP (Gmail app password for testing, Resend +
+  own domain for launch); custom SMTP also unlocks editing the email template to include a code.
 - Founder: Supabase → Authentication → URL Configuration: Site URL `http://localhost:3000`, Redirect URLs
   `http://localhost:3000/**`. Then sign in and take a test.
 
