@@ -2,7 +2,14 @@ import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getPattern, type ExamPattern } from "@/config/neetPattern";
 import { isOptionLabel } from "@/lib/player";
-import { chapterTable, sectionsToRevise, type ChapterRow, type SectionRef, type SectionToRevise } from "@/lib/report";
+import {
+  chapterTable,
+  passagesToShow,
+  sectionsToRevise,
+  type ChapterRow,
+  type SectionRef,
+  type SectionToRevise,
+} from "@/lib/report";
 import type { Lang } from "@/lib/i18n";
 import type { MarkingResult, OptionLabel, QuestionResult } from "@/lib/types";
 import { finishAttempt } from "./data";
@@ -20,7 +27,24 @@ export interface ReviewQuestion extends QuestionResult {
   ncertRef: string | null;
   chapterName: string | null;
   section: SectionRef | null;
+  /** NCERT passages this question tests (S12), best first; empty when the link is not confident. */
+  passages: Passage[];
   options: { label: OptionLabel; textEn: string; textHi: string | null }[];
+}
+
+export interface Passage {
+  id: string;
+  heading: string;
+  content: string;
+  chapterId: string;
+}
+
+interface LinkRow {
+  question_id: string;
+  rank: number;
+  score: number | null;
+  linked_by: string | null;
+  ncert_chunks: { id: string; heading: string | null; content: string; chapter_id: string } | null;
 }
 
 export interface ReportData {
@@ -80,7 +104,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
   const result = a.result as MarkingResult;
   const ids = result.questions.map((q) => q.questionId);
 
-  const [{ data: qRows }, { data: chRows }, { data: secRows }] = await Promise.all([
+  const [{ data: qRows }, { data: chRows }, { data: secRows }, { data: linkRows }] = await Promise.all([
     supabase
       .from("test_questions")
       .select("position, questions(id, stem_en, stem_hi, diagram_path, ncert_ref, question_options(label, text_en, text_hi))")
@@ -91,7 +115,17 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
       .from("question_sections")
       .select("question_id, score, ncert_sections(id, section_no, title_en, chapter_id)")
       .in("question_id", ids),
+    supabase
+      .from("question_chunks")
+      .select("question_id, rank, score, linked_by, ncert_chunks(id, heading, content, chapter_id)")
+      .in("question_id", ids),
   ]);
+
+  const linksOf = new Map<string, LinkRow[]>();
+  for (const l of (linkRows ?? []) as unknown as LinkRow[]) {
+    if (!l.ncert_chunks) continue;
+    linksOf.set(l.question_id, [...(linksOf.get(l.question_id) ?? []), l]);
+  }
 
   const chapterNames = new Map(
     (chRows ?? []).map((c) => [c.id as string, ((lang === "hi" && c.name_hi) || c.name_en) as string]),
@@ -123,6 +157,9 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
       ncertRef: q?.ncert_ref ?? null,
       chapterName: qr.chapterId ? (chapterNames.get(qr.chapterId) ?? null) : null,
       section: sectionOf.get(qr.questionId) ?? null,
+      passages: passagesToShow(
+        (linksOf.get(qr.questionId) ?? []).map((l) => ({ rank: l.rank, score: l.score, linkedBy: l.linked_by, chunk: l.ncert_chunks! })),
+      ).map(({ chunk }) => ({ id: chunk.id, heading: chunk.heading ?? "", content: chunk.content, chapterId: chunk.chapter_id })),
       options: [...(q?.question_options ?? [])]
         .filter((o) => isOptionLabel(o.label))
         .sort((x, y) => x.label.localeCompare(y.label))

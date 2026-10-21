@@ -2,6 +2,30 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S12 NCERT search (migration 0007 applied; passages NOT yet loaded)
+**Done**
+- `scripts/data/ncert_chunks.py`: the 379 NCERT Biology sections → 932 passages (whole sentences, ~150 words,
+  never across sections) and question → passage links: 1,683 of 1,891 approved questions linked (the rest are from
+  removed chapters / concepts). Deterministic TF-IDF within the question's chapter + small bonus for its mapped
+  section; uses the correct option's text unless the key is disputed. Spot-checked: AIDS → 7.3 AIDS, Protista →
+  2.2, S phase → 10.1.1. Weak links (score < 0.12, ~9%) show only the section, not the passage.
+  Tests: `scripts/data/test_ncert_chunks.py`.
+- Migration `0007_ncert_search.sql`: `ncert_chunks` gets text ids, section, order, heading, full-text index
+  (heading weighted); new `question_chunks` (auto / human links); `search_ncert(query, chapter, limit)` any-word
+  full-text search (tested locally: HIV/AIDS → 7.3, DNA replication → 10.1.1). Embeddings (bge-m3) left for later:
+  huggingface.co is not reachable from the build workspace; full-text search needs no model.
+- Report card: under each question, "Read in NCERT · chapter · section" with the passage (open for wrong/skipped).
+- `/ncert`: search page with chapter filter and highlighted matches; linked from Practice tests and the report.
+- Loader `npm run db:load-ncert` (`scripts/db/load_ncert.mjs`): upserts passages and replaces automatic links using
+  the service-role key in `.env.local` (the ~850 KB of text is too large to send through MCP).
+
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert`, then open a report card and /ncert.
+- S13 Generator + review screen.
+
+**Unsure**
+- NCERT text is English only; Hindi students see English passages until the Hindi books are added.
+
 ## 2026-10-21 — Answer-key check + S11 test builder + Section B
 **Done — answer keys (rule 5)**
 - Migration `0006_answer_key_status.sql` (applied): `questions.key_status` official / published / disputed,

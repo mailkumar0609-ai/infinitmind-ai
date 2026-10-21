@@ -8,7 +8,7 @@ import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, sco
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { SubjectId } from "@/config/neetPattern";
 import type { Tally } from "@/lib/types";
-import { Shell, Loading, buttonCls, secondaryButtonCls } from "@/app/ui";
+import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/tests/actions";
 
 type Params = Promise<{ attemptId: string }>;
@@ -151,6 +151,9 @@ async function Report({ params }: { params: Params }) {
         <Link href="/tests" className={buttonCls}>
           {t(lang, "backToTests")}
         </Link>
+        <Link href="/ncert" className={linkCls}>
+          {t(lang, "ncertSearchLink")}
+        </Link>
       </div>
     </Shell>
   );
@@ -252,6 +255,15 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
       {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
       {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}
+      {q.passages.map((p, i) => (
+        <details key={p.id} open={i === 0 && q.outcome !== "correct"} className="ml-6 rounded-md bg-emerald-50 p-2 dark:bg-emerald-950/30">
+          <summary className="cursor-pointer text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            {t(lang, "ncertRead")} · {q.chapterName ? `${q.chapterName} · ` : ""}
+            {p.heading}
+          </summary>
+          <p className="mt-2 text-sm leading-relaxed">{p.content}</p>
+        </details>
+      ))}
       {(q.chapterName || q.section || q.ncertRef) && (
         <p className="ml-6 text-xs text-zinc-500">
           NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}

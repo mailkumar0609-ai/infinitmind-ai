@@ -163,3 +163,37 @@ export function formatDuration(totalSec: number): string {
 }
 
 export const percent = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
+
+/** A question→NCERT passage link below this score is shown as a section reference only, not as the passage. */
+export const NCERT_PASSAGE_MIN_SCORE = 0.12;
+
+export interface PassageLink {
+  rank: number;
+  score: number | null;
+  linkedBy?: string | null;
+}
+
+/** Links worth showing as full passages: human links always, automatic ones above the threshold, best first. */
+export function passagesToShow<T extends PassageLink>(links: T[], max = 2): T[] {
+  return links
+    .filter((l) => l.linkedBy === "human" || (l.score ?? 0) >= NCERT_PASSAGE_MIN_SCORE)
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, max);
+}
+
+/** Split text into plain and highlighted parts for the words of a search query (4+ letters, any case). */
+export function highlight(text: string, query: string): { text: string; hit: boolean }[] {
+  // crude stemming: compare on the first 6 letters, so "replication" also marks "replicates"
+  const words = [...new Set((query.toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).map((w) => w.slice(0, 6)))];
+  if (words.length === 0) return [{ text, hit: false }];
+  const re = new RegExp(`\\b(${words.join("|")})[a-z]*`, "gi");
+  const out: { text: string; hit: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index! > last) out.push({ text: text.slice(last, m.index), hit: false });
+    out.push({ text: m[0], hit: true });
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), hit: false });
+  return out;
+}

@@ -9,6 +9,8 @@ import {
   sectionsToRevise,
   toAnswerKey,
   formatKey,
+  highlight,
+  passagesToShow,
   toMarkingInput,
   type KeyRow,
   type ResponseRow,
@@ -93,5 +95,24 @@ describe("report helpers", () => {
     expect(formatDuration(45)).toBe("45 s");
     expect(formatDuration(725)).toBe("12 min");
     expect(formatDuration(3900)).toBe("1 h 05 min");
+  });
+
+  it("shows confident or human NCERT links only, best first", () => {
+    const links = [
+      { rank: 2, score: 0.3 },
+      { rank: 1, score: 0.5 },
+      { rank: 3, score: 0.05 },
+      { rank: 3, score: 0.01, linkedBy: "human" },
+    ];
+    expect(passagesToShow(links).map((l) => l.rank)).toEqual([1, 2]);
+    expect(passagesToShow([{ rank: 1, score: 0.05 }])).toEqual([]);
+    expect(passagesToShow([{ rank: 1, score: 0.01, linkedBy: "human" }])).toHaveLength(1);
+  });
+
+  it("highlights query words in a passage", () => {
+    const parts = highlight("Replication of DNA occurs in the S phase. DNA replicates once.", "dna replication phase");
+    expect(parts.filter((p) => p.hit).map((p) => p.text)).toEqual(["Replication", "phase", "replicates"]);
+    expect(parts.map((p) => p.text).join("")).toBe("Replication of DNA occurs in the S phase. DNA replicates once.");
+    expect(highlight("abc", "a")).toEqual([{ text: "abc", hit: false }]);
   });
 });

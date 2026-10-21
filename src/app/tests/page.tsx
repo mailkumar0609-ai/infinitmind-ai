@@ -25,9 +25,14 @@ async function Tests() {
     <Shell title={t(lang, "testsTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "testsHelp")}</p>
       {consent.tracking ? (
-        <Link href="/tests/new" className={`${buttonCls} self-start`}>
-          {t(lang, "buildYourOwn")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/tests/new" className={buttonCls}>
+            {t(lang, "buildYourOwn")}
+          </Link>
+          <Link href="/ncert" className={linkCls}>
+            {t(lang, "ncertSearchLink")}
+          </Link>
+        </div>
       ) : (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "needConsentForTests")}{" "}
