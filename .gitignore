@@ -42,8 +42,11 @@ __pycache__/
 # data: raw papers and generated outputs stay local (they are large and some are copyrighted)
 /data/raw/**
 !/data/raw/README.md
-/data/processed/**
-!/data/processed/.gitkeep
+# processed data IS committed (hand tags, tag sources, forecasts) except:
+#  - question text extracted from the publisher's chapterwise book (copyrighted compilation; regenerate locally)
+#  - generated SQL load files (regenerate with the scripts)
+/data/processed/book_mtg_1988_2020_questions.jsonl
+/data/processed/sql/
 /data/cache/
 /supabase/seed/*.sql
 

@@ -1,0 +1,90 @@
+{
+ "2007-122": {
+  "answer": "C",
+  "reason": "Source key says (a) AATT but its own solution says TATA box (option C); corrected to C — confirm"
+ },
+ "2007-189": {
+  "suggest": "A",
+  "reason": "Source key says C (microsporangium); the pollen chamber is a cavity in the ovule where pollen grains are stored after pollination (option A)"
+ },
+ "2008-130": {
+  "suggest": "C",
+  "reason": "Source key says A (more chloroplasts); the accepted reason is CO₂ from photorespiration being trapped and recycled through PEP carboxylase (option C)"
+ },
+ "2008-192": {
+  "suggest": "C",
+  "reason": "Source key says B (acidophiles); detergent enzymes come from alkaliphiles (option C)"
+ },
+ "2008-194": {
+  "suggest": "A",
+  "reason": "Source key says C (Pseudomonas cepacia); Paecilomyces lilacinus is the nematode biocontrol agent (option A)"
+ },
+ "2009-72": {
+  "suggest": "A",
+  "reason": "Source key says C (weakened germs); a person likely to develop tetanus is given preformed antibodies (option A)"
+ },
+ "2009-78": {
+  "suggest": "A",
+  "reason": "Source key says C (Jatropha, a biodiesel crop); bioethanol is produced from Zea mays (option A)"
+ },
+ "2009-81": {
+  "suggest": "A",
+  "reason": "Source key says B (wheat); NCERT cites mango (1000+ varieties) for maximum genetic diversity in India (option A)"
+ },
+ "2009-109": {
+  "suggest": "A",
+  "reason": "Source key says D (maturing); annular/spiral protoxylem develops while the organ is elongating (option A)"
+ },
+ "2009-135": {
+  "suggest": "D",
+  "reason": "Source key says B (protective mimicry) though its explanation describes industrial melanism; natural selection (option D) is the accepted answer"
+ },
+ "2010-133": {
+  "suggest": "A",
+  "reason": "Source key says C (more chloroplasts); C₄ plants are more efficient due to lower photorespiration (option A)"
+ },
+ "2011-148": {
+  "suggest": "C",
+  "reason": "Source key says D (purify enzymes); fed-batch sugar feeding is used to obtain antibiotics/secondary metabolites (option C)"
+ },
+ "2012-101": {
+  "reason": "No option gives the correct sequence (chloroplast → peroxisome → mitochondria); option D is probably a typo in the source — check against the original paper"
+ },
+ "2012-115": {
+  "suggest": "A",
+  "reason": "Source key says D (thick-walled tracheids), but gymnosperm wood is made of tracheids; it is soft because it lacks vessels and xylem fibres (option A)"
+ },
+ "2012-126": {
+  "reason": "Correct complementary RNA for ATCTC is UAGAG, which no option shows; option C (UAGAC) is probably a typo in the source — check against the original paper"
+ },
+ "2013-113": {
+  "suggest": "D",
+  "reason": "Source key says C (pyruvic acid); acetyl CoA is the common intermediate for fats, carbohydrates and proteins (option D)"
+ },
+ "2013-165": {
+  "suggest": "D",
+  "reason": "Source key says B (law of dominance); an F₁ that resembles both parents shows co-dominance (option D)"
+ },
+ "2015-50": {
+  "suggest": "A",
+  "reason": "Source key says C (secondary consumers); with no producers in the dark deep ocean, most animals there are detritivores (option A)"
+ },
+ "2015-59": {
+  "reason": "Grandson's risk depends on whether he is a son's son (0) or a daughter's son (0.5); the source keys 0.5 — check against the official key"
+ },
+ "2015-134": {
+  "suggest": "B",
+  "reason": "Source key says D, but offsets in water hyacinth is a correct pair; Sargassum does not reproduce by binary fission (option B)"
+ },
+ "2016-98": {
+  "reason": "Nickel is a micronutrient, so no option is fully correct; the source keys D as the closest — check against the official key"
+ },
+ "2020-22": {
+  "suggest": "A",
+  "reason": "Source key says D, but ligases joining sticky ends is a correct statement; restriction enzymes inspect the base sequence, not its length (option A)"
+ },
+ "2007-190": {
+  "suggest": "B",
+  "reason": "Source key says D (RNA polymerase); modulation of transcription during organ differentiation is by transcription factors (option B)"
+ }
+}

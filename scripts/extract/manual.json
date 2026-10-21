@@ -1,0 +1,235 @@
+{
+ "2007-138": {
+  "options": {
+   "A": "n = 21 and x = 21",
+   "B": "n = 21 and x = 14",
+   "C": "n = 21 and x = 7",
+   "D": "n = 7 and x = 21"
+  }
+ },
+ "2009-51": {
+  "stem": "Which one of the following is the correct pairing of a body part and the kind of muscle tissue that moves it?"
+ },
+ "2009-75": {
+  "stem": "The genetic defect – adenosine deaminase (ADA) deficiency may be cured permanently by:"
+ },
+ "2009-90": {
+  "options": {
+   "A": "Pinus",
+   "B": "Cycas",
+   "C": "Papaya",
+   "D": "Marchantia"
+  },
+  "review": null
+ },
+ "2011-114": {
+  "has_diagram": true,
+  "review": "Floral formula symbols are not readable from the source text; needs the original image"
+ },
+ "2012-60": {
+  "has_diagram": true,
+  "review": "Options are structural formulae (image); needs the original figure"
+ },
+ "2013-168": {
+  "stem": "The diagram shows an important concept in the genetic implication of DNA. Fill in the blanks A to C.\nDNA —A→ mRNA —B→ protein (proposed by C)",
+  "has_diagram": false,
+  "review": null
+ },
+ "2017-152": {
+  "options": {
+   "A": "(a) & (b)",
+   "B": "(a), (c) & (d)",
+   "C": "(a) & (c)",
+   "D": "(b), (c) & (d)"
+  }
+ },
+ "2009-105": {
+  "options": {
+   "A": "Dianthus",
+   "B": "Lemon",
+   "C": "Marigold",
+   "D": "Argemone"
+  },
+  "review": null
+ },
+ "2009-115": {
+  "stem": "Which of the following is not used as a biopesticide?",
+  "options": {
+   "A": "Trichoderma harzianum",
+   "B": "Nuclear Polyhedrosis Virus (NPV)",
+   "C": "Xanthomonas campestris",
+   "D": "Bacillus thuringiensis"
+  },
+  "review": null
+ },
+ "2012-80": {
+  "options": {
+   "A": "Mucus coating of epithelium lining the urinogenital tract and the HCl in stomach – Physiological barriers",
+   "B": "Polymorpho-nuclear leukocytes and monocytes – Cellular barriers",
+   "C": "Anti-tetanus and anti-snake bite injections – Active immunity",
+   "D": "Saliva in mouth and Tears in eyes – Physical barriers"
+  },
+  "stem": "In which one of the following options the two examples are correctly matched with their particular type of immunity?"
+ },
+ "2009-59": {
+  "options": {
+   "A": "Proliferative phase – Rapid regeneration of myometrium and maturation of Graafian follicle",
+   "B": "Development of corpus luteum – Secretory phase and increased secretion of progesterone",
+   "C": "Menstruation – Breakdown of myometrium and ovum not fertilised",
+   "D": "Ovulation – LH and FSH attain peak level and sharp fall in the secretion of progesterone"
+  },
+  "stem": "Which one of the following is the correct matching of the events occurring during menstrual cycle?"
+ },
+ "2009-110": {
+  "stem": "The correct sequence of plants in a hydrosere is:",
+  "options": {
+   "A": "Volvox → Hydrilla → Pistia → Scirpus → Lantana → Oak",
+   "B": "Pistia → Volvox → Scirpus → Hydrilla → Oak → Lantana",
+   "C": "Oak → Lantana → Volvox → Hydrilla → Pistia → Scirpus",
+   "D": "Oak → Lantana → Scirpus → Pistia → Hydrilla → Volvox"
+  },
+  "review": null
+ },
+ "2009-62": {
+  "stem": "What is true about Bt toxin?"
+ },
+ "2009-85": {
+  "stem": "Tiger is not a resident in which one of the following national parks?"
+ },
+ "2009-89": {
+  "stem": "What is not true for genetic code?"
+ },
+ "2009-102": {
+  "stem": "Aerobic respiratory pathway is appropriately termed:"
+ },
+ "2009-114": {
+  "stem": "Which one of the following pairs is wrongly matched?"
+ },
+ "2009-123": {
+  "stem": "Select the incorrect statement from the following:"
+ },
+ "2009-131": {
+  "stem": "Palisade parenchyma is absent in leaves of:"
+ },
+ "2009-149": {
+  "stem": "Which one of the following describes correctly the location of some body parts in the earthworm Pheretima?"
+ },
+ "2009-126": {
+  "stem": "The correct sequence of spermatogenetic stages leading to the formation of sperms in a mature human testis is:"
+ },
+ "2009-63": {
+  "stem": "Peripatus is a connecting link between:"
+ },
+ "2010-118": {
+  "has_diagram": true,
+  "review": "Question depends on a figure/diagram that is not captured yet"
+ },
+ "2010-127": {
+  "has_diagram": true,
+  "review": "Pedigree symbols are images in the source; options are unreadable without them"
+ },
+ "2007-118": {
+  "stem": "A sequential expression of a set of human genes occurs when a steroid molecule binds to the"
+ },
+ "2008-148": {
+  "options": {
+   "A": "Distribution: Rod cells more concentrated in centre of retina; Cone cells evenly distributed all over retina",
+   "B": "Visual acuity: Rod cells high; Cone cells low",
+   "C": "Visual pigment contained: Rod cells iodopsin; Cone cells rhodopsin",
+   "D": "Overall function: Rod cells vision in poor light; Cone cells colour vision and detailed vision in bright light"
+  }
+ },
+ "2015-46": {
+  "stem": "Root pressure develops due to"
+ },
+ "2015-66": {
+  "options": {
+   "A": "Without cell wall",
+   "B": "Without plasma membrane",
+   "C": "Without nucleus",
+   "D": "Undergoing division"
+  }
+ },
+ "2019-147": {
+  "options": {
+   "A": "This experiment does not follow the Principle of Dominance.",
+   "B": "Pink colour in F₁ is due to incomplete dominance.",
+   "C": "Ratio of F₂ is 1/4 (Red) : 2/4 (Pink) : 1/4 (White)",
+   "D": "Law of Segregation does not apply in this experiment"
+  }
+ },
+ "2022-160": {
+  "options": {
+   "A": "Both Statement I and Statement II are correct",
+   "B": "Both Statement I and Statement II are incorrect",
+   "C": "Statement I is correct but Statement II is incorrect",
+   "D": "Statement I is incorrect but Statement II is correct"
+  }
+ },
+ "2022-169": {
+  "options": {
+   "A": "Both Statement I and Statement II are correct",
+   "B": "Both Statement I and Statement II are incorrect",
+   "C": "Statement I is correct but Statement II is incorrect",
+   "D": "Statement I is incorrect but Statement II is correct"
+  },
+  "stem": "Given below are two statements:\nStatement I: Restriction endonucleases recognise specific sequence to cut DNA known as palindromic nucleotide sequence.\nStatement II: Restriction endonucleases cut the DNA strand a little away from the centre of the palindromic site.\nIn the light of the above statements, choose the most appropriate answer from the options given below:"
+ },
+ "2022-172": {
+  "options": {
+   "A": "Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+   "B": "Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+   "C": "(A) is correct but (R) is not correct",
+   "D": "(A) is not correct but (R) is correct"
+  }
+ },
+ "2022-184": {
+  "options": {
+   "A": "Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+   "B": "Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+   "C": "(A) is correct but (R) is not correct",
+   "D": "(A) is not correct but (R) is correct"
+  }
+ },
+ "2022-186": {
+  "stem": "Match List-I (Biological molecules) with List-II (Biological functions)\n(a) Glycogen (i) Hormone\n(b) Globulin (ii) Biocatalyst\n(c) Steroids (iii) Antibody\n(d) Thrombin (iv) Storage product\nChoose the correct answer from the options given below:",
+  "options": {
+   "A": "(a)-(iii), (b)-(ii), (c)-(iv), (d)-(i)",
+   "B": "(a)-(iv), (b)-(ii), (c)-(i), (d)-(iii)",
+   "C": "(a)-(ii), (b)-(iv), (c)-(iii), (d)-(i)",
+   "D": "(a)-(iv), (b)-(iii), (c)-(i), (d)-(ii)"
+  }
+ },
+ "2022-187": {
+  "options": {
+   "A": "(a)-(iv), (b)-(i), (c)-(iii), (d)-(ii)",
+   "B": "(a)-(iv), (b)-(i), (c)-(ii), (d)-(iii)",
+   "C": "(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)",
+   "D": "(a)-(iii), (b)-(ii), (c)-(i), (d)-(iv)"
+  }
+ },
+ "2022-200": {
+  "options": {
+   "A": "(a)-(iv), (b)-(iii), (c)-(i), (d)-(ii)",
+   "B": "(a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)",
+   "C": "(a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)",
+   "D": "(a)-(iii), (b)-(iv), (c)-(ii), (d)-(i)"
+  }
+ },
+ "2022-199": {
+  "options": {
+   "A": "(a) and (c) only",
+   "B": "(b), (d) and (e) only",
+   "C": "(a) and (e) only",
+   "D": "(b) and (c) only"
+  }
+ },
+ "2022-168": {
+  "options": {
+   "A": "3.3 × 10⁹ bp",
+   "B": "6.6 × 10⁹ bp",
+   "C": "3.3 × 10⁶ bp",
+   "D": "6.6 × 10⁶ bp"
+  }
+ }
+}

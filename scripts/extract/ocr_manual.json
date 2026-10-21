@@ -1,0 +1,1108 @@
+{
+ "2023": {
+  "114": {
+   "answer_raw": "2",
+   "opt": {
+    "2": "G1 phase",
+    "3": "G2 phase"
+   }
+  },
+  "133": {
+   "answer_raw": "4"
+  },
+  "147": {
+   "answer_raw": "2",
+   "replace": [
+    [
+     "Interaction) (Species A and B)",
+     "(Interaction) (Species A and B)"
+    ]
+   ],
+   "options": [
+    "A-IV, B-II, C-I, D-III",
+    "A-IV, B-I, C-II, D-III",
+    "A-IV, B-III, C-I, D-II",
+    "A-III, B-I, C-IV, D-II"
+   ]
+  },
+  "166": {
+   "answer_raw": "2"
+  },
+  "175": {
+   "answer_raw": "4",
+   "replace": [
+    [
+     "Child Health\nCare",
+     "Child Health Care"
+    ]
+   ]
+  },
+  "194": {
+   "answer_raw": "3",
+   "replace": [
+    [
+     "5;AUCG",
+     "5'AUCG"
+    ],
+    [
+     "ATCGATCGATCGATCGATCGATCGATCGG 3'",
+     "ATCGATCGATCGATCGATCGATCGATCG 3'"
+    ],
+    [
+     "AUCG AUCG 3'",
+     "AUCGAUCG 3'"
+    ]
+   ],
+   "style": "direct"
+  },
+  "154": {
+   "options": [
+    "[Figure] A square and a circle joined by a single horizontal line",
+    "[Figure] A square and a circle joined by a double horizontal line",
+    "[Figure] A square and a circle joined by a line, with a vertical line to a shaded square below",
+    "[Figure] A shaded square, a shaded circle and a shaded diamond"
+   ],
+   "has_diagram": true,
+   "diagram_described": true,
+   "style": "diagram",
+   "stem": "Which one of the following symbols represents mating between relatives in human pedigree analysis?"
+  },
+  "146": {
+   "replace": [
+    [
+     "B. G, Phase",
+     "B. G2 Phase"
+    ],
+    [
+     "D. G, Phase",
+     "D. G1 Phase"
+    ],
+    [
+     "initiation of\nDNA replication",
+     "initiation of DNA replication"
+    ]
+   ]
+  },
+  "127": {
+   "replace": [
+    [
+     "[GPP -R = NPP",
+     "GPP – R = NPP"
+    ],
+    [
+     "R here is '",
+     "R here is"
+    ]
+   ]
+  },
+  "132": {
+   "replace": [
+    [
+     "microparticles of metal",
+     "microparticles of ______ metal"
+    ]
+   ]
+  },
+  "183": {
+   "replace": [
+    [
+     "adults of phylum",
+     "adults of phylum ______."
+    ]
+   ]
+  },
+  "173": {
+   "replace": [
+    [
+     "Vital capacity of lung is 6",
+     "Vital capacity of lung is ______."
+    ]
+   ]
+  },
+  "158": {
+   "replace": [
+    [
+     "two subunits of a type and two subunits of B type.)",
+     "two subunits of α type and two subunits of β type.)"
+    ]
+   ]
+  },
+  "177": {
+   "replace": [
+    [
+     "Gene ''y'",
+     "Gene 'y'"
+    ],
+    [
+     "Gene 'i ",
+     "Gene 'i' "
+    ],
+    [
+     "B-galactosidase",
+     "β-galactosidase"
+    ]
+   ]
+  },
+  "120": {
+   "style": "direct"
+  },
+  "196": {
+   "replace": [
+    [
+     "During Go phase",
+     "During G0 phase"
+    ]
+   ]
+  },
+  "139": {
+   "options": [
+    "A-III, B-IV, C-II, D-I",
+    "A-II, B-IV, C-I, D-III",
+    "A-III, B-I, C-II, D-IV",
+    "A-II, B-IV, C-III, D-I"
+   ]
+  },
+  "142": {
+   "options": [
+    "A-II, B-IV, C-I, D-III",
+    "A-IV, B-III, C-II, D-I",
+    "A-III, B-I, C-IV, D-II",
+    "A-II, B-I, C-IV, D-III"
+   ]
+  },
+  "186": {
+   "options": [
+    "A-II, B-I, C-III, D-IV",
+    "A-II, B-III, C-I, D-IV",
+    "A-II, B-IV, C-I, D-III",
+    "A-II, B-IV, C-III, D-I"
+   ]
+  },
+  "167": {
+   "replace": [
+    [
+     "Interacting species) (Name",
+     "(Interacting species) (Name"
+    ]
+   ]
+  },
+  "178": {
+   "replace": [
+    [
+     "Cells) (Secretion)",
+     "(Cells) (Secretion)"
+    ]
+   ]
+  },
+  "184": {
+   "ok": true
+  },
+  "197": {
+   "review": "Answer audit: option (1) 'It decreases homozygosity' is also not an advantage (inbreeding increases homozygosity); confirm against the official NTA final key"
+  },
+  "126": {
+   "replace": [
+    [
+     "NADPH: are",
+     "NADPH are"
+    ]
+   ]
+  }
+ },
+ "2024": {
+  "108": {
+   "options": [
+    "A-III, B-I, C-II, D-IV",
+    "A-II, B-IV, C-III, D-I",
+    "A-III, B-I, C-IV, D-II",
+    "A-IV, B-I, C-III, D-II"
+   ]
+  },
+  "145": {
+   "options": [
+    "A-IV, B-II, C-I, D-III",
+    "A-IV, B-I, C-II, D-III",
+    "A-I, B-II, C-IV, D-III",
+    "A-III, B-I, C-IV, D-II"
+   ],
+   "replace": [
+    [
+     "Types of Stamens) (Example)",
+     "(Types of Stamens) (Example)"
+    ]
+   ]
+  },
+  "158": {
+   "options": [
+    "A-IV, B-II, C-III, D-I",
+    "A-I, B-II, C-IV, D-III",
+    "A-II, B-IV, C-I, D-III",
+    "A-IV, B-III, C-II, D-I"
+   ],
+   "stem": "Match List I with List II :\nList I (Sub Phases of Prophase I) List II (Specific Characters)\nA. Diakinesis  I. Synaptonemal complex formation\nB. Pachytene  II. Completion of terminalisation of chiasmata\nC. Zygotene  III. Chromosomes look like thin threads\nD. Leptotene  IV. Appearance of recombination nodules\nChoose the correct answer from the options given below"
+  },
+  "160": {
+   "options": [
+    "A-III, B-I, C-II, D-IV",
+    "A-I, B-III, C-IV, D-II",
+    "A-IV, B-I, C-II, D-III",
+    "A-III, B-I, C-IV, D-II"
+   ],
+   "stem": "Match List I with List II\nList I List II\nA. Non-medicated IUD  I. Multiload 375\nB. Copper releasing IUD  II. Progestogens\nC. Hormone releasing IUD  III. Lippes loop\nD. Implants  IV. LNG-20\nChoose the correct answer from the option given below:"
+  },
+  "166": {
+   "options": [
+    "A-II, B-I, C-IV, D-III",
+    "A-III, B-I, C-II, D-IV",
+    "A-III, B-IV, C-I, D-II",
+    "A-II, B-IV, C-I, D-III"
+   ],
+   "stem": "Match List I with List II :\nList I List II\nA. α-1 antitrypsin  I. Cotton bollworm\nB. Cry IAb  II. ADA deficiency\nC. Cry IAc  III. Emphysema\nD. Enzyme replacement therapy  IV. Corn borer\nChoose the correct answer from the options given below:"
+  },
+  "184": {
+   "options": [
+    "A-II, B-IV, C-III, D-I",
+    "A-I, B-III, C-II, D-IV",
+    "A-III, B-I, C-II, D-IV",
+    "A-IV, B-II, C-III, D-I"
+   ]
+  },
+  "190": {
+   "options": [
+    "A-I, B-III, C-II, D-IV",
+    "A-IV, B-II, C-I, D-III",
+    "A-III, B-IV, C-II, D-I",
+    "A-III, B-IV, C-I, D-II"
+   ],
+   "stem": "Match List I with List II :\nList I List II\nA. Exophthalmic goiter  I. Excess secretion of cortisol, moon face & hyperglycemia.\nB. Acromegaly  II. Hypo-secretion of thyroid hormone and stunted growth.\nC. Cushing's syndrome  III. Hyper secretion of thyroid hormone & protruding eye balls.\nD. Cretinism  IV. Excessive secretion of growth hormone.\nChoose the correct answer from the options given below :"
+  },
+  "102": {
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "Identify the part of the seed from the given figure which is destined to form root when the seed germinates.\n[Figure: section of a seed with parts labelled A, B, C and D]"
+  },
+  "123": {
+   "options": [
+    "C",
+    "D",
+    "A",
+    "B"
+   ],
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "In the given figure, which component has thin outer walls and highly thickened inner walls?\n[Figure: stoma with surrounding cells, parts labelled A, B, C and D]"
+  },
+  "177": {
+   "options": [
+    "Adaptive radiation",
+    "Natural selection",
+    "Convergent evolution",
+    "Divergent evolution"
+   ],
+   "stem": "The flippers of the Penguins and Dolphins are the example of the"
+  },
+  "183": {
+   "options": [
+    "B only",
+    "A only",
+    "C only",
+    "D only"
+   ]
+  },
+  "101": {
+   "stem": "Match List I with List II\nList I List II\nA. Rhizopus  I. Mushroom\nB. Ustilago  II. Smut fungus\nC. Puccinia  III. Bread mould\nD. Agaricus  IV. Rust fungus\nChoose the correct answer from the options given below:"
+  },
+  "104": {
+   "stem": "Match List I with List II\nList I List II\nA. Two or more alternative forms of a gene  I. Back cross\nB. Cross of F1 progeny with homozygous recessive parent  II. Ploidy\nC. Cross of F1 progeny with any of the parents  III. Allele\nD. Number of chromosome sets in plant  IV. Test cross\nChoose the correct answer from the options given below:"
+  },
+  "112": {
+   "stem": "Match List I with List II\nList I List II\nA. Nucleolus  I. Site of formation of glycolipid\nB. Centriole  II. Organization like the cartwheel\nC. Leucoplasts  III. Site for active ribosomal RNA synthesis\nD. Golgi apparatus  IV. For storing nutrients\nChoose the correct answer from the options given below:"
+  },
+  "119": {
+   "options": [
+    "(a) Epigynous; (b) Hypogynous",
+    "(a) Hypogynous; (b) Epigynous",
+    "(a) Perigynous; (b) Epigynous",
+    "(a) Perigynous; (b) Perigynous"
+   ],
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "Identify the type of flowers based on the position of calyx, corolla and androecium with respect to the ovary from the given figures (a) and (b)\n[Figure: longitudinal sections of two flowers labelled (a) and (b)]"
+  },
+  "122": {
+   "stem": "The equation of Verhulst-Pearl logistic growth is dN/dt = rN[(K – N)/K].\nFrom this equation, K indicates:"
+  },
+  "126": {
+   "replace": [
+    [
+     "Cc. CO,",
+     "C. CO2"
+    ]
+   ]
+  },
+  "135": {
+   "replace": [
+    [
+     "CO, fixed",
+     "CO2 fixed"
+    ],
+    [
+     "2molecules",
+     "2 molecules"
+    ],
+    [
+     "3molecules",
+     "3 molecules"
+    ]
+   ]
+  },
+  "137": {
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "Identify the correct description about the given figure:\n[Figure: a compact, feathery inflorescence with long, exposed stamens]"
+  },
+  "143": {
+   "replace": [
+    [
+     "Statement I|",
+     "Statement II"
+    ],
+    [
+     "CO> fixation",
+     "CO2 fixation"
+    ],
+    [
+     "In Cs plants",
+     "In C4 plants"
+    ]
+   ]
+  },
+  "147": {
+   "stem": "In an ecosystem if the Net Primary Productivity (NPP) of first trophic level is 100x (kcal m⁻²) yr⁻¹, what would be the GPP (Gross Primary Productivity) of the third trophic level of the same ecosystem?",
+   "options": [
+    "x/10 (kcal m⁻²) yr⁻¹",
+    "x (kcal m⁻²) yr⁻¹",
+    "10x (kcal m⁻²) yr⁻¹",
+    "100x/3x (kcal m⁻²) yr⁻¹"
+   ]
+  },
+  "149": {
+   "stem": "Match List I with List II\nList I List II\nA. Citric acid cycle  I. Cytoplasm\nB. Glycolysis  II. Mitochondrial matrix\nC. Electron transport system  III. Intermembrane space of mitochondria\nD. Proton gradient  IV. Inner mitochondrial membrane\nChoose the correct answer from the options given below:"
+  },
+  "150": {
+   "replace": [
+    [
+     "3' > 5'",
+     "3' → 5'"
+    ],
+    [
+     "5' > 3'",
+     "5' → 3'"
+    ],
+    [
+     "5' – 3'",
+     "5' → 3'"
+    ],
+    [
+     "3' – 5'",
+     "3' → 5'"
+    ]
+   ]
+  },
+  "154": {
+   "stem": "Which one is the correct product of DNA dependent RNA polymerase to the given template?\n3'TACATGGCAAATATCCATTCA5'",
+   "options": [
+    "5'AUGUACCGUUUAUAGGUAAGU3'",
+    "5'AUGUAAAGUUUAUAGGUAAGU3'",
+    "5'AUGUACCGUUUAUAGGGAAGU3'",
+    "5'ATGTACCGTTTATAGGTAAGT3'"
+   ]
+  },
+  "156": {
+   "stem": "Match List I with List II :\nList I List II\nA. Typhoid  I. Fungus\nB. Leishmaniasis  II. Nematode\nC. Ringworm  III. Protozoa\nD. Filariasis  IV. Bacteria\nChoose the correct answer from the options given below:"
+  },
+  "157": {
+   "replace": [
+    [
+     "SAnode",
+     "SA node"
+    ]
+   ]
+  },
+  "159": {
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "Three types of muscles are given as a, b and c. Identify the correct matching pair along with their location in human body:\n[Figure: three types of muscle fibres labelled (a), (b) and (c)]\nName of muscle/location",
+   "options": [
+    "(a) Smooth – Toes, (b) Skeletal – Legs, (c) Cardiac – Heart",
+    "(a) Skeletal – Triceps, (b) Smooth – Stomach, (c) Cardiac – Heart",
+    "(a) Skeletal – Biceps, (b) Involuntary – Intestine, (c) Smooth – Heart",
+    "(a) Involuntary – Nose tip, (b) Skeletal – Bone, (c) Cardiac – Heart"
+   ]
+  },
+  "161": {
+   "stem": "Match List I with List II :\nList I List II\nA. Lipase  I. Peptide bond\nB. Nuclease  II. Ester bond\nC. Protease  III. Glycosidic bond\nD. Amylase  IV. Phosphodiester bond\nChoose the correct answer from the options given below :"
+  },
+  "168": {
+   "stem": "Match List I with List II :\nList I List II\nA. Pleurobrachia  I. Mollusca\nB. Radula  II. Ctenophora\nC. Stomochord  III. Osteichthyes\nD. Air bladder  IV. Hemichordata\nChoose the correct answer from the options given below :"
+  },
+  "172": {
+   "stem": "Match List I with List II :\nList I List II\nA. Pons  I. Provides additional space for Neurons, regulates posture and balance.\nB. Hypothalamus  II. Controls respiration and gastric secretions.\nC. Medulla  III. Connects different regions of the brain.\nD. Cerebellum  IV. Neuro secretory cells\nChoose the correct answer from the options given below :"
+  },
+  "173": {
+   "stem": "Match List I with List II :\nList I List II\nA. Expiratory capacity  I. Expiratory reserve volume + Tidal volume + Inspiratory reserve volume\nB. Functional residual capacity  II. Tidal volume + Expiratory reserve volume\nC. Vital capacity  III. Tidal volume + Inspiratory reserve volume\nD. Inspiratory capacity  IV. Expiratory reserve volume + Residual volume\nChoose the correct answer from the options given below :"
+  },
+  "179": {
+   "options": [
+    "5th segment",
+    "10th segment",
+    "8th and 9th segment",
+    "11th segment"
+   ]
+  },
+  "180": {
+   "options": [
+    "High pO2 and High pCO2",
+    "High pO2 and Lesser H+ concentration",
+    "Low pCO2 and High H+ concentration",
+    "Low pCO2 and High temperature"
+   ]
+  },
+  "181": {
+   "stem": "The following diagram showing restriction sites in E. coli cloning vector pBR322. Find the role of 'X' and 'Y' genes :\n[Figure: map of pBR322 showing restriction sites EcoR I, Cla I, Hind III, BamH I, Sal I, Pvu II, Pst I, Pvu I and genes labelled X and Y]",
+   "options": [
+    "The gene 'X' is responsible for resistance to antibiotics and 'Y' for protein involved in the replication of Plasmid.",
+    "The gene 'X' is responsible for controlling the copy number of the linked DNA and 'Y' for protein involved in the replication of Plasmid.",
+    "The gene 'X' is for protein involved in replication of Plasmid and 'Y' for resistance to antibiotics.",
+    "Gene 'X' is responsible for recognitions sites and 'Y' is responsible for antibiotic resistance."
+   ],
+   "has_diagram": true,
+   "style": "diagram"
+  },
+  "182": {
+   "stem": "Match List I with List II :\nList I List II\nA. Down's syndrome  I. 11th chromosome\nB. α-Thalassemia  II. 'X' chromosome\nC. β-Thalassemia  III. 21st chromosome\nD. Klinefelter's syndrome  IV. 16th chromosome\nChoose the correct answer from the options given below :"
+  },
+  "189": {
+   "stem": "Match List I with List II related to digestive system of cockroach.\nList I List II\nA. The structures used for storing of food  I. Gizzard\nB. Ring of 6-8 blind tubules at junction of foregut and midgut.  II. Gastric Caeca\nC. Ring of 100-150 yellow coloured thin filaments at junction of midgut and hindgut.  III. Malpighian tubules\nD. The structures used for grinding the food.  IV. Crop\nChoose the correct answer from the options given below:"
+  },
+  "192": {
+   "style": "other"
+  },
+  "193": {
+   "stem": "Match List I with List II:\nList I List II\nA. Unicellular glandular epithelium  I. Salivary glands\nB. Compound epithelium  II. Pancreas\nC. Multicellular glandular epithelium  III. Goblet cells of alimentary canal\nD. Endocrine glandular epithelium  IV. Moist surface of buccal cavity\nChoose the correct answer from the options given below:"
+  },
+  "194": {
+   "stem": "Match List I with List II:\nList I List II\nA. Mesozoic Era  I. Lower invertebrates\nB. Proterozoic Era  II. Fish & Amphibia\nC. Cenozoic Era  III. Birds & Reptiles\nD. Paleozoic Era  IV. Mammals\nChoose the correct answer from the options given below :"
+  },
+  "195": {
+   "replace": [
+    [
+     "choose the mis appropriate",
+     "choose the most appropriate"
+    ]
+   ]
+  },
+  "196": {
+   "stem": "Match List I with List II :\nList I List II\nA. P wave  I. Heart muscles are electrically silent.\nB. QRS complex  II. Depolarisation of ventricles.\nC. T wave  III. Depolarisation of atria.\nD. T-P gap  IV. Repolarisation of ventricles.\nChoose the correct answer from the options given below :"
+  },
+  "198": {
+   "has_diagram": true,
+   "style": "diagram",
+   "stem": "Identify the correct option (A), (B), (C), (D) with respect to spermatogenesis.\n[Flowchart: GnRH → LH → (B) → Androgens → Formation of spermatids; GnRH → (A) → (C) → Factors → (D)]"
+  },
+  "199": {
+   "stem": "As per ABO blood grouping system, the blood group of father is B⁺, mother is A⁺ and child is O⁺. Their respective genotype can be\nA. IBi/IAi/ii\nB. IBIB/IAIA/ii\nC. IAIB/iIA/IBi\nD. IAi/IBi/IAi\nE. iIB/iIA/IAIB\nChoose the most appropriate answer from the options given below :",
+   "options": [
+    "A only",
+    "B only",
+    "C and B only",
+    "D and E only"
+   ],
+   "style": "multi-statement"
+  },
+  "200": {
+   "stem": "Match List I with List II:\nList I List II\nA. RNA polymerase III  I. snRNPs\nB. Termination of transcription  II. Promotor\nC. Splicing of Exons  III. Rho factor\nD. TATA box  IV. SnRNAs, tRNA\nChoose the correct answer from the options given below:"
+  },
+  "116": {
+   "replace": [
+    [
+     "Statement I|",
+     "Statement II"
+    ]
+   ]
+  },
+  "124": {
+   "replace": [
+    [
+     "Statement I|",
+     "Statement II"
+    ]
+   ]
+  },
+  "188": {
+   "replace": [
+    [
+     "Statement I!",
+     "Statement II"
+    ]
+   ]
+  },
+  "130": {
+   "replace": [
+    [
+     "in F., generation",
+     "in F1 generation"
+    ]
+   ]
+  },
+  "132": {
+   "replace": [
+    [
+     "cry lAc",
+     "cry IAc"
+    ]
+   ]
+  },
+  "142": {
+   "replace": [
+    [
+     "Malic acid + Oxaloacetic acid",
+     "Malic acid → Oxaloacetic acid"
+    ],
+    [
+     "Succinic acid – Malic acid",
+     "Succinic acid → Malic acid"
+    ],
+    [
+     "Succinyl-CoA – Succinic acid",
+     "Succinyl-CoA → Succinic acid"
+    ],
+    [
+     "socitrate + a-ketoglutaric acid",
+     "Isocitrate → α-ketoglutaric acid"
+    ]
+   ]
+  },
+  "114": {
+   "replace": [
+    [
+     "8bp",
+     "8 bp"
+    ],
+    [
+     "6bp",
+     "6 bp"
+    ],
+    [
+     "4bp",
+     "4 bp"
+    ]
+   ]
+  },
+  "115": {
+   "replace": [
+    [
+     "Vajllisneria",
+     "Vallisneria"
+    ]
+   ]
+  },
+  "120": {
+   "replace": [
+    [
+     "Inaplant",
+     "In a plant"
+    ]
+   ]
+  },
+  "174": {
+   "style": "multi-statement"
+  },
+  "140": {
+   "replace": [
+    [
+     "A. Rose I; Twisted",
+     "A. Rose  I. Twisted"
+    ]
+   ]
+  },
+  "144": {
+   "replace": [
+    [
+     "Match List-l with List-II\nList-| List-II",
+     "Match List-I with List-II\nList-I List-II"
+    ]
+   ]
+  }
+ },
+ "2025": {
+  "91": {
+   "opt": {
+    "0": "Cytochrome bc1"
+   },
+   "subject": "botany"
+  },
+  "92": {
+   "options": [
+    "N²",
+    "2ⁿ",
+    "2n + 1",
+    "2N²"
+   ],
+   "style": "direct",
+   "subject": "botany"
+  },
+  "101": {
+   "stem": "Match List-I with List-II.\nList-I List-II\nA. Emphysema  I. Rapid spasms in muscle due to low Ca++ in body fluid\nB. Angina Pectoris  II. Damaged alveolar walls and decreased respiratory surface\nC. Glomerulonephritis  III. Acute chest pain when not enough oxygen is reaching to heart muscle\nD. Tetany  IV. Inflammation of glomeruli of kidney\nChoose the correct answer from the options given below :",
+   "subject": "zoology"
+  },
+  "104": {
+   "stem": "Given below are two statements:\nStatement I: In a floral formula ⊕ stands for zygomorphic nature of the flower, and G̲ stands for inferior ovary.\nStatement II: In a floral formula ⊕ stands for actinomorphic nature of the flower and G̲ stands for superior ovary.\nIn the light of the above statements, choose the correct answer from the options given below:",
+   "subject": "botany"
+  },
+  "106": {
+   "opt": {
+    "2": "Chromosome 1"
+   },
+   "subject": "botany"
+  },
+  "110": {
+   "stem": "Match List - I with List - II.\nList - I List - II\nA. Head  I. Enzymes\nB. Middle piece  II. Sperm motility\nC. Acrosome  III. Energy\nD. Tail  IV. Genetic material\nChoose the correct answer from the options given below :",
+   "subject": "zoology"
+  },
+  "111": {
+   "replace": [
+    [
+     "Cc. Fertilisation",
+     "C. Fertilisation"
+    ]
+   ],
+   "style": "other",
+   "subject": "botany"
+  },
+  "119": {
+   "style": "other",
+   "subject": "botany"
+  },
+  "132": {
+   "style": "other",
+   "subject": "botany"
+  },
+  "115": {
+   "stem": "[Figure: plasmid map showing Ori, BamH1, Tet R, EcoRI site within the β-galactosidase gene, and amp]\nIn the above represented plasmid, an alien piece of DNA is inserted at EcoRI site. Which of the following strategies will be chosen to select the recombinant colonies?",
+   "has_diagram": true,
+   "style": "diagram",
+   "subject": "zoology"
+  },
+  "117": {
+   "stem": "Name the class of enzyme that usually catalyze the following reaction :\nS – G + S′ → S + S′ – G\nWhere, G → a group other than hydrogen\nS → a substrate\nS′ → another substrate",
+   "subject": "zoology"
+  },
+  "121": {
+   "stem": "Match List-I with List-II.\nList-I List-II\nA. Centromere  I. Mitochondrion\nB. Cilium  II. Cell division\nC. Cristae  III. Cell movement\nD. Cell membrane  IV. Phospholipid Bilayer\nChoose the correct answer from the options given below :",
+   "subject": "botany"
+  },
+  "122": {
+   "stem": "Match List I with List II:\nList-I List-II\nA. Chlorophyll a  I. Yellow-green\nB. Chlorophyll b  II. Yellow\nC. Xanthophylls  III. Blue-green\nD. Carotenoids  IV. Yellow to Yellow-orange\nChoose the option with all correct matches.",
+   "options": [
+    "A-III, B-IV, C-II, D-I",
+    "A-III, B-I, C-II, D-IV",
+    "A-I, B-II, C-IV, D-III",
+    "A-I, B-IV, C-III, D-II"
+   ],
+   "subject": "botany"
+  },
+  "125": {
+   "stem": "Which of the following diagrams is correct with regard to the proximal (P) and distal (D) tubule of the Nephron.",
+   "options": [
+    "[Figure] P: HCO3⁻, NaCl reabsorbed; H⁺, H2O secreted | D: NaCl, H2O, HCO3⁻ reabsorbed; K⁺, H⁺ secreted",
+    "[Figure] P: HCO3⁻, NaCl, H2O reabsorbed; H⁺, NH3 secreted | D: NaCl, H2O, HCO3⁻ reabsorbed; K⁺, H⁺ secreted",
+    "[Figure] P: HCO3⁻, NaCl, H2O reabsorbed; H⁺, NH3 secreted | D: H2O, HCO3⁻ reabsorbed; NaCl, H⁺ secreted",
+    "[Figure] P: NaCl, HCO3⁻ reabsorbed; H⁺, H2O secreted | D: NaCl, NH3 reabsorbed; K⁺, H2O secreted"
+   ],
+   "has_diagram": true,
+   "style": "diagram",
+   "review": "Options are diagrams; text descriptions were written from the source figure — check against the original",
+   "subject": "zoology"
+  },
+  "126": {
+   "stem": "Identify the part of a bio-reactor which is used as a foam braker from the given figure.\n[Figure: stirred-tank bioreactor with parts labelled A, B, C and D]",
+   "options": [
+    "A",
+    "B",
+    "D",
+    "C"
+   ],
+   "has_diagram": true,
+   "style": "diagram",
+   "subject": "botany"
+  },
+  "134": {
+   "stem": "Match List I with List II:\nList-I List-II\nA. Alfred Hershey and Martha Chase  I. Streptococcus pneumoniae\nB. Euchromatin  II. Densely packed and dark-stained\nC. Frederick Griffith  III. Loosely packed and light-stained\nD. Heterochromatin  IV. DNA as genetic material confirmation\nChoose the correct answer from the options given below :",
+   "options": [
+    "A-II, B-IV, C-I, D-III",
+    "A-IV, B-II, C-I, D-III",
+    "A-IV, B-III, C-I, D-II",
+    "A-III, B-II, C-IV, D-I"
+   ],
+   "subject": "botany"
+  },
+  "136": {
+   "replace": [
+    [
+     "recombinant\nDNA",
+     "recombinant DNA"
+    ]
+   ],
+   "subject": "botany"
+  },
+  "137": {
+   "stem": "Match List I with List II:\nList-I List-II\nA. Adenosine  I. Nitrogen base\nB. Adenylic acid  II. Nucleotide\nC. Adenine  III. Nucleoside\nD. Alanine  IV. Amino acid\nChoose the option with all correct matches.",
+   "subject": "zoology"
+  },
+  "141": {
+   "stem": "Match List I with List II :\nList-I List-II\nA. Scutellum  I. Persistent nucellus\nB. Non-albuminous seed  II. Cotyledon of Monocot seed\nC. Epiblast  III. Groundnut\nD. Perisperm  IV. Rudimentary cotyledon\nChoose the option with all correct matches.",
+   "options": [
+    "A-II, B-III, C-IV, D-I",
+    "A-IV, B-III, C-II, D-I",
+    "A-IV, B-III, C-I, D-II",
+    "A-II, B-IV, C-III, D-I"
+   ],
+   "subject": "botany"
+  },
+  "144": {
+   "replace": [
+    [
+     "– Silencing",
+     "Silencing"
+    ]
+   ],
+   "subject": "botany"
+  },
+  "145": {
+   "options": [
+    "Phenotypic ratio - 1:2:1",
+    "Phenotypic ratio - 3:1",
+    "Phenotypic ratio - 9:3:3:1",
+    "Phenotypic ratio - 9:7"
+   ],
+   "subject": "botany"
+  },
+  "148": {
+   "stem": "Match List-I with List-II.\nList-I List-II\nA. Heart  I. Erythropoietin\nB. Kidney  II. Aldosterone\nC. Gastro-intestinal tract  III. Atrial natriuretic factor\nD. Adrenal Cortex  IV. Secretin\nChoose the correct answer from the options given below :",
+   "subject": "zoology"
+  },
+  "150": {
+   "options": [
+    "gm⁻²",
+    "KCal m⁻²",
+    "KCal m⁻³",
+    "(KCal m⁻²) yr⁻¹"
+   ],
+   "subject": "botany"
+  },
+  "152": {
+   "stem": "With the help of given pedigree, find out the probability for the birth of a child having no disease and being a carrier (has the disease mutation in one allele of the gene) in F3 generation.\n[Figure: four-generation pedigree (F0–F3) with a consanguineous mating in F2 between a carrier female and an affected male; key: unaffected male, affected male, carrier female, unaffected female, affected female]",
+   "has_diagram": true,
+   "style": "diagram",
+   "review": null,
+   "subject": "botany"
+  },
+  "156": {
+   "replace": [
+    [
+     "Cc. – spleen",
+     "C. spleen"
+    ]
+   ],
+   "subject": "zoology"
+  },
+  "162": {
+   "stem": "Match List-I with List-II.\nList-I List-II\nA. Pteridophyte  I. Salvia\nB. Bryophyte  II. Ginkgo\nC. Angiosperm  III. Polytrichum\nD. Gymnosperm  IV. Salvinia\nChoose the option with all correct matches.",
+   "subject": "botany"
+  },
+  "164": {
+   "stem": "Match List I with List II:\nList-I List-II\nA. The Evil Quartet  I. Cryopreservation\nB. Ex situ conservation  II. Alien species invasion\nC. Lantana camara  III. Causes of biodiversity losses\nD. Dodo  IV. Extinction\nChoose the option with all correct matches.",
+   "options": [
+    "A-III, B-II, C-I, D-IV",
+    "A-III, B-I, C-II, D-IV",
+    "A-III, B-IV, C-II, D-I",
+    "A-III, B-II, C-IV, D-I"
+   ],
+   "subject": "botany"
+  },
+  "172": {
+   "replace": [
+    [
+     "Cc. DNA mutase",
+     "C. DNA mutase"
+    ]
+   ],
+   "subject": "botany"
+  },
+  "173": {
+   "replace": [
+    [
+     "\n73%",
+     ""
+    ]
+   ],
+   "subject": "botany",
+   "style": "multi-statement"
+  },
+  "174": {
+   "options": [
+    "α (alpha)",
+    "σ (sigma)",
+    "ρ (rho)",
+    "γ (gamma)"
+   ],
+   "subject": "botany"
+  },
+  "178": {
+   "stem": "Match List-I with List-II.\nList-I List-II\nA. Progesterone  I. Pars intermedia\nB. Relaxin  II. Ovary\nC. Melanocyte stimulating hormone  III. Adrenal Medulla\nD. Catecholamines  IV. Corpus luteum\nChoose the correct answer from the options given below :",
+   "options": [
+    "A-IV, B-II, C-I, D-III",
+    "A-IV, B-II, C-III, D-I",
+    "A-II, B-IV, C-I, D-III",
+    "A-III, B-II, C-IV, D-I"
+   ],
+   "subject": "zoology"
+  },
+  "180": {
+   "stem": "Which one of the following equations represents the Verhulst-Pearl Logistic Growth of population?",
+   "options": [
+    "dN/dt = r((K – N)/K)",
+    "dN/dt = rN((K – N)/K)",
+    "dN/dt = rN((N – K)/N)",
+    "dN/dt = N((r – K)/K)"
+   ],
+   "style": "direct",
+   "subject": "botany"
+  },
+  "109": {
+   "replace": [
+    [
+     "while trying",
+     "While trying"
+    ]
+   ],
+   "subject": "zoology"
+  },
+  "93": {
+   "subject": "zoology",
+   "replace": [
+    [
+     "A. – High",
+     "A. High"
+    ]
+   ]
+  },
+  "94": {
+   "subject": "zoology"
+  },
+  "95": {
+   "subject": "botany"
+  },
+  "96": {
+   "subject": "botany"
+  },
+  "97": {
+   "subject": "botany"
+  },
+  "98": {
+   "subject": "zoology"
+  },
+  "99": {
+   "subject": "botany"
+  },
+  "100": {
+   "subject": "botany"
+  },
+  "102": {
+   "subject": "botany"
+  },
+  "103": {
+   "subject": "botany"
+  },
+  "105": {
+   "subject": "zoology"
+  },
+  "107": {
+   "subject": "zoology"
+  },
+  "108": {
+   "subject": "botany"
+  },
+  "112": {
+   "subject": "zoology"
+  },
+  "113": {
+   "subject": "botany"
+  },
+  "114": {
+   "subject": "botany",
+   "replace": [
+    [
+     "with MRNA",
+     "with mRNA"
+    ]
+   ]
+  },
+  "116": {
+   "subject": "zoology"
+  },
+  "118": {
+   "subject": "botany"
+  },
+  "120": {
+   "subject": "zoology"
+  },
+  "123": {
+   "subject": "zoology",
+   "style": "multi-statement"
+  },
+  "124": {
+   "subject": "botany"
+  },
+  "127": {
+   "subject": "botany"
+  },
+  "128": {
+   "subject": "botany"
+  },
+  "129": {
+   "subject": "botany",
+   "replace": [
+    [
+     "A. – Transport",
+     "A. Transport"
+    ]
+   ]
+  },
+  "130": {
+   "subject": "botany"
+  },
+  "131": {
+   "subject": "botany"
+  },
+  "133": {
+   "subject": "botany"
+  },
+  "135": {
+   "subject": "zoology",
+   "replace": [
+    [
+     "A. Amass",
+     "A. A mass"
+    ]
+   ]
+  },
+  "138": {
+   "subject": "zoology"
+  },
+  "139": {
+   "subject": "zoology"
+  },
+  "140": {
+   "subject": "botany"
+  },
+  "142": {
+   "subject": "zoology"
+  },
+  "143": {
+   "subject": "zoology"
+  },
+  "146": {
+   "subject": "botany"
+  },
+  "147": {
+   "subject": "zoology"
+  },
+  "149": {
+   "subject": "zoology"
+  },
+  "151": {
+   "subject": "zoology"
+  },
+  "153": {
+   "subject": "botany"
+  },
+  "154": {
+   "subject": "botany",
+   "replace": [
+    [
+     "1Meiosis",
+     "1 Meiosis"
+    ]
+   ]
+  },
+  "155": {
+   "subject": "botany"
+  },
+  "157": {
+   "subject": "botany"
+  },
+  "158": {
+   "subject": "botany"
+  },
+  "159": {
+   "subject": "botany"
+  },
+  "160": {
+   "subject": "zoology",
+   "style": "multi-statement"
+  },
+  "161": {
+   "subject": "zoology",
+   "replace": [
+    [
+     "(Gl)",
+     "(GI)"
+    ]
+   ]
+  },
+  "163": {
+   "subject": "zoology"
+  },
+  "165": {
+   "subject": "zoology"
+  },
+  "166": {
+   "subject": "zoology"
+  },
+  "167": {
+   "subject": "zoology"
+  },
+  "168": {
+   "subject": "botany"
+  },
+  "169": {
+   "subject": "zoology"
+  },
+  "170": {
+   "subject": "botany"
+  },
+  "171": {
+   "subject": "botany"
+  },
+  "175": {
+   "subject": "zoology"
+  },
+  "176": {
+   "subject": "zoology"
+  },
+  "177": {
+   "subject": "zoology"
+  },
+  "179": {
+   "subject": "zoology"
+  }
+ }
+}

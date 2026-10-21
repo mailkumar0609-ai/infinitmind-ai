@@ -1,0 +1,171 @@
+[
+ {
+  "year": 2007,
+  "q_no": 139,
+  "stem_en": "Passage cells are thin walled cells found in",
+  "options_en": {
+   "A": "phloem elements that serve as entry points for substance for transport to other plant parts",
+   "B": "testa of seeds to enable emergence of growing embryonic axis during seed germination",
+   "C": "central region of style through which the pollen tube grows towards the ovary",
+   "D": "endodermis of roots facilitating rapid transport of water from cortex to pericycle"
+  },
+  "answer": "D",
+  "answer_note": null
+ },
+ {
+  "year": 2007,
+  "q_no": 159,
+  "stem_en": "Ultrasound of how much frequency is beamed into human body for sonography?",
+  "options_en": {
+   "A": "15 – 30 MHz",
+   "B": "1 – 15 MHz",
+   "C": "45 – 70 MHz",
+   "D": "30 – 45 MHz"
+  },
+  "answer": "B",
+  "answer_note": null
+ },
+ {
+  "year": 2007,
+  "q_no": 199,
+  "stem_en": "Feeling the tremors of an earthquake a scared resident of seventh floor of a multistoryed building starts climbing down the stairs rapidly. Which hormone initiated this action?",
+  "options_en": {
+   "A": "adrenaline",
+   "B": "glucagon",
+   "C": "gastrin",
+   "D": "thyroxine"
+  },
+  "answer": "A",
+  "answer_note": null
+ },
+ {
+  "year": 2008,
+  "q_no": 146,
+  "stem_en": "Which one of the following is the correct matching of the site of action on the given substrate, the enzyme acting upon it and the end product?",
+  "options_en": {
+   "A": "Stomach : Fats —lipase→ micelles",
+   "B": "Duodenum : Triglycerides —trypsin→ monoglycerides",
+   "C": "Small intestine : Starch —α-amylase→ disaccharide (maltose)",
+   "D": "Small intestine : Proteins —pepsin→ amino acids"
+  },
+  "answer": "C",
+  "answer_note": "Options 2–4 are unreadable images in the source PDF; restored from the original AIPMT 2008 paper by review. Confirm against an original copy"
+ },
+ {
+  "year": 2015,
+  "q_no": 76,
+  "stem_en": "Match the following list of microbes and their importance:\n(a) Saccharomyces cerevisiae (i) Production of immunosuppressive agents\n(b) Monascus purpureus (ii) Ripening of Swiss cheese\n(c) Trichoderma polysporum (iii) Commercial production of ethanol\n(d) Propionibacterium shermanii (iv) Production of blood-cholesterol lowering agents",
+  "options_en": {
+   "A": "a-iii, b-i, c-iv, d-ii",
+   "B": "a-iii, b-iv, c-i, d-ii",
+   "C": "a-iv, b-iii, c-ii, d-i",
+   "D": "a-iv, b-ii, c-i, d-iii"
+  },
+  "answer": "B",
+  "answer_note": "No answer printed in the source; answer determined by review from NCERT. Confirm with the official key"
+ },
+ {
+  "year": 2015,
+  "q_no": 115,
+  "stem_en": "Match the columns and identify the correct option:\n(a) Thylakoids (i) Disc-shaped sacs in Golgi apparatus\n(b) Cristae (ii) Condensed structure of DNA\n(c) Cisternae (iii) Flat membranous sacs in stroma\n(d) Chromatin (iv) Infoldings in mitochondria",
+  "options_en": {
+   "A": "a-iii, b-iv, c-ii, d-i",
+   "B": "a-iv, b-iii, c-i, d-ii",
+   "C": "a-iii, b-iv, c-i, d-ii",
+   "D": "a-iii, b-i, c-iv, d-ii"
+  },
+  "answer": "C",
+  "answer_note": "No answer printed in the source; answer determined by review from NCERT. Confirm with the official key"
+ },
+ {
+  "year": 2016,
+  "q_no": 126,
+  "stem_en": "Match Column-I with Column-II:\n(a) Dominance (i) Many genes govern a single character\n(b) Codominance (ii) In a heterozygous organism only one allele expresses itself\n(c) Pleiotropy (iii) In a heterozygous organism both alleles express themselves fully\n(d) Polygenic inheritance (iv) A single gene influences many characters",
+  "options_en": {
+   "A": "a-ii, b-i, c-iv, d-iii",
+   "B": "a-ii, b-iii, c-iv, d-i",
+   "C": "a-iv, b-i, c-ii, d-iii",
+   "D": "a-iv, b-iii, c-i, d-ii"
+  },
+  "answer": "B",
+  "answer_note": null
+ },
+ {
+  "year": 2016,
+  "q_no": 131,
+  "stem_en": "Which of the following approaches does not give the defined action of contraceptive?",
+  "options_en": {
+   "A": "Barrier methods – Prevent fertilization",
+   "B": "Intra uterine devices – Increase phagocytosis of sperms, suppress sperm motility and fertilizing capacity of sperms",
+   "C": "Hormonal contraceptives – Prevent/retard entry of sperms, prevent ovulation and fertilization",
+   "D": "Vasectomy – Prevents spermatogenesis"
+  },
+  "answer": "D",
+  "answer_note": null
+ },
+ {
+  "year": 2016,
+  "q_no": 142,
+  "stem_en": "Which type of tissue correctly matches with its location?",
+  "options_en": {
+   "A": "Smooth muscle – Wall of intestine",
+   "B": "Areolar tissue – Tendons",
+   "C": "Transitional epithelium – Tip of nose",
+   "D": "Cuboidal epithelium – Lining of stomach"
+  },
+  "answer": "A",
+  "answer_note": null
+ },
+ {
+  "year": 2016,
+  "q_no": 145,
+  "stem_en": "Which of the following characteristic features always holds true for the corresponding group of animals?",
+  "options_en": {
+   "A": "Cartilaginous endoskeleton – Chondrichthyes",
+   "B": "Viviparous – Mammalia",
+   "C": "Possess a mouth with an upper and a lower jaw – Chordata",
+   "D": "3-chambered heart with one incompletely divided ventricle – Reptilia"
+  },
+  "answer": "A",
+  "answer_note": null
+ },
+ {
+  "year": 2016,
+  "q_no": 169,
+  "stem_en": "Which of the following is wrongly matched in the given table?",
+  "options_en": {
+   "A": "Trichoderma polysporum – Cyclosporin A – Immunosuppressive drug",
+   "B": "Monascus purpureus – Statins – Lowering of blood cholesterol",
+   "C": "Streptococcus – Streptokinase – Removal of clot from blood vessel",
+   "D": "Clostridium butylicum – Lipase – Removal of oil stains"
+  },
+  "answer": "D",
+  "answer_note": null
+ },
+ {
+  "year": 2017,
+  "q_no": 130,
+  "stem_en": "If there are 999 bases in an RNA that codes for a protein with 333 amino acids, and the base at position 901 is deleted such that the length of the RNA becomes 998 bases, how many codons will be altered?",
+  "options_en": {
+   "A": "1",
+   "B": "11",
+   "C": "33",
+   "D": "333"
+  },
+  "answer": "C",
+  "answer_note": "First line of the question is missing in the source PDF; restored by review. Confirm against an original copy"
+ },
+ {
+  "year": 2017,
+  "q_no": 152,
+  "stem_en": "Good vision depends on adequate intake of carotene rich food. Select the best option from the following statements:\n(a) Vitamin A derivatives are formed from carotene\n(b) The photopigments are embedded in the membrane discs of the inner segment\n(c) Retinal is a derivative of vitamin A\n(d) Retinal is a light absorbing part of all the visual photopigments",
+  "options_en": {
+   "A": "(a) & (b)",
+   "B": "(a), (c) & (d)",
+   "C": "(a) & (c)",
+   "D": "(b), (c) & (d)"
+  },
+  "answer": "B",
+  "answer_note": null
+ }
+]

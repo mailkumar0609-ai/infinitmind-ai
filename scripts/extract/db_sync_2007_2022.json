@@ -1,0 +1,2267 @@
+[
+{
+"id": "2008_AIPMT_prelims_X_q177",
+"st": "The table below gives the populations (in thousands) of ten species (A - J) in four areas (a - d) consisting of the number of habitats given within brackets against each. Study the table and answer the question which follows",
+"sty": "diagram",
+"ans": "D",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a data table that is not captured yet",
+"o": [
+"a",
+"b",
+"c",
+"d"
+]
+},
+{
+"id": "2008_AIPMT_prelims_X_q150",
+"st": "Given below is a diagrammatic cross section of a single loop of human cochlea. Which one of the following options correctly represents the names of three different parts?",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A : Perilymph, B : Tectorial membrane, C : Endolymph",
+"B : Tectorial membrane, C : Perilymph, D : Secretory cells",
+"C : Endolymph, D : Sensory hair cells, A : Serum",
+"D : Sensory hair cells, A : Endolymph, B : Tectorial membrane"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q91",
+"st": "Cyclic photophosphorylation results in the formation of",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"ATP and NADPH",
+"ATP, NADPH and O₂",
+"ATP",
+"NADPH"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q86",
+"st": "Which one of the following statements is true regarding digestion and absorption of food in humans ?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Fructose and amino acids are absorbed through intestinal mucosa with the help of carrier ions like Na⁺.",
+"Chylomicrons are small lipoprotein particles that are transported from intestine into blood capillaries.",
+"About 60% of starch is hydrolysed by salivary amylase in our mouth.",
+"Oxyntic cells in our stomach secrete the proenzyme pepsinogen."
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q84",
+"st": "Given below is a schematic break-up of the phases / stages of cell cycle: Which one of the following is the correct indication of the stage/phase in the cell cycle ?",
+"sty": "diagram",
+"ans": "B",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"C-Karyokinesis",
+"D-Synthetic phase",
+"A-Cytokinesis",
+"B-Metaphase"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q74",
+"st": "Biochemical Oxygen Demand (BOD) in a river water:",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"has no relationship with concentration of oxygen in the water.",
+"gives a measure of Salmonella in the water.",
+"increases when sewage gets mixed with river water.",
+"remains unchanged when algal bloom occurs."
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q72",
+"st": "A person likely to develop tetanus is immunised by administering:",
+"sty": "direct",
+"ans": "C",
+"nr": true,
+"hd": false,
+"rr": "Answer audit: Source key says C (weakened germs); a person likely to develop tetanus is given preformed antibodies (option A)",
+"o": [
+"Preformed antibodies",
+"Wide spectrum antibiotics",
+"Weakened germs",
+"Dead germs"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q62",
+"st": "What is true about Bt toxin?",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Bt protein exists as active toxin in the Bacillus.",
+"The activated toxin enters the ovaries of the pest to sterilise it and thus prevent its multiplication.",
+"The concerned Bacillus has antitoxins.",
+"The inactive protoxin gets converted into active form in the insect gut."
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q145",
+"st": "The bacterium Bacillus thuringiensis is widely used in contemporary biology as:",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Insecticide",
+"Agent for production of dairy products",
+"Source of industrial enzyme",
+"Indicator of water pollution"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q135",
+"st": "In the case of peppered moth (Biston betularia) the black-coloured form became dominant over the light-coloured form in England during industrial revolution. This is an example of :",
+"sty": "direct",
+"ans": "B",
+"nr": true,
+"hd": false,
+"rr": "Answer audit: Source key says B (protective mimicry) though its explanation describes industrial melanism; natural selection (option D) is the accepted answer",
+"o": [
+"appearance of the darker coloured individuals due to very poor sunlight",
+"protective mimicry",
+"inheritance of darker colour character acquired due to the darker environment",
+"natural selection whereby the darker forms were selected"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q120",
+"st": "Montreal Protocol aims at:",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Biodiversity conservation",
+"Control of water pollution",
+"Control of CO₂ emission",
+"Reduction of ozone depleting substances"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q112",
+"st": "A health disorder that results from the deficiency of thyroxine in adults and characterised by (i) a low metabolic rate, (ii) increase in body weight and\n(iii) tendency to retain water in tissues is:",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"simple goitre",
+"myxoedema",
+"cretinism",
+"hypothyroidism"
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q103",
+"st": "A country with a high rate of population growth took measures to reduce it. The figure below shows age-sex pyramids of populations A and B twenty years apart. Select the correct interpretation about them:",
+"sty": "diagram",
+"ans": "D",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"“B” is earlier pyramid and shows stabilised growth rate.",
+"“B” is more recent showing that population is very young.",
+"“A” is the earlier pyramid and no change has occurred in the growth rate.",
+"“A” is more recent and shows slight reduction in the growth rate."
+]
+},
+{
+"id": "2009_AIPMT_prelims_X_q51",
+"st": "Which one of the following is the correct pairing of a body part and the kind of muscle tissue that moves it?",
+"sty": "statement-based",
+"ans": "B",
+"nr": true,
+"hd": false,
+"rr": "Answer audit: Source key says B (abdominal wall – smooth muscle); abdominal wall muscle is skeletal, iris is moved by involuntary smooth muscle (option C)",
+"o": [
+"Biceps of upper arm – Smooth muscle fibres",
+"Abdominal wall – Smooth muscle",
+"Iris – Involuntary smooth muscle",
+"Heart wall – Involuntary unstriated muscle"
+]
+},
+{
+"id": "2010_AIPMT_prelims_X_q124",
+"st": "ABO blood groups in humans are controlled by the gene I. It has three alleles–Iᴬ, Iᴮ and i. Since there are three different alleles, six different genotypes are possible. How many phenotypes can occur?",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Two",
+"Three",
+"One",
+"Four"
+]
+},
+{
+"id": "2010_AIPMT_prelims_X_q179",
+"st": "The figure given below is a diagrammatic representation of response of organisms to abiotic factors (internal level plotted against external level). What do a, b and c represent respectively?",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"Regulator Conformer Partial regulator",
+"Conformer Regulator Partial regulator",
+"Regulator Partial regulator Conformer",
+"Partial regulator Regulator Conformer"
+]
+},
+{
+"id": "2010_AIPMT_prelims_X_q174",
+"st": "The two gases making highest relative contribution to the greenhouse gases are",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"CO₂ and N₂O",
+"CO₂ and CH₄",
+"CH₄ and N₂O",
+"CFCs and N₂O"
+]
+},
+{
+"id": "2010_AIPMT_prelims_X_q169",
+"st": "The signals for parturition originate from",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Fully developed foetus only",
+"Placenta only",
+"Placenta as well as fully developed foetus",
+"Oxytocin released from maternal pituitary"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q112",
+"st": "Which one of the following also acts as a catalyst in a bacterial cell?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"23S rRNA",
+"5S rRNA",
+"snRNA",
+"hnRNA"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q179",
+"st": "The figure given below shows a small part of human lung where exchange of gases takes place. In which one of the options given below, the one part A, B, C or D is correctly identified along with its function?",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"B : Red blood cell - transport of CO₂ mainly",
+"C : Arterial capillary - passes oxygen to tissues",
+"A : alveolar cavity - main site of exchange of respiratory gases",
+"D : Capillary wall - exchange of O₂ and CO₂ takes place here"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q177",
+"st": "Given below is an incomplete table about certain hormones, their source glands and one major effect of each on the body in humans. Identify the correct option for the three blanks A, B and C.\nGland | Secretion | Effect on body\nA | Oestrogen | Maintenance of secondary sexual characters\nAlpha cells of Islets of Langerhans | B | Raises blood sugar level\nAnterior pituitary | C | Over secretion leads to gigantism",
+"sty": "statement-based",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"A: Placenta, B: Glucagon, C: Calcitonin",
+"A: Ovary, B: Glucagon, C: Growth hormone",
+"A: Placenta, B: Insulin, C: Vasopressin",
+"A: Ovary, B: Insulin, C: Calcitonin"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q166",
+"st": "A large proportion of oxygen is left unused in the human blood even after its uptake by the body tissues. This O₂",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Helps in releasing more O₂ to the epithelium tissues",
+"Acts as a reserve during muscular exercise",
+"Raises the pCO₂ of blood to 75 mm of Hg",
+"Is enough to keep oxyhaemoglobin saturation at 96%"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q165",
+"st": "Which of the following is correctly stated as happens in the common cockroach?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"The food is ground by mandibles and gizzard",
+"Malpighian tubules are excretory organ projecting out from the colon",
+"Oxygen is transported by haemoglobin blood",
+"Nitrogenous excretory product is urea"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q164",
+"st": "Match the source gland with its respective hormone as well as the function",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Thyroid – Thyroxine – Regulates blood calcium level",
+"Anterior pituitary – Oxytocin – Contraction of uterus muscles during child birth",
+"Posterior pituitary – Vasopressin – Stimulates resorption of water in the distal tubules in the nephron",
+"Corpus luteum – Estrogen – Supports pregnancy"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q161",
+"st": "Which one of the following conditions correctly describes the manner of determining the sex in the given example?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Homozygous sex chromosomes (XX) produce male in Drosophila",
+"Homozygous sex chromosomes (ZZ) determine female sex in birds",
+"XO type of sex chromosomes determine male sex in grasshopper",
+"XO condition in humans as found in Turner Syndrome, determines female sex"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q159",
+"st": "Which one of the following structural formulae of two organic compounds (A and B, shown in the figure) is correctly identified along with its related function?",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A : Lecithin - a component of cell membrane",
+"B : Adenine - a nucleotide that makes up nucleic acids",
+"A : Triglyceride - major source of energy",
+"B : Uracil - a component of DNA"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q156",
+"st": "The curve given below shows enzymatic activity with relation to three conditions (pH, temperature and substrate concentration). What do the two axes (x and y) represent?",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"x-axis: Enzymatic activity; y-axis: Temperature",
+"x-axis: Enzymatic activity; y-axis: pH",
+"x-axis: Temperature; y-axis: Enzyme activity",
+"x-axis: Substrate concentration; y-axis: Enzymatic activity"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q153",
+"st": "In which one of the following, the genus name, its two characters and its class/phylum are correctly matched?",
+"sty": "statement-based",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Aurelia – (a) Cnidoblasts (b) Organ level of organisation – Coelenterata",
+"Ascaris – (a) Body segmented (b) Males and females distinct – Annelida",
+"Salamandra – (a) A tympanum represents ear (b) Fertilization is external – Amphibia",
+"Pteropus – (a) Skin possesses hair (b) Oviparous – Mammalia"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q197",
+"st": "Given below is a sample of a portion of DNA strand giving the base sequence on the opposite strands. What is so special shown in it? 5′ ______ GAATTC ______ 3′ 3′ ________CTTAAG ________ 5′",
+"sty": "other",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Palindromic sequence of base pairs",
+"Replication completed",
+"Deletion mutation",
+"Start codon at the 5′ end"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q194",
+"st": "When two unrelated individuals or lines are corssed, the performance of F1 hybrid is often superior to both its parents. This phenomenon is called",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Metamorphosis",
+"Heterosis",
+"Transformation",
+"Splicing"
+]
+},
+{
+"id": "2011_AIPMT_prelims_X_q188",
+"st": "What type of human population is represented by the following age pyramid (post-reproductive, reproductive and pre-reproductive age groups)?",
+"sty": "diagram",
+"ans": "D",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"Expanding population",
+"Vanishing population",
+"Stable population",
+"Declining population"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q67",
+"st": "Which one of the following options gives one correct example each of convergent evolution and divergent evolution ?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Convergent: Thorns of Bougainvillia and tendrils of Cucurbita; Divergent: Eyes of octopus and mammals",
+"Convergent: Eyes of octopus and mammals; Divergent: Bones of forelimbs of vertebrates",
+"Convergent: Thorns of Bougainvillia and tendrils of Cucurbita; Divergent: Wings of butterflies and birds",
+"Convergent: Bones of forelimbs of vertebrates; Divergent: Wings of butterfly and birds"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q60",
+"st": "Which one out of A – D given below correctly represents the structural formula of the basic amino acid?",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Options are structural formulae (image); needs the original figure",
+"o": [
+"B",
+"C",
+"D",
+"A"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q99",
+"st": "Give below is the representation of a certain event at a particular stage of a type of cell division. Which is this stage ?",
+"sty": "diagram",
+"ans": "B",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"Both prophase and metaphases of mitosis",
+"Prophase I during meiosis",
+"Prophase II during meiosis",
+"Prophase of Mitosis"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q148",
+"st": "Given below is the diagrammatic representation of one of the categories of small molecular weight organic compounds in the living tissues. Identify the category shown and the one blank component “X” in it.",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"Category: Nucleoside; X: Uracil",
+"Category: Cholesterol; X: Guanine",
+"Category: Amino acid; X: NH₂",
+"Category: Nucleotide; X: Adenine"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q141",
+"st": "In which one of the following, the genus name, its two characters and its phylum are not correctly matched, whereas the remaining three are correct ?",
+"sty": "statement-based",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Periplaneta – (a) Jointed appendages (b) Chitinous exoskeleton – Arthropoda",
+"Pila – (a) Body segmented (b) Mouth with radula – Mollusca",
+"Asterias – (a) Spiny skinned (b) Water vascular system – Echinodermata",
+"Sycon – (a) Pore bearing (b) Canal system – Porifera"
+]
+},
+{
+"id": "2012_AIPMT_prelims_B_q132",
+"st": "Given below is an imaginary pyramid of numbers (TC 10, SC 50, PC 500, PP 1). What could be one of the possibilities about certain organisms at some of the different levels ?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Level PC is “rats” and level SC is “cats”",
+"Level PC is “insects” and level SC is “small insectivorous birds”",
+"Level PP is “phytoplanktons” in sea and “Whale” on top level TC",
+"Level one PP is “pipal trees” and the level SC is “sheep”"
+]
+},
+{
+"id": "2013_NEET_main_X_q136",
+"st": "Match the name of the animal (Column I), with one characteristics (Column II), and the phylum/class (Column III) to which it belongs :",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Petromyzon – ectoparasite – Cyclostomata",
+"Ichthyophis – terrestrial – Reptilia",
+"Limulus – body covered by chitinous exoskeleton – Pisces",
+"Adamsia – radially symmetrical – Porifera"
+]
+},
+{
+"id": "2013_NEET_main_X_q126",
+"st": "A good producer of citric acid is :",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Aspergillus",
+"Pseudomonas",
+"Clostridium",
+"Saccharomyces"
+]
+},
+{
+"id": "2013_NEET_main_X_q169",
+"st": "Which enzyme/s will be produced in a cell in which there is a non-sense mutation in the lac Y gene ?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"β-galactosidase",
+"Lactose permease",
+"Transacetylase",
+"Lactose permease and transacetylase"
+]
+},
+{
+"id": "2013_NEET_main_X_q158",
+"st": "Select the answer which correctly matches the endocrine gland with the hormone it secretes and its function/deficiency symptom :",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Anterior pituitary – Oxytocin – Stimulates uterus contraction during child birth",
+"Posterior pituitary – Growth Hormone (GH) – Oversecretion stimulates abnormal growth",
+"Thyroid gland – Thyroxine – Lack of iodine in diet results in goitre",
+"Corpus luteum – Testosterone – Stimulates spermatogenesis"
+]
+},
+{
+"id": "2013_NEET_main_X_q156",
+"st": "Parts A, B, C and D of the human eye are shown in the diagram. Select the option which gives correct identification along with its functions/characteristics :",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A-Retina-contains photo receptors-rods and cones.",
+"B-Blind spot-has only a few rods and cones",
+"C-Aqueous chamber- reflects the light which does not pass through the lens",
+"D-choroid – its anterior part forms ciliary body"
+]
+},
+{
+"id": "2013_NEET_main_X_q155",
+"st": "A diagram showing axon terminal and synapse is given. Identify correctly at least two of A-D.",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A-Receptor ; C-Synaptic vesicles",
+"B-Synaptic connection ; D-K+",
+"A-Neurotransmitter ; B- Synaptic cleft",
+"C-Neurotransmitter ; D-Ca++"
+]
+},
+{
+"id": "2013_NEET_main_X_q154",
+"st": "The characteristics and an example of a synovial joint in humans is :",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Fluid cartilage between two bones, limited movements – Knee joint",
+"Fluid filled between two joints, provides cushion – Skull bones",
+"Fluid filled synovial cavity between two bones – Joint between atlas and axis",
+"Lymph filled between two bones, limited movement – Gliding joint between carpals"
+]
+},
+{
+"id": "2013_NEET_main_X_q152",
+"st": "Figure shows human urinary system with structures labeled A to D. Select option which correctly identifies them and gives their characteristics and/or functions.",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A-Adrenal gland-located at the anterior part of Kidney. Secrete Catecholamines which stimulate glycogen breakdown",
+"B-Pelvis-broad funnel shaped space inner to hilum, directly connected to loops of Henle.",
+"C-Medulla-inner zone of kidney and contains complete nephrons.",
+"D-Cortex-outer part of kidney and do not contain any part of nephrons."
+]
+},
+{
+"id": "2013_NEET_main_X_q151",
+"st": "The diagram given here is the standard ECG of a normal person. The P-wave represents the :",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"Contraction of both the atria",
+"Initiation of the ventricular contraction",
+"Beginning of the systole",
+"End of systole"
+]
+},
+{
+"id": "2013_NEET_main_X_q150",
+"st": "Figure shows schematic plan of blood circulation in humans with labels A to D. Identify the label and give its function/s.",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A-Pulmonary vein-takes impure blood from body parts, PO₂ = 60 mm Hg",
+"B-Pulmonary artery – takes blood from heart to lungs, PO₂ = 90 mm Hg",
+"C-Vena Cava-takes blood from body parts to right auricle, PCO₂ = 45 mm Hg",
+"D-Dorsal aorta – takes blood from heart to body parts, PO₂ = 95 mm Hg"
+]
+},
+{
+"id": "2013_NEET_main_X_q147",
+"st": "Select the correct match of the digested products in humans given in column I with their absorption site and mechanism in column II.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Glycine, glucose – small intestine, active absorption",
+"Fructose, Na+ – small intestine, passive absorption",
+"Glycerol, fatty acids – duodenum, move as chylomicrons",
+"Cholesterol, maltose – large intestine, active absorption"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q132",
+"st": "Match the following and select the correct option :\n(a) Earthworm (i) Pioneer species\n(b) Succession (ii) Detritivore\n(c) Ecosystem service (iii) Natality\n(d) Population growth (iv) Pollination",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-ii, c-iii, d-iv",
+"a-iv, b-i, c-iii, d-ii",
+"a-iii, b-ii, c-iv, d-i",
+"a-ii, b-i, c-iv, d-iii"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q109",
+"st": "Deficiency symptoms of nitrogen and potassium are visible first in -",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Senescent leaves",
+"Young leaves",
+"Roots",
+"Buds"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q95",
+"st": "Which one of the following is wrong about Chara ?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Upper oogonium and lower round antheridium",
+"Globule and nucule present on the same plant",
+"Upper antheridium and lower oogonium",
+"Globule is male reproductive structure"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q93",
+"st": "Which one of the following fungi contains hallucinogens ?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Morchella esculenta",
+"Amanita muscaria",
+"Neurospora sp.",
+"Ustilago sp."
+]
+},
+{
+"id": "2014_AIPMT_main_X_q178",
+"st": "Given below is the representation of the extent of global diversity of invertebrates. What groups the four portions (A-D) represent respectively ?",
+"sty": "diagram",
+"ans": "D",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A: Insects, B: Crustaceans, C: Other animal groups, D: Molluscs",
+"A: Crustaceans, B: Insects, C: Molluscs, D: Other animal groups",
+"A: Molluscs, B: Other animal groups, C: Crustaceans, D: Insects",
+"A: Insects, B: Molluscs, C: Crustaceans, D: Other animal groups"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q177",
+"st": "Given below is a simplified model of phosphorus cycling in a terrestrial ecosystem with four blanks (A-D). Identify the blanks.",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"A: Rock minerals, B: Detritus, C: Litter fall, D: Producers",
+"A: Litter fall, B: Producers, C: Rock minerals, D: Detritus",
+"A: Detritus, B: Rock minerals, C: Producers, D: Litter fall",
+"A: Producers, B: Litter fall, C: Rock minerals, D: Detritus"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q168",
+"st": "Select the correct option regarding the direction of RNA synthesis and the direction of reading of the template DNA strand -",
+"sty": "statement-based",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"RNA synthesis 5'→3'; template read 3'→5'",
+"RNA synthesis 3'→5'; template read 5'→3'",
+"RNA synthesis 5'→3'; template read 5'→3'",
+"RNA synthesis 3'→5'; template read 3'→5'"
+]
+},
+{
+"id": "2014_AIPMT_main_X_q153",
+"st": "Select the correct matching of the type of the joint with the example in human skeletal system -",
+"sty": "statement-based",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Cartilaginous joint – between frontal and parietal",
+"Pivot joint – between third and fourth cervical vertebrae",
+"Hinge joint – between humerus and pectoral girdle",
+"Gliding joint – between carpals"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q84",
+"st": "The wheat grain has an embryo with one large, shield-shaped cotyledon known as :",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Coleoptile",
+"Epiblast",
+"Coleorrhiza",
+"Scutellum"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q83",
+"st": "Acid rain is caused by increase in the atmospheric concentration of :",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"O₃ and dust",
+"SO₂ and NO₂",
+"SO₃ and CO",
+"CO₂ and CO"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q63",
+"st": "The term ‘’linkage’’ was coined by",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"W. Sutton",
+"T.H. Morgan",
+"T. Boveri",
+"G. Mendel"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q54",
+"st": "In which of the following both pairs have correct combination?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Gaseous nutrient cycle: Sulphur and Phosphorus; Sedimentary nutrient cycle: Carbon and Nitrogen",
+"Gaseous nutrient cycle: Carbon and Nitrogen; Sedimentary nutrient cycle: Sulphur and Phosphorus",
+"Gaseous nutrient cycle: Carbon and Sulphur; Sedimentary nutrient cycle: Nitrogen and Phosphorus",
+"Gaseous nutrient cycle: Nitrogen and Sulphur; Sedimentary nutrient cycle: Carbon and Phosphorus"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q134",
+"st": "Which of the following pairs is not correctly matched? (Mode of reproduction – Example)",
+"sty": "statement-based",
+"ans": "D",
+"nr": true,
+"hd": false,
+"rr": "Answer audit: Source key says D, but offsets in water hyacinth is a correct pair; Sargassum does not reproduce by binary fission (option B)",
+"o": [
+"Rhizome – Banana",
+"Binary fission – Sargassum",
+"Conidia – Penicillium",
+"Offset – Water hyacinth"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q126",
+"st": "Which the following are most suitable indicator of SO₂ pollution in the environment ?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Fungi",
+"Lichens",
+"Conifers",
+"Algae"
+]
+},
+{
+"id": "2015_AIPMT_main_A_q123",
+"st": "In the following human pedigree, the filled symbols represent the affected individuals. Identify the type of given pedigree.",
+"sty": "diagram",
+"ans": "D",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"X-linked dominant",
+"Autosomal dominant",
+"X-linked recessive",
+"Autosomal recessive"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q128",
+"st": "Pick out the correct statements:\n(i) Hemophilia is a sex – linked recessive disease\n(ii) Down’s syndrome is due to aneuploidy\n(iii) Phenylketonuria is an autosomal recessive gene disorder\n(iv) Sickle cell anaemia is an X – linked recessive gene disorder",
+"sty": "statement-based",
+"ans": "D",
+"nr": true,
+"hd": false,
+"rr": "Source text had statement (iv) as 'autosomal recessive', which would make all four correct; restored to 'X-linked recessive' as in the original paper — confirm",
+"o": [
+"(i) and (iv) are correct",
+"(ii) and (iv) are correct",
+"(i), (iii) and (iv) are correct",
+"(i), (ii) and (iii) are correct"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q119",
+"st": "A tall true breeding garden pea plant is crossed with a dwarf true breeding garden pea plant. When the F₁ plants were selfed the resulting genotypes were in the ratio",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"1 : 2 : 1 :: Tall homozygous : Tall heterozygous : Dwarf",
+"1 : 2 : 1 :: Tall heterozygous : Tall homozygous : Dwarf",
+"3 : 1 :: Tall : Dwarf",
+"3 : 1 :: Dwarf : Tall"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q104",
+"st": "Photosensitive compound in human eye is made up of:",
+"sty": "direct",
+"ans": "B",
+"nr": true,
+"hd": false,
+"rr": "Option D was a duplicate of option A in the source; restored as 'Transducin and Retinene' from the original paper — confirm",
+"o": [
+"Guanosine and Retinol",
+"Opsin and Retinal",
+"Opsin and Retinol",
+"Transducin and Retinene"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q173",
+"st": "Which of the following statements is not correct?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Pollen grains of many species can germinate on the stigma of a flower, but only one pollen tube of the same species grows into the style.",
+"Insects that consume pollen or nectar without bringing about pollination are called pollen/nectar robbers.",
+"Pollen germination and pollen tube growth are regulated by chemical components of pollen interacting with those of the pistil.",
+"Some reptiles have also been reported as pollinators in some plant species."
+]
+},
+{
+"id": "2016_NEET_phase1_A_q170",
+"st": "In a testcross involving F₁ dihybrid flies, more parental – type offspring were produced than the recombinant – type offspring. This indicates:",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"The two genes are located on two different chromosomes",
+"Chromosomes failed to separate during meiosis",
+"The two genes are linked and present on the same chromosome",
+"Both of the characters are controlled by more than one gene"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q166",
+"st": "Water vapour comes out from the plant leaf through the stomatal opening. Through the same stomatal opening carbon dioxide diffuses into the plant during photosynthesis. Reason out the above statements using one of following options:",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both processes cannot happen simultaneously",
+"Both processes can happen together because the diffusion coefficient of water and CO₂ is different",
+"The above processes happen only during night time",
+"One process occurs during day time, and the other at night"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q155",
+"st": "When does the growth rate of a population following the logistic model equal zero? The logistic model is given as dN/dt = rN(1 − N/K):",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"When N/K is exactly one",
+"When N nears the carrying capacity of the habitat",
+"When N/K equals zero",
+"When death rate is greater than birth rate"
+]
+},
+{
+"id": "2016_NEET_phase1_A_q143",
+"st": "A plant in your garden avoids photorespiratory losses, has improved water use efficiency, shows high rates of photosynthesis at high temperatures and has improved efficiency of nitrogen utilization. In which of the following physiological groups would you assign this plant?",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"C₃",
+"C₄",
+"CAM",
+"Nitrogen fixer"
+]
+},
+{
+"id": "2018_NEET_main_AA_q138",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below:\na. Tidal volume (i) 2500 – 3000 mL\nb. Inspiratory Reserve volume (ii) 1100 – 1200 mL\nc. Expiratory Reserve volume (iii) 500 – 550 mL\nd. Residual volume (iv) 1000 – 1100 mL",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iv, c-ii, d-iii",
+"a-iii, b-i, c-iv, d-ii",
+"a-iii, b-ii, c-i, d-iv",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2018_NEET_main_AA_q109",
+"st": "Select the correct match",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Matthew Meselson and F. Stahl - Pisum sativum",
+"Alfred Hershey and Martha Chase - TMV",
+"Alec Jeffreys - Streptococcus pneumoniae",
+"Francois Jacob and Jacques Monod - Lac operon"
+]
+},
+{
+"id": "2018_NEET_main_AA_q137",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below :\na. Tricuspid valve (i) Between left atrium and left ventricle\nb. Bicuspid valve (ii) Between right ventricle and pulmonary artery\nc. Semilunar valve (iii) Between right atrium and right ventricle",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-ii, c-iii",
+"a-i, b-iii, c-ii",
+"a-iii, b-i, c-ii",
+"a-ii, b-i, c-iii"
+]
+},
+{
+"id": "2018_NEET_main_AA_q133",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below:\na. Herbarium (i) It is a place having a collection of preserved plants and animals\nb. Key (ii) A list that enumerates methodically all the species found in an area with brief description aiding identification\nc. Museum (iii) Is a place where dried and pressed plant specimens mounted on sheets are kept\nd. Catalogue (iv) A booklet containing a list of characters and their alternates which are helpful in identification of various taxa",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-iii, d-i",
+"a-iii, b-ii, c-i, d-iv",
+"a-i, b-iv, c-iii, d-ii",
+"a-iii, b-iv, c-i, d-ii"
+]
+},
+{
+"id": "2018_NEET_main_AA_q104",
+"st": "Which of the following pairs is wrongly matched?",
+"sty": "statement-based",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"XO type sex determination : Grasshopper",
+"ABO blood grouping : Co-dominance",
+"Starch synthesis in pea : Multiple alleles",
+"T.H. Morgan : Linkage"
+]
+},
+{
+"id": "2018_NEET_main_AA_q100",
+"st": "In India, the organisation responsible for assessing the safety of introducing genetically modified organisms for public use is",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Research Committee on Genetic Manipulation (RCGM)",
+"Council for Scientific and Industrial Research (CSIR)",
+"Indian Council of Medical Research (ICMR)",
+"Genetic Engineering Appraisal Committee (GEAC)"
+]
+},
+{
+"id": "2018_NEET_main_AA_q171",
+"st": "Select the incorrect match :",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Submetacentric chromosomes – L-shaped chromosomes",
+"Allosomes – Sex chromosomes",
+"Lampbrush chromosomes – Diplotene bivalents",
+"Polytene chromosomes – Oocytes of amphibians"
+]
+},
+{
+"id": "2018_NEET_main_AA_q166",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below :\na. Fibrinogen (i) Osmotic balance\nb. Globulin (ii) Blood clotting\nc. Albumin (iii) Defence mechanism",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iii, c-ii",
+"a-i, b-ii, c-iii",
+"a-iii, b-ii, c-i",
+"a-ii, b-iii, c-i"
+]
+},
+{
+"id": "2018_NEET_main_AA_q164",
+"st": "Match the items given in Column I (Function) with those in Column II (Part of excretory system) and select the correct option given below:\na. Ultrafiltration (i) Henle's loop\nb. Concentration of urine (ii) Ureter\nc. Transport of urine (iii) Urinary bladder\nd. Storage of urine (iv) Malpighian corpuscle\n(v) Proximal convoluted tubule",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-v, b-iv, c-i, d-ii",
+"a-iv, b-i, c-ii, d-iii",
+"a-iv, b-v, c-ii, d-iii",
+"a-v, b-iv, c-i, d-iii"
+]
+},
+{
+"id": "2018_NEET_main_AA_q163",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below :\na. Glycosuria (i) Accumulation of uric acid in joints\nb. Gout (ii) Mass of crystallised salts within the kidney\nc. Renal calculi (iii) Inflammation in glomeruli\nd. Glomerular nephritis (iv) Presence of glucose in urine",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iii, c-i, d-iv",
+"a-i, b-ii, c-iii, d-iv",
+"a-iii, b-ii, c-iv, d-i",
+"a-iv, b-i, c-ii, d-iii"
+]
+},
+{
+"id": "2018_NEET_main_AA_q162",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below :\na. Proliferative Phase (i) Breakdown of endometrial lining\nb. Secretory Phase (ii) Follicular Phase\nc. Menstruation (iii) Luteal Phase",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iii, c-i",
+"a-i, b-iii, c-ii",
+"a-iii, b-ii, c-i",
+"a-iii, b-i, c-ii"
+]
+},
+{
+"id": "2018_NEET_main_AA_q155",
+"st": "Match the items given in Column I with those in Column II and select the correct option given below :\na. Eutrophication (i) UV-B radiation\nb. Sanitary landfill (ii) Deforestation\nc. Snow blindness (iii) Nutrient enrichment\nd. Jhum cultivation (iv) Waste disposal",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-iv, c-i, d-ii",
+"a-i, b-iii, c-iv, d-ii",
+"a-ii, b-i, c-iii, d-iv",
+"a-i, b-ii, c-iv, d-iii"
+]
+},
+{
+"id": "2019_NEET_main_P1_q125",
+"st": "Match the following organisms with the products they produce\n(a) Lactobacillus (i) Cheese\n(b) Saccharomyces cerevisiae (ii) Curd\n(c) Aspergillus niger (iii) Citric Acid\n(d) Acetobacter aceti (iv) Bread\n(v) Acetic Acid\nSelect the correct option.",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-v, d-iii",
+"a-ii, b-iv, c-iii, d-v",
+"a-iii, b-iv, c-v, d-i",
+"a-ii, b-i, c-iii, d-v"
+]
+},
+{
+"id": "2019_NEET_main_P1_q105",
+"st": "Match the Column-I with Column-II\n(a) P - wave (i) Depolarisation of ventricles\n(b) QRS complex (ii) Repolarisation of ventricles\n(c) T - wave (iii) Coronary ischemia\n(d) Reduction in the size of T-wave (iv) Depolarisation of atria\n(v) Repolarisation of atria\nSelect the correct option.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-i, c-ii, d-iii",
+"a-iv, b-i, c-ii, d-v",
+"a-ii, b-i, c-v, d-iii",
+"a-ii, b-iii, c-v, d-iv"
+]
+},
+{
+"id": "2019_NEET_main_P1_q166",
+"st": "Match the following genes of the Lac operon with their respective products :\n(a) i gene (i) β-galactosidase\n(b) z gene (ii) Permease\n(c) a gene (iii) Repressor\n(d) y gene (iv) Transacetylase\nSelect the correct option.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iii, c-ii, d-iv",
+"a-iii, b-i, c-ii, d-iv",
+"a-iii, b-i, c-iv, d-ii",
+"a-iii, b-iv, c-i, d-ii"
+]
+},
+{
+"id": "2019_NEET_main_P1_q160",
+"st": "Match Column - I with Column - II\n(a) Saprophyte (i) Symbiotic association of fungi with plant roots\n(b) Parasite (ii) Decomposition of dead organic materials\n(c) Lichens (iii) Living on living plants or animals\n(d) Mycorrhiza (iv) Symbiotic association of algae and fungi\nChoose the correct answer from the option given below",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-ii, c-iii, d-iv",
+"a-iii, b-ii, c-i, d-iv",
+"a-ii, b-i, c-iii, d-iv",
+"a-ii, b-iii, c-iv, d-i"
+]
+},
+{
+"id": "2019_NEET_main_P1_q157",
+"st": "Match the following organisms with their respective characteristics :\n(a) Pila (i) Flame cells\n(b) Bombyx (ii) Comb plates\n(c) Pleurobrachia (iii) Radula\n(d) Taenia (iv) Malpighian tubules\nSelect the correct option from the following :",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-ii, c-i, d-iv",
+"a-iii, b-iv, c-ii, d-i",
+"a-ii, b-iv, c-iii, d-i",
+"a-iii, b-ii, c-iv, d-i"
+]
+},
+{
+"id": "2019_NEET_main_P1_q142",
+"st": "What is the fate of the male gametes discharged in the synergid?",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"One fuses with egg, other(s) degenerate(s) in the synergid.",
+"All fuse with the egg.",
+"One fuses with the egg, other(s) fuse(s) with synergid nucleus.",
+"One fuses with the egg and other fuses with central cell nuclei."
+]
+},
+{
+"id": "2019_NEET_main_P1_q140",
+"st": "Which of the following contraceptive methods do involve a role of hormone?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Lactational amenorrhea, Pills, Emergency contraceptives.",
+"Barrier method, Lactational amenorrhea, Pills.",
+"CuT, Pills, Emergency contraceptives.",
+"Pills, Emergency contraceptives, Barrier methods."
+]
+},
+{
+"id": "2019_NEET_main_P1_q179",
+"st": "Match the following hormones with the respective disease\n(a) Insulin (i) Addison's disease\n(b) Thyroxin (ii) Diabetes insipidus\n(c) Corticoids (iii) Acromegaly\n(d) Growth Hormone (iv) Goitre\n(v) Diabetes mellitus\nSelect the correct option.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-v, b-i, c-ii, d-iii",
+"a-ii, b-iv, c-iii, d-i",
+"a-v, b-iv, c-i, d-iii",
+"a-ii, b-iv, c-i, d-iii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q31",
+"st": "Meiotic division of the secondary oocyte is completed",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Prior to ovulation",
+"At the time of copulation",
+"After zygote formation",
+"At the time of fusion of a sperm with an ovum"
+]
+},
+{
+"id": "2020_NEET_main_E1_q30",
+"st": "Match the following\n(a) Inhibitor of catalytic activity (i) Ricin\n(b) Possess peptide bonds (ii) Malonate\n(c) Cell wall material in fungi (iii) Chitin\n(d) Secondary metabolite (iv) Collagen\nChoose the correct option from the following",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-iii, d-i",
+"a-iii, b-i, c-iv, d-ii",
+"a-iii, b-iv, c-i, d-ii",
+"a-ii, b-iii, c-i, d-iv"
+]
+},
+{
+"id": "2020_NEET_main_E1_q27",
+"st": "Match the organism with its use in biotechnology.\n(a) Bacillus thuringiensis (i) Cloning vector\n(b) Thermus aquaticus (ii) Construction of first rDNA molecule\n(c) Agrobacterium tumefaciens (iii) DNA polymerase\n(d) Salmonella typhimurium (iv) Cry proteins\nSelect the correct option from the following:",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-iii, d-i",
+"a-iv, b-iii, c-i, d-ii",
+"a-iii, b-ii, c-iv, d-i",
+"a-iii, b-iv, c-i, d-ii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q9",
+"st": "Match the following columns and select the correct option.\n(a) Gregarious, polyphagous pest (i) Asterias\n(b) Adult with radial symmetry and larva with bilateral symmetry (ii) Scorpion\n(c) Book lungs (iii) Ctenoplana\n(d) Bioluminescence (iv) Locusta",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iii, c-ii, d-iv",
+"a-iv, b-i, c-ii, d-iii",
+"a-iii, b-ii, c-i, d-iv",
+"a-ii, b-i, c-iii, d-iv"
+]
+},
+{
+"id": "2020_NEET_main_E1_q4",
+"st": "Match the following diseases with the causative organism and select the correct option.\n(a) Typhoid (i) Wuchereria\n(b) Pneumonia (ii) Plasmodium\n(c) Filariasis (iii) Salmonella\n(d) Malaria (iv) Haemophilus",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iii, c-ii, d-iv",
+"a-iii, b-iv, c-i, d-ii",
+"a-ii, b-i, c-iii, d-iv",
+"a-iv, b-i, c-ii, d-iii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q70",
+"st": "Match the following columns and select the correct option.\n(a) Placenta (i) Androgens\n(b) Zona pellucida (ii) Human Chorionic Gonadotropin (hCG)\n(c) Bulbo-urethral glands (iii) Layer of the ovum\n(d) Leydig cells (iv) Lubrication of the Penis",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-iii, c-i, d-ii",
+"a-i, b-iv, c-ii, d-iii",
+"a-iii, b-ii, c-iv, d-i",
+"a-ii, b-iii, c-iv, d-i"
+]
+},
+{
+"id": "2020_NEET_main_E1_q62",
+"st": "Match the following columns and select the correct option.\n(a) Organ of Corti (i) Connects middle ear and pharynx\n(b) Cochlea (ii) Coiled part of the labyrinth\n(c) Eustachian tube (iii) Attached to the oval window\n(d) Stapes (iv) Located on the basilar membrane",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iii, c-i, d-iv",
+"a-iii, b-i, c-iv, d-ii",
+"a-iv, b-ii, c-i, d-iii",
+"a-i, b-ii, c-iv, d-iii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q55",
+"st": "Match the following columns and select the correct option.\n(a) Bt cotton (i) Gene therapy\n(b) Adenosine deaminase deficiency (ii) Cellular defence\n(c) RNAi (iii) Detection of HIV infection\n(d) PCR (iv) Bacillus thuringiensis",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-i, c-ii, d-iii",
+"a-iii, b-ii, c-i, d-iv",
+"a-ii, b-iii, c-iv, d-i",
+"a-i, b-ii, c-iii, d-iv"
+]
+},
+{
+"id": "2020_NEET_main_E1_q52",
+"st": "Match the following with respect to meiosis\n(a) Zygotene (i) Terminalization\n(b) Pachytene (ii) Chiasmata\n(c) Diplotene (iii) Crossing over\n(d) Diakinesis (iv) Synapsis\nSelect the correct option from the following",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-iv, c-i, d-ii",
+"a-iv, b-iii, c-ii, d-i",
+"a-i, b-ii, c-iv, d-iii",
+"a-ii, b-iv, c-iii, d-i"
+]
+},
+{
+"id": "2020_NEET_main_E1_q48",
+"st": "Match the following columns and select the correct option.\n(a) Clostridium butylicum (i) Cyclosporin-A\n(b) Trichoderma polysporum (ii) Butyric Acid\n(c) Monascus purpureus (iii) Citric Acid\n(d) Aspergillus niger (iv) Blood cholesterol lowering agent",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-iv, c-ii, d-i",
+"a-ii, b-i, c-iv, d-iii",
+"a-i, b-ii, c-iv, d-iii",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2020_NEET_main_E1_q47",
+"st": "Identify the correct statement with reference to human digestive system.",
+"sty": "statement-based",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Ileum opens into small intestine",
+"Serosa is the innermost layer of the alimentary canal",
+"Ileum is a highly coiled part",
+"Vermiform appendix arises from duodenum"
+]
+},
+{
+"id": "2020_NEET_main_E1_q37",
+"st": "Match the following columns and select the correct option.\n(a) 6-15 pairs of gill slits (i) Trygon\n(b) Heterocercal caudal fin (ii) Cyclostomes\n(c) Air Bladder (iii) Chondrichthyes\n(d) Poison sting (iv) Osteichthyes",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iii, c-iv, d-i",
+"a-iii, b-iv, c-i, d-ii",
+"a-iv, b-ii, c-iii, d-i",
+"a-i, b-iv, c-iii, d-ii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q35",
+"st": "Which of the following statements is not correct?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"In man insulin is synthesised as a proinsulin",
+"The proinsulin has an extra peptide called C-peptide.",
+"The functional insulin has A and B chains linked together by hydrogen bonds.",
+"Genetically engineered insulin is produced in E.Coli."
+]
+},
+{
+"id": "2020_NEET_main_E1_q84",
+"st": "Match the following columns and select the correct option.\n(a) Floating Ribs (i) Located between second and seventh ribs\n(b) Acromion (ii) Head of the Humerus\n(c) Scapula (iii) Clavicle\n(d) Glenoid cavity (iv) Do not connect with the sternum",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-i, d-iii",
+"a-i, b-iii, c-ii, d-iv",
+"a-iii, b-ii, c-iv, d-i",
+"a-iv, b-iii, c-i, d-ii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q80",
+"st": "Match the following columns and select the correct option.\n(a) Pituitary gland (i) Grave’s disease\n(b) Thyroid gland (ii) Diabetes mellitus\n(c) Adrenal gland (iii) Diabetes insipidus\n(d) Pancreas (iv) Addison’s disease",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-iii, c-i, d-ii",
+"a-iii, b-ii, c-i, d-iv",
+"a-iii, b-i, c-iv, d-ii",
+"a-ii, b-i, c-iv, d-iii"
+]
+},
+{
+"id": "2020_NEET_main_E1_q76",
+"st": "Match the following columns and select the correct option.\n(a) Eosinophils (i) Immune response\n(b) Basophils (ii) Phagocytosis\n(c) Neutrophils (iii) Release histaminase, destructive enzymes\n(d) Lymphocytes (iv) Release granules containing histamine",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-iv, c-ii, d-i",
+"a-iv, b-i, c-ii, d-iii",
+"a-i, b-ii, c-iv, d-iii",
+"a-ii, b-i, c-iii, d-iv"
+]
+},
+{
+"id": "2021_NEET_main_M1_q129",
+"st": "Match List-I with List-II\n(a) Protoplast fusion (i) Totipotency\n(b) Plant tissue culture (ii) Pomato\n(c) Meristem culture (iii) Somaclones\n(d) Micropropagation (iv) Virus free plants\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-iv, c-ii, d-i",
+"a-ii, b-i, c-iv, d-iii",
+"a-iii, b-iv, c-i, d-ii",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q126",
+"st": "The production of gametes by the parents, formation of zygotes, the F₁ and F₂ plants, can be understood from a diagram called :",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Bullet square",
+"Punch square",
+"Punnett square",
+"Net square"
+]
+},
+{
+"id": "2021_NEET_main_M1_q125",
+"st": "Match List-I with List-II.\n(a) Lenticels (i) Phellogen\n(b) Cork cambium (ii) Suberin deposition\n(c) Secondary cortex (iii) Exchange of gases\n(d) Cork (iv) Phelloderm\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-i, c-iii, d-ii",
+"a-iii, b-i, c-iv, d-ii",
+"a-ii, b-iii, c-iv, d-i",
+"a-iv, b-ii, c-i, d-iii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q117",
+"st": "Match List-I with List-II.\n(a) Cohesion (i) More attraction in liquid phase\n(b) Adhesion (ii) Mutual attraction among water molecules\n(c) Surface tension (iii) Water loss in liquid phase\n(d) Guttation (iv) Attraction towards polar surfaces\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": true,
+"hd": false,
+"rr": "List contents are an image in the source; restored from the original paper (consistent with the source's solution) — confirm",
+"o": [
+"a-ii, b-iv, c-i, d-iii",
+"a-iv, b-iii, c-ii, d-i",
+"a-iii, b-i, c-iv, d-ii",
+"a-ii, b-i, c-iv, d-iii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q116",
+"st": "Match List-I with List-II.\n(a) Cristae (i) Primary constriction in chromosome\n(b) Thylakoids (ii) Disc-shaped sacs in Golgi apparatus\n(c) Centromere (iii) Infoldings in mitochondria\n(d) Cisternae (iv) Flattened membranous sacs in stroma of plastids\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": true,
+"hd": false,
+"rr": "List contents are an image in the source; restored from the original paper (consistent with the source's solution) — confirm",
+"o": [
+"a-iv, b-iii, c-ii, d-i",
+"a-i, b-iv, c-iii, d-ii",
+"a-iii, b-iv, c-i, d-ii",
+"a-ii, b-iii, c-iv, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q167",
+"st": "Match the following:\n(a) Physalia (i) Pearl oyster\n(b) Limulus (ii) Portuguese Man of War\n(c) Ancylostoma (iii) Living fossil\n(d) Pinctada (iv) Hookworm\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iii, c-i, d-iv",
+"a-iv, b-i, c-iii, d-ii",
+"a-ii, b-iii, c-iv, d-i",
+"a-i, b-iv, c-iii, d-ii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q154",
+"st": "Match List-I with List-II.\n(a) Vaults (i) Entry of sperm through Cervix is blocked\n(b) IUDs (ii) Removal of Vas deferens\n(c) Vasectomy (iii) Phagocytosis of sperms within the Uterus\n(d) Tubectomy (iv) Removal of fallopian tube\nChoose the correct answer from the options given below",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-ii, c-i, d-iii",
+"a-i, b-iii, c-ii, d-iv",
+"a-ii, b-iv, c-iii, d-i",
+"a-iii, b-i, c-iv, d-ii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q153",
+"st": "Match List - I with List - II\n(a) Metamerism (i) Coelenterata\n(b) Canal system (ii) Ctenophora\n(c) Comb plates (iii) Annelida\n(d) Cnidoblasts (iv) Porifera\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": true,
+"hd": false,
+"rr": "List contents are an image in the source; restored from the original paper (consistent with the source's solution) — confirm",
+"o": [
+"a-iv, b-iii, c-i, d-ii",
+"a-iii, b-iv, c-i, d-ii",
+"a-iii, b-iv, c-ii, d-i",
+"a-iv, b-i, c-ii, d-iii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q150",
+"st": "Plasmid pBR322 has PstI restriction enzyme site within gene ampR that confers ampicillin resistance. If this enzyme is used for inserting a gene for β-galactoside production and the recombinant plasmid is inserted in an E.coli strain",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"It will not be able to confer ampicillin resistance to the host cell",
+"The transformed cells will have the ability to resist ampicillin as well as produce β-galactoside",
+"It will lead to lysis of host cell",
+"It will be able to produce a novel protein with dual ability"
+]
+},
+{
+"id": "2021_NEET_main_M1_q149",
+"st": "Match List-I with List-II.\n(a) S phase (i) Proteins are synthesized\n(b) G₂ phase (ii) Inactive phase\n(c) Quiescent stage (iii) Interval between mitosis and initiation of DNA replication\n(d) G₁ phase (iv) DNA replication\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-ii, c-i, d-iv",
+"a-iv, b-ii, c-iii, d-i",
+"a-iv, b-i, c-ii, d-iii",
+"a-ii, b-iv, c-iii, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q148",
+"st": "Match List-I with List-II.\n(a) Protein (i) C = C double bonds\n(b) Unsaturated fatty acid (ii) Phosphodiester bonds\n(c) Nucleic acid (iii) Glycosidic bonds\n(d) Polysaccharide (iv) Peptide bonds\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-i, c-ii, d-iii",
+"a-i, b-iv, c-iii, d-ii",
+"a-ii, b-i, c-iv, d-iii",
+"a-iv, b-iii, c-i, d-ii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q146",
+"st": "In the exponential growth equation Nt = N₀e^(rt), e represents",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"The base of number logarithms",
+"The base of exponential logarithms",
+"The base of natural logarithms",
+"The base of geometric logarithms"
+]
+},
+{
+"id": "2021_NEET_main_M1_q141",
+"st": "Select the correct pair.",
+"sty": "statement-based",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Large colorless empty cells in the epidermis of grass leaves – Subsidiary cells",
+"In dicot leaves, vascular bundles are surrounded by large thick-walled cells – Conjunctive tissue",
+"Cells of medullary rays that form part of cambial ring – Interfascicular cambium",
+"Loose parenchyma cells rupturing the epidermis and forming a lens shaped opening in bark – Spongy parenchyma"
+]
+},
+{
+"id": "2021_NEET_main_M1_q138",
+"st": "Match Column-I (floral formulae) with Column-II (families): (i) Brassicaceae (ii) Liliaceae (iii) Fabaceae (iv) Solanaceae. Floral formulae (a)–(d) are shown in the original paper.\nSelect the correct answer from the options given below.",
+"sty": "diagram",
+"ans": "A",
+"nr": true,
+"hd": true,
+"rr": "Floral formula symbols are not readable from the source text; needs the original image",
+"o": [
+"a-iii, b-iv, c-ii, d-i",
+"a-i, b-ii, c-iii, d-iv",
+"a-ii, b-iii, c-iv, d-i",
+"a-iv, b-ii, c-i, d-iii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q137",
+"st": "Match Column-I with Column-II.\n(a) Nitrococcus (i) Denitrification\n(b) Rhizobium (ii) Conversion of ammonia to nitrite\n(c) Thiobacillus (iii) Conversion of nitrite to nitrate\n(d) Nitrobacter (iv) Conversion of atmospheric nitrogen to ammonia\nChoose the correct answer from options given below.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-ii, b-iv, c-i, d-iii",
+"a-i, b-ii, c-iii, d-iv",
+"a-iii, b-i, c-iv, d-ii",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q134",
+"st": "Match List-I with List-II.\n(a) Cells with active cell division capacity (i) Vascular tissues\n(b) Tissue having all cells similar in structure and function (ii) Meristematic tissue\n(c) Tissue having different types of cells (iii) Sclerenchyma\n(d) Dead tissue with highly thickened walls and narrow lumen (iv) Simple tissue\nSelect the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": true,
+"hd": false,
+"rr": "List contents are an image in the source; restored from the original paper (consistent with the source's solution) — confirm",
+"o": [
+"a-ii, b-iv, c-i, d-iii",
+"a-iv, b-iii, c-ii, d-i",
+"a-i, b-ii, c-iii, d-iv",
+"a-iii, b-ii, c-iv, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q131",
+"st": "Complete the flow chart on central dogma (DNA —(a)→ DNA, DNA —(b)→ mRNA —(c)→ (d)).",
+"sty": "diagram",
+"ans": "C",
+"nr": true,
+"hd": true,
+"rr": "Question depends on a figure/diagram that is not captured yet",
+"o": [
+"(a)-Replication; (b)-Transcription; (c)-Transduction; (d)-Protein",
+"(a)-Translation; (b)-Replication; (c)-Transcription; (d)-Transduction",
+"(a)-Replication; (b)-Transcription; (c)-Translation; (d)-Protein",
+"(a)-Transduction; (b)-Translation; (c)-Replication; (d)-Protein"
+]
+},
+{
+"id": "2021_NEET_main_M1_q198",
+"st": "Match List - I with List - II\n(a) Adaptive radiation (i) Selection of resistant varieties due to excessive use of herbicides and pesticides\n(b) Convergent evolution (ii) Bones of forelimbs in Man and Whale\n(c) Divergent evolution (iii) Wings of Butterfly and Bird\n(d) Evolution by anthropogenic action (iv) Darwin Finches\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-iii, c-ii, d-i",
+"a-iii, b-ii, c-i, d-iv",
+"a-ii, b-i, c-iv, d-iii",
+"a-i, b-iv, c-iii, d-ii"
+]
+},
+{
+"id": "2021_NEET_main_M1_q197",
+"st": "Match List-I with List - II\n(a) Allen’s Rule (i) Kangaroo rat\n(b) Physiological adaptation (ii) Desert lizard\n(c) Behavioural adaptation (iii) Marine fish at depth\n(d) Biochemical adaptation (iv) Polar seal\nChoose the correct answer from the options given below.",
+"sty": "match-the-column",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-ii, c-iii, d-i",
+"a-iv, b-i, c-iii, d-ii",
+"a-iv, b-i, c-ii, d-iii",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q196",
+"st": "Match List-I with List-II\n(a) Filariasis (i) Haemophilus influenzae\n(b) Amoebiasis (ii) Trichophyton\n(c) Pneumonia (iii) Wuchereria bancrofti\n(d) Ringworm (iv) Entamoeba histolytica\nChoose the correct answer from the options given below",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iv, b-i, c-iii, d-ii",
+"a-iii, b-iv, c-i, d-ii",
+"a-i, b-ii, c-iv, d-iii",
+"a-ii, b-iii, c-i, d-iv"
+]
+},
+{
+"id": "2021_NEET_main_M1_q188",
+"st": "Match List-I with List-II\n(a) Scapula (i) Cartilaginous joints\n(b) Cranium (ii) Flat bone\n(c) Sternum (iii) Fibrous joints\n(d) Vertebral column (iv) Triangular flat bone\nChoose the correct answer from the options given below",
+"sty": "match-the-column",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-i, b-iii, c-ii, d-iv",
+"a-ii, b-iii, c-iv, d-i",
+"a-iv, b-ii, c-iii, d-i",
+"a-iv, b-iii, c-ii, d-i"
+]
+},
+{
+"id": "2021_NEET_main_M1_q171",
+"st": "Match List-I with List-II\n(a) Aspergillus niger (i) Acetic Acid\n(b) Acetobacter aceti (ii) Lactic Acid\n(c) Clostridium butylicum (iii) Citric Acid\n(d) Lactobacillus (iv) Butyric Acid\nChoose the correct answer from the options given below",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"a-iii, b-i, c-iv, d-ii",
+"a-i, b-ii, c-iii, d-iv",
+"a-ii, b-iii, c-i, d-iv",
+"a-iv, b-ii, c-i, d-iii"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q110",
+"st": "Given below are two statements : one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A) : Polymerase chain reaction is used in DNA amplification.\nReason (R) : The ampicillin resistant gene is used as a selectable marker to check transformation\nIn the light of the above statements, choose the correct answer from the options given below :",
+"sty": "assertion-reason",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+"Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+"(A) is correct but (R) is not correct",
+"(A) is not correct but (R) is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q109",
+"st": "Match List-I with List-II\n(a) Manganese (i) Activates the enzyme catalase\n(b) Magnesium (ii) Required for pollen germination\n(c) Boron (iii) Activates enzymes of respiration\n(d) Iron (iv) Functions in splitting of water during photosynthesis\nChoose the correct answer from the options given below :",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)",
+"(a)-(iv), (b)-(iii), (c)-(ii), (d)-(i)",
+"(a)-(iv), (b)-(i), (c)-(ii), (d)-(iii)",
+"(a)-(iii), (b)-(i), (c)-(ii), (d)-(iv)"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q153",
+"st": "Which of the following is a correct match for disease and its symptoms?",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Arthritis – Inflammed joints",
+"Tetany – High Ca²⁺ level causing rapid spasms.",
+"Myasthenia gravis – Genetic disorder resulting in weakening and paralysis of skeletal muscle",
+"Muscular dystrophy – An auto immune disorder causing progressive degeneration of skeletal muscle"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q152",
+"st": "A dehydration reaction links two glucose molecules to product maltose. If the formula for glucose is C₆H₁₂O₆ then what is the formula for maltose?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"C₁₂H₂₀O₁₀",
+"C₁₂H₂₄O₁₂",
+"C₁₂H₂₂O₁₁",
+"C₁₂H₂₄O₁₁"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q149",
+"st": "Given below are two statements : one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A) : Mendel’s law of Independent assortment does not hold good for the genes that are located closely on the same chromosome.\nReason (R) : Closely located genes assort independently.\nIn the light of the above statements, choose the correct answer from the options given below:",
+"sty": "assertion-reason",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+"Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+"(A) is correct but (R) is not correct",
+"(A) is not correct but (R) is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q145",
+"st": "Match the plant with the kind of life cycle it exhibits:\n(a) Spirogyra (i) Dominant diploid sporophyte vascular plant, with highly reduced male or female gametophyte\n(b) Fern (ii) Dominant haploid free-living gametophyte\n(c) Funaria (iii) Dominant diploid sporophyte alternating with reduced gametophyte called prothallus\n(d) Cycas (iv) Dominant haploid leafy gametophyte alternating with partially dependent multicellular sporophyte\nChoose the correct answer from the options given below :",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a)-(iv), (b)-(i), (c)-(ii), (d)-(iii)",
+"(a)-(ii), (b)-(iii), (c)-(iv), (d)-(i)",
+"(a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)",
+"(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q138",
+"st": "While explaining interspecific interaction of population, (+) sign is assigned for beneficial interaction, (–) sign is assigned for detrimental interaction and (0) for neutral interaction. Which of the following interactions can be assigned (+) for one species and (–) for another species involved in the interaction ?",
+"sty": "direct",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Predation",
+"Amensalism",
+"Commensalism",
+"Competition"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q136",
+"st": "Match List-I with List-II.\n(a) Metacentric chromosome (i) Centromere situated close to the end forming one extremely short and one very long arms\n(b) Acrocentric chromosome (ii) Centromere at the terminal end\n(c) Submetacentric chromosome (iii) Centromere in the middle forming two equal arms of chromosomes\n(d) Telocentric chromosome (iv) Centromere slightly away from the middle forming one shorter arm and one longer arm\nChoose the correct answer from the options given below :",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a)-(iii), (b)-(i), (c)-(iv), (d)-(ii)",
+"(a)-(i), (b)-(iii), (c)-(ii), (d)-(iv)",
+"(a)-(ii), (b)-(iii), (c)-(iv), (d)-(i)",
+"(a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q177",
+"st": "Which of the following is not the function of conducting part of respiratory system?",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"It clears inhaled air from foreign particles",
+"Inhaled air is humidified",
+"Temperature of inhaled air is brought to body temperature",
+"Provides surface for diffusion of O₂ and CO₂"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q176",
+"st": "In an E. Coli strain i gene gets mutated and its product can not bind the inducer molecule. If growth medium is provided with lactose, what will be the outcome?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Only z gene will get transcribed",
+"z, y, a genes will be transcribed",
+"z, y, a genes will not be translated",
+"RNA polymerase will bind the promoter region"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q195",
+"st": "Which of the following is a correct statement?",
+"sty": "statement-based",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Cyanobacteria are a group of autotrophic organisms classified under kingdom Monera.",
+"Bacteria are exclusively heterotrophic organisms.",
+"Slime moulds are saprophytic organisms classified under Kingdom Monera.",
+"Mycoplasma have DNA, ribosome and cell wall."
+]
+},
+{
+"id": "2022_NEET_main_Q2_q194",
+"st": "Ten E.coli cells with ¹⁵N - dsDNA are incubated in medium containing ¹⁴N nucleotide. After 60 minutes, how many E.coli cells will have DNA totally free from ¹⁵N?",
+"sty": "direct",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"20 cells",
+"40 cells",
+"60 cells",
+"80 cells"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q192",
+"st": "Select the incorrect statement with respect to acquired immunity.",
+"sty": "statement-based",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Primary response is produced when our body encounters a pathogen for the first time.",
+"Anamnestic response is elicited on subsequent encounters with the same pathogen.",
+"Anamnestic response is due to memory of first encounter.",
+"Acquired immunity is non-specific type of defense present at the time of birth."
+]
+},
+{
+"id": "2022_NEET_main_Q2_q191",
+"st": "Given below are two statements:\nStatement I : In a scrubber the exhaust from the thermal plant is passed through the electric wires to charge the dust particles.\nStatement II : Particulate matter (PM 2.5) cannot be removed by scrubber but can be removed by an electrostatic precipitator.\nIn the light of the above statements, choose the most appropriate answer from the options given below :",
+"sty": "statement-based",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both Statement I and Statement II are correct",
+"Both Statement I and Statement II are incorrect",
+"Statement I is correct but Statement II is incorrect",
+"Statement I is incorrect but Statement II is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q187",
+"st": "Match List-I with List-II with respect to methods of Contraception and their respective actions.\n(a) Diaphragms (i) Inhibit ovulation and Implantation\n(b) Contraceptive Pills (ii) Increase phagocytosis of sperm within Uterus\n(c) Intra Uterine Devices (iii) Absence of Menstrual cycle and ovulation following parturition\n(d) Lactational Amenorrhea (iv) They cover the cervix blocking the entry of sperms\nChoose the correct answer from the options given below:",
+"sty": "match-the-column",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a)-(iv), (b)-(i), (c)-(iii), (d)-(ii)",
+"(a)-(iv), (b)-(i), (c)-(ii), (d)-(iii)",
+"(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)",
+"(a)-(iii), (b)-(ii), (c)-(i), (d)-(iv)"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q184",
+"st": "Given below are two statements : one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A): Osteoporosis is characterised by decreased bone mass and increased chance of fractures.\nReason (R): Common cause of osteoporosis is increased levels of estrogen.\nIn the light of the above statements, choose the most appropriate answer from the options given below.",
+"sty": "assertion-reason",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+"Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+"(A) is correct but (R) is not correct",
+"(A) is not correct but (R) is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q178",
+"st": "Given below are two statements :\nStatement I : Mycoplasma can pass through less than 1 micron filter size.\nStatement II : Mycoplasma are bacteria with cell wall.\nIn the light of the above statements, choose the most appropriate answer from the options given below",
+"sty": "statement-based",
+"ans": "C",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both Statement I and Statement II is correct",
+"Both Statement I and Statement II are incorrect",
+"Statement I is correct but Statement II is incorrect",
+"Statement I is incorrect but Statement II is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q175",
+"st": "Under normal physiological conditions in human being every 100 ml of oxygenated blood can deliver ________ ml of O₂ to the tissues.",
+"sty": "direct",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"2 ml",
+"5 ml",
+"4 ml",
+"10 ml"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q173",
+"st": "In which of the following animals, digestive tract has additional chambers like crop and gizzard?",
+"sty": "direct",
+"ans": "D",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Corvus, Columba, Chameleon",
+"Bufo, Balaenoptera, Bangarus",
+"Catla, Columba, Crocodilus",
+"Pavo, Psittacula, Corvus"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q172",
+"st": "Given below are two statements : one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A) : All vertebrates are chordates but all chordates are not vertebrates.\nReason (R) : Notochord is replaced by vertebral column in the adult vertebrates.\nIn the light of the above statements, choose the most appropriate answer from the option given below :",
+"sty": "assertion-reason",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"Both (A) and (R) are correct and (R) is the correct explanation of (A)",
+"Both (A) and (R) are correct but (R) is not the correct explanation of (A)",
+"(A) is correct but (R) is not correct",
+"(A) is not correct but (R) is correct"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q200",
+"st": "Match List-I with List-II\n(a) Bronchioles (i) Dense Regular Connective Tissue\n(b) Goblet Cell (ii) Loose Connective Tissue\n(c) Tendons (iii) Glandular Tissue\n(d) Adipose Tissue (iv) Ciliated Epithelium\nChoose the correct answer from the options given below:",
+"sty": "match-the-column",
+"ans": "A",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a)-(iv), (b)-(iii), (c)-(i), (d)-(ii)",
+"(a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)",
+"(a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)",
+"(a)-(iii), (b)-(iv), (c)-(ii), (d)-(i)"
+]
+},
+{
+"id": "2022_NEET_main_Q2_q199",
+"st": "Which of the following are not the effects of Parathyroid hormone?\n(a) Stimulates the process of bone resorption\n(b) Decreases Ca²⁺ level in blood\n(c) Reabsorption of Ca²⁺ by renal tubules\n(d) Decreases the absorption of Ca²⁺ from digested food\n(e) Increases metabolism of carbohydrates\nChoose the most appropriate answer from the options given below:",
+"sty": "multi-statement",
+"ans": "B",
+"nr": false,
+"hd": false,
+"rr": null,
+"o": [
+"(a) and (c) only",
+"(b), (d) and (e) only",
+"(a) and (e) only",
+"(b) and (c) only"
+]
+}
+]

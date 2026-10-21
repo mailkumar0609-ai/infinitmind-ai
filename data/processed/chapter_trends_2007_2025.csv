@@ -1,0 +1,39 @@
+﻿chapter_id,class,chapter,in_current_syllabus,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,total,avg_2021_2025
+bio11-ch01,11,The Living World,True,4,0,0,0,1,0,1,0,0,1,1,1,1,0,0,1,0,0,1,12,0.4
+bio11-ch02,11,Biological Classification,True,4,5,3,4,1,5,1,5,6,4,3,5,2,1,1,2,0,2,2,56,1.4
+bio11-ch03,11,Plant Kingdom,True,5,3,6,2,3,3,5,4,1,2,4,3,2,3,5,3,3,1,5,63,3.4
+bio11-ch04,11,Animal Kingdom,True,5,5,3,4,3,1,4,4,3,4,3,3,2,4,5,3,3,4,4,67,3.8
+bio11-ch05,11,Morphology of Flowering Plants,True,0,4,5,5,7,6,3,5,4,5,4,2,1,3,2,4,3,5,4,72,3.6
+bio11-ch06,11,Anatomy of Flowering Plants,True,2,2,5,3,3,5,3,2,1,1,3,4,3,2,3,3,3,3,1,52,2.6
+bio11-ch07,11,Structural Organisation in Animals,True,1,2,6,1,3,3,1,2,1,2,2,1,2,3,4,3,4,4,4,49,3.8
+bio11-ch08,11,Cell: The Unit of Life,True,3,5,4,5,4,4,4,5,7,4,2,4,5,2,4,2,3,4,4,75,3.4
+bio11-ch09,11,Biomolecules,True,1,2,0,0,2,3,5,2,2,2,2,1,2,5,4,3,4,5,4,49,4.0
+bio11-ch10,11,Cell Cycle and Cell Division,True,0,0,2,2,1,2,2,3,1,4,3,1,2,4,5,4,6,4,1,47,4.0
+bio11-ch11,11,Photosynthesis in Higher Plants,True,2,3,1,2,1,2,0,1,2,3,2,2,0,2,2,3,3,3,2,36,2.6
+bio11-ch12,11,Respiration in Plants,True,2,2,1,1,0,0,2,1,0,0,1,2,2,1,1,2,2,2,1,23,1.6
+bio11-ch13,11,Plant Growth and Development,True,4,2,2,3,0,1,1,3,1,1,1,1,2,3,3,3,3,4,2,40,3.0
+bio11-ch14,11,Breathing and Exchange of Gases,True,1,2,0,3,3,2,1,1,1,4,1,3,2,2,3,2,1,2,1,35,1.8
+bio11-ch15,11,Body Fluids and Circulation,True,3,4,5,1,5,1,2,2,3,1,2,2,2,2,2,2,2,2,1,44,1.8
+bio11-ch16,11,Excretory Products and their Elimination,True,1,0,2,3,4,1,1,1,2,1,2,2,2,1,0,1,3,2,1,30,1.4
+bio11-ch17,11,Locomotion and Movement,True,1,1,1,1,0,1,3,2,2,1,2,1,2,1,3,3,2,1,0,28,1.8
+bio11-ch18,11,Neural Control and Coordination,True,4,3,3,1,2,3,2,2,2,1,3,3,2,1,0,1,2,2,0,37,1.0
+bio11-ch19,11,Chemical Coordination and Integration,True,4,3,1,3,2,2,3,2,2,3,3,2,3,3,1,1,2,3,4,47,2.2
+bio11-x11,11,Transport in Plants (removed from current syllabus),False,1,1,0,0,0,0,1,0,3,1,2,1,2,1,1,3,3,0,0,20,1.4
+bio11-x12,11,Mineral Nutrition (removed from current syllabus),False,4,1,2,3,4,2,1,1,1,1,0,2,1,2,1,2,2,0,0,30,1.0
+bio11-x16,11,Digestion and Absorption (removed from current syllabus),False,1,2,4,2,1,1,1,2,2,2,3,2,2,2,2,2,2,1,0,34,1.4
+bio12-ch01,12,Sexual Reproduction in Flowering Plants,True,2,5,1,3,5,4,4,5,5,5,6,4,4,3,3,2,3,2,4,70,2.8
+bio12-ch02,12,Human Reproduction,True,1,3,7,9,3,4,3,3,4,3,1,4,2,3,3,3,3,4,5,68,3.6
+bio12-ch03,12,Reproductive Health,True,1,2,0,3,2,2,3,3,1,2,3,1,3,2,3,2,3,2,1,39,2.2
+bio12-ch04,12,Principles of Inheritance and Variation,True,7,2,4,5,2,2,5,3,6,5,5,4,5,4,3,6,5,6,3,82,4.6
+bio12-ch05,12,Molecular Basis of Inheritance,True,7,3,4,4,2,5,2,5,3,4,6,6,5,4,9,7,7,6,8,97,7.4
+bio12-ch06,12,Evolution,True,10,6,1,1,1,4,5,3,2,3,1,3,4,4,2,2,1,4,1,58,2.0
+bio12-ch07,12,Human Health and Disease,True,2,4,5,4,4,6,2,2,3,3,2,3,4,3,1,2,3,5,5,63,3.2
+bio12-ch08,12,Microbes in Human Welfare,True,5,3,4,4,8,8,2,1,1,2,3,1,4,2,1,1,0,1,3,54,1.2
+bio12-ch09,12,Biotechnology: Principles and Processes,True,0,2,2,4,3,3,3,1,3,3,5,1,3,6,7,5,5,5,6,67,5.6
+bio12-ch10,12,Biotechnology and its Applications,True,0,5,4,5,2,2,1,1,1,2,0,4,2,3,5,3,1,2,3,46,2.8
+bio12-ch11,12,Organisms and Populations,True,3,1,2,1,3,0,2,0,1,2,2,4,1,1,4,3,4,2,3,39,3.2
+bio12-ch12,12,Ecosystem,True,1,3,2,3,4,5,3,3,4,3,2,1,1,2,3,3,2,1,4,50,2.6
+bio12-ch13,12,Biodiversity and Conservation,True,3,4,2,2,4,2,2,5,1,1,3,1,3,2,0,3,2,5,2,47,2.4
+bio12-x01,12,Reproduction in Organisms (removed from current syllabus),False,0,0,0,0,0,1,2,0,1,0,0,1,0,0,0,1,0,0,0,6,0.2
+bio12-x09,12,Strategies for Enhancement in Food Production (removed from current syllabus),False,3,2,1,1,4,2,1,2,2,1,1,0,1,1,3,1,1,1,0,28,1.2
+bio12-x16,12,Environmental Issues (removed from current syllabus),False,2,3,5,2,3,2,3,3,5,3,1,4,4,2,1,3,4,0,0,50,1.6

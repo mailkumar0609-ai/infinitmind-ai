@@ -1,0 +1,105 @@
+{
+ "2008-150": {
+  "has_diagram": true,
+  "review": "Question depends on a figure/diagram that is not captured yet"
+ },
+ "2008-177": {
+  "has_diagram": true,
+  "review": "Question depends on a data table that is not captured yet"
+ },
+ "2009-51": {
+  "suggest": "C",
+  "reason": "Source key says B (abdominal wall – smooth muscle); abdominal wall muscle is skeletal, iris is moved by involuntary smooth muscle (option C)"
+ },
+ "manual": {
+  "2009-62": {
+   "options": {
+    "A": "Bt protein exists as active toxin in the Bacillus.",
+    "B": "The activated toxin enters the ovaries of the pest to sterilise it and thus prevent its multiplication.",
+    "C": "The concerned Bacillus has antitoxins.",
+    "D": "The inactive protoxin gets converted into active form in the insect gut."
+   }
+  },
+  "2009-72": {
+   "options": {
+    "A": "Preformed antibodies",
+    "B": "Wide spectrum antibiotics",
+    "C": "Weakened germs",
+    "D": "Dead germs"
+   }
+  },
+  "2009-74": {
+   "options": {
+    "A": "has no relationship with concentration of oxygen in the water.",
+    "B": "gives a measure of Salmonella in the water.",
+    "C": "increases when sewage gets mixed with river water.",
+    "D": "remains unchanged when algal bloom occurs."
+   }
+  },
+  "2009-84": {
+   "stem": "Given below is a schematic break-up of the phases / stages of cell cycle: Which one of the following is the correct indication of the stage/phase in the cell cycle ?",
+   "has_diagram": true
+  },
+  "2009-86": {
+   "stem": "Which one of the following statements is true regarding digestion and absorption of food in humans ?",
+   "options": {
+    "A": "Fructose and amino acids are absorbed through intestinal mucosa with the help of carrier ions like Na⁺.",
+    "B": "Chylomicrons are small lipoprotein particles that are transported from intestine into blood capillaries.",
+    "C": "About 60% of starch is hydrolysed by salivary amylase in our mouth.",
+    "D": "Oxyntic cells in our stomach secrete the proenzyme pepsinogen."
+   }
+  },
+  "2009-91": {
+   "options": {
+    "A": "ATP and NADPH",
+    "B": "ATP, NADPH and O₂",
+    "C": "ATP",
+    "D": "NADPH"
+   }
+  },
+  "2009-103": {
+   "stem": "A country with a high rate of population growth took measures to reduce it. The figure below shows age-sex pyramids of populations A and B twenty years apart. Select the correct interpretation about them:"
+  },
+  "2009-112": {
+   "opt": {
+    "D": "hypothyroidism"
+   }
+  },
+  "2009-120": {
+   "opt": {
+    "C": "Control of CO₂ emission"
+   }
+  },
+  "2009-135": {
+   "stem": "In the case of peppered moth (Biston betularia) the black-coloured form became dominant over the light-coloured form in England during industrial revolution. This is an example of :"
+  },
+  "2009-145": {
+   "stem": "The bacterium Bacillus thuringiensis is widely used in contemporary biology as:"
+  },
+  "2010-124": {
+   "stem": "ABO blood groups in humans are controlled by the gene I. It has three alleles–Iᴬ, Iᴮ and i. Since there are three different alleles, six different genotypes are possible. How many phenotypes can occur?"
+  },
+  "2010-169": {
+   "opt": {
+    "C": "Placenta as well as fully developed foetus",
+    "D": "Oxytocin released from maternal pituitary"
+   }
+  },
+  "2010-174": {
+   "opt": {
+    "D": "CFCs and N₂O"
+   }
+  },
+  "2010-179": {
+   "stem": "The figure given below is a diagrammatic representation of response of organisms to abiotic factors (internal level plotted against external level). What do a, b and c represent respectively?"
+  },
+  "2011-112": {
+   "options": {
+    "A": "23S rRNA",
+    "B": "5S rRNA",
+    "C": "snRNA",
+    "D": "hnRNA"
+   }
+  }
+ }
+}
