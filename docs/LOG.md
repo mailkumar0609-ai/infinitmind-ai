@@ -2,6 +2,35 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S9 test player (code done; migration 0005 + seed NOT yet applied)
+**Done**
+- `/tests`: one shared practice test per past Biology paper (approved questions only, paper order, 1 min per
+  question). Start / Resume / View. Under-18s without parental consent see a notice and cannot start.
+- `/attempts/[id]`: NTA-style player — Botany/Zoology tabs, question palette with the five NTA states,
+  Save & next, Mark for review & next, Clear, Previous, server-synced countdown (auto-submit at 0),
+  OMR-sheet mode (whole booklet + bubbles), Hindi text where available, diagrams, submit confirmation with counts.
+  Answers are queued and saved every 2 s (latest choice wins, time per question summed, retry when offline);
+  submit waits for the last save.
+- `/attempts/[id]/done`: answered / marked / skipped / not visited. Marks come in S10.
+- Migration `0005_test_player.sql`: students can no longer select `answer` / explanations from `questions`;
+  `responses.marked_for_review`; server sets `answered_at`; one open attempt per test; students cannot set
+  their own `started_at`; answers accepted only for questions of the test and only until
+  start + duration + 2 min (`attempt_accepts`). Submitting is server-only (service role).
+- `supabase/data/past_paper_tests.sql`: idempotent seed for the 17 qualifying papers (2005, 2007–2020, 2025, 2026).
+- Pattern `biology-pyq` in `neetPattern.ts`; pure helpers in `src/lib/player.ts` (40 unit tests pass in total).
+  `supabase/tests/rls_test.sql` (0003–0005 + seed): 42 PASS on local Postgres 16.
+- typecheck, lint, build pass; signed-out /tests and /attempts/* redirect to /login.
+
+**Next**
+- Founder: paste `0005_test_player.sql`, then `supabase/data/past_paper_tests.sql`, into the Supabase SQL Editor
+  (the MCP apply was cancelled). Then take one test end to end.
+- S10: mark on submit with `marker.ts` + report card.
+- S11: test builder, incl. 2021–2024 papers with Section B.
+
+**Unsure**
+- 1 min per question for paper tests is a choice, not an NTA rule (NEET 2026 gives 180 min for 180 questions).
+- Time per question is counted only in question mode; OMR mode doesn't track it.
+
 ## 2026-10-21 — S8 sign-in, student profiles, parental consent (code done; migrations 0003 + 0004 applied)
 **Done**
 - Sign-in: Supabase email OTP — 6-digit code typed in the app, or the link in the same email (`/auth/confirm`

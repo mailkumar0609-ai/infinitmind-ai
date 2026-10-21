@@ -68,6 +68,38 @@ export const BIOLOGY_MOCK_PATTERN: ExamPattern = {
   marking: NEET_MARKING,
 };
 
+/**
+ * Past NEET/AIPMT Biology papers played as practice tests (supabase/data/past_paper_tests.sql).
+ * The real paper decides the question count (89–100); time is 1 minute per question, stored per test in
+ * tests.duration_min. Section counts here are nominal; marking uses NEET +4 / −1 / 0.
+ * 2021–2024 papers (Section B, "answer any 10 of 15") are not offered until that rule is in the Marker.
+ */
+export const BIOLOGY_PYQ_PATTERN: ExamPattern = {
+  id: "biology-pyq",
+  name: "Past NEET/AIPMT Biology paper",
+  verifiedFor: null,
+  durationMin: 90,
+  optionsPerQuestion: 4,
+  sections: [
+    { subject: "botany", questions: 45 },
+    { subject: "zoology", questions: 45 },
+  ],
+  marking: NEET_MARKING,
+};
+
+export const PATTERNS: Record<string, ExamPattern> = {
+  [NEET_UG_PATTERN.id]: NEET_UG_PATTERN,
+  [BIOLOGY_MOCK_PATTERN.id]: BIOLOGY_MOCK_PATTERN,
+  [BIOLOGY_PYQ_PATTERN.id]: BIOLOGY_PYQ_PATTERN,
+};
+
+export function getPattern(id: string): ExamPattern | null {
+  return PATTERNS[id] ?? null;
+}
+
+/** Seconds of grace after the timer ends during which answers already on their way are still accepted (DB: 2 min). */
+export const ANSWER_GRACE_SEC = 120;
+
 export const totalQuestions = (p: ExamPattern) =>
   p.sections.reduce((sum, s) => sum + s.questions, 0);
 

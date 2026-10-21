@@ -1,0 +1,172 @@
+import "server-only";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
+import { ANSWER_GRACE_SEC } from "@/config/neetPattern";
+import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
+import type { OptionLabel } from "@/lib/types";
+import type { SubjectId } from "@/config/neetPattern";
+
+/**
+ * Test data for the signed-in student. Reads run AS the student (RLS): answer keys are not even selectable
+ * (migration 0005). Only closing an attempt uses the service role, after an ownership check.
+ */
+
+export type TestState = "new" | "in_progress" | "submitted";
+
+export interface TestListItem {
+  testId: string;
+  title: string;
+  durationMin: number;
+  questionCount: number;
+  state: TestState;
+  attemptId: string | null;
+  submittedAt: string | null;
+}
+
+interface AttemptRow {
+  id: string;
+  test_id: string;
+  started_at: string;
+  submitted_at: string | null;
+}
+
+function isExpired(startedAt: string, durationMin: number, now: Date): boolean {
+  return now.getTime() > Date.parse(deadlineOf(startedAt, durationMin)) + ANSWER_GRACE_SEC * 1000;
+}
+
+/** Close an attempt whose time is up (or on submit). Service role, scoped to the student's own open attempt. */
+export async function closeAttempt(attemptId: string, studentId: string): Promise<boolean> {
+  const admin = getSupabaseAdminServer();
+  const { data, error } = await admin
+    .from("attempts")
+    .update({ submitted_at: new Date().toISOString() })
+    .eq("id", attemptId)
+    .eq("student_id", studentId)
+    .is("submitted_at", null)
+    .select("id");
+  return !error && (data?.length ?? 0) > 0;
+}
+
+export async function listTests(studentId: string): Promise<TestListItem[]> {
+  const supabase = await getSupabaseServer();
+  const [{ data: tests }, { data: attempts }] = await Promise.all([
+    supabase.from("tests").select("id, title, duration_min, created_at, test_questions(count)").order("title", { ascending: false }),
+    supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
+  ]);
+  const durations = new Map((tests ?? []).map((t) => [t.id as string, t.duration_min as number]));
+  const now = new Date();
+  const latest = new Map<string, AttemptRow>();
+  for (const a of (attempts ?? []) as AttemptRow[]) {
+    if (!a.submitted_at && isExpired(a.started_at, durations.get(a.test_id) ?? 0, now)) {
+      await closeAttempt(a.id, studentId);
+      a.submitted_at = now.toISOString();
+    }
+    if (!latest.has(a.test_id)) latest.set(a.test_id, a);
+  }
+  return (tests ?? []).map((t) => {
+    const a = latest.get(t.id as string);
+    const count = (t.test_questions as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
+    return {
+      testId: t.id as string,
+      title: t.title as string,
+      durationMin: t.duration_min as number,
+      questionCount: count,
+      state: !a ? "new" : a.submitted_at ? "submitted" : "in_progress",
+      attemptId: a?.id ?? null,
+      submittedAt: a?.submitted_at ?? null,
+    };
+  });
+}
+
+export interface PlayerQuestion {
+  id: string;
+  position: number;
+  subject: SubjectId;
+  stemEn: string;
+  stemHi: string | null;
+  diagramUrl: string | null;
+  options: { label: OptionLabel; textEn: string; textHi: string | null }[];
+}
+
+export interface PlayerData {
+  attemptId: string;
+  testId: string;
+  title: string;
+  startedAt: string;
+  deadline: string;
+  submitted: boolean;
+  serverNow: string;
+  questions: PlayerQuestion[];
+  responses: Record<string, PlayerResponse>;
+}
+
+interface QRow {
+  position: number;
+  questions: {
+    id: string;
+    subject_id: SubjectId;
+    stem_en: string;
+    stem_hi: string | null;
+    diagram_path: string | null;
+    question_options: { label: string; text_en: string; text_hi: string | null }[];
+  } | null;
+}
+
+/** Everything the player needs, or null if the attempt is not the student's. Closes it if time ran out. */
+export async function getPlayerData(attemptId: string, studentId: string): Promise<PlayerData | null> {
+  const supabase = await getSupabaseServer();
+  const { data: a } = await supabase
+    .from("attempts")
+    .select("id, test_id, started_at, submitted_at, tests(title, duration_min)")
+    .eq("id", attemptId)
+    .maybeSingle();
+  if (!a) return null;
+  const test = a.tests as unknown as { title: string; duration_min: number };
+  let submitted = a.submitted_at !== null;
+  if (!submitted && isExpired(a.started_at, test.duration_min, new Date())) {
+    await closeAttempt(a.id, studentId);
+    submitted = true;
+  }
+
+  const [{ data: rows }, { data: resp }] = await Promise.all([
+    supabase
+      .from("test_questions")
+      .select("position, questions(id, subject_id, stem_en, stem_hi, diagram_path, question_options(label, text_en, text_hi))")
+      .eq("test_id", a.test_id)
+      .order("position"),
+    supabase.from("responses").select("question_id, chosen, marked_for_review").eq("attempt_id", a.id),
+  ]);
+
+  const questions: PlayerQuestion[] = ((rows ?? []) as unknown as QRow[])
+    .filter((r) => r.questions)
+    .map((r) => {
+      const q = r.questions!;
+      return {
+        id: q.id,
+        position: r.position,
+        subject: q.subject_id,
+        stemEn: q.stem_en,
+        stemHi: q.stem_hi,
+        diagramUrl: q.diagram_path ? `/${q.diagram_path.replace(/^\/+/, "")}` : null,
+        options: [...q.question_options]
+          .filter((o) => isOptionLabel(o.label))
+          .sort((x, y) => x.label.localeCompare(y.label))
+          .map((o) => ({ label: o.label as OptionLabel, textEn: o.text_en, textHi: o.text_hi })),
+      };
+    });
+
+  const responses: Record<string, PlayerResponse> = {};
+  for (const r of resp ?? []) {
+    responses[r.question_id] = { chosen: isOptionLabel(r.chosen) ? r.chosen : null, marked: Boolean(r.marked_for_review) };
+  }
+  return {
+    attemptId: a.id,
+    testId: a.test_id,
+    title: test.title,
+    startedAt: a.started_at,
+    deadline: deadlineOf(a.started_at, test.duration_min),
+    submitted,
+    serverNow: new Date().toISOString(),
+    questions,
+    responses,
+  };
+}

@@ -1,0 +1,70 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { listTests } from "@/lib/tests/data";
+import { t } from "@/lib/i18n";
+import { Shell, Loading, buttonCls, secondaryButtonCls, linkCls } from "@/app/ui";
+import { startTest } from "./actions";
+
+export default function TestsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Tests />
+    </Suspense>
+  );
+}
+
+async function Tests() {
+  const { user, profile } = await requireStudent("/tests");
+  const lang = profile.preferredLanguage;
+  const [consent, tests] = await Promise.all([getConsentState(profile), listTests(user.id)]);
+
+  return (
+    <Shell title={t(lang, "testsTitle")} lang={lang}>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "testsHelp")}</p>
+      {!consent.tracking && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
+          {t(lang, "needConsentForTests")}{" "}
+          <Link href="/profile" className={linkCls}>
+            {t(lang, "openProfile")}
+          </Link>
+        </p>
+      )}
+      {tests.length === 0 && <p className="text-sm">{t(lang, "noTests")}</p>}
+      <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+        {tests.map((x) => (
+          <li key={x.testId} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="font-medium">{x.title}</p>
+              <p className="text-xs text-zinc-500">
+                {x.questionCount} {t(lang, "questionsWord")} · {x.durationMin} {t(lang, "minutes")}
+                {x.state === "submitted" ? ` · ${t(lang, "submittedTest")}` : ""}
+              </p>
+            </div>
+            {x.state === "in_progress" && x.attemptId ? (
+              <Link href={`/attempts/${x.attemptId}`} className={`${buttonCls} shrink-0`}>
+                {t(lang, "resumeTest")}
+              </Link>
+            ) : (
+              <div className="flex shrink-0 gap-2">
+                {x.state === "submitted" && x.attemptId && (
+                  <Link href={`/attempts/${x.attemptId}/done`} className={secondaryButtonCls}>
+                    {t(lang, "viewSubmission")}
+                  </Link>
+                )}
+                {consent.tracking && (
+                  <form action={startTest}>
+                    <input type="hidden" name="testId" value={x.testId} />
+                    <button type="submit" className={buttonCls}>
+                      {t(lang, "startTest")}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  );
+}

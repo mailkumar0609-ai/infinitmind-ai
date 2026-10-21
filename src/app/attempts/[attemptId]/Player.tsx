@@ -1,0 +1,377 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { saveAnswers, submitAttempt } from "@/app/tests/actions";
+import type { PlayerData, PlayerQuestion } from "@/lib/tests/data";
+import {
+  OPTION_LABELS,
+  formatClock,
+  paletteCounts,
+  paletteStatus,
+  queueSave,
+  secondsLeft,
+  sectionsOf,
+  type PaletteStatus,
+  type PendingSave,
+  type PlayerResponse,
+} from "@/lib/player";
+import type { OptionLabel } from "@/lib/types";
+import { t, type Lang, type MsgKey } from "@/lib/i18n";
+import { buttonCls, secondaryButtonCls } from "@/app/ui";
+
+const PALETTE_CLS: Record<PaletteStatus, string> = {
+  "not-visited": "bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-600",
+  "not-answered": "bg-red-600 text-white border-red-700",
+  answered: "bg-emerald-600 text-white border-emerald-700",
+  marked: "bg-violet-600 text-white border-violet-700",
+  "answered-marked": "bg-violet-600 text-white border-violet-700 ring-2 ring-emerald-400",
+};
+const PALETTE_LABEL: Record<PaletteStatus, MsgKey> = {
+  "not-visited": "palNotVisited",
+  "not-answered": "palNotAnswered",
+  answered: "palAnswered",
+  marked: "palMarked",
+  "answered-marked": "palAnsweredMarked",
+};
+
+export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
+  const { questions, attemptId } = data;
+  const ids = useMemo(() => questions.map((q) => q.id), [questions]);
+  const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
+  // Lazy initialisers run once, so reading the clock here is fine.
+  const [clockOffset] = useState(() => Date.parse(data.serverNow) - Date.now());
+
+  const [idx, setIdx] = useState(0);
+  const [mode, setMode] = useState<"question" | "omr">("question");
+  const [responses, setResponses] = useState<Record<string, PlayerResponse>>(data.responses);
+  const [left, setLeft] = useState(() => secondsLeft(data.deadline, Date.now(), clockOffset));
+  const [confirm, setConfirm] = useState(false);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "retry">("saved");
+  const [closed, setClosed] = useState(false);
+  const [, startTransition] = useTransition();
+
+  const queue = useRef(new Map<string, PendingSave>());
+  const inFlight = useRef<Promise<void> | null>(null);
+  const visitStart = useRef(0);
+  const submitted = useRef(false);
+
+  useEffect(() => {
+    visitStart.current = Date.now();
+  }, []);
+
+  const enqueue = useCallback((s: PendingSave) => {
+    queue.current = queueSave(queue.current, s);
+    setSaveState("saving");
+  }, []);
+
+  const sendOnce = useCallback(async () => {
+    const batch = [...queue.current.values()];
+    try {
+      const res = await saveAnswers(attemptId, batch);
+      const next = new Map(queue.current);
+      for (const s of batch) {
+        // Only drop entries nobody changed while this request was in flight.
+        if (res.saved.includes(s.questionId) && next.get(s.questionId) === s) next.delete(s.questionId);
+      }
+      queue.current = next;
+      if (res.closed) setClosed(true);
+      setSaveState(next.size === 0 ? "saved" : res.saved.length ? "saving" : "retry");
+    } catch {
+      setSaveState("retry");
+    }
+  }, [attemptId]);
+
+  /** Send queued answers; if a request is already running, wait for it instead of starting another. */
+  const flush = useCallback(async () => {
+    if (inFlight.current) return inFlight.current;
+    if (queue.current.size === 0) return;
+    inFlight.current = sendOnce().finally(() => {
+      inFlight.current = null;
+    });
+    return inFlight.current;
+  }, [sendOnce]);
+
+  const doSubmit = useCallback(() => {
+    if (submitted.current) return;
+    submitted.current = true;
+    startTransition(async () => {
+      if (inFlight.current) await inFlight.current;
+      for (let i = 0; i < 3 && queue.current.size > 0 && !closed; i++) await flush();
+      await submitAttempt(attemptId);
+    });
+  }, [attemptId, closed, flush]);
+
+  // Timer + periodic save
+  useEffect(() => {
+    const tick = setInterval(() => setLeft(secondsLeft(data.deadline, Date.now(), clockOffset)), 1000);
+    const saver = setInterval(() => void flush(), 2000);
+    return () => {
+      clearInterval(tick);
+      clearInterval(saver);
+    };
+  }, [data.deadline, clockOffset, flush]);
+
+  useEffect(() => {
+    if (left === 0 || closed) doSubmit();
+  }, [left, closed, doSubmit]);
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (queue.current.size > 0 && !submitted.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  const current = questions[idx];
+
+  /** Record the visit to the current question (time spent) and move to another one. */
+  const goTo = useCallback(
+    (nextIdx: number, change?: Partial<PlayerResponse>) => {
+      const q = questions[idx];
+      const prev = responses[q.id] ?? { chosen: null, marked: false };
+      const updated = { ...prev, ...change };
+      const secs = (Date.now() - visitStart.current) / 1000;
+      setResponses((r) => ({ ...r, [q.id]: updated }));
+      enqueue({ questionId: q.id, chosen: updated.chosen, marked: updated.marked, addSeconds: mode === "question" ? secs : 0 });
+      visitStart.current = Date.now();
+      setIdx(Math.max(0, Math.min(questions.length - 1, nextIdx)));
+    },
+    [enqueue, idx, mode, questions, responses],
+  );
+
+  const choose = useCallback(
+    (q: PlayerQuestion, label: OptionLabel | null) => {
+      const prev = responses[q.id] ?? { chosen: null, marked: false };
+      const updated = { ...prev, chosen: label };
+      setResponses((r) => ({ ...r, [q.id]: updated }));
+      enqueue({ questionId: q.id, chosen: label, marked: updated.marked, addSeconds: 0 });
+    },
+    [enqueue, responses],
+  );
+
+  const counts = paletteCounts(ids, responses);
+  const lowTime = left <= 300;
+  const subjectName = (s: string) => (s === "botany" ? t(lang, "botany") : s === "zoology" ? t(lang, "zoology") : s);
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 py-3">
+      {/* top bar */}
+      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 py-2 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+        <p className="min-w-0 truncate text-sm font-semibold">{data.title}</p>
+        <div className="flex items-center gap-3">
+          <span className={`text-xs ${saveState === "retry" ? "text-red-600" : "text-zinc-500"}`} aria-live="polite">
+            {t(lang, saveState === "saved" ? "allSaved" : saveState === "saving" ? "saving" : "offlineRetry")}
+          </span>
+          <span
+            className={`rounded-md px-2 py-1 font-mono text-sm font-semibold ${lowTime ? "bg-red-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
+            aria-label={t(lang, "timeLeft")}
+          >
+            {formatClock(left)}
+          </span>
+          <button type="button" className={buttonCls} onClick={() => setConfirm(true)}>
+            {t(lang, "submit")}
+          </button>
+        </div>
+      </header>
+
+      {(left === 0 || closed) && (
+        <p role="status" className="rounded-md bg-amber-100 p-3 text-sm dark:bg-amber-950">
+          {t(lang, "timeUp")}
+        </p>
+      )}
+
+      {/* section tabs + mode */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          {sections.map((s) => (
+            <button
+              key={s.subject}
+              type="button"
+              onClick={() => goTo(s.indexes[0])}
+              className={`rounded-md px-3 py-1 text-sm font-medium ${current.subject === s.subject ? "bg-emerald-700 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
+            >
+              {subjectName(s.subject)} ({s.indexes.length})
+            </button>
+          ))}
+        </div>
+        <button type="button" className="text-sm underline" onClick={() => setMode(mode === "question" ? "omr" : "question")}>
+          {t(lang, mode === "question" ? "omrMode" : "questionMode")}
+        </button>
+      </div>
+
+      {mode === "question" ? (
+        <div className="grid flex-1 gap-4 md:grid-cols-[1fr_17rem]">
+          {/* question */}
+          <section className="flex flex-col gap-4">
+            <p className="text-sm text-zinc-500">
+              {t(lang, "questionWord")} {idx + 1} {t(lang, "ofWord")} {questions.length} · {subjectName(current.subject)}
+            </p>
+            <QuestionBody q={current} lang={lang} />
+            <fieldset className="flex flex-col gap-2">
+              <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
+              {current.options.map((o) => {
+                const on = responses[current.id]?.chosen === o.label;
+                return (
+                  <label
+                    key={o.label}
+                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${on ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40" : "border-zinc-300 dark:border-zinc-700"}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`q-${current.id}`}
+                      className="mt-1"
+                      checked={on}
+                      onChange={() => choose(current, o.label)}
+                      disabled={closed}
+                    />
+                    <span className="font-semibold">({o.label})</span>
+                    <span className="whitespace-pre-line">{(lang === "hi" && o.textHi) || o.textEn}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={buttonCls} onClick={() => goTo(idx + 1, { marked: false })} disabled={closed}>
+                {t(lang, "saveNext")}
+              </button>
+              <button
+                type="button"
+                className={`${secondaryButtonCls} border-violet-500 text-violet-700 dark:text-violet-300`}
+                onClick={() => goTo(idx + 1, { marked: true })}
+                disabled={closed}
+              >
+                {t(lang, "markReviewNext")}
+              </button>
+              <button type="button" className={secondaryButtonCls} onClick={() => choose(current, null)} disabled={closed}>
+                {t(lang, "clearResponse")}
+              </button>
+              <button type="button" className={secondaryButtonCls} onClick={() => goTo(idx - 1)} disabled={idx === 0}>
+                {t(lang, "previous")}
+              </button>
+            </div>
+          </section>
+
+          {/* palette */}
+          <aside className="flex flex-col gap-3 rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+            <ul className="grid grid-cols-2 gap-1 text-xs">
+              {(Object.keys(PALETTE_CLS) as PaletteStatus[]).map((s) => (
+                <li key={s} className="flex items-center gap-1">
+                  <span className={`inline-block h-4 w-4 rounded border ${PALETTE_CLS[s]}`} />
+                  {counts[s]} {t(lang, PALETTE_LABEL[s])}
+                </li>
+              ))}
+            </ul>
+            {sections.map((s) => (
+              <div key={s.subject}>
+                <p className="mb-1 text-xs font-semibold">{subjectName(s.subject)}</p>
+                <div className="grid grid-cols-8 gap-1 md:grid-cols-6">
+                  {s.indexes.map((i) => {
+                    const st = paletteStatus(responses[questions[i].id]);
+                    return (
+                      <button
+                        key={questions[i].id}
+                        type="button"
+                        onClick={() => goTo(i)}
+                        aria-label={`${t(lang, "questionWord")} ${i + 1}: ${t(lang, PALETTE_LABEL[st])}`}
+                        className={`h-8 rounded border text-xs font-semibold ${PALETTE_CLS[st]} ${i === idx ? "outline outline-2 outline-offset-1 outline-zinc-900 dark:outline-white" : ""}`}
+                      >
+                        {i + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </aside>
+        </div>
+      ) : (
+        <OmrView questions={questions} responses={responses} lang={lang} closed={closed} onChoose={choose} />
+      )}
+
+      {confirm && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4">
+          <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-5 dark:bg-zinc-900">
+            <h2 className="text-lg font-semibold">{t(lang, "submitConfirmTitle")}</h2>
+            <ul className="text-sm">
+              <li>{t(lang, "palAnswered")}: {counts.answered + counts["answered-marked"]}</li>
+              <li>{t(lang, "palMarked")}: {counts.marked}</li>
+              <li>{t(lang, "palNotAnswered")}: {counts["not-answered"]}</li>
+              <li>{t(lang, "palNotVisited")}: {counts["not-visited"]}</li>
+            </ul>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "submitConfirmHelp")}</p>
+            <div className="flex gap-2">
+              <button type="button" className={buttonCls} onClick={doSubmit}>
+                {t(lang, "submitYes")}
+              </button>
+              <button type="button" className={secondaryButtonCls} onClick={() => setConfirm(false)}>
+                {t(lang, "submitNo")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuestionBody({ q, lang }: { q: PlayerQuestion; lang: Lang }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="whitespace-pre-line text-base leading-relaxed">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
+      {q.diagramUrl && (
+        // Diagrams are cropped question figures of varying size; a plain img keeps their natural aspect ratio.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={q.diagramUrl} alt="" className="max-h-80 w-auto max-w-full self-start rounded border border-zinc-200 bg-white" />
+      )}
+    </div>
+  );
+}
+
+/** Pen-and-paper style: the whole booklet in one scroll, each question with its OMR bubbles. */
+function OmrView(props: {
+  questions: PlayerQuestion[];
+  responses: Record<string, PlayerResponse>;
+  lang: Lang;
+  closed: boolean;
+  onChoose: (q: PlayerQuestion, label: OptionLabel | null) => void;
+}) {
+  const { questions, responses, lang, closed, onChoose } = props;
+  return (
+    <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+      {questions.map((q, i) => {
+        const chosen = responses[q.id]?.chosen ?? null;
+        return (
+          <li key={q.id} className="flex flex-col gap-2 py-4">
+            <div className="flex gap-2">
+              <span className="font-semibold">{i + 1}.</span>
+              <QuestionBody q={q} lang={lang} />
+            </div>
+            <ul className="ml-6 flex flex-col gap-1 text-sm">
+              {q.options.map((o) => (
+                <li key={o.label} className="whitespace-pre-line">
+                  ({o.label}) {(lang === "hi" && o.textHi) || o.textEn}
+                </li>
+              ))}
+            </ul>
+            <div className="ml-6 flex items-center gap-2" role="radiogroup" aria-label={`${t(lang, "questionWord")} ${i + 1}`}>
+              {OPTION_LABELS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen === l}
+                  disabled={closed}
+                  onClick={() => onChoose(q, chosen === l ? null : l)}
+                  className={`h-9 w-9 rounded-full border-2 text-sm font-semibold ${chosen === l ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900" : "border-zinc-400"}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
