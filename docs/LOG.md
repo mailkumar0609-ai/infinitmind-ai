@@ -2,6 +2,238 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S15 deploy preparation (deploy itself needs the founder's Vercel login)
+**Done**
+- `next.config.ts`: security headers on every response — CSP (self only; no nonces so partial prerendering keeps
+  working), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS (production), no X-Powered-By.
+  Checked in headless Chromium: no CSP violations, pages hydrate, client navigation works.
+- `/api/health`: 200 when env is configured and the database answers, else 503; no data exposed.
+- `public/robots.txt`: only / and /privacy crawlable.
+- `docs/DEPLOY.md`: Vercel (bom1) + env vars, domain, Supabase URL config, Resend SMTP, backups, health check.
+  PostHog deliberately not added (DPDP: most users are minors); Sentry optional later.
+- Pull request S8–S15 → main opened for review.
+
+**Next**
+- Founder: review/merge the PR, then follow docs/DEPLOY.md.
+
+## 2026-10-21 — S14 Coach (rule-based; LLM explanations wait for API funds)
+**Done**
+- `src/lib/agents/coach.ts` (pure, 6 tests): per wrong answer a mistake type — guessing-loss (< 15 s),
+  careless (concept already mastered ≥ 0.7), concept-gap (otherwise); blanks in the last quarter of a timed-out
+  test = time-pressure. Marks lost per type. Concept mastery: mastery += rate × weight × (target − mastery),
+  rate 0.4 → floor 0.1 as evidence grows; blanks/bonus/ungraded/excluded give no evidence. 7-day plan:
+  forecast probability (s7-recency-v3, 2027) × (1 − mastery), ≤ 2 concepts per chapter, 2 per day for 6 days,
+  day 7 a full mock.
+- Runs inside `finishAttempt` only for the call that actually saved the marks; stored in `attempts.coach_report`;
+  `concept_mastery` is updated once per attempt (re-marking after key changes re-diagnoses but does not count twice).
+  Reports marked before S14 get a Coach report when first opened. Coach failures never block marking.
+- Report card: "Why you lost marks" (count, marks lost and advice per type) + a mistake label on each question.
+- `/plan`: 7-day plan (NCERT search + "practice this chapter" links, the builder opens with the chapter ticked) and
+  the 10 weakest concepts with strength bars. "High-probability topic" label for probability ≥ 0.7 (rule 9).
+- No migration needed (attempts.coach_report and concept_mastery existed). 72 unit tests; typecheck, lint, build pass.
+
+**Next**
+- With API funds: cached LLM explanations per question (S14 part 2), first generator batch (S13).
+- S15 deploy.
+
+**Unsure**
+- Thresholds (15 s guess, 0.7 mastery, learning rates) are first guesses; tune once real student data exists.
+
+## 2026-10-21 — S13 Generator + review screen (migration 0008 applied; not yet run with a real model)
+**Done**
+- `src/lib/agents/generator.ts`: Claude (via `llm.ts`) writes 1–5 original MCQs from ONE NCERT passage
+  (styles: direct, statement-based, assertion–reason; easy/medium/hard). Prompt version `gen-v1`.
+  Hard checks (draft dropped, reason shown): JSON shape, 4 distinct options, answer A–D, no "all/none of the above",
+  `evidence` copied word for word from the passage, not a near-copy (≥ 60% word overlap) of any question in the chapter.
+  Soft checks (warning for the reviewer): an independent second call (temperature 0) answers each draft without the
+  key; disagreement is flagged; correct option's words missing from the evidence. 7 tests with a fake model.
+- Migration `0008_question_generation.sql`: `question_generation` (passage, model, prompt version, evidence, checks,
+  tokens, reviewer, decision) — service role only; `question_chunks.linked_by` += 'generator'.
+- `/admin/generate`: pick an NCERT section (2027 high-probability sections listed first), style, difficulty, count;
+  the generator uses the section's least-used passage. Drafts saved as `status = 'draft'`, `needs_review = true`.
+- `/admin/review`: each draft with key highlighted, warnings, explanation and the NCERT passage with the evidence
+  marked; set the correct option, Approve / Reject with a note. Approved → `approved` (enters students' built tests,
+  report shows its source passage). Admins = `ADMIN_EMAILS` in `.env.local`; anyone else gets 404.
+- 66 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: add `ANTHROPIC_API_KEY`, `LLM_MODEL` (e.g. claude-sonnet-5-5) and `ADMIN_EMAILS` to `.env.local`
+  (set a monthly spend limit in the Anthropic console); generate a first batch and review it.
+- S14 Coach.
+
+**Unsure**
+- Generated questions are English only; Hindi translation would need its own review.
+- No per-day generation cap yet (admin-only, so low risk); token use is recorded per question.
+
+## 2026-10-21 — S12 NCERT search (migration 0007 applied; passages NOT yet loaded)
+**Done**
+- `scripts/data/ncert_chunks.py`: the 379 NCERT Biology sections → 932 passages (whole sentences, ~150 words,
+  never across sections) and question → passage links: 1,683 of 1,891 approved questions linked (the rest are from
+  removed chapters / concepts). Deterministic TF-IDF within the question's chapter + small bonus for its mapped
+  section; uses the correct option's text unless the key is disputed. Spot-checked: AIDS → 7.3 AIDS, Protista →
+  2.2, S phase → 10.1.1. Weak links (score < 0.12, ~9%) show only the section, not the passage.
+  Tests: `scripts/data/test_ncert_chunks.py`.
+- Migration `0007_ncert_search.sql`: `ncert_chunks` gets text ids, section, order, heading, full-text index
+  (heading weighted); new `question_chunks` (auto / human links); `search_ncert(query, chapter, limit)` any-word
+  full-text search (tested locally: HIV/AIDS → 7.3, DNA replication → 10.1.1). Embeddings (bge-m3) left for later:
+  huggingface.co is not reachable from the build workspace; full-text search needs no model.
+- Report card: under each question, "Read in NCERT · chapter · section" with the passage (open for wrong/skipped).
+- `/ncert`: search page with chapter filter and highlighted matches; linked from Practice tests and the report.
+- Loader `npm run db:load-ncert` (`scripts/db/load_ncert.mjs`): upserts passages and replaces automatic links using
+  the service-role key in `.env.local` (the ~850 KB of text is too large to send through MCP).
+
+**Next**
+- Founder: `git pull`, `npm run db:load-ncert`, then open a report card and /ncert.
+- S13 Generator + review screen.
+
+**Unsure**
+- NCERT text is English only; Hindi students see English passages until the Hindi books are added.
+
+## 2026-10-21 — Answer-key check + S11 test builder + Section B
+**Done — answer keys (rule 5)**
+- Migration `0006_answer_key_status.sql` (applied): `questions.key_status` official / published / disputed,
+  `key_note`; `answer` may hold several options ('B,C') when the official key accepts more than one.
+- Marker: any accepted option of a multi-option key is correct; `disputed` keys are not counted (shown as
+  "not counted" on the report). `MARKER_VERSION` s10-v2.
+- `scripts/data/cross_check_keys.py`: our keys vs the MTG 1988–2020 book (mapped by option text):
+  1,089 agree, 26 disagree, 107 could not be aligned. Output `data/processed/keys/mtg_crosscheck.csv`.
+- `scripts/data/key_status.py` → `supabase/data/key_status.sql`: 53 disputed keys (26 disagreements + keys we settled
+  by our own reasoning in review) + 2021 q172 = 'B,C'. **NOT yet applied** (MCP run cancelled) — founder pastes it.
+- `scripts/data/official_keys.py`: compares with an official NTA/CBSE final key (`data/raw/keys/<paper_id>.csv|txt`)
+  and writes `supabase/data/official_keys_<paper_id>.sql` (official key wins, key_status = 'official').
+  Waiting for the official PDFs. Tests: `scripts/data/test_answer_keys.py`.
+
+**Done — S11**
+- Section B rule in config (`BIOLOGY_PYQ_SECTION_B_PATTERN`, `optionalGroups`) and in the Marker: only the first 10
+  attempted of the 15 are evaluated; the rest are `excluded` (no marks, no max marks). Player shows a Section B note
+  with a live count. 2021–2024 papers added as tests (21 past-paper tests, 1,989 questions).
+- Test builder (`src/lib/agents/testBuilder.ts`, pure + tests): full Biology mock (45 + 45, chapters in past-paper
+  proportion) or chapter test (10–45 questions from chosen chapters). Fresh questions first; disputed keys and
+  out-of-syllabus chapters left out. `/tests/new`; built tests listed under "Your tests"; 20 builds/day limit.
+- 55 unit tests; typecheck, lint, build pass.
+
+**Next**
+- Founder: paste `supabase/data/key_status.sql`; download official final keys (NTA 2019–2026, CBSE where available).
+- Merge the S8–S11 branch into main after an end-to-end check.
+- S12 NCERT retrieval.
+
+**Unsure**
+- Options are not shuffled in built tests (keys are tied to labels).
+- Mocks follow past-paper chapter frequency, not yet the 2027 forecast or the student's weak chapters (S14).
+
+## 2026-10-21 — S10 Submit + marking + report card (code done; needs a real test by the founder)
+**Done**
+- Submit (and time-up auto-close) now runs the deterministic Marker (`markTest`, +4 / −1 / 0 from
+  `neetPattern.ts`) on the server and stores `score`, `max_score` and the full `result` (+ `markerVersion`,
+  `markedAt`) on the attempt. Answer keys are read with the service role only, scoped to the student's own
+  attempt. Idempotent; attempts closed before S10 get marked the first time their report is opened.
+- `/attempts/[id]/report`: score out of max, correct / wrong / not answered, accuracy, answered %, time,
+  "negative marking cost you N marks", marks still to win, Botany vs Zoology, **NCERT sections to revise first**
+  (from `question_sections`, wrong before skipped), chapters weakest first, question-by-question review
+  (your answer vs key, time, chapter + NCERT section), retake button. English + Hindi.
+- `src/lib/report.ts` pure helpers + `report.test.ts` (45 unit tests in total). The S9 `/done` page is gone; links
+  point at the report. No migration needed (attempts.score/result already existed and students can't write them).
+- SESSIONS: S8, S9 ticked.
+
+**Next**
+- Founder: submit one test and check the report card numbers.
+- Merge `s8-auth-profiles-consent` / `s9-test-player` into main once happy.
+- S11: test builder (chapter tests, 90-question mocks, 2021–2024 Section B rule in the Marker).
+
+**Unsure**
+- All 1,591 keys in the shared tests come from published (mostly coaching / unofficial) solutions, 2 are
+  "Reviewed: corrected" by reasoning. Rule 5 wants official keys; the report says keys are not all verified.
+  Founder decision still open: check against NTA/CBSE keys, or set unverifiable keys to null (they'd show as "not counted").
+- Concept mastery (`concept_mastery`) is not updated yet; that's the Coach (S14).
+
+## 2026-10-21 — Sign-in fix: link-first email login
+**Done**
+- Supabase's default email (template not editable on the free plan without custom SMTP) contains only a sign-in
+  link, no code — the founder could not sign in. Login now says "Email me a sign-in link" and tells the student to
+  open it in the same browser; the number-code box is kept behind "Did the email give you a code instead?".
+- Codes of 6–10 digits accepted (Supabase's OTP length is a project setting).
+- `src/proxy.ts`: if Supabase falls back to the Site URL (`/?code=…`) because the redirect URL isn't allow-listed,
+  forward it to `/auth/confirm` so sign-in still completes. Clearer error for expired / other-browser links.
+
+**Next**
+- Supabase's built-in email sends only 2 emails/hour (all later requests got 429). Login now says so
+  (`errRateLimit`) instead of "wait a minute". Real fix: custom SMTP (Gmail app password for testing, Resend +
+  own domain for launch); custom SMTP also unlocks editing the email template to include a code.
+- Founder: Supabase → Authentication → URL Configuration: Site URL `http://localhost:3000`, Redirect URLs
+  `http://localhost:3000/**`. Then sign in and take a test.
+
+## 2026-10-21 — S9 test player (code done; migration 0005 + seed applied and verified)
+**Done**
+- `/tests`: one shared practice test per past Biology paper (approved questions only, paper order, 1 min per
+  question). Start / Resume / View. Under-18s without parental consent see a notice and cannot start.
+- `/attempts/[id]`: NTA-style player — Botany/Zoology tabs, question palette with the five NTA states,
+  Save & next, Mark for review & next, Clear, Previous, server-synced countdown (auto-submit at 0),
+  OMR-sheet mode (whole booklet + bubbles), Hindi text where available, diagrams, submit confirmation with counts.
+  Answers are queued and saved every 2 s (latest choice wins, time per question summed, retry when offline);
+  submit waits for the last save.
+- `/attempts/[id]/done`: answered / marked / skipped / not visited. Marks come in S10.
+- Migration `0005_test_player.sql`: students can no longer select `answer` / explanations from `questions`;
+  `responses.marked_for_review`; server sets `answered_at`; one open attempt per test; students cannot set
+  their own `started_at`; answers accepted only for questions of the test and only until
+  start + duration + 2 min (`attempt_accepts`). Submitting is server-only (service role).
+- `supabase/data/past_paper_tests.sql`: idempotent seed for the 17 qualifying papers (2005, 2007–2020, 2025, 2026).
+- Pattern `biology-pyq` in `neetPattern.ts`; pure helpers in `src/lib/player.ts` (40 unit tests pass in total).
+  `supabase/tests/rls_test.sql` (0003–0005 + seed): 42 PASS on local Postgres 16.
+- typecheck, lint, build pass; signed-out /tests and /attempts/* redirect to /login.
+
+**Next**
+- Applied by the founder in the SQL Editor; verified: 17 tests, 1,591 test questions, students cannot select
+  `answer` / explanations, cannot set `started_at`. Advisor warnings for `attempt_accepts` / `can_track` are
+  expected (RLS needs them; they only answer about the caller's own rows).
+- Founder: take one test end to end.
+- S10: mark on submit with `marker.ts` + report card.
+- S11: test builder, incl. 2021–2024 papers with Section B.
+
+**Unsure**
+- 1 min per question for paper tests is a choice, not an NTA rule (NEET 2026 gives 180 min for 180 questions).
+- Time per question is counted only in question mode; OMR mode doesn't track it.
+
+## 2026-10-21 — S8 sign-in, student profiles, parental consent (code done; migrations 0003 + 0004 applied)
+**Done**
+- Sign-in: Supabase email OTP — 6-digit code typed in the app, or the link in the same email (`/auth/confirm`
+  handles `token_hash` and PKCE `code`). `@supabase/ssr` session cookies, refreshed in `src/proxy.ts` (Next 16
+  renamed middleware → proxy). Signed-out visitors to /profile, /onboarding → /login. No open redirects (`safeNextPath`).
+- Onboarding (once): first name (optional), language en/hi, class, target NEET year, age group (18+ / under 18),
+  privacy notice tick. Under 18 → parent/guardian email (must differ from the student's) → consent email.
+- Parent page `/consent/[token]` (no login): what we store and why, declaration "I am the parent/guardian and 18+",
+  Agree / Do not agree, and Withdraw later from the same link. Bilingual; email has both languages.
+- Profile: edit details, consent status, re-send link (max 3 emails / 24 h, older links superseded), sign out,
+  delete account (deletes the auth user; profile, consents, attempts, answers cascade). Draft privacy notice `/privacy`.
+- Migration `0003_auth_profiles_consent.sql`:
+  students can no longer write `is_minor` after onboarding or `parental_consent_at` ever (column grants — the 0001
+  "own profile" policy allowed both); `parental_consents` (token stored only as SHA-256; service-role writes only);
+  `decide_parental_consent()` (atomic, refuses expired/decided links); `can_track()` gate on attempts and responses:
+  no tests or answers stored for an under-18 until a parent consents, enforced in the database.
+  `supabase/tests/0003_consent_rls_test.sql`: 22 scenarios pass on local Postgres (all denials are 42501, not errors).
+- `src/lib/auth/dal.ts` (verified `getUser`), Cache Components rules followed (session reads inside `<Suspense>`),
+  10 s timeout on every Supabase call, bilingual error pages. 15 new unit tests (31 total). Lint, typecheck, build pass.
+  Smoke-tested in headless Chromium with an unreachable Supabase: pages render, redirects work, errors are friendly.
+
+- 0003 applied by the founder in the Supabase SQL editor; verified (table, functions, policies, column grants).
+- Migration `0004_harden_functions.sql` (applied, verified): Supabase security advisor showed `can_track(uid)` answered
+  for ANY uid via /rest/v1/rpc → now only for the caller's own id; `set_updated_at` gets a fixed search_path.
+  Remaining advisor notes are intended: `can_track` must stay executable (used by RLS policies); `papers`,
+  `question_concepts`, `ncert_chunks` have no student policy (server-only for now); `vector` in public (pre-existing).
+  RLS test now 25 scenarios, all pass.
+
+**Next**
+- Founder, Supabase dashboard → Authentication: Site URL + Redirect URL `…/auth/confirm`; email template "Magic Link"
+  must include `{{ .Token }}` (the 6-digit code); custom SMTP (e.g. Resend) before real users — the built-in sender is
+  heavily rate-limited. Fill `.env.local` (URL, anon key, service-role key, APP_URL, EMAIL_* , grievance email).
+- End-to-end test with real accounts (adult, minor → parent agrees → withdraws), then tick S8. Then S9 test player.
+
+**Unsure**
+- DPDP Rules 2025, Rule 10 (in force ~May 2027) requires *verifiable* parental consent — identity and age of the
+  parent (e.g. DigiLocker token). Today we record `email_declaration`; a student could type their own second
+  address. Add DigiLocker (or similar) before May 2027; get the privacy notice and flow reviewed by a lawyer.
+- Age is self-declared; a minor can tick "18 or older". Changing `is_minor` later needs a support/admin path.
+- With Supabase unreachable, sending a code fails after ~30 s (library retries) — acceptable for an outage.
+
 ## 2026-10-21 — NEET 2026 syllabus check, NCERT sections, section-level study plan
 **Done**
 - Founder uploaded the NMC NEET UG 2026 syllabus and the rationalised NCERT Biology books (2026-27 reprint, 19 + 13 chapters).

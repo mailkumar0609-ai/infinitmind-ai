@@ -1,0 +1,62 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
+import { getProfile, getSessionUser } from "@/lib/auth/dal";
+import { requestParentalConsent } from "@/lib/auth/consentRequests";
+import { parseEmail, parseProfileUpdate } from "@/lib/validation/profile";
+import type { MsgKey } from "@/lib/i18n";
+
+export interface FormState {
+  error: MsgKey | null;
+  done: MsgKey | null;
+}
+
+export async function updateProfile(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/profile");
+  const parsed = parseProfileUpdate(fd, new Date());
+  if (!parsed.ok) return { error: parsed.error, done: null };
+  const d = parsed.data;
+  const supabase = await getSupabaseServer();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: d.displayName, preferred_language: d.preferredLanguage, study_stage: d.studyStage, target_year: d.targetYear })
+    .eq("id", user.id);
+  return error ? { error: "errSave", done: null } : { error: null, done: "saved" };
+}
+
+/** Send (or re-send) the consent link. The student may correct the parent's address here. */
+export async function resendConsent(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/profile");
+  const profile = await getProfile();
+  if (!profile?.onboarded || profile.isMinor !== true || profile.parentalConsentAt) return { error: null, done: null };
+
+  const parsed = parseEmail(fd.get("parentEmail"));
+  if (!parsed.ok || parsed.email === user.email.toLowerCase()) return { error: "errParentEmail", done: null };
+
+  const result = await requestParentalConsent({
+    studentId: user.id,
+    parentEmail: parsed.email,
+    parentName: null,
+    studentName: profile.displayName,
+    lang: profile.preferredLanguage,
+  });
+  if (result === "too_many") return { error: "errTooMany", done: null };
+  if (result === "failed") return { error: "errSend", done: null };
+  return { error: null, done: "consentSent" };
+}
+
+/** Right to erasure: deletes the auth user; profile, consents, attempts and answers cascade. */
+export async function deleteAccount(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/profile");
+  if (fd.get("confirm") !== "DELETE") return { error: "errDeleteConfirm", done: null };
+  const admin = getSupabaseAdminServer();
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) return { error: "errSave", done: null };
+  const supabase = await getSupabaseServer();
+  await supabase.auth.signOut();
+  redirect("/");
+}

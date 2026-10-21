@@ -1,0 +1,172 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { BIOLOGY_CHAPTER_PATTERN, BIOLOGY_MOCK_PATTERN, MINUTES_PER_QUESTION, type SubjectId } from "@/config/neetPattern";
+import { pickQuestions, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
+import type { Lang } from "@/lib/i18n";
+
+/**
+ * Student-built tests (S11). Uses the service role because the choice depends on answer-key status, which
+ * students cannot read; every write is scoped to the student (tests.created_for = student).
+ * Only approved Botany/Zoology questions with a usable key (not disputed) from current-syllabus chapters are used.
+ */
+
+export const MAX_BUILDS_PER_DAY = 20;
+export const CHAPTER_TEST_SIZES = [10, 15, 20, 30, 45] as const;
+
+export interface ChapterOption {
+  id: string;
+  subject: SubjectId;
+  ncertClass: number;
+  name: string;
+  available: number;
+}
+
+const PAGE = 1000; // PostgREST returns at most 1,000 rows per request
+
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw new Error("Could not load questions for the test builder");
+    rows.push(...(data ?? []));
+    if (!data || data.length < PAGE) return rows;
+  }
+}
+
+interface ChapterRow {
+  id: string;
+  subject_id: SubjectId;
+  ncert_class: number;
+  ncert_chapter_no: number;
+  name_en: string;
+  name_hi: string | null;
+}
+
+async function loadChapters(admin: SupabaseClient): Promise<ChapterRow[]> {
+  const { data, error } = await admin
+    .from("chapters")
+    .select("id, subject_id, ncert_class, ncert_chapter_no, name_en, name_hi")
+    .in("subject_id", ["botany", "zoology"])
+    .eq("in_current_syllabus", true)
+    .order("ncert_class")
+    .order("ncert_chapter_no");
+  if (error) throw new Error("Could not load chapters");
+  return (data ?? []) as ChapterRow[];
+}
+
+async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null): Promise<PoolQuestion[]> {
+  const orderOf = new Map(chapters.map((c, i) => [c.id, i]));
+  const rows = await fetchAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
+    admin
+      .from("questions")
+      .select("id, q_no, subject_id, chapter_id")
+      .eq("status", "approved")
+      .in("subject_id", ["botany", "zoology"])
+      .neq("key_status", "disputed")
+      .not("answer", "is", null)
+      .not("chapter_id", "is", null)
+      .order("id")
+      .range(from, to),
+  );
+  const seen = new Set<string>();
+  if (studentId) {
+    const answered = await fetchAll<{ question_id: string }>((from, to) =>
+      admin
+        .from("responses")
+        .select("question_id, attempts!inner(student_id)")
+        .eq("attempts.student_id", studentId)
+        .not("chosen", "is", null)
+        .order("question_id")
+        .range(from, to),
+    );
+    for (const r of answered) seen.add(r.question_id);
+  }
+  return rows
+    .filter((r) => orderOf.has(r.chapter_id))
+    .map((r) => ({
+      id: r.id,
+      subject: r.subject_id,
+      chapterId: r.chapter_id,
+      chapterOrder: orderOf.get(r.chapter_id)!,
+      qNo: r.q_no,
+      seen: seen.has(r.id),
+    }));
+}
+
+export async function getBuilderChapters(lang: Lang): Promise<ChapterOption[]> {
+  const admin = getSupabaseAdminServer();
+  const chapters = await loadChapters(admin);
+  const pool = await loadPool(admin, chapters, null);
+  const count = new Map<string, number>();
+  for (const q of pool) count.set(q.chapterId, (count.get(q.chapterId) ?? 0) + 1);
+  return chapters.map((c) => ({
+    id: c.id,
+    subject: c.subject_id,
+    ncertClass: c.ncert_class,
+    name: (lang === "hi" && c.name_hi) || c.name_en,
+    available: count.get(c.id) ?? 0,
+  }));
+}
+
+export type BuildOutcome =
+  | { ok: true; testId: string; shortBy: number }
+  | { ok: false; error: "errPickChapter" | "errBuildLimit" | "errNotEnough" | "errBuildFailed" };
+
+function chapterTitle(names: string[], n: number): string {
+  const shown = names.slice(0, 2).join(", ");
+  const more = names.length > 2 ? ` +${names.length - 2}` : "";
+  return `Chapter test · ${shown}${more} (${n} questions)`;
+}
+
+export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang): Promise<BuildOutcome> {
+  const admin = getSupabaseAdminServer();
+
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count } = await admin
+    .from("tests")
+    .select("id", { count: "exact", head: true })
+    .eq("created_for", studentId)
+    .gte("created_at", since);
+  if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
+
+  const chapters = await loadChapters(admin);
+  if (req.kind === "chapter") {
+    const known = new Set(chapters.map((c) => c.id));
+    req = { ...req, chapterIds: req.chapterIds.filter((id) => known.has(id)) };
+    if (req.chapterIds.length === 0) return { ok: false, error: "errPickChapter" };
+  }
+  const pool = await loadPool(admin, chapters, studentId);
+  const picked = pickQuestions(pool, req);
+  const wanted = req.kind === "mock" ? req.perSubject * 2 : req.count;
+  // A test with fewer than half the questions asked for is not worth starting.
+  if (picked.ids.length === 0 || picked.ids.length < wanted / 2) return { ok: false, error: "errNotEnough" };
+
+  const n = picked.ids.length;
+  const names = new Map(chapters.map((c) => [c.id, (lang === "hi" && c.name_hi) || c.name_en]));
+  const isMock = req.kind === "mock";
+  const { data: test, error } = await admin
+    .from("tests")
+    .insert({
+      kind: isMock ? "mock" : "chapter",
+      pattern_id: isMock ? BIOLOGY_MOCK_PATTERN.id : BIOLOGY_CHAPTER_PATTERN.id,
+      title:
+        req.kind === "mock"
+          ? `Biology mock · ${new Date().toISOString().slice(0, 10)} (${n} questions)`
+          : chapterTitle(req.chapterIds.map((id) => names.get(id) ?? id), n),
+      created_for: studentId,
+      duration_min: isMock ? BIOLOGY_MOCK_PATTERN.durationMin : Math.max(1, Math.round(n * MINUTES_PER_QUESTION)),
+    })
+    .select("id")
+    .single();
+  if (error || !test) return { ok: false, error: "errBuildFailed" };
+
+  const { error: e2 } = await admin
+    .from("test_questions")
+    .insert(picked.ids.map((question_id, i) => ({ test_id: test.id, question_id, position: i + 1 })));
+  if (e2) {
+    await admin.from("tests").delete().eq("id", test.id).eq("created_for", studentId);
+    return { ok: false, error: "errBuildFailed" };
+  }
+  return { ok: true, testId: test.id as string, shortBy: picked.shortBy };
+}

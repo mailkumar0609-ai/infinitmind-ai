@@ -1,0 +1,300 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { requireStudent } from "@/lib/auth/dal";
+import { getReport, type ReviewQuestion } from "@/lib/tests/report";
+import { acceptsAnswer } from "@/lib/agents/marker";
+import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
+import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
+import type { SubjectId } from "@/config/neetPattern";
+import type { Tally } from "@/lib/types";
+import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
+import { startTest } from "@/app/tests/actions";
+
+type Params = Promise<{ attemptId: string }>;
+
+export default function ReportPage({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Report params={params} />
+    </Suspense>
+  );
+}
+
+async function Report({ params }: { params: Params }) {
+  const { attemptId } = await params;
+  const { user, profile } = await requireStudent(`/attempts/${attemptId}/report`);
+  if (!/^[0-9a-f-]{36}$/i.test(attemptId)) notFound();
+  const lang = profile.preferredLanguage;
+  const out = await getReport(attemptId, user.id, lang);
+  if (out.kind === "missing") notFound();
+  if (out.kind === "open") redirect(`/attempts/${attemptId}`);
+  const d = out.data;
+  const r = d.result;
+  const subj = (s: string) => (s === "botany" ? t(lang, "botany") : s === "zoology" ? t(lang, "zoology") : s);
+  const lost = negativeMarksLost(r, d.pattern);
+  const missed = marksMissed(r, d.pattern);
+
+  return (
+    <Shell title={t(lang, "reportTitle")} lang={lang} wide>
+      <p className="font-medium">{d.title}</p>
+
+      {/* headline */}
+      <section className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <p className="flex items-baseline gap-2">
+          <span className="text-sm text-zinc-500">{t(lang, "scoreLabel")}</span>
+          <span className="text-4xl font-semibold tabular-nums">{r.total.score}</span>
+          <span className="text-zinc-500">
+            {t(lang, "outOfWord")} {r.total.maxScore}
+          </span>
+        </p>
+        <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+          <Stat label={t(lang, "correctWord")} value={r.total.correct} cls="text-emerald-700 dark:text-emerald-400" />
+          <Stat label={t(lang, "wrongWord")} value={r.total.wrong} cls="text-red-700 dark:text-red-400" />
+          <Stat label={t(lang, "skippedWord")} value={r.total.unattempted} />
+          <Stat label={t(lang, "accuracyLabel")} value={percent(r.total.correct + r.total.wrong ? r.accuracy : null)} />
+          <Stat label={t(lang, "attemptRateLabel")} value={percent(r.attemptRate)} />
+          <Stat label={t(lang, "timeSpentLabel")} value={formatDuration(r.totalTimeSec)} />
+        </dl>
+        <ul className="list-disc pl-5 text-sm text-zinc-700 dark:text-zinc-300">
+          {lost > 0 && <li>{tf(lang, "negCost", { n: lost })}</li>}
+          {missed > 0 && <li>{tf(lang, "marksMissed", { n: missed })}</li>}
+        </ul>
+      </section>
+
+      {d.coach && d.coach.summary.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t(lang, "coachTitle")}</h2>
+          <ul className="flex flex-col gap-2">
+            {d.coach.summary.map((s) => (
+              <li key={s.type} className="rounded-md border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+                <p className="flex flex-wrap justify-between gap-2 font-medium">
+                  <span>{t(lang, `mt_${s.type}` as MsgKey)}</span>
+                  <span className="text-zinc-500">{tf(lang, "coachCount", { n: s.count, m: s.marksLost })}</span>
+                </p>
+                <p className="text-zinc-600 dark:text-zinc-400">{t(lang, `ma_${s.type}` as MsgKey)}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href="/plan" className={linkCls}>
+            {t(lang, "planLink")} →
+          </Link>
+        </section>
+      )}
+
+      {/* by subject */}
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t(lang, "bySubjectTitle")}</h2>
+        <TallyTable
+          lang={lang}
+          rows={(Object.entries(r.bySubject) as [SubjectId, Tally][]).map(([s, tally]) => ({ key: s, name: subj(s), tally }))}
+        />
+      </section>
+
+      {/* NCERT sections to revise */}
+      {d.revise.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t(lang, "reviseTitle")}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "reviseHelp")}</p>
+          <ol className="flex flex-col gap-2">
+            {d.revise.map((s) => (
+              <li key={s.id} className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
+                <p className="font-medium">
+                  {s.sectionNo} {s.title}
+                </p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  {d.chapterNames.get(s.chapterId) ?? s.chapterId} · {tf(lang, "missCounts", { w: s.wrong, s: s.skipped })}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {/* chapters */}
+      {d.chapters.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t(lang, "chaptersTitle")}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-zinc-500">
+                <tr>
+                  <th className="py-1 pr-2 font-medium">{t(lang, "chapterCol")}</th>
+                  <th className="px-2 py-1 text-right font-medium">{t(lang, "questionsCol")}</th>
+                  <th className="px-2 py-1 text-right font-medium">{t(lang, "correctWord")}</th>
+                  <th className="px-2 py-1 text-right font-medium">{t(lang, "wrongWord")}</th>
+                  <th className="px-2 py-1 text-right font-medium">{t(lang, "skippedWord")}</th>
+                  <th className="py-1 pl-2 text-right font-medium">{t(lang, "marksCol")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {d.chapters.map((c) => (
+                  <tr key={c.chapterId}>
+                    <td className="py-1.5 pr-2">{c.name}</td>
+                    <td className="px-2 text-right tabular-nums">{c.questions}</td>
+                    <td className="px-2 text-right tabular-nums">{c.correct}</td>
+                    <td className="px-2 text-right tabular-nums">{c.wrong}</td>
+                    <td className="px-2 text-right tabular-nums">{c.skipped}</td>
+                    <td className="pl-2 text-right tabular-nums">
+                      {c.score}/{c.maxScore}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* question review */}
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">{t(lang, "reviewTitle")}</h2>
+        <ReviewGroup lang={lang} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
+        <ReviewGroup lang={lang} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
+        <ReviewGroup lang={lang} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
+        <ReviewGroup
+          lang={lang}
+          label="reviewOther"
+          items={d.questions.filter((q) => q.outcome === "bonus" || q.outcome === "ungraded" || q.outcome === "excluded")}
+        />
+      </section>
+
+      <p className="text-xs text-zinc-500">{t(lang, "keyNote")}</p>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <form action={startTest}>
+          <input type="hidden" name="testId" value={d.testId} />
+          <button type="submit" className={secondaryButtonCls}>
+            {t(lang, "retakeTest")}
+          </button>
+        </form>
+        <Link href="/tests" className={buttonCls}>
+          {t(lang, "backToTests")}
+        </Link>
+        <Link href="/ncert" className={linkCls}>
+          {t(lang, "ncertSearchLink")}
+        </Link>
+      </div>
+    </Shell>
+  );
+}
+
+function Stat({ label, value, cls = "" }: { label: string; value: string | number; cls?: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-zinc-500">{label}</dt>
+      <dd className={`text-lg font-semibold tabular-nums ${cls}`}>{value}</dd>
+    </div>
+  );
+}
+
+function TallyTable(props: { lang: Lang; rows: { key: string; name: string; tally: Tally }[] }) {
+  const { lang, rows } = props;
+  return (
+    <table className="w-full text-sm">
+      <thead className="text-left text-xs text-zinc-500">
+        <tr>
+          <th className="py-1 pr-2 font-medium" />
+          <th className="px-2 py-1 text-right font-medium">{t(lang, "questionsCol")}</th>
+          <th className="px-2 py-1 text-right font-medium">{t(lang, "correctWord")}</th>
+          <th className="px-2 py-1 text-right font-medium">{t(lang, "wrongWord")}</th>
+          <th className="px-2 py-1 text-right font-medium">{t(lang, "skippedWord")}</th>
+          <th className="py-1 pl-2 text-right font-medium">{t(lang, "marksCol")}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        {rows.map(({ key, name, tally }) => (
+          <tr key={key}>
+            <td className="py-1.5 pr-2 font-medium">{name}</td>
+            <td className="px-2 text-right tabular-nums">{tallyQuestions(tally)}</td>
+            <td className="px-2 text-right tabular-nums">{tally.correct}</td>
+            <td className="px-2 text-right tabular-nums">{tally.wrong}</td>
+            <td className="px-2 text-right tabular-nums">{tally.unattempted}</td>
+            <td className="pl-2 text-right tabular-nums">
+              {tally.score}/{tally.maxScore} <span className="text-xs text-zinc-500">({percent(scoreShare(tally))})</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean }) {
+  const { lang, label, items, open } = props;
+  if (items.length === 0) return null;
+  return (
+    <details open={open} className="rounded-md border border-zinc-200 dark:border-zinc-800">
+      <summary className="cursor-pointer px-3 py-2 font-medium">{tf(lang, label, { n: items.length })}</summary>
+      <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+        {items.map((q) => (
+          <ReviewItem key={q.questionId} q={q} lang={lang} />
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
+  return (
+    <li className="flex flex-col gap-2 px-3 py-4 text-sm">
+      <div className="flex gap-2">
+        <span className="font-semibold">{q.n}.</span>
+        <p className="whitespace-pre-line">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
+      </div>
+      {q.diagramUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={q.diagramUrl} alt="" className="ml-6 max-h-64 w-auto max-w-full self-start rounded border border-zinc-200 bg-white" />
+      )}
+      <ul className="ml-6 flex flex-col gap-1">
+        {q.options.map((o) => {
+          const isKey = acceptsAnswer(q.answer, o.label);
+          const isChosen = q.chosen === o.label;
+          const cls = isKey
+            ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40"
+            : isChosen
+              ? "border-red-600 bg-red-50 dark:bg-red-950/40"
+              : "border-transparent";
+          return (
+            <li key={o.label} className={`whitespace-pre-line rounded border px-2 py-1 ${cls}`}>
+              ({o.label}) {(lang === "hi" && o.textHi) || o.textEn}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="ml-6 text-xs text-zinc-600 dark:text-zinc-400">
+        {t(lang, "yourAnswer")}: <strong>{q.chosen ?? t(lang, "noAnswer")}</strong>
+        {q.answer && q.answer !== "BONUS" && (
+          <>
+            {" · "}
+            {t(lang, "correctAnswer")}: <strong>{formatKey(q.answer, t(lang, "orWord"))}</strong>
+          </>
+        )}
+        {q.timeTakenSec != null && q.timeTakenSec > 0 && <> · {tf(lang, "timeOnQuestion", { t: formatDuration(q.timeTakenSec) })}</>}
+      </p>
+      {q.mistake && (
+        <p className="ml-6 self-start rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
+          {t(lang, `mt_${q.mistake}` as MsgKey)}
+        </p>
+      )}
+      {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
+      {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
+      {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}
+      {q.passages.map((p, i) => (
+        <details key={p.id} open={i === 0 && q.outcome !== "correct"} className="ml-6 rounded-md bg-emerald-50 p-2 dark:bg-emerald-950/30">
+          <summary className="cursor-pointer text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            {t(lang, "ncertRead")} · {q.chapterName ? `${q.chapterName} · ` : ""}
+            {p.heading}
+          </summary>
+          <p className="mt-2 text-sm leading-relaxed">{p.content}</p>
+        </details>
+      ))}
+      {(q.chapterName || q.section || q.ncertRef) && (
+        <p className="ml-6 text-xs text-zinc-500">
+          NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}
+        </p>
+      )}
+    </li>
+  );
+}
+

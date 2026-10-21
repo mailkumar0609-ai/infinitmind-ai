@@ -2,8 +2,11 @@ import type { SubjectId } from "@/config/neetPattern";
 
 export type OptionLabel = "A" | "B" | "C" | "D";
 
-/** Answer stored for a question: a label, BONUS for a dropped question, or null when no key is known. */
-export type AnswerKey = OptionLabel | "BONUS" | null;
+/**
+ * Answer stored for a question: a label; several labels when the official final key accepts more than one
+ * option (each earns full marks); BONUS for a dropped question; null when no confirmed key is known.
+ */
+export type AnswerKey = OptionLabel | OptionLabel[] | "BONUS" | null;
 
 export type QuestionStyle =
   | "direct"
@@ -48,6 +51,8 @@ export interface TestQuestion {
   subject: SubjectId;
   chapterId?: string | null;
   answer: AnswerKey;
+  /** Question number as printed in the source paper; needed for "answer any N" groups (Section B). */
+  qNo?: number | null;
 }
 
 export interface Test {
@@ -67,7 +72,8 @@ export interface StudentResponse {
   confidence?: number;
 }
 
-export type QuestionOutcome = "correct" | "wrong" | "unattempted" | "bonus" | "ungraded";
+/** excluded = not evaluated under an "answer any N" rule (Section B): neither marks nor max marks. */
+export type QuestionOutcome = "correct" | "wrong" | "unattempted" | "bonus" | "ungraded" | "excluded";
 
 export interface QuestionResult {
   questionId: string;
@@ -89,6 +95,7 @@ export interface Tally {
   unattempted: number;
   bonus: number;
   ungraded: number;
+  excluded: number;
 }
 
 export interface MarkingResult {

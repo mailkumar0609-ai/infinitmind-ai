@@ -1,0 +1,5 @@
+# Student pages need sign-in; keep crawlers to the public pages.
+User-agent: *
+Allow: /$
+Allow: /privacy
+Disallow: /

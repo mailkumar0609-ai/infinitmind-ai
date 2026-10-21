@@ -1,0 +1,77 @@
+// Load NCERT passages and question→passage links into Supabase (S12).
+// Reads data/processed/ncert_chunks.jsonl and question_chunks.jsonl (from scripts/data/ncert_chunks.py)
+// and the Supabase URL + service-role key from .env.local. Safe to re-run: passages are upserted,
+// automatic links are replaced, links set by a human (linked_by = 'human') are kept.
+//
+// usage:  npm run db:load-ncert
+import { readFileSync, existsSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+
+function loadEnv(path) {
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+}
+loadEnv(".env.local");
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local first.");
+  process.exit(1);
+}
+const db = createClient(url, key, { auth: { persistSession: false } });
+
+const readJsonl = (p) =>
+  readFileSync(p, "utf8")
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l));
+
+async function inBatches(rows, size, fn) {
+  for (let i = 0; i < rows.length; i += size) {
+    const { error } = await fn(rows.slice(i, i + size));
+    if (error) throw new Error(error.message);
+    process.stdout.write(`\r  ${Math.min(i + size, rows.length)} / ${rows.length}`);
+  }
+  process.stdout.write("\n");
+}
+
+const chunks = readJsonl("data/processed/ncert_chunks.jsonl").map((c) => ({
+  id: c.id,
+  chapter_id: c.chapter_id,
+  language: "en",
+  section_id: c.section_id,
+  seq: c.seq,
+  heading: c.heading,
+  content: c.content,
+  word_count: c.words,
+}));
+const links = readJsonl("data/processed/question_chunks.jsonl");
+
+console.log(`NCERT passages: ${chunks.length}`);
+await inBatches(chunks, 200, (b) => db.from("ncert_chunks").upsert(b, { onConflict: "id" }));
+
+console.log("Removing old automatic links");
+{
+  const { error } = await db.from("question_chunks").delete().eq("linked_by", "auto");
+  if (error) throw new Error(error.message);
+}
+
+// Only link questions that exist in the database (approved or not).
+const ids = [...new Set(links.map((l) => l.question_id))];
+const known = new Set();
+for (let i = 0; i < ids.length; i += 150) {
+  const { data, error } = await db.from("questions").select("id").in("id", ids.slice(i, i + 150));
+  if (error) throw new Error(error.message);
+  for (const r of data) known.add(r.id);
+}
+const rows = links
+  .filter((l) => known.has(l.question_id))
+  .map((l) => ({ question_id: l.question_id, chunk_id: l.chunk_id, rank: l.rank, score: l.score, linked_by: "auto" }));
+console.log(`Question → passage links: ${rows.length} (skipped ${links.length - rows.length} for unknown questions)`);
+await inBatches(rows, 500, (b) => db.from("question_chunks").upsert(b, { onConflict: "question_id,chunk_id", ignoreDuplicates: true }));
+
+const { count } = await db.from("ncert_chunks").select("id", { count: "exact", head: true });
+console.log(`Done. ncert_chunks in the database: ${count}`);
