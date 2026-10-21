@@ -13,8 +13,8 @@ Tick each one when its tests pass and `docs/LOG.md` is updated.
 - [x] **S7 Better models** — Bayesian hierarchical, hazard, LightGBM, ensemble + calibration; write to `forecasts`
 
 ## Phase 1 — Biology MVP
-- [ ] **S8 Auth + profiles** — Supabase email login, language choice, parental-consent flow
-- [ ] **S9 Test player** — timer, question palette, mark-for-review, OMR-style mode, saves responses
+- [x] **S8 Auth + profiles** — Supabase email login, language choice, parental-consent flow
+- [x] **S9 Test player** — timer, question palette, mark-for-review, OMR-style mode, saves responses
 - [ ] **S10 Submit + marking** — server route runs the Marker, stores result, report card screen
 - [ ] **S11 Test builder** — chapter tests and 90-question Biology mocks from approved questions
 - [ ] **S12 NCERT retrieval** — chunk + embed NCERT (bge-m3), search function

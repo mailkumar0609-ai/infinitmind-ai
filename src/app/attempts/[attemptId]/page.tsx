@@ -21,6 +21,6 @@ async function Attempt({ params }: { params: Params }) {
   if (!/^[0-9a-f-]{36}$/i.test(attemptId)) notFound();
   const data = await getPlayerData(attemptId, user.id);
   if (!data) notFound();
-  if (data.submitted) redirect(`/attempts/${attemptId}/done`);
+  if (data.submitted) redirect(`/attempts/${attemptId}/report`);
   return <Player data={data} lang={profile.preferredLanguage} />;
 }

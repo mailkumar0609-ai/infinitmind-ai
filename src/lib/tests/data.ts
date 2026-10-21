@@ -1,13 +1,15 @@
 import "server-only";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
-import { ANSWER_GRACE_SEC } from "@/config/neetPattern";
+import { ANSWER_GRACE_SEC, getPattern } from "@/config/neetPattern";
+import { markTest } from "@/lib/agents/marker";
+import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
 import type { OptionLabel } from "@/lib/types";
 import type { SubjectId } from "@/config/neetPattern";
 
 /**
  * Test data for the signed-in student. Reads run AS the student (RLS): answer keys are not even selectable
- * (migration 0005). Only closing an attempt uses the service role, after an ownership check.
+ * (migration 0005). Only closing + marking an attempt uses the service role, scoped to the student's own attempt.
  */
 
 export type TestState = "new" | "in_progress" | "submitted";
@@ -33,17 +35,68 @@ function isExpired(startedAt: string, durationMin: number, now: Date): boolean {
   return now.getTime() > Date.parse(deadlineOf(startedAt, durationMin)) + ANSWER_GRACE_SEC * 1000;
 }
 
-/** Close an attempt whose time is up (or on submit). Service role, scoped to the student's own open attempt. */
-export async function closeAttempt(attemptId: string, studentId: string): Promise<boolean> {
+/**
+ * Close an attempt (on submit or when time is up) and mark it with the deterministic Marker.
+ * Service role: the answer keys are not readable by students. Scoped to the student's own attempt.
+ * Idempotent: an attempt that already has a result is left alone; an attempt closed earlier without
+ * marks (before S10) gets marked now.
+ */
+export async function finishAttempt(attemptId: string, studentId: string): Promise<boolean> {
   const admin = getSupabaseAdminServer();
-  const { data, error } = await admin
+  const { data: a } = await admin
     .from("attempts")
-    .update({ submitted_at: new Date().toISOString() })
+    .select("id, test_id, submitted_at, result, tests(pattern_id)")
     .eq("id", attemptId)
     .eq("student_id", studentId)
-    .is("submitted_at", null)
-    .select("id");
-  return !error && (data?.length ?? 0) > 0;
+    .maybeSingle();
+  if (!a) return false;
+  if (a.result) return true;
+  const patternId = (a.tests as unknown as { pattern_id: string }).pattern_id;
+  const pattern = getPattern(patternId);
+  if (!pattern) throw new Error(`Unknown exam pattern "${patternId}" for test ${a.test_id}`);
+
+  const [{ data: keyRows, error: e1 }, { data: respRows, error: e2 }] = await Promise.all([
+    admin
+      .from("test_questions")
+      .select("position, questions(id, subject_id, chapter_id, answer)")
+      .eq("test_id", a.test_id)
+      .order("position"),
+    admin
+      .from("responses")
+      .select("question_id, chosen, time_taken_sec, confidence, answered_at")
+      .eq("attempt_id", a.id),
+  ]);
+  if (e1 || e2) throw new Error(`Could not load attempt ${a.id} for marking`);
+
+  const keys: KeyRow[] = ((keyRows ?? []) as unknown as KeyJoin[])
+    .filter((r) => r.questions)
+    .map((r) => ({
+      questionId: r.questions!.id,
+      subject: r.questions!.subject_id,
+      chapterId: r.questions!.chapter_id,
+      answer: r.questions!.answer,
+    }));
+  const { test, responses } = toMarkingInput(a.test_id, pattern.id, keys, (respRows ?? []) as ResponseRow[]);
+  const result = markTest(test, responses, pattern);
+
+  const { error } = await admin
+    .from("attempts")
+    .update({
+      submitted_at: a.submitted_at ?? new Date().toISOString(),
+      score: result.total.score,
+      max_score: result.total.maxScore,
+      result: { ...result, markerVersion: MARKER_VERSION, markedAt: new Date().toISOString() },
+    })
+    .eq("id", a.id)
+    .eq("student_id", studentId)
+    .is("result", null);
+  if (error) throw new Error(`Could not save marks for attempt ${a.id}`);
+  return true;
+}
+
+interface KeyJoin {
+  position: number;
+  questions: { id: string; subject_id: SubjectId; chapter_id: string | null; answer: string | null } | null;
 }
 
 export async function listTests(studentId: string): Promise<TestListItem[]> {
@@ -57,7 +110,7 @@ export async function listTests(studentId: string): Promise<TestListItem[]> {
   const latest = new Map<string, AttemptRow>();
   for (const a of (attempts ?? []) as AttemptRow[]) {
     if (!a.submitted_at && isExpired(a.started_at, durations.get(a.test_id) ?? 0, now)) {
-      await closeAttempt(a.id, studentId);
+      await finishAttempt(a.id, studentId);
       a.submitted_at = now.toISOString();
     }
     if (!latest.has(a.test_id)) latest.set(a.test_id, a);
@@ -123,7 +176,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
   const test = a.tests as unknown as { title: string; duration_min: number };
   let submitted = a.submitted_at !== null;
   if (!submitted && isExpired(a.started_at, test.duration_min, new Date())) {
-    await closeAttempt(a.id, studentId);
+    await finishAttempt(a.id, studentId);
     submitted = true;
   }
 

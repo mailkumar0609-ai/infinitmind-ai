@@ -48,7 +48,7 @@ async function Tests() {
             ) : (
               <div className="flex shrink-0 gap-2">
                 {x.state === "submitted" && x.attemptId && (
-                  <Link href={`/attempts/${x.attemptId}/done`} className={secondaryButtonCls}>
+                  <Link href={`/attempts/${x.attemptId}/report`} className={secondaryButtonCls}>
                     {t(lang, "viewSubmission")}
                   </Link>
                 )}

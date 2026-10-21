@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
-import { closeAttempt } from "@/lib/tests/data";
+import { finishAttempt } from "@/lib/tests/data";
 import { clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,14 +74,14 @@ export async function saveAnswers(attemptId: string, batch: PendingSave[]): Prom
   return { saved: [], closed: !a || a.submitted_at !== null || error.code === "42501" };
 }
 
-/** Submit: close the attempt (S10 will also mark it here). */
+/** Submit: close the attempt and mark it (deterministic Marker), then show the report card. */
 export async function submitAttempt(attemptId: string): Promise<void> {
   if (!UUID.test(attemptId)) redirect("/tests");
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/tests");
   const supabase = await getSupabaseServer();
-  const { data: a } = await supabase.from("attempts").select("id, submitted_at").eq("id", attemptId).maybeSingle();
+  const { data: a } = await supabase.from("attempts").select("id").eq("id", attemptId).maybeSingle();
   if (!a) redirect("/tests");
-  if (!a.submitted_at) await closeAttempt(attemptId, user.id);
-  redirect(`/attempts/${attemptId}/done`);
+  await finishAttempt(attemptId, user.id);
+  redirect(`/attempts/${attemptId}/report`);
 }

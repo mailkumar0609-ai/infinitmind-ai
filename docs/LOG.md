@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — S10 Submit + marking + report card (code done; needs a real test by the founder)
+**Done**
+- Submit (and time-up auto-close) now runs the deterministic Marker (`markTest`, +4 / −1 / 0 from
+  `neetPattern.ts`) on the server and stores `score`, `max_score` and the full `result` (+ `markerVersion`,
+  `markedAt`) on the attempt. Answer keys are read with the service role only, scoped to the student's own
+  attempt. Idempotent; attempts closed before S10 get marked the first time their report is opened.
+- `/attempts/[id]/report`: score out of max, correct / wrong / not answered, accuracy, answered %, time,
+  "negative marking cost you N marks", marks still to win, Botany vs Zoology, **NCERT sections to revise first**
+  (from `question_sections`, wrong before skipped), chapters weakest first, question-by-question review
+  (your answer vs key, time, chapter + NCERT section), retake button. English + Hindi.
+- `src/lib/report.ts` pure helpers + `report.test.ts` (45 unit tests in total). The S9 `/done` page is gone; links
+  point at the report. No migration needed (attempts.score/result already existed and students can't write them).
+- SESSIONS: S8, S9 ticked.
+
+**Next**
+- Founder: submit one test and check the report card numbers.
+- Merge `s8-auth-profiles-consent` / `s9-test-player` into main once happy.
+- S11: test builder (chapter tests, 90-question mocks, 2021–2024 Section B rule in the Marker).
+
+**Unsure**
+- All 1,591 keys in the shared tests come from published (mostly coaching / unofficial) solutions, 2 are
+  "Reviewed: corrected" by reasoning. Rule 5 wants official keys; the report says keys are not all verified.
+  Founder decision still open: check against NTA/CBSE keys, or set unverifiable keys to null (they'd show as "not counted").
+- Concept mastery (`concept_mastery`) is not updated yet; that's the Coach (S14).
+
 ## 2026-10-21 — Sign-in fix: link-first email login
 **Done**
 - Supabase's default email (template not editable on the free plan without custom SMTP) contains only a sign-in

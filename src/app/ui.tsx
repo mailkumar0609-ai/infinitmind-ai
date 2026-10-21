@@ -21,9 +21,10 @@ export function ErrorText({ lang, error }: { lang: Lang; error: MsgKey | null | 
   );
 }
 
-export function Shell({ children, title, lang, langHref }: { children: React.ReactNode; title: string; lang: Lang; langHref?: string }) {
+export function Shell(props: { children: React.ReactNode; title: string; lang: Lang; langHref?: string; wide?: boolean }) {
+  const { children, title, lang, langHref, wide } = props;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
+    <main className={`mx-auto flex w-full ${wide ? "max-w-3xl" : "max-w-md"} flex-1 flex-col gap-6 px-4 py-10`}>
       <header className="flex items-center justify-between gap-4">
         <Link href="/" className="text-sm font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
           {t(lang, "appName")}
