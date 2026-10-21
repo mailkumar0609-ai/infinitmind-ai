@@ -20,7 +20,8 @@ export function parseEmail(v: unknown): { ok: true; email: string } | { ok: fals
 
 export function parseOtp(v: unknown): { ok: true; code: string } | { ok: false; error: MsgKey } {
   const code = typeof v === "string" ? v.replace(/\s/g, "") : "";
-  return /^\d{6}$/.test(code) ? { ok: true, code } : { ok: false, error: "errCode" };
+  // Supabase sends 6 digits by default; the project setting allows up to 10.
+  return /^\d{6,10}$/.test(code) ? { ok: true, code } : { ok: false, error: "errCode" };
 }
 
 const profileFields = {

@@ -27,7 +27,7 @@ async function Login({ searchParams }: { searchParams: SP }) {
       <p className="text-zinc-600 dark:text-zinc-400">{t(lang, "loginHelp")}</p>
       {sp.error === "link" && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {t(lang, "errCodeWrong")}
+          {t(lang, "errLink")}
         </p>
       )}
       <LoginForm lang={lang} next={next} />

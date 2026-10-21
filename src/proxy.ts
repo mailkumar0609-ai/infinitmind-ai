@@ -15,6 +15,15 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return NextResponse.next(); // not configured (local build without .env.local)
 
+  // If the sign-in link's redirect URL isn't on Supabase's allow-list, Supabase falls back to the Site URL
+  // (usually "/") with ?code=…. Hand that code to the real callback so the student still gets signed in.
+  const code = request.nextUrl.searchParams.get("code");
+  if (request.nextUrl.pathname === "/" && code) {
+    const confirm = new URL("/auth/confirm", request.url);
+    confirm.searchParams.set("code", code);
+    return NextResponse.redirect(confirm);
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
     // Never hold a page request for long on a slow auth server.

@@ -66,11 +66,13 @@ describe("tracking gate (mirrors can_track in the database)", () => {
 });
 
 describe("form validation", () => {
-  it("normalises emails and 6-digit codes", () => {
+  it("normalises emails and 6–10 digit codes", () => {
     expect(parseEmail("  Asha@Example.IN ")).toEqual({ ok: true, email: "asha@example.in" });
     expect(parseEmail("not-an-email").ok).toBe(false);
     expect(parseOtp("123 456")).toEqual({ ok: true, code: "123456" });
+    expect(parseOtp("12345678")).toEqual({ ok: true, code: "12345678" });
     expect(parseOtp("12345").ok).toBe(false);
+    expect(parseOtp("12345678901").ok).toBe(false);
     expect(parseOtp("abcdef").ok).toBe(false);
   });
 

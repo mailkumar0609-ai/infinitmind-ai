@@ -23,7 +23,7 @@ async function confirmUrl(next: string): Promise<string> {
 
 /**
  * One action for the whole sign-in form, by `intent`:
- *   send    → email → Supabase sends a 6-digit code (and a sign-in link)
+ *   send    → email → Supabase sends a sign-in link (and a number code, if the email template includes one)
  *   verify  → code → session cookie → /onboarding the first time, else the page they wanted
  *   restart → back to the email step
  */

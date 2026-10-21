@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-21 — Sign-in fix: link-first email login
+**Done**
+- Supabase's default email (template not editable on the free plan without custom SMTP) contains only a sign-in
+  link, no code — the founder could not sign in. Login now says "Email me a sign-in link" and tells the student to
+  open it in the same browser; the number-code box is kept behind "Did the email give you a code instead?".
+- Codes of 6–10 digits accepted (Supabase's OTP length is a project setting).
+- `src/proxy.ts`: if Supabase falls back to the Site URL (`/?code=…`) because the redirect URL isn't allow-listed,
+  forward it to `/auth/confirm` so sign-in still completes. Clearer error for expired / other-browser links.
+
+**Next**
+- Founder: Supabase → Authentication → URL Configuration: Site URL `http://localhost:3000`, Redirect URLs
+  `http://localhost:3000/**`. Then sign in and take a test.
+
 ## 2026-10-21 — S9 test player (code done; migration 0005 + seed applied and verified)
 **Done**
 - `/tests`: one shared practice test per past Biology paper (approved questions only, paper order, 1 min per
