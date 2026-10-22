@@ -18,7 +18,7 @@ export type QuestionStyle =
   | "numerical"
   | "other";
 
-export type QuestionSource = "pyq" | "generated" | "manual";
+export type QuestionSource = "pyq" | "generated" | "manual" | "exemplar";
 export type QuestionStatus = "draft" | "approved" | "rejected";
 
 export interface Option {

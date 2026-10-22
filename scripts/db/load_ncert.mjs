@@ -176,6 +176,59 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
     if (d) throw new Error(d.message);
     console.log(`Old unchecked drafts removed: ${count ?? 0}`);
   }
+  // ── NCERT Exemplar bank (official NCERT questions and answers; practice only, never used by forecasts) ──────
+  // New questions arrive as drafts and are then approved; questions withdrawn after student reports stay withdrawn;
+  // questions no longer in the bank (dropped by a later review) are rejected. Status is never sent in the upsert.
+  if (existsSync("data/processed/exemplar_bank.jsonl")) {
+    const bank = readJsonl("data/processed/exemplar_bank.jsonl");
+    const { data: chs, error: ce } = await db.from("chapters").select("id, subject_id");
+    if (ce) throw new Error(ce.message);
+    const subjectOf = new Map((chs ?? []).map((c) => [c.id, c.subject_id]));
+    const qs = bank
+      .filter((b) => subjectOf.has(b.chapter_id))
+      .map((b) => ({
+        id: b.id,
+        source: "exemplar",
+        q_no: b.q_no,
+        subject_id: subjectOf.get(b.chapter_id),
+        chapter_id: b.chapter_id,
+        stem_en: b.stem,
+        style: b.style,
+        answer: b.answer,
+        answer_source: "NCERT Exemplar official answers",
+        key_status: "official",
+        ncert_ref: b.ref,
+      }));
+    console.log(`Exemplar questions: ${qs.length}`);
+    await inBatches(qs, 200, (b) => db.from("questions").upsert(b, { onConflict: "id" }));
+    const opts = bank
+      .filter((b) => subjectOf.has(b.chapter_id))
+      .flatMap((b) => Object.entries(b.options).map(([label, text]) => ({ question_id: b.id, label, text_en: text })));
+    await inBatches(opts, 500, (b) => db.from("question_options").upsert(b, { onConflict: "question_id,label" }));
+    const exLines = bank
+      .filter((b) => b.line_id && subjectOf.has(b.chapter_id))
+      .map((b) => ({ question_id: b.id, line_id: b.line_id, score: b.score, linked_by: "auto" }));
+    await inBatches(exLines, 500, (b) => db.from("question_lines").upsert(b, { onConflict: "question_id,line_id", ignoreDuplicates: true }));
+    const ids = qs.map((q) => q.id);
+    const { count: approved, error: ae } = await db
+      .from("questions")
+      .update({ status: "approved", needs_review: false }, { count: "exact" })
+      .eq("source", "exemplar")
+      .eq("status", "draft")
+      .is("withdrawn_at", null)
+      .in("id", ids);
+    if (ae) throw new Error(ae.message);
+    const { data: live, error: le } = await db.from("questions").select("id").eq("source", "exemplar").neq("status", "rejected");
+    if (le) throw new Error(le.message);
+    const keep = new Set(ids);
+    const gone = (live ?? []).map((r) => r.id).filter((id) => !keep.has(id));
+    if (gone.length) {
+      const { error: re } = await db.from("questions").update({ status: "rejected", review_reason: "dropped from the Exemplar bank" }).in("id", gone);
+      if (re) throw new Error(re.message);
+    }
+    console.log(`Exemplar: ${approved ?? 0} newly approved, ${gone.length} rejected, ${exLines.length} line links`);
+  }
+
   const { count: lc } = await db.from("ncert_lines").select("id", { count: "exact", head: true });
   console.log(`ncert_lines in the database: ${lc}`);
 }

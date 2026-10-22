@@ -2,11 +2,13 @@
  * Generator agent — drafts original NEET-style Biology MCQs from ONE NCERT passage.
  *
  * Rules (CLAUDE.md):
- *  - Output is saved as status "draft"; a human approves it before any student sees it (rule 4).
+ *  - Output is saved as status "draft"; it goes live only if the quality gate passes (rule 4, qualityGate.ts).
  *  - Every question carries its NCERT reference and must be answerable from the passage alone.
- *  - Original questions only: no copying past papers or coaching material (rule 6).
+ *  - Original questions only: no copying past papers or coaching material (rule 6). Up to 3 official NCERT
+ *    Exemplar questions from the same chapter may be shown as STYLE examples (tone, depth, distractor quality);
+ *    the near-duplicate check covers them, so a copied example is dropped.
  *  - All LLM calls go through src/lib/llm.ts (rule 7). The LLM never scores students (rule 2); the
- *    "solver" call below only double-checks a draft's key for the human reviewer.
+ *    "solver" call below only double-checks a draft's key for the quality gate.
  *
  * Deterministic checks a draft must pass (else it is dropped and the reason reported):
  *  - valid JSON shape; 4 distinct, non-empty options; answer A–D; no "all/none of the above";
@@ -19,7 +21,8 @@ import { z } from "zod";
 import { getLLM, type LLMProvider } from "@/lib/llm";
 import type { OptionLabel, QuestionStyle } from "@/lib/types";
 
-export const PROMPT_VERSION = "gen-v1";
+export const PROMPT_VERSION = "gen-v2";
+export const MAX_STYLE_EXAMPLES = 3;
 export const MAX_PER_REQUEST = 5;
 export const GENERATOR_STYLES = ["direct", "statement-based", "assertion-reason"] as const;
 export type GeneratorStyle = (typeof GENERATOR_STYLES)[number];
@@ -42,6 +45,31 @@ export interface GenerateRequest {
   count: number;
   /** Stems of existing questions in the same chapter (past papers + drafts), to avoid repeats. */
   existingStems: string[];
+  /** Official NCERT Exemplar questions of the same chapter, shown for style only (see pickStyleExamples). */
+  styleExamples?: StyleExample[];
+}
+
+export interface StyleExample {
+  id: string;
+  stem: string;
+  style: string;
+  options: Record<OptionLabel, string>;
+  answer: OptionLabel;
+}
+
+/**
+ * Up to MAX_STYLE_EXAMPLES examples for one request: same style first (a statement-based request also accepts
+ * multi-statement examples), then any other; the starting point rotates with the passage so different passages
+ * see different examples.
+ */
+export function pickStyleExamples(pool: StyleExample[], style: GeneratorStyle, passageId: string): StyleExample[] {
+  if (pool.length === 0) return [];
+  const fits = (e: StyleExample) => e.style === style || (style === "statement-based" && e.style === "multi-statement");
+  let h = 0;
+  for (const c of passageId) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const sorted = [...pool].sort((a, b) => a.id.localeCompare(b.id));
+  const rotated = sorted.map((_, i) => sorted[(i + h) % sorted.length]);
+  return [...rotated.filter(fits), ...rotated.filter((e) => !fits(e))].slice(0, MAX_STYLE_EXAMPLES);
 }
 
 export interface DraftQuestion {
@@ -163,6 +191,10 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
     "- Reply with JSON only, no other text.",
   ].join("\n");
   const avoid = req.existingStems.slice(0, 15).map((s) => `- ${s.slice(0, 160)}`).join("\n");
+  const examples = (req.styleExamples ?? [])
+    .slice(0, MAX_STYLE_EXAMPLES)
+    .map((e, i) => `Example ${i + 1}. ${e.stem}\n${LABELS.map((l) => `(${l}) ${e.options[l]}`).join("\n")}\nAnswer: ${e.answer}`)
+    .join("\n\n");
   const user = [
     `NCERT Biology, ${req.passage.chapterName}, section ${req.passage.heading}:`,
     "<passage>",
@@ -171,6 +203,12 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
     "",
     `Write ${req.count} question(s). Style: ${styleRule[req.style]} Difficulty: ${req.difficulty}.`,
     avoid ? `Do not repeat these existing questions:\n${avoid}` : "",
+    examples
+      ? "Official NCERT Exemplar questions from this chapter, for STYLE ONLY (tone, depth, how distractors are built). " +
+        "Do not copy, reword or reuse them or their facts unless the passage states them:\n<style_examples>\n" +
+        examples +
+        "\n</style_examples>"
+      : "",
     "",
     'JSON shape: {"questions":[{"stem":"…","options":{"A":"…","B":"…","C":"…","D":"…"},"answer":"A","evidence":"…","explanation":"…"}]}',
   ]
@@ -219,7 +257,7 @@ export async function generateQuestions(req: GenerateRequest, llm: LLMProvider =
       rejected.push({ stem: String((r as { stem?: unknown })?.stem ?? "").slice(0, 200), reason: "missing or malformed fields" });
       continue;
     }
-    const reason = rejectReason(p.data, req.passage.content, req.existingStems, ok.map((d) => d.stem));
+    const reason = rejectReason(p.data, req.passage.content, [...req.existingStems, ...(req.styleExamples ?? []).map((e) => e.stem)], ok.map((d) => d.stem));
     if (reason) rejected.push({ stem: p.data.stem.slice(0, 200), reason });
     else ok.push(p.data);
   }

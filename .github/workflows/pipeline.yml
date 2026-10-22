@@ -18,6 +18,8 @@ on:
       - "data/processed/ncert_sections.jsonl"
       - "data/processed/line_link_reviews.json"
       - "data/processed/line_card_reviews.json"
+      - "data/processed/exemplar_questions.jsonl"
+      - "data/processed/exemplar_reviews.json"
       - "scripts/data/**"
       - "scripts/forecast/**"
       - "scripts/pipeline/**"

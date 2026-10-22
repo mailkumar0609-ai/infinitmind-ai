@@ -14,6 +14,8 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    solver that agrees with the key, a strict checker); every automatic approval is marked `auto_approved`. Items are
    withdrawn automatically after 2 student reports or bad answer statistics (`src/lib/agent/content.ts`).
    Founder decision 2026-10-22 (no human reviewer). Past-paper questions are never auto-approved or auto-withdrawn.
+   NCERT Exemplar questions (`source = 'exemplar'`, official NCERT answers) go live from the checked bank
+   (`scripts/data/exemplar_bank.py`) and can be withdrawn by student reports; they are practice only, never forecast input.
 5. **Never guess an answer key.** No matching official key → `answer = null`, `needs_review = true`.
 6. **No scraped or copyrighted content.** Only official NTA/CBSE papers, NCERT text, and original questions.
    Never copy coaching-institute solutions or modules.

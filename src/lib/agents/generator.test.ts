@@ -6,7 +6,9 @@ import {
   extractJson,
   generateQuestions,
   overlap,
+  pickStyleExamples,
   type GenerateRequest,
+  type StyleExample,
 } from "./generator";
 
 const passage = {
@@ -119,5 +121,41 @@ describe("generateQuestions", () => {
     expect(r.rejected[0].reason).toContain("not valid JSON");
     expect(llm.calls).toHaveLength(1);
     expect(llm.calls[0].messages[0].content).toContain("Write 5 question(s)");
+  });
+});
+
+describe("Exemplar style examples", () => {
+  const ex = (id: string, style: string, stem = `Exemplar question ${id} about cell organelles?`): StyleExample => ({
+    id,
+    stem,
+    style,
+    answer: "C",
+    options: { A: "Ribosome", B: "Lysosome", C: "Mitochondrion", D: "Golgi body" },
+  });
+  const pool = [ex("e1", "direct"), ex("e2", "statement-based"), ex("e3", "direct"), ex("e4", "multi-statement"), ex("e5", "direct")];
+
+  it("picks at most three, same style first, and rotates with the passage", () => {
+    const a = pickStyleExamples(pool, "statement-based", "p1");
+    expect(a).toHaveLength(3);
+    expect(a.slice(0, 2).map((e) => e.style).sort()).toEqual(["multi-statement", "statement-based"]);
+    expect(pickStyleExamples(pool, "direct", "p1").every((e) => e.style === "direct")).toBe(true);
+    const starts = new Set(["p1", "p2", "p3", "p4", "p5", "p6"].map((p) => pickStyleExamples(pool, "direct", p)[0].id));
+    expect(starts.size).toBeGreaterThan(1);
+    expect(pickStyleExamples([], "direct", "p1")).toEqual([]);
+  });
+
+  it("shows examples as style only, with their key", () => {
+    const p = buildPrompt(req({ styleExamples: [ex("e1", "direct")] }));
+    expect(p.user).toContain("<style_examples>");
+    expect(p.user).toContain("STYLE ONLY");
+    expect(p.user).toContain("(D) Golgi body\nAnswer: C");
+    expect(buildPrompt(req()).user).not.toContain("style_examples");
+  });
+
+  it("drops a draft that copies a style example", async () => {
+    const llm = fake([JSON.stringify({ questions: [good] }), '{"answers":["B"]}']);
+    const r = await generateQuestions(req({ styleExamples: [ex("e1", "direct", "Which cell organelle is called the power house of the cell?")] }), llm);
+    expect(r.drafts).toHaveLength(0);
+    expect(r.rejected[0].reason).toBe("too close to an existing question");
   });
 });

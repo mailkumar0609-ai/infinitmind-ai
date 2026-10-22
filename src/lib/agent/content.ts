@@ -43,14 +43,15 @@ export async function withdraw(kind: ItemKind, id: string, reason: string): Prom
     .from("questions")
     .update({ status: "draft", needs_review: true, review_reason: reason.slice(0, 300), withdrawn_reason: reason.slice(0, 300), withdrawn_at: now }, { count: "exact" })
     .eq("id", id)
-    .eq("source", "generated")
+    .in("source", ["generated", "exemplar"]) // past-paper questions are never withdrawn automatically
     .eq("status", "approved");
   return (count ?? 0) > 0;
 }
 
 /**
  * A student reports a problem. One report per student and item. The item is withdrawn once enough different
- * students report it (generated questions and cards only; reports on past-paper questions are kept for the admin).
+ * students report it (generated and Exemplar questions and cards only — an Exemplar question's text was read from a PDF, so a
+ * reading mistake is possible; reports on past-paper questions are kept for the admin).
  */
 export async function reportProblem(studentId: string, kind: ItemKind, itemId: string, reason: ReportReason, note: string) {
   const db = getSupabaseAdminServer();

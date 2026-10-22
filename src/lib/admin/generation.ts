@@ -3,9 +3,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import {
   generateQuestions,
+  pickStyleExamples,
   PROMPT_VERSION,
   type DifficultyLevel,
   type GeneratorStyle,
+  type StyleExample,
 } from "@/lib/agents/generator";
 import { activeModels } from "@/lib/models";
 import { budgetedLLM } from "@/lib/llmBudget";
@@ -128,6 +130,20 @@ export async function generateDrafts(
   const existing = await pageAll<{ stem_en: string }>((f, t) =>
     db.from("questions").select("stem_en").eq("chapter_id", p.chapter_id).neq("status", "rejected").order("id").range(f, t),
   );
+  // Official NCERT Exemplar questions of this chapter, shown to the generator for style only.
+  const { data: ex } = await db
+    .from("questions")
+    .select("id, stem_en, style, answer, question_options(label, text_en)")
+    .eq("chapter_id", p.chapter_id)
+    .eq("source", "exemplar")
+    .eq("status", "approved")
+    .limit(60);
+  const pool: StyleExample[] = (ex ?? []).flatMap((q) => {
+    const o = Object.fromEntries(((q.question_options ?? []) as { label: string; text_en: string }[]).map((x) => [x.label, x.text_en]));
+    return o.A && o.B && o.C && o.D && q.answer
+      ? [{ id: q.id as string, stem: q.stem_en as string, style: q.style as string, answer: q.answer as OptionLabel, options: o as Record<OptionLabel, string> }]
+      : [];
+  });
   const chapterName = `Class ${p.chapters.ncert_class}, Chapter ${p.chapters.ncert_chapter_no} (${p.chapters.name_en})`;
 
   let result;
@@ -138,6 +154,7 @@ export async function generateDrafts(
       difficulty,
       count,
       existingStems: existing.map((e) => e.stem_en),
+      styleExamples: pickStyleExamples(pool, style, p.id),
     }, budgetedLLM("generate", db));
   } catch (e) {
     return { created: 0, autoApproved: 0, rejected: [], error: `The model call failed: ${(e as Error).message.slice(0, 300)}` };

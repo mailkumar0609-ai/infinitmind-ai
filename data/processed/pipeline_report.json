@@ -1,16 +1,17 @@
 {
- "generated_at": "2026-10-22T17:58:34+00:00",
+ "generated_at": "2026-10-22T18:33:03+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 12,
+   "files": 14,
    "failed": []
   }
  },
  "counts": {
   "links": 1426,
   "lines": 6892,
-  "cards": 1100
+  "cards": 1100,
+  "exemplar": 382
  },
  "models": {
   "line": {
@@ -96,6 +97,11 @@
    "name": "cards did not collapse",
    "ok": true,
    "detail": "1100 vs last 1100"
+  },
+  {
+   "name": "exemplar did not collapse",
+   "ok": true,
+   "detail": "382 vs last 0"
   },
   {
    "name": "line accuracy held",

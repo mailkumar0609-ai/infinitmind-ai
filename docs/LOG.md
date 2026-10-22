@@ -2,6 +2,35 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-23 — NCERT Exemplar question bank + Exemplar style examples for the generator (migration 0020, applied)
+**Done**
+- `scripts/data/exemplar.py`: reads the official NCERT Exemplar Biology PDFs (Class XI 22 chapters, XII 16) and the
+  official answer chapters → `data/processed/exemplar_questions.jsonl` (585 MCQs). Old Exemplar chapter numbers are
+  mapped to today's NCERT chapters; the six removed chapters are out of syllabus. Questions with a figure, a parse
+  problem or no official answer are kept out (rule 5). 490 in syllabus, 485 clean.
+- Review of all 485 against current NCERT text (Claude, AI — not a teacher): 103 dropped
+  (`data/processed/exemplar_reviews.json`, reason per question): topics removed from NCERT (plant families,
+  earthworm/cockroach, succession, biomes, sense organs, photoperiodism…), beyond NCERT, official key contradicts
+  NCERT (e.g. ETS location, lymphocytes vs basophils, lungs' pleura), or text garbled in the book.
+- `scripts/data/exemplar_bank.py` (new pipeline stage): 382 questions, each linked to its NCERT line with the same
+  matcher as past papers → `exemplar_bank.jsonl`. Practice only: never feeds tiers, reading order or forecasts.
+  Gate: the bank may not shrink below 90% of the last good run.
+- Migration 0020: `questions.source` allows `'exemplar'` (needs ncert_ref + answer). `load_ncert.mjs` upserts them
+  (key_status official), approves new ones, keeps report-withdrawn ones withdrawn, rejects ones dropped later, adds
+  their line links. Student reports (2) can withdraw an Exemplar question (the text came from a PDF); answer
+  statistics cannot. CLAUDE.md rule 4 updated.
+- Generator (`gen-v2`): up to 3 same-chapter Exemplar questions in the prompt as STYLE ONLY examples
+  (`pickStyleExamples`: same style first, rotates per passage); the near-duplicate check covers them, so a copy is
+  dropped. 3 new tests.
+
+**Next**
+- Push → the pipeline workflow publishes the bank to Supabase (no local `.env.local` here).
+- Exemplar short-answer questions could become line cards later (only MCQs are used now).
+
+**Unsure**
+- Some Exemplar keys were judged against NCERT wording by an AI; borderline ones were dropped rather than kept.
+- Exemplar questions now also enter daily missions with past papers; watch whether they crowd out PYQs.
+
 ## 2026-10-22 — Memory model for revision timing (migration 0019, applied 2026-10-22 23:05 IST)
 **Done**
 - `src/lib/lines.ts`: fixed rule (2 right answers 3 days apart; fade after 30 days) replaced by a per student–line

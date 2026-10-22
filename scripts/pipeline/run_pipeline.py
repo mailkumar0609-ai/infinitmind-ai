@@ -6,6 +6,8 @@ Stages (in order; any failure stops the run and nothing is published):
   1. tests        every scripts/**/test_*.py
   2. links        scripts/data/line_links.py   question -> NCERT line (reviewed links applied)
   3. lines        scripts/data/ncert_lines.py  tiers + checked cards
+                  scripts/data/exemplar_bank.py  checked NCERT Exemplar MCQs -> lines (practice only; never used
+                  by the forecasts below, which read past papers only)
   4. line model   champion / challenger: the mix weights tuned on the validation years (challenger) against the
                   weights now live (champion, data/processed/models/registry.json), both scored on the test years
                   (never used for tuning). The better one is used; ties keep the champion. Must beat section ranking.
@@ -42,7 +44,7 @@ TAG_FILES = ["biology_tags.jsonl", "biology_tags_2026.jsonl", "biology_tags_book
 
 # How far a metric may fall against the last good run before the pipeline refuses to publish.
 TOL = {"coverage": 0.05, "brier": 0.01, "recall": 0.06}
-MIN_SHARE = {"links": 0.9, "lines": 0.95, "cards": 0.8}
+MIN_SHARE = {"links": 0.9, "lines": 0.95, "cards": 0.8, "exemplar": 0.9}
 
 
 def read_json(path: Path, default):
@@ -130,7 +132,8 @@ def gates(report: dict, last: dict | None) -> list[dict]:
     if last and last.get("ok"):
         for k, share in MIN_SHARE.items():
             prev = last["counts"].get(k, 0)
-            gate(f"{k} did not collapse", report["counts"][k] >= share * prev, f'{report["counts"][k]} vs last {prev}')
+            now = report["counts"].get(k, 0)
+            gate(f"{k} did not collapse", now >= share * prev, f"{now} vs last {prev}")
         for kind in ("line", "section"):
             prev = last["models"][kind]["metrics"]["coverage"]
             gate(f"{kind} accuracy held", m[kind]["metrics"]["coverage"] >= prev - TOL["coverage"], f'{m[kind]["metrics"]["coverage"]} vs last {prev}')
@@ -150,15 +153,18 @@ def main(argv) -> int:
             report["stages"]["tests"] = t
             if t["failed"]:
                 raise RuntimeError(f'{len(t["failed"])} test file(s) failed: ' + ", ".join(f["file"] for f in t["failed"]))
+        import exemplar_bank
         import line_links
         import ncert_lines
 
         line_links.main()
         ncert_lines.main()
+        exemplar_bank.main()
         counts = {
             "links": sum(1 for _ in open(P / "question_lines.jsonl")),
             "lines": sum(1 for _ in open(P / "ncert_lines.jsonl")),
             "cards": sum(1 for _ in open(P / "line_cards.jsonl")),
+            "exemplar": sum(1 for _ in open(P / "exemplar_bank.jsonl")),
         }
         report["counts"] = counts
         report["models"] = {"line": line_stage(registry), "section": section_stage(), "concept": concept_stage()}
