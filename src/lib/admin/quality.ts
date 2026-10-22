@@ -35,6 +35,7 @@ export async function qualitySummary() {
     tokensThisMonth(db),
     activeModels(db),
   ]);
+  const { data: calib } = await db.rpc("memory_calibration", { p_days: 90 });
   const withdrawn: Withdrawn[] = [
     ...(qW.data ?? []).map((q) => ({ kind: "question" as const, id: q.id as string, text: q.stem_en as string, reason: q.withdrawn_reason as string, at: q.withdrawn_at as string })),
     ...(cW.data ?? []).map((c) => ({ kind: "card" as const, id: c.id as string, text: `${c.prompt} → ${c.answer}`, reason: c.withdrawn_reason as string, at: c.withdrawn_at as string })),
@@ -54,6 +55,7 @@ export async function qualitySummary() {
     reports: [...byItem.values()].sort((a, b) => b.reports - a.reports),
     runs: (runs.data ?? []) as { job: string; ok: boolean | null; started_at: string; error: string | null }[],
     usage: { used, budget: monthlyBudget() },
+    calibration: (calib ?? []) as { band: string; answers: number; predicted: number; observed: number }[],
     models,
   };
 }

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   answerMatches,
+  MEMORY,
   applyLineEvent,
   bookOrder,
+  dueAt,
+  recall,
+  reviewQueue,
+  stateFromRow,
   coverageByChapter,
   coverageByTier,
   highYieldShare,
@@ -15,31 +20,88 @@ import {
 
 const d = (s: string) => new Date(`${s}T10:00:00Z`);
 
-describe("line mastery", () => {
-  it("needs two correct answers at least 3 days apart", () => {
+describe("memory model", () => {
+  it("grows stability when a line is recalled on time, and masters it once it lasts three weeks", () => {
     let s = applyLineEvent(undefined, true, d("2026-10-01"));
+    expect(s.stabilityDays).toBe(2);
     expect(lineStatus(s, d("2026-10-01"))).toBe("practised");
-    s = applyLineEvent(s, true, d("2026-10-02")); // too soon
+    expect(dueAt(s)?.toISOString()).toBe(d("2026-10-03").toISOString());
+    s = applyLineEvent(s, true, d("2026-10-03")); // on time: ×2.5
+    expect(s.stabilityDays).toBeCloseTo(5);
+    s = applyLineEvent(s, true, d("2026-10-08"));
+    expect(s.stabilityDays).toBeCloseTo(12.5);
     expect(s.masteredAt).toBeNull();
-    s = applyLineEvent(s, true, d("2026-10-04"));
-    expect(s.masteredAt).toBe(d("2026-10-04").toISOString());
-    expect(lineStatus(s, d("2026-10-10"))).toBe("mastered");
-    expect(s.correctCount).toBe(3);
+    s = applyLineEvent(s, true, d("2026-10-20")); // ~on time again → 31 days ≥ 21
+    expect(s.stabilityDays).toBeGreaterThan(21);
+    expect(s.masteredAt).toBe(d("2026-10-20").toISOString());
+    expect(lineStatus(s, d("2026-11-01"))).toBe("mastered");
+    expect(s.reps).toBe(4);
   });
 
-  it("a wrong answer resets the streak; mastery fades after 30 days without revision", () => {
+  it("cramming barely helps; remembering late helps more (spacing effect)", () => {
+    const base = applyLineEvent(undefined, true, d("2026-10-01"));
+    const sameDay = applyLineEvent(base, true, new Date(d("2026-10-01").getTime() + 3_600_000));
+    expect(sameDay.stabilityDays! / base.stabilityDays!).toBeLessThan(1.2);
+    const late = applyLineEvent(base, true, d("2026-10-07"));
+    expect(late.stabilityDays! / base.stabilityDays!).toBe(MEMORY.maxFactor);
+  });
+
+  it("a wrong answer cuts stability and removes mastery; mastered lines fade without revision", () => {
     let s = applyLineEvent(undefined, true, d("2026-09-01"));
-    s = applyLineEvent(s, true, d("2026-09-05"));
-    expect(lineStatus(s, d("2026-10-06"))).toBe("fading");
-    s = applyLineEvent(s, true, d("2026-10-06")); // revised: fresh again
-    expect(lineStatus(s, d("2026-10-07"))).toBe("mastered");
-    s = applyLineEvent(s, false, d("2026-10-08"));
-    expect(lineStatus(s, d("2026-10-08"))).toBe("practised");
-    expect(s.firstCorrectAt).toBeNull();
-    s = applyLineEvent(s, true, d("2026-10-09"));
-    s = applyLineEvent(s, true, d("2026-10-10"));
-    expect(s.masteredAt).toBeNull(); // the new streak is only 1 day old
-    expect(lineStatus(undefined, d("2026-10-10"))).toBe("unseen");
+    s = { ...s, stabilityDays: 30, masteredAt: d("2026-09-01").toISOString() };
+    expect(lineStatus(s, d("2026-09-20"))).toBe("mastered");
+    expect(lineStatus(s, d("2026-11-15"))).toBe("fading"); // recall fell below 80%
+    expect(recall(s, d("2026-10-01"))).toBeCloseTo(0.9, 5); // exactly one stability later
+    const w = applyLineEvent(s, false, d("2026-09-20"));
+    expect(w.stabilityDays).toBeCloseTo(9);
+    expect(w.masteredAt).toBeNull();
+    expect(w.lapses).toBe(1);
+    expect(lineStatus(w, d("2026-09-20"))).toBe("practised");
+    expect(applyLineEvent(undefined, false, d("2026-09-20")).stabilityDays).toBe(MEMORY.firstWrong);
+  });
+
+  it("reads old rows saved before the model existed", () => {
+    const legacy = stateFromRow({
+      line_id: "x",
+      correct_count: 2,
+      wrong_count: 0,
+      first_correct_at: "2026-10-01T10:00:00.000Z",
+      last_correct_at: "2026-10-04T10:00:00.000Z",
+      last_wrong_at: null,
+      mastered_at: "2026-10-04T10:00:00.000Z",
+    });
+    expect(legacy.stabilityDays).toBe(MEMORY.masteredStability);
+    expect(legacy.lastReviewAt).toBe("2026-10-04T10:00:00.000Z");
+    expect(legacy.reps).toBe(2);
+  });
+
+  it("priority still puts gold before high and drops mastered lines", () => {
+    expect(linePriority("high", "fading")).toBeGreaterThan(linePriority("high", "unseen"));
+    expect(linePriority("gold", "mastered")).toBe(0);
+  });
+});
+
+describe("reviewQueue", () => {
+  const now = d("2026-10-10");
+  const st = (stability: number, daysAgo: number) => ({
+    ...applyLineEvent(undefined, true, new Date(now.getTime() - daysAgo * 86_400_000)),
+    stabilityDays: stability,
+  });
+  it("due lines first (most at risk), then new ones up to the daily cap; not-yet-due lines wait", () => {
+    const q = reviewQueue(
+      [
+        { item: "notDue", tier: "gold" as const, state: st(10, 2), rank: 1 },
+        { item: "dueHigh", tier: "high" as const, state: st(2, 3), rank: 5 },
+        { item: "veryDueGold", tier: "gold" as const, state: st(2, 10), rank: 9 },
+        { item: "newHigh", tier: "high" as const, state: undefined, rank: 2 },
+        { item: "newGold", tier: "gold" as const, state: undefined, rank: 7 },
+        { item: "newGold2", tier: "gold" as const, state: undefined, rank: 8 },
+      ],
+      now,
+      2,
+    );
+    expect(q.map((x) => x.item)).toEqual(["veryDueGold", "dueHigh", "newGold", "newGold2"]);
+    expect(q[2].status).toBe("unseen");
   });
 });
 

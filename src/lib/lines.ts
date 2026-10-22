@@ -1,13 +1,30 @@
 /**
- * NCERT line-level mastery (pure; no I/O).
+ * NCERT line-level memory model (pure; no I/O).
  *
- * A line is MASTERED after two real correct answers on it at least MASTERY_GAP_DAYS apart (spaced recall, not luck).
- * A wrong answer resets the streak and removes mastery. A mastered line not answered correctly for FADE_DAYS is
- * FADING (still counted, but shown as needing revision). Evidence comes from questions linked to the line
- * (quick guesses under 15 s are ignored) and from line cards.
+ * Every student–line pair has a STABILITY S (days): the time until the chance of recalling the line falls to 90%.
+ * Recall after t days: R = 0.9 ^ (t / S). The line is DUE when R reaches 0.9, i.e. S days after the last review.
+ *  - first answer: S = 2 days if right, 0.5 if wrong;
+ *  - right answer later: S grows by 1 + GROWTH × (1 − R) / 0.1, between 1.1× and 4× — reviewing exactly when due
+ *    gives 2.5×, reviewing early gives little (spacing effect), remembering it late gives more;
+ *  - wrong answer: S × 0.3 (at least 0.5 days), and mastery is lost.
+ * MASTERED: S ≥ 21 days (the student will very likely still know it three weeks later) and recall still ≥ 80%.
+ * FADING: was mastered, but recall has dropped below 80% without revision. PRACTISED: answered, not yet mastered.
+ * Evidence comes from questions linked to the line (quick guesses under 15 s are ignored) and from line cards.
+ * The constants are sensible starting values; scripts and memory_calibration() check them against real answers.
  */
-export const MASTERY_GAP_DAYS = 3;
-export const FADE_DAYS = 30;
+export const MEMORY = {
+  target: 0.9,
+  firstRight: 2,
+  firstWrong: 0.5,
+  minStability: 0.5,
+  maxStability: 365,
+  growth: 1.5,
+  minFactor: 1.1,
+  maxFactor: 4,
+  lapseFactor: 0.3,
+  masteredStability: 21,
+  fadeRecall: 0.8,
+} as const;
 const DAY = 86_400_000;
 
 export type Tier = "gold" | "high" | "core" | "rest";
@@ -21,6 +38,11 @@ export interface LineState {
   lastCorrectAt: string | null;
   lastWrongAt: string | null;
   masteredAt: string | null;
+  /** Days until recall falls to 90%; null = never reviewed. */
+  stabilityDays: number | null;
+  lastReviewAt: string | null;
+  reps: number;
+  lapses: number;
 }
 
 export const emptyLine = (): LineState => ({
@@ -30,16 +52,52 @@ export const emptyLine = (): LineState => ({
   lastCorrectAt: null,
   lastWrongAt: null,
   masteredAt: null,
+  stabilityDays: null,
+  lastReviewAt: null,
+  reps: 0,
+  lapses: 0,
 });
+
+/** Chance (0–1) that the student still recalls the line now. 0 for a line never reviewed. */
+export function recall(s: LineState | undefined, now: Date): number {
+  if (!s || s.stabilityDays === null || !s.lastReviewAt) return 0;
+  const t = Math.max(0, (now.getTime() - Date.parse(s.lastReviewAt)) / DAY);
+  return Math.pow(MEMORY.target, t / s.stabilityDays);
+}
+
+/** When the line should be revised next (recall reaches 90%); null if never reviewed. */
+export function dueAt(s: LineState | undefined): Date | null {
+  if (!s || s.stabilityDays === null || !s.lastReviewAt) return null;
+  return new Date(Date.parse(s.lastReviewAt) + s.stabilityDays * DAY);
+}
+
+export const isDue = (s: LineState | undefined, now: Date) => {
+  const d = dueAt(s);
+  return d === null || d.getTime() <= now.getTime();
+};
+
+const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 export function applyLineEvent(prev: LineState | undefined, correct: boolean, at: Date): LineState {
   const s = { ...(prev ?? emptyLine()) };
   const iso = at.toISOString();
+  if (s.stabilityDays === null || !s.lastReviewAt) {
+    s.stabilityDays = correct ? MEMORY.firstRight : MEMORY.firstWrong;
+  } else if (correct) {
+    const r = recall(prev, at);
+    const factor = clamp(1 + (MEMORY.growth * (1 - r)) / (1 - MEMORY.target), MEMORY.minFactor, MEMORY.maxFactor);
+    s.stabilityDays = Math.min(MEMORY.maxStability, s.stabilityDays * factor);
+  } else {
+    s.stabilityDays = Math.max(MEMORY.minStability, s.stabilityDays * MEMORY.lapseFactor);
+    s.lapses++;
+  }
+  s.reps++;
+  s.lastReviewAt = iso;
   if (correct) {
     s.correctCount++;
     s.lastCorrectAt = iso;
     if (!s.firstCorrectAt) s.firstCorrectAt = iso;
-    else if (!s.masteredAt && at.getTime() - Date.parse(s.firstCorrectAt) >= MASTERY_GAP_DAYS * DAY) s.masteredAt = iso;
+    if (!s.masteredAt && s.stabilityDays >= MEMORY.masteredStability) s.masteredAt = iso;
   } else {
     s.wrongCount++;
     s.lastWrongAt = iso;
@@ -49,10 +107,46 @@ export function applyLineEvent(prev: LineState | undefined, correct: boolean, at
   return s;
 }
 
+/** A line_mastery row as stored (migration 0019 added the memory columns). */
+export interface MasteryRow {
+  line_id: string;
+  correct_count: number;
+  wrong_count: number;
+  first_correct_at: string | null;
+  last_correct_at: string | null;
+  last_wrong_at: string | null;
+  mastered_at: string | null;
+  stability_days?: number | null;
+  last_review_at?: string | null;
+  reps?: number | null;
+  lapses?: number | null;
+}
+export const MASTERY_COLUMNS =
+  "line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at, stability_days, last_review_at, reps, lapses";
+
+/** Row → state. Rows saved before the memory model get a stability from their history. */
+export function stateFromRow(r: MasteryRow): LineState {
+  const answered = r.correct_count + r.wrong_count;
+  const last = [r.last_correct_at, r.last_wrong_at].filter((x): x is string => !!x).sort().pop() ?? null;
+  const legacyStability = answered === 0 ? null : r.mastered_at ? MEMORY.masteredStability : r.correct_count > 0 ? MEMORY.firstRight : MEMORY.firstWrong;
+  return {
+    correctCount: r.correct_count,
+    wrongCount: r.wrong_count,
+    firstCorrectAt: r.first_correct_at,
+    lastCorrectAt: r.last_correct_at,
+    lastWrongAt: r.last_wrong_at,
+    masteredAt: r.mastered_at,
+    stabilityDays: r.stability_days ?? legacyStability,
+    lastReviewAt: r.last_review_at ?? last,
+    reps: r.reps ?? answered,
+    lapses: r.lapses ?? 0,
+  };
+}
+
 export function lineStatus(s: LineState | undefined, now: Date): LineStatus {
-  if (!s || s.correctCount + s.wrongCount === 0) return "unseen";
+  if (!s || s.reps + s.correctCount + s.wrongCount === 0) return "unseen";
   if (!s.masteredAt) return "practised";
-  return s.lastCorrectAt && now.getTime() - Date.parse(s.lastCorrectAt) > FADE_DAYS * DAY ? "fading" : "mastered";
+  return recall(s, now) >= MEMORY.fadeRecall ? "mastered" : "fading";
 }
 
 export interface CoverageRow {
@@ -146,6 +240,36 @@ export function repeatPackOrder<T extends { status: LineStatus; rank: number | n
   return items
     .filter((x) => x.status !== "mastered")
     .sort((a, b) => need[a.status] - need[b.status] || (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}
+
+/** New lines a student meets per day in the card deck (reviews that are due always come first). */
+export const NEW_PER_DAY = 15;
+const TIER_WEIGHT: Record<Tier, number> = { gold: 3, high: 2, core: 1, rest: 0.5 };
+
+export interface QueueItem<T> {
+  item: T;
+  tier: Tier;
+  state: LineState | undefined;
+  /** Reading-order rank (lower first); null = not ranked. */
+  rank: number | null;
+}
+
+/**
+ * Today's card order. 1) Lines that are DUE (recall has fallen to 90% or below), most at risk first: tier weight ×
+ * (1 − recall), then reading rank. 2) New lines, by tier then rank, at most `newLeft` of them. Lines reviewed but not
+ * yet due are left out — revising them now would waste time (the spacing effect).
+ */
+export function reviewQueue<T>(items: QueueItem<T>[], now: Date, newLeft: number): (QueueItem<T> & { status: LineStatus })[] {
+  const byRank = (a: QueueItem<T>, b: QueueItem<T>) => (a.rank ?? Infinity) - (b.rank ?? Infinity);
+  const reviewed = items.filter((x) => x.state && x.state.reps + x.state.correctCount + x.state.wrongCount > 0);
+  const fresh = items.filter((x) => !reviewed.includes(x));
+  const due = reviewed
+    .filter((x) => isDue(x.state, now))
+    .map((x) => ({ x, need: TIER_WEIGHT[x.tier] * (1 - recall(x.state, now)) }))
+    .sort((a, b) => b.need - a.need || byRank(a.x, b.x))
+    .map(({ x }) => x);
+  const news = fresh.sort((a, b) => TIER_WEIGHT[b.tier] - TIER_WEIGHT[a.tier] || byRank(a, b)).slice(0, Math.max(0, newLeft));
+  return [...due, ...news].map((x) => ({ ...x, status: lineStatus(x.state, now) }));
 }
 
 /** How much a line needs work: gold before high before core; fading and wrong lines before unseen ones. */

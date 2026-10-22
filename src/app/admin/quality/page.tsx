@@ -14,7 +14,7 @@ export default function QualityPage() {
 
 async function Quality() {
   await requireAdmin("/admin/quality");
-  const { counts, withdrawn, reports, runs, usage, models } = await qualitySummary();
+  const { counts, withdrawn, reports, runs, usage, models, calibration } = await qualitySummary();
   return (
     <Shell title="Automatic quality control" lang="en" wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -56,6 +56,38 @@ async function Quality() {
           AI usage this month: {usage.used.toLocaleString("en-IN")} of {usage.budget.toLocaleString("en-IN")} tokens ({Math.round((100 * usage.used) / usage.budget)}%).
           Models in use: {models.concept.model}, {models.section.model}, {models.line.model} (NEET {models.line.targetYear}).
         </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Memory model check (last 90 days)</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          For answers on lines a student had seen before: the recall the model predicted, against how often the answer was
+          actually right. Close numbers mean revision is timed well; a big gap means the model needs tuning.
+        </p>
+        {calibration.length === 0 ? (
+          <p className="text-sm">No repeat answers yet.</p>
+        ) : (
+          <table className="text-sm tabular-nums">
+            <thead>
+              <tr className="text-left text-xs text-zinc-500">
+                <th className="pr-4 font-normal">Predicted band</th>
+                <th className="pr-4 font-normal">Answers</th>
+                <th className="pr-4 font-normal">Predicted</th>
+                <th className="font-normal">Actually right</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calibration.map((c) => (
+                <tr key={c.band}>
+                  <td className="pr-4">{c.band}</td>
+                  <td className="pr-4">{c.answers}</td>
+                  <td className="pr-4">{Math.round(c.predicted * 100)}%</td>
+                  <td>{Math.round(c.observed * 100)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section className="flex flex-col gap-2">

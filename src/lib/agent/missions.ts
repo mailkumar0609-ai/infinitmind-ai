@@ -16,7 +16,7 @@ import {
   type ReviewCandidate,
 } from "@/lib/agents/studyAgent";
 import type { MarkingResult } from "@/lib/types";
-import { linePriority, lineStatus, type LineStatus, type Tier } from "@/lib/lines";
+import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels } from "@/lib/models";
 
 /**
@@ -179,10 +179,10 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     reviewCandidates,
     lastCoach: lastCoach?.summary ?? null,
   };
-  const lineRows = await pageAll<{ line_id: string; correct_count: number; wrong_count: number; first_correct_at: string | null; last_correct_at: string | null; last_wrong_at: string | null; mastered_at: string | null }>((f, t) =>
+  const lineRows = await pageAll<MasteryRow>((f, t) =>
     db
       .from("line_mastery")
-      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .select(MASTERY_COLUMNS)
       .eq("student_id", studentId)
       .order("line_id")
       .range(f, t),
@@ -191,17 +191,7 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
   const lineStatusOf = new Map(
     lineRows.map((r) => [
       r.line_id,
-      lineStatus(
-        {
-          correctCount: r.correct_count,
-          wrongCount: r.wrong_count,
-          firstCorrectAt: r.first_correct_at,
-          lastCorrectAt: r.last_correct_at,
-          lastWrongAt: r.last_wrong_at,
-          masteredAt: r.mastered_at,
-        },
-        now,
-      ),
+      lineStatus(stateFromRow(r), now),
     ]),
   );
   return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf };

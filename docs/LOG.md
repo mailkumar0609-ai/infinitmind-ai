@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-22 — Memory model for revision timing (migration 0019 — NOT yet applied to Supabase)
+**Done**
+- `src/lib/lines.ts`: fixed rule (2 right answers 3 days apart; fade after 30 days) replaced by a per student–line
+  memory model. Stability S = days until recall falls to 90%; R = 0.9^(t/S). First answer S = 2 (right) / 0.5
+  (wrong); right later → S × clamp(1 + 1.5·(1−R)/0.1, 1.1, 4) (on time 2.5×, cramming ~1.1×, late up to 4×); wrong →
+  S × 0.3, mastery lost. Mastered = S ≥ 21 days and recall ≥ 80%; fading = was mastered, recall < 80%. Old rows are
+  read with a stability from their history (`stateFromRow`). Constants in `MEMORY` (starting values, to be tuned).
+- Card deck (`dueCards`): due lines first (tier weight × (1 − recall)), then up to `NEW_PER_DAY` (15) new lines a
+  day in reading order; lines not yet due are skipped. Repeat pack uses the same queue without the new-line cap.
+  After each card the student sees when the line comes back ("in 5 days").
+- Every real answer on a line (card or question) is logged in `line_reviews` with the predicted recall;
+  `memory_calibration()` compares predicted and actual recall in 10 bands — shown on /admin/quality.
+- Migration **0019** (tested locally, legacy backfill + new mastered/fading rule in `line_coverage()` and
+  `read_first_progress()`): memory columns on `line_mastery`, `line_reviews`, `memory_calibration()`.
+- Help text (EN/HI) on Coverage and Cards updated. Tests: memory model, spacing effect, lapses, legacy rows, queue.
+**Next**
+- Founder: apply `supabase/migrations/0019_memory_model.sql` (Supabase connector in this chat expired — paste it in
+  Supabase → SQL Editor, or reconnect the connector), then `npm run check:migrations -- --add` and commit.
+  Until it is applied, the new code cannot read line mastery from the live database (app not deployed yet).
+- Founder: attach NCERT Exemplar Biology 11 + 12 (English) and NCERT Biology 11 + 12 in Hindi (and the English
+  textbook PDFs again, for figures) → Exemplar-style questions, diagram questions, Hindi cards.
+- With pilot data: fit the MEMORY constants per line tier from `line_reviews` (pipeline stage).
+**Unsure**
+- Mastery is stricter now (about 3 well-spaced right answers over ~3 weeks), so coverage numbers will look lower
+  than before — that is the point: it reflects what a student will still know.
+
 ## 2026-10-22 — Maximum automation: CI, data pipeline with gates, model auto-promotion, monitoring, AI budget (0018)
 **Done**
 - **CI** (`.github/workflows/ci.yml`): every push/PR runs migration lock, lint, typecheck, tests, build, Python tests.

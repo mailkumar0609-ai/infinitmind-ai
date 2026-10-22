@@ -4,12 +4,17 @@ import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer"
 import { GUESS_SECONDS } from "@/lib/agents/coach";
 import { activeModels } from "@/lib/models";
 import {
+  MASTERY_COLUMNS,
   answerMatches,
   applyLineEvent,
+  dueAt,
+  NEW_PER_DAY,
+  recall,
+  reviewQueue,
+  stateFromRow,
+  type MasteryRow,
   bookOrder,
-  linePriority,
   lineStatus,
-  repeatPackOrder,
   type LineState,
   type LineStatus,
   type ReadBudget,
@@ -32,23 +37,7 @@ async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: u
   }
 }
 
-interface MasteryRow {
-  line_id: string;
-  correct_count: number;
-  wrong_count: number;
-  first_correct_at: string | null;
-  last_correct_at: string | null;
-  last_wrong_at: string | null;
-  mastered_at: string | null;
-}
-const toState = (r: MasteryRow): LineState => ({
-  correctCount: r.correct_count,
-  wrongCount: r.wrong_count,
-  firstCorrectAt: r.first_correct_at,
-  lastCorrectAt: r.last_correct_at,
-  lastWrongAt: r.last_wrong_at,
-  masteredAt: r.mastered_at,
-});
+const toState = stateFromRow;
 const toRow = (studentId: string, lineId: string, s: LineState) => ({
   student_id: studentId,
   line_id: lineId,
@@ -58,6 +47,11 @@ const toRow = (studentId: string, lineId: string, s: LineState) => ({
   last_correct_at: s.lastCorrectAt,
   last_wrong_at: s.lastWrongAt,
   mastered_at: s.masteredAt,
+  stability_days: s.stabilityDays,
+  last_review_at: s.lastReviewAt,
+  reps: s.reps,
+  lapses: s.lapses,
+  due_at: dueAt(s)?.toISOString() ?? null,
   updated_at: new Date().toISOString(),
 });
 
@@ -66,12 +60,40 @@ async function loadStates(db: SupabaseClient, studentId: string, lineIds: string
   for (let i = 0; i < lineIds.length; i += 150) {
     const { data } = await db
       .from("line_mastery")
-      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .select(MASTERY_COLUMNS)
       .eq("student_id", studentId)
       .in("line_id", lineIds.slice(i, i + 150));
     for (const r of (data ?? []) as MasteryRow[]) out.set(r.line_id, toState(r));
   }
   return out;
+}
+
+/** One answer on a line, kept so the memory model can be checked against what students really remember. */
+interface ReviewLog {
+  student_id: string;
+  line_id: string;
+  at: string;
+  correct: boolean;
+  source: "card" | "question";
+  elapsed_days: number | null;
+  predicted_recall: number | null;
+}
+function reviewLog(studentId: string, lineId: string, prev: LineState | undefined, correct: boolean, at: Date, source: ReviewLog["source"]): ReviewLog {
+  const seen = !!prev?.lastReviewAt && prev.stabilityDays !== null;
+  return {
+    student_id: studentId,
+    line_id: lineId,
+    at: at.toISOString(),
+    correct,
+    source,
+    elapsed_days: seen ? Math.round(((at.getTime() - Date.parse(prev!.lastReviewAt!)) / 86_400_000) * 100) / 100 : null,
+    predicted_recall: seen ? Math.round(recall(prev, at) * 1000) / 1000 : null,
+  };
+}
+async function saveLogs(db: SupabaseClient, logs: ReviewLog[]) {
+  if (logs.length === 0) return;
+  const { error } = await db.from("line_reviews").insert(logs);
+  if (error) console.error("[lines] review log failed", error.message); // the log is for checking only; never block
 }
 
 /** After marking: every real (not quick-guess) correct / wrong answer counts for the NCERT line(s) it tests. */
@@ -89,10 +111,17 @@ export async function applyLineMastery(db: SupabaseClient, studentId: string, re
   if (links.length === 0) return 0;
   const states = await loadStates(db, studentId, [...new Set(links.map((l) => l.line_id))]);
   const outcome = new Map(graded.map((q) => [q.questionId, q.outcome === "correct"]));
-  for (const l of links) states.set(l.line_id, applyLineEvent(states.get(l.line_id), outcome.get(l.question_id)!, at));
+  const logs: ReviewLog[] = [];
+  for (const l of links) {
+    const prev = states.get(l.line_id);
+    const ok = outcome.get(l.question_id)!;
+    logs.push(reviewLog(studentId, l.line_id, prev, ok, at, "question"));
+    states.set(l.line_id, applyLineEvent(prev, ok, at));
+  }
   const rows = [...states].map(([lineId, s]) => toRow(studentId, lineId, s));
   const { error } = await db.from("line_mastery").upsert(rows, { onConflict: "student_id,line_id" });
   if (error) throw new Error(`line mastery: ${error.message}`);
+  await saveLogs(db, logs);
   return rows.length;
 }
 
@@ -116,7 +145,7 @@ async function approvedCardsAndMastery(studentId: string) {
     pageAll<MasteryRow>((f, t) =>
       db
         .from("line_mastery")
-        .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+        .select(MASTERY_COLUMNS)
         .eq("student_id", studentId)
         .order("line_id")
         .range(f, t),
@@ -124,8 +153,6 @@ async function approvedCardsAndMastery(studentId: string) {
   ]);
   return { db, cards: cards.filter((c) => c.ncert_lines), states: new Map(mastery.map((r) => [r.line_id, toState(r)])) };
 }
-
-const touchedOn = (s: LineState | undefined, day: string) => [s?.lastCorrectAt, s?.lastWrongAt].some((x) => x && indiaDate(new Date(x)) === day);
 
 function firstPerLine<T extends { c: CardRow }>(xs: T[]): T[] {
   const seen = new Set<string>();
@@ -141,36 +168,47 @@ const toDue = ({ c, status }: { c: CardRow; status: LineStatus }): DueCard => ({
   status,
 });
 
-/** Approved cards for gold/high lines the student has not mastered (or that are fading), most needed first. */
-export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
-  const { cards, states } = await approvedCardsAndMastery(studentId);
-  const now = new Date();
-  const today = indiaDate(now);
-  const due = firstPerLine(
-    cards
-      .filter((c) => c.ncert_lines!.tier === "gold" || c.ncert_lines!.tier === "high")
-      .map((c) => {
-        const s = states.get(c.line_id);
-        const status = lineStatus(s, now);
-        return { c, status, touchedToday: touchedOn(s, today), p: linePriority(c.ncert_lines!.tier, status) };
-      })
-      .filter((x) => x.p > 0 && !x.touchedToday),
-  )
-    // stable "random" order within the same priority, different each day
-    .sort((a, b) => b.p - a.p || hash(a.c.id + today) - hash(b.c.id + today));
-  return { dueTotal: due.length, cards: due.slice(0, limit).map(toDue) };
+/** Lines the student met for the first time today (counts against NEW_PER_DAY). */
+function newToday(states: Map<string, LineState>, today: string): number {
+  let n = 0;
+  for (const s of states.values()) if (s.reps === 1 && s.lastReviewAt && indiaDate(new Date(s.lastReviewAt)) === today) n++;
+  return n;
 }
 
+function firstPerLineQ<T extends { item: CardRow }>(xs: T[]): T[] {
+  const seen = new Set<string>();
+  return xs.filter((x) => (seen.has(x.item.line_id) ? false : (seen.add(x.item.line_id), true)));
+}
+
+const toDueQ = (x: { item: CardRow; status: LineStatus }): DueCard => toDue({ c: x.item, status: x.status });
+
 /**
- * Repeat-lines pack: approved cards for NCERT lines that NEET has already asked at least once, not yet mastered
- * (fading first), in reading-order rank. Lines already answered today wait until tomorrow.
+ * Today's deck for gold/high lines: every line that is due for revision (about to be forgotten), most at risk first,
+ * then up to NEW_PER_DAY new lines a day, in reading order. Lines not yet due are skipped (see reviewQueue).
  */
-export async function repeatCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
   const { db, cards, states } = await approvedCardsAndMastery(studentId);
-  const asked = cards.filter((c) => c.ncert_lines!.asked > 0);
+  const now = new Date();
+  const rank = await readingRanks(db, cards.map((c) => c.line_id));
+  const deck = firstPerLineQ(
+    reviewQueue(
+      firstPerLine(cards.filter((c) => c.ncert_lines!.tier === "gold" || c.ncert_lines!.tier === "high").map((c) => ({ c }))).map(({ c }) => ({
+        item: c,
+        tier: c.ncert_lines!.tier,
+        state: states.get(c.line_id),
+        rank: rank.get(c.line_id) ?? null,
+      })),
+      now,
+      NEW_PER_DAY - newToday(states, indiaDate(now)),
+    ),
+  );
+  return { dueTotal: deck.length, cards: deck.slice(0, limit).map(toDueQ) };
+}
+
+async function readingRanks(db: SupabaseClient, lineIds: string[]): Promise<Map<string, number>> {
   const rank = new Map<string, number>();
   const { line } = await activeModels(db);
-  const ids = [...new Set(asked.map((c) => c.line_id))];
+  const ids = [...new Set(lineIds)];
   for (let i = 0; i < ids.length; i += 150) {
     const { data } = await db
       .from("line_forecasts")
@@ -180,22 +218,24 @@ export async function repeatCards(studentId: string, limit = 10): Promise<{ card
       .in("line_id", ids.slice(i, i + 150));
     for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
   }
-  const now = new Date();
-  const today = indiaDate(now);
-  const pack = firstPerLine(
-    repeatPackOrder(
-      asked
-        .filter((c) => !touchedOn(states.get(c.line_id), today))
-        .map((c) => ({ c, status: lineStatus(states.get(c.line_id), now), rank: rank.get(c.line_id) ?? null })),
-    ),
-  );
-  return { dueTotal: pack.length, cards: pack.slice(0, limit).map(toDue) };
+  return rank;
 }
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
+/**
+ * Repeat-lines pack: approved cards for NCERT lines that NEET has already asked at least once — the ones that are
+ * due for revision first, then new ones in reading-order rank (no daily cap: this pack is chosen on purpose).
+ */
+export async function repeatCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const { db, cards, states } = await approvedCardsAndMastery(studentId);
+  const asked = firstPerLine(cards.filter((c) => c.ncert_lines!.asked > 0).map((c) => ({ c }))).map(({ c }) => c);
+  const rank = await readingRanks(db, asked.map((c) => c.line_id));
+  const now = new Date();
+  const pack = reviewQueue(
+    asked.map((c) => ({ item: c, tier: c.ncert_lines!.tier, state: states.get(c.line_id), rank: rank.get(c.line_id) ?? null })),
+    now,
+    Number.MAX_SAFE_INTEGER,
+  );
+  return { dueTotal: pack.length, cards: pack.slice(0, limit).map(toDueQ) };
 }
 
 export interface CardCheck {
@@ -203,6 +243,8 @@ export interface CardCheck {
   expected: string;
   lineText: string;
   status: LineStatus;
+  /** When this line comes back (days), from the memory model. */
+  nextInDays: number;
 }
 
 export async function checkCard(studentId: string, cardId: string, given: string): Promise<CardCheck | null> {
@@ -216,14 +258,18 @@ export async function checkCard(studentId: string, cardId: string, given: string
   if (!card) return null;
   const correct = answerMatches(given.slice(0, 80), card.answer as string);
   const states = await loadStates(db, studentId, [card.line_id as string]);
-  const next = applyLineEvent(states.get(card.line_id as string), correct, new Date());
+  const now = new Date();
+  const prev = states.get(card.line_id as string);
+  const next = applyLineEvent(prev, correct, now);
   const { error } = await db.from("line_mastery").upsert(toRow(studentId, card.line_id as string, next), { onConflict: "student_id,line_id" });
   if (error) throw new Error(`line mastery: ${error.message}`);
+  await saveLogs(db, [reviewLog(studentId, card.line_id as string, prev, correct, now, "card")]);
   return {
     correct,
     expected: card.answer as string,
     lineText: (card.ncert_lines as unknown as { text: string } | null)?.text ?? "",
-    status: lineStatus(next, new Date()),
+    status: lineStatus(next, now),
+    nextInDays: Math.max(1, Math.round(next.stabilityDays ?? 1)),
   };
 }
 
@@ -257,7 +303,7 @@ export async function chapterLines(chapterId: string): Promise<ReadingSection[]>
     pageAll<MasteryRow & { ncert_lines: { chapter_id: string } | null }>((f, t) =>
       supabase
         .from("line_mastery")
-        .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at, ncert_lines!inner(chapter_id)")
+        .select(`${MASTERY_COLUMNS}, ncert_lines!inner(chapter_id)`)
         .eq("ncert_lines.chapter_id", chapterId)
         .order("line_id")
         .range(f, t),
@@ -317,7 +363,7 @@ export async function readFirstLines(budget: ReadBudget, chapterId: string): Pro
   for (let i = 0; i < ids.length; i += 150) {
     const { data } = await supabase
       .from("line_mastery")
-      .select("line_id, correct_count, wrong_count, first_correct_at, last_correct_at, last_wrong_at, mastered_at")
+      .select(MASTERY_COLUMNS)
       .in("line_id", ids.slice(i, i + 150));
     for (const r of (data ?? []) as MasteryRow[]) states.set(r.line_id, toState(r));
   }

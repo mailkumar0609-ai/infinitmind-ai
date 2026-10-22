@@ -80,6 +80,7 @@ export function CardDeck({ cards, dueTotal, lang }: { cards: DueCard[]; dueTotal
             {result.correct ? t(lang, "cardsRight") : tf(lang, "cardsWrong", { a: result.expected })}
           </p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">NCERT: {result.lineText}</p>
+          <p className="text-xs text-zinc-500">{tf(lang, result.nextInDays === 1 ? "cardsBackTomorrow" : "cardsBackIn", { d: result.nextInDays })}</p>
           <ReportProblem key={card.cardId} kind="card" itemId={card.cardId} lang={lang} />
           <button type="button" onClick={next} autoFocus className={`${buttonCls} self-start`}>
             {t(lang, "cardsNext")}
