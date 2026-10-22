@@ -2,7 +2,7 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
-## 2026-10-22 — Memory model for revision timing (migration 0019 — NOT yet applied to Supabase)
+## 2026-10-22 — Memory model for revision timing (migration 0019, applied 2026-10-22 23:05 IST)
 **Done**
 - `src/lib/lines.ts`: fixed rule (2 right answers 3 days apart; fade after 30 days) replaced by a per student–line
   memory model. Stability S = days until recall falls to 90%; R = 0.9^(t/S). First answer S = 2 (right) / 0.5
@@ -18,9 +18,8 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   `read_first_progress()`): memory columns on `line_mastery`, `line_reviews`, `memory_calibration()`.
 - Help text (EN/HI) on Coverage and Cards updated. Tests: memory model, spacing effect, lapses, legacy rows, queue.
 **Next**
-- Founder: apply `supabase/migrations/0019_memory_model.sql` (Supabase connector in this chat expired — paste it in
-  Supabase → SQL Editor, or reconnect the connector), then `npm run check:migrations -- --add` and commit.
-  Until it is applied, the new code cannot read line mastery from the live database (app not deployed yet).
+- 0019 applied via the reconnected Supabase connector (no line_mastery rows existed yet, so nothing to backfill) and
+  locked in `supabase/migrations.lock.json`. Advisors: only known items (server-only tables without policies).
 - Founder: attach NCERT Exemplar Biology 11 + 12 (English) and NCERT Biology 11 + 12 in Hindi (and the English
   textbook PDFs again, for figures) → Exemplar-style questions, diagram questions, Hindi cards.
 - With pilot data: fit the MEMORY constants per line tier from `line_reviews` (pipeline stage).

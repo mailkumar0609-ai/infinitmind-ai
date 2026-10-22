@@ -16,5 +16,6 @@
  "0015_line_forecasts.sql": "1abc1c472a49999ad0be1b700014cb4cb4c1d6296aee64a7b00b5eb5250c42ee",
  "0016_line_card_check.sql": "624bfae507dceb68863eb2ef53fbc6aee6ad1a7a4c11988e219692d61fcac2ad",
  "0017_auto_approval.sql": "9b531c63159395bcf18a8bb0ca12c135152705e6539a60b5bd74283b6261c7fe",
- "0018_automation.sql": "88b74da18e287fab1f33cee36e37539a2bb25eb52f2ad5c4c5a0f356ac342f3a"
+ "0018_automation.sql": "88b74da18e287fab1f33cee36e37539a2bb25eb52f2ad5c4c5a0f356ac342f3a",
+ "0019_memory_model.sql": "52a7a470481804b8c802e26f341ac35fd871efdb718458bd8f00b46ad21f05a1"
 }
