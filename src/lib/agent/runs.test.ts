@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseServer", () => ({ getSupabaseAdminServer: vi.fn() }));
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
 
-const { stepErrors } = await import("./runs");
+const { stepErrors, dailyJobProblem } = await import("./runs");
 const { budgetedLLM, monthStartIST, BudgetExceeded } = await import("@/lib/llmBudget");
 
 describe("stepErrors", () => {
@@ -46,5 +46,18 @@ describe("LLM budget", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await expect(budgetedLLM("generate", db as any, inner).complete({ messages: [] })).rejects.toBeInstanceOf(BudgetExceeded);
     expect(inner.complete).not.toHaveBeenCalled();
+  });
+});
+
+describe("dailyJobProblem", () => {
+  const now = new Date("2026-10-30T12:00:00Z");
+  it("does not call a new deployment failing", () => {
+    expect(dailyJobProblem(1, "2026-10-30T00:30:00Z", now)).toBeNull(); // first day
+    expect(dailyJobProblem(1, "2026-10-28T00:30:00Z", now)).toBeNull(); // 3 days, 2 may be missed
+  });
+  it("flags missed days once it has been running a week", () => {
+    expect(dailyJobProblem(5, "2026-10-01T00:30:00Z", now)).toBeNull();
+    expect(dailyJobProblem(4, "2026-10-01T00:30:00Z", now)).toContain("4 of the last 7 days");
+    expect(dailyJobProblem(0, undefined, now)).toContain("never run");
   });
 });

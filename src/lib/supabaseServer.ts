@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /** Every Supabase request gives up after 10 s, so a network problem shows an error instead of a frozen page. */
 export const SUPABASE_TIMEOUT_MS = 10_000;
@@ -19,6 +20,8 @@ function env(name: string): string {
  * (anon key + the user's session cookie). Row Level Security applies. Create one per request.
  */
 export async function getSupabaseServer(): Promise<SupabaseClient> {
+  // Request-time only: the auth client reads the clock (session expiry), which Next forbids while prerendering.
+  await connection();
   const cookieStore = await cookies();
   return createServerClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
     global: { fetch: timedFetch },

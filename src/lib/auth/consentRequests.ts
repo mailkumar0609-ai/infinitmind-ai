@@ -51,11 +51,12 @@ export async function requestParentalConsent(opts: {
   await admin.from("parental_consents").update({ status: "superseded" }).eq("student_id", opts.studentId).eq("status", "pending");
 
   const token = newConsentToken();
+  const tokenHash = hashConsentToken(token);
   const { error } = await admin.from("parental_consents").insert({
     student_id: opts.studentId,
     parent_email: opts.parentEmail,
     parent_name: opts.parentName,
-    token_hash: hashConsentToken(token),
+    token_hash: tokenHash,
     expires_at: consentExpiry(now).toISOString(),
   });
   if (error) return "failed";
@@ -64,7 +65,11 @@ export async function requestParentalConsent(opts: {
   const sent = await sendEmail(
     consentEmail({ to: opts.parentEmail, studentName: opts.studentName, link, lang: opts.lang, ttlDays: CONSENT_TTL_DAYS }),
   );
-  return sent.ok ? "sent" : "failed";
+  if (sent.ok) return "sent";
+  // The parent never got the link: remove the request so the profile does not say "waiting for your parent" and
+  // the student can send it again.
+  await admin.from("parental_consents").delete().eq("token_hash", tokenHash).eq("status", "pending");
+  return "failed";
 }
 
 export interface ConsentLookup {

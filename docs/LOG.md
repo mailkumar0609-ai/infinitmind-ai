@@ -2,6 +2,39 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-23 — Full test run as a student, parent and founder (migration 0021, applied)
+**How**: a private local Supabase (Docker) with all 21 migrations and the real data (1,810 past-paper questions,
+382 Exemplar, 6,892 NCERT lines, 1,100 cards, forecasts), the production build, a phone-size browser, and a local
+mail catcher. Nothing touched the live database except migration 0021.
+
+**Worked**: all migrations on a fresh Supabase; data loaders; sign-in by link and by code; under-18 onboarding →
+parent email (English + Hindi) → parent agrees → student unlocked; tracking blocked before consent; first mission
+built at once; mission test, chapter test (Exemplar questions included), NEET 2024 with Section B over-answered
+(first 10 counted, marks right); report card; memory model (only answers ≥ 15 s count; S = 2 / 0.5 as designed);
+cards (Correct, "comes back in 2 days"; matching forgives case/plural/one typo, keeps ATP≠ADP, mitosis≠meiosis);
+2 reports withdraw an Exemplar question and the weekly publish does not bring it back; Hindi interface; admin pages;
+daily / weekly / content jobs (401 without the secret), parent weekly email, founder digest.
+
+**Fixed**
+- **Account deletion failed** for any student with a personal test (every daily mission makes one):
+  `tests.created_for` had no ON DELETE rule. Migration 0021: cascade; `questions.reviewed_by` set null.
+- **Onboarding crash for under-18s** when email is not configured (EMAIL_PROVIDER defaults to console, which throws
+  in production): `sendEmail` never throws now; a failed consent email removes the request so the profile shows
+  "not asked yet" + resend. `/api/health` now reports `email` and `cron` readiness. DEPLOY.md: EMAIL_PROVIDER required.
+- **Sign-in email had no code** (Supabase default template = link only; links opened in Gmail's in-app browser fail
+  on phones). DEPLOY.md step 4.4: Magic Link template with `{{ .Token }}` (tested).
+- "Date.now() while prerendering" errors on every signed-in page: `await connection()` in `getSupabaseServer`.
+- Founder digest said "daily job succeeded only 1 of 7 days" on day one: counts only days since the first run
+  (`dailyJobProblem`, tested).
+- Admin pages still said generated questions wait for the founder's approval; `/admin` was a 404 (now → /admin/quality).
+- Plan showed "Strength 30%" before any answer (the starting guess); hidden until there are results.
+
+**Next / for the legal drafts**: the consent text lists what is stored but not the daily mission emails or the
+per-line revision history (line_reviews) — add both. Card page before consent says "You can start tests…" (wording).
+
+**Unsure**: the 2026 re-exam file (90 questions) is in a different format from questions_to_sql.py; it is in the live
+database but could not be rebuilt locally with that script.
+
 ## 2026-10-23 — NCERT Exemplar question bank + Exemplar style examples for the generator (migration 0020, applied)
 **Done**
 - `scripts/data/exemplar.py`: reads the official NCERT Exemplar Biology PDFs (Class XI 22 chapters, XII 16) and the

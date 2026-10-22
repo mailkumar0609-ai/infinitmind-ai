@@ -20,8 +20,9 @@ async function Review() {
   return (
     <Shell title="Review generated questions" lang="en" wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {pending} waiting · {approved} approved · {rejected} rejected. Approve only if the question is correct, has exactly
-        one right option, and is answerable from the NCERT passage. Approved questions go into students&apos; built tests.
+        {pending} held back · {approved} approved · {rejected} rejected. Questions that pass every automatic check go live by
+        themselves; the ones here were held back by a check. You may approve one yourself if it is correct, has exactly one
+        right option, and is answerable from the NCERT passage — or leave it; nothing here is required.
       </p>
       <Link href="/admin/generate" className={linkCls}>
         ← Generate more

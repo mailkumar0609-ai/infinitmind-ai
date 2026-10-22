@@ -51,7 +51,8 @@ async function Plan() {
                       )}
                     </p>
                     <p className="text-xs text-zinc-500">
-                      {i.chapterName} · {tf(lang, "strengthLabel", { p: pct(i.mastery) })}
+                      {i.chapterName}
+                      {plan.hasHistory && ` · ${tf(lang, "strengthLabel", { p: pct(i.mastery) })}`}
                     </p>
                     <p className="flex flex-wrap gap-3">
                       <Link href={`/ncert?q=${encodeURIComponent(i.name)}&chapter=${i.chapterId}`} className={linkCls}>

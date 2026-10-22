@@ -1,8 +1,11 @@
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { emailConfigured } from "@/lib/email";
 
 /**
  * Uptime check for monitoring (e.g. an uptime service pinging /api/health every few minutes).
- * Reports only whether the app is configured and the database answers; never any data.
+ * Reports only whether the app is configured and the database answers; never any data. `email` (parent consent
+ * and reminders can be sent) and `cron` (CRON_SECRET set, so the daily jobs can run) are shown for the setup check
+ * but do not make the app "down".
  */
 export async function GET(): Promise<Response> {
   const configured = Boolean(
@@ -19,7 +22,7 @@ export async function GET(): Promise<Response> {
   }
   const ok = configured && database;
   return Response.json(
-    { ok, configured, database, time: new Date().toISOString() },
+    { ok, configured, database, email: emailConfigured(), cron: Boolean(process.env.CRON_SECRET), time: new Date().toISOString() },
     { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

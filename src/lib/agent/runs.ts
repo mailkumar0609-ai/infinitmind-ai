@@ -65,6 +65,17 @@ export async function runJob<T>(job: string, fn: () => Promise<T>): Promise<{ ok
 
 type Run = { job: string; ok: boolean | null; started_at: string; error: string | null };
 
+/**
+ * Did the daily job run often enough? Counts only the days since it first ran (a new deployment is not "failing"),
+ * up to 7, and allows two missed days. Returns the line for the digest, or null.
+ */
+export function dailyJobProblem(okRuns: number, firstRunAt: string | undefined, now: Date): string | null {
+  if (!firstRunAt) return "The daily job has never run. Check the Vercel deployment, its cron jobs and CRON_SECRET.";
+  const days = Math.min(7, Math.floor((now.getTime() - Date.parse(firstRunAt)) / DAY) + 1);
+  if (okRuns >= Math.max(1, days - 2)) return null;
+  return `The daily job succeeded only ${okRuns} of the last ${days} days. Check the Vercel deployment and CRON_SECRET.`;
+}
+
 export interface Digest {
   subject: string;
   text: string;
@@ -90,6 +101,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
     db.from("agent_runs").select("started_at").like("job", "pipeline%").eq("ok", true).order("started_at", { ascending: false }).limit(1),
   ]);
   const { count: cardsWithdrawn } = await db.from("line_cards").select("id", head).gte("withdrawn_at", weekAgo);
+  const { data: firstDaily } = await db.from("agent_runs").select("started_at").eq("job", "daily").order("started_at").limit(1);
   const rs = (runs.data ?? []) as Run[];
   const byJob = new Map<string, { ok: number; bad: number }>();
   for (const r of rs) {
@@ -104,7 +116,8 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
   const pipelineAt = lastPipeline.data?.[0]?.started_at as string | undefined;
 
   const needsYou: string[] = [];
-  if ((byJob.get("daily")?.ok ?? 0) < 5) needsYou.push(`The daily job succeeded only ${byJob.get("daily")?.ok ?? 0} of 7 days. Check the Vercel deployment and CRON_SECRET.`);
+  const dailyProblem = dailyJobProblem(byJob.get("daily")?.ok ?? 0, firstDaily?.[0]?.started_at as string | undefined, now);
+  if (dailyProblem) needsYou.push(dailyProblem);
   if (!pipelineAt || now.getTime() - Date.parse(pipelineAt) > 10 * DAY) needsYou.push("The data pipeline has not published for over 10 days. Check GitHub → Actions → Data pipeline.");
   if (used >= 0.8 * budget) needsYou.push(`AI usage is at ${Math.round((100 * used) / budget)}% of this month's budget; automatic question writing stops at 100%.`);
   if (!process.env.ANTHROPIC_API_KEY) needsYou.push("No ANTHROPIC_API_KEY is set, so no new questions or card checks are being made.");

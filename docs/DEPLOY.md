@@ -27,7 +27,7 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page, `anon` / publishable key | public |
    | `SUPABASE_SERVICE_ROLE_KEY` | same page, `service_role` / secret key | **secret**: never paste anywhere else |
    | `APP_URL` | `https://your-domain` | links in emails |
-   | `EMAIL_PROVIDER` | `smtp` for the pilot (Gmail), `resend` at launch | parent consent + reminder emails (step 4) |
+   | `EMAIL_PROVIDER` | `smtp` for the pilot (Gmail), `resend` at launch | **required**: without it no parent-consent email goes out, so under-18 students cannot start (step 4) |
    | `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `465` | only with `smtp` |
    | `SMTP_USER` / `SMTP_PASS` | your Gmail / its 16-letter app password | only with `smtp`; secret |
    | `RESEND_API_KEY` | from resend.com | secret |
@@ -65,13 +65,25 @@ Gmail SMTP is fine for testing but not for real students (daily cap, spam filter
 2. Supabase → Authentication → Emails → **SMTP Settings**: host `smtp.resend.com`, port `465`,
    user `resend`, password = the Resend API key, sender `no-reply@your-domain`.
 3. Same API key in Vercel as `RESEND_API_KEY` (the app sends parent-consent emails itself).
+4. **Put the sign-in code in the email** (needed even with Gmail SMTP). Supabase → Authentication → Emails →
+   **Templates → Magic Link**. Supabase's default email has only a link. On phones the link often opens inside the
+   Gmail app's own browser, and the sign-in then fails because it started in Chrome. The 6-digit code works anywhere.
+   Subject: `Your InfinitMind AI sign-in code`. Body:
+   ```html
+   <h2>Sign in to InfinitMind AI</h2>
+   <p>Your sign-in code: <strong>{{ .Token }}</strong></p>
+   <p>Or tap this link on the same phone or computer where you asked for it: <a href="{{ .ConfirmationURL }}">Sign in</a></p>
+   <p>The code and link work once and expire soon. If you did not ask for this, ignore this email.</p>
+   ```
+   (Tested 2026-10-23: code sign-in and link sign-in both work with this template.)
 
 ## 5. Check it works
 
 ```powershell
 curl https://your-domain/api/health
 ```
-should return `{"ok":true,"configured":true,"database":true,...}`. Then, on your phone:
+should return `{"ok":true,"configured":true,"database":true,"email":true,"cron":true,...}`. `email: false` means
+parent-consent emails cannot go out (step 4); `cron: false` means `CRON_SECRET` is missing (the daily jobs will not run). Then, on your phone:
 sign in → onboarding (18+) → Practice tests → start a paper → submit → report card → 7-day plan.
 Repeat once as an under-18 student with a second email to check the parent-consent email arrives.
 

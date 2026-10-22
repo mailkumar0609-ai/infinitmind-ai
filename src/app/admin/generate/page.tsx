@@ -24,8 +24,9 @@ async function Generate() {
   return (
     <Shell title="Generate practice questions" lang="en" wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Claude writes original questions from one NCERT passage of the section you pick. Drafts that fail the checks are
-        dropped; the rest wait for your review and are never shown to students until you approve them.
+        Claude writes original questions from one NCERT passage of the section you pick. Drafts that fail the hard checks
+        are dropped. The rest go through the quality gate (a blind solver and a strict checker): those that pass go live by
+        themselves, the others are held back on the review page. The daily Content Agent does this on its own.
       </p>
       {!llmReady && (
         <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
