@@ -2,6 +2,28 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Toward 90%: learned setter model (Physics), Chemistry text repaired, p-Block from Exemplar
+**Done** (founder: split the 90% problem into parts; parts 1-4)
+- Blind year-by-year test 2016-2026 (each paper predicted from earlier papers only, denominator = whole paper).
+  Details in `docs/SETTER_PATTERNS.md` (Oct 25 section).
+- Physics: new `scripts/forecast/setter_model.py` (LightGBM on repeat history, gaps, book density, line kind), a second
+  pipeline challenger (must beat the mix by 1 point). Live for Physics as `line-setter-v1-physics`: top 25% of NCERT
+  62% -> 67%, top 50% 78% -> 82% (2016-2026); 2022-2026 linked questions 56% -> 71% at 25%, 90% at half of NCERT.
+- Chemistry: units 4 and 8 of Class 11 were mostly scrambled (shifted font codes) -> decoded in `ncert_sections_pc.py`
+  (170 -> ~500 and 69 -> ~450 lines; also stops the old decoder breaking SN2, [H2O], BF3). p-Block 13-14 and 15-18
+  (syllabus, not in books) now read NCERT Exemplar text (`exemplar_sections_pc.py`, `ncert_sections_extra_pc.jsonl`;
+  loader loads it and prunes stale Physics/Chemistry lines). Chemistry 2016-2026 top 25%: 42% -> 50%, top 50% 56% -> 66%.
+- Paragraph-level prediction tested and not adopted (costs more reading for less coverage). Biology unchanged.
+- New tests `scripts/data/test_pc_text_fixes.py`, setter-model test in `test_line_forecast.py`.
+
+**Next**
+- Chemistry lab manual (practical chemistry, ~4 questions a year since 2024): NCERT site unreachable from the session.
+- Biology never-asked lines: the remaining gap (about half of each paper).
+
+**Unsure**
+- Removing stale Physics/Chemistry lines also removes students' progress on those (garbled) lines.
+- Old garbled Chemistry passages (ncert_chunks) are not pruned (generated questions may reference them).
+
 ## 2026-10-24 — Source trace 2015–2026: how NEET questions are set; book signal added to the reading order
 **Done** (founder: "trace them from where they are being taken ... learn the mind of the question setter")
 - Traced all 2,298 questions 2015–2026 (Physics, Chemistry, Biology; NEET 2026 and the re-exam) to NCERT line/paragraph,

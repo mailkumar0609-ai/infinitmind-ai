@@ -50,7 +50,21 @@ def test_book_density():
     print("ok test_book_density")
 
 
+def test_setter_model_learns_repeats():
+    """The setter model ranks a line asked in many past years above never-asked lines, and only uses earlier years."""
+    from setter_model import SetterModel
+    lines = [{"id": f"x{i}", "chunk_id": f"c{i // 4}", "section_id": f"s{i // 8}", "chapter_id": "ch1", "text": "word " * 10,
+              "words": 10, "order": i, "seq": i % 4} for i in range(40)]
+    links = [{"year": y, "line": "x5", "chunk": "c1", "section": "s0"} for y in range(2000, 2020)]
+    links += [{"year": y, "line": f"x{(y * 7) % 40}", "chunk": "", "section": ""} for y in range(2000, 2020)]
+    links += [{"year": 2020, "line": "x30", "chunk": "c7", "section": "s3"}] * 5  # the target year itself: must be ignored
+    sc = SetterModel(lines, links).scores(2020)
+    assert max(sc, key=sc.get) == "x5", sorted(sc.items(), key=lambda kv: -kv[1])[:3]
+    print("ok test_setter_model_learns_repeats")
+
+
 if __name__ == "__main__":
+    test_setter_model_learns_repeats()
     test_order_and_read_pct()
     test_book_weight_breaks_ties()
     test_book_density()

@@ -113,3 +113,37 @@ use that to improve the reading order. The data is in `data/analysis/source_trac
 - Some questions in each paper are missing (figure-only or damaged OCR). The Physics papers have 33–47 traced
   questions out of 45–50.
 - "Repeat year" is the year of the closest earlier match, so the gaps are approximate.
+
+## Oct 25 2026: closing the gap to 90% (parts 1–4)
+Each paper from 2016 to 2026 was predicted using only the papers before it. Coverage means the share of **all** traced
+questions of the paper whose NCERT line was inside the reading list. The figures are averages over 2016–2026.
+
+| Subject | Top 10% of NCERT, before → after | Top 25%, before → after | Top 50%, before → after |
+|---|---|---|---|
+| Physics (learned setter model) | 49% → 47% | 62% → **67%** | 78% → **82%** |
+| Chemistry (repaired text + Exemplar p-Block) | 31% → **35%** | 42% → **50%** | 56% → **66%** |
+| Biology | 24% → 24% | 43% → 43% | 62% → 62% |
+
+For the most recent papers (2024–2026), the reading needed to cover 90% of the paper is:
+- **Physics:** 55–65% of NCERT. In the 2022–2026 backtest on linked questions, the top half of NCERT held 90%.
+- **Chemistry:** 69% for 2026; 90% was not reached for 2025.
+- **Biology:** 77–78% of NCERT.
+
+1. **Learned setter model.** `scripts/forecast/setter_model.py` is a LightGBM ranking of lines built from repeat
+   history at four levels (line, paragraph, section, chapter), with three recency weightings. It also uses the time
+   since a line was last asked, the book problems near it, and what kind of line it is. It helps Physics; for Chemistry
+   and Biology it is about the same as the current mix. The pipeline uses it only where it beats the mix by 1 point.
+   It is live for Physics (`line-setter-v1-physics`).
+2. **Chemistry text repaired.** Chemistry 11 unit 4 (Chemical Bonding) and unit 8 (Organic Chemistry basics) had
+   scrambled text: the PDF font shifts some character codes by 29 (`7he` = "The", `eleFtrons` = "electrons").
+   - Units 4 and 8 went from 170 and 69 readable lines to about 500 and 450.
+   - The fix in `ncert_sections_pc.py` also stopped the older decoder from damaging formulas (`SN2`, `[H2O]`, `BF3`,
+     `Hg2+`).
+   - p-Block Groups 13–14 and 15–18 are in the NEET syllabus but not in the books. They now read the NCERT Exemplar
+     units instead (`exemplar_sections_pc.py`), which adds 133 Chemistry questions that now link to readable text.
+   - Still missing: the practical-chemistry lab manual. The NCERT site could not be reached from here.
+3. **Predicting paragraphs instead of lines was tested and not adopted.** Whole paragraphs cost more reading than the
+   lines that get asked. With the same reading budget, the paragraph model covered less in every subject: Physics 55%
+   vs 67% at 25% of NCERT.
+4. **Biology did not improve.** About half of each Biology paper comes from lines never asked before, and nothing
+   tried so far predicts which of those lines will be used.

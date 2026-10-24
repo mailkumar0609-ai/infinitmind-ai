@@ -1,6 +1,7 @@
 {
  "line": {
   "version": "line-mix-v1",
+  "kind": "mix",
   "target_year": 2027,
   "mix": [
    1,
@@ -12,7 +13,8 @@
    "coverage": 0.4118,
    "section_baseline": 0.3184,
    "challenger": 0.4118,
-   "champion": 0.4118
+   "champion": 0.4118,
+   "setter": 0.4073
   }
  },
  "section": {
@@ -31,7 +33,8 @@
   }
  },
  "physics_line": {
-  "version": "line-mix-0.25-0-0-book0.1-physics",
+  "version": "line-setter-v1-physics",
+  "kind": "setter",
   "target_year": 2027,
   "mix": [
    0.25,
@@ -40,17 +43,18 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.5728,
-   "section_baseline": 0.4293,
-   "challenger": 0.5728,
-   "champion": 0.5728
+   "coverage": 0.6102,
+   "section_baseline": 0.4319,
+   "challenger": 0.5717,
+   "champion": 0.5717,
+   "setter": 0.6102
   }
  },
  "physics_section": {
   "version": "sec-recency-v1-physics",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.5657
+   "coverage": 0.5581
   }
  },
  "physics_concept": {
@@ -63,6 +67,7 @@
  },
  "chemistry_line": {
   "version": "line-mix-2-0.25-0.25-book0.1-chemistry",
+  "kind": "mix",
   "target_year": 2027,
   "mix": [
    2,
@@ -71,17 +76,18 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.4492,
-   "section_baseline": 0.3234,
-   "challenger": 0.4492,
-   "champion": 0.4492
+   "coverage": 0.4855,
+   "section_baseline": 0.3161,
+   "challenger": 0.4782,
+   "champion": 0.4855,
+   "setter": 0.4854
   }
  },
  "chemistry_section": {
   "version": "sec-recency-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.3572
+   "coverage": 0.359
   }
  },
  "chemistry_concept": {

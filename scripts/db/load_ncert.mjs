@@ -65,7 +65,9 @@ if (PC) {
   await inBatches(cur.chapters, 200, (b) => db.from("chapters").upsert(b, { onConflict: "id" }));
   await inBatches(cur.concepts, 200, (b) => db.from("concepts").upsert(b, { onConflict: "id" }));
   // Same rule as Biology: heading-only sections (< 30 words) are not loaded.
-  const secs = readJsonl("data/processed/ncert_sections_pc.jsonl")
+  // + NCERT Exemplar text for the two syllabus chapters missing from the books (scripts/data/exemplar_sections_pc.py)
+  const extra = existsSync("data/processed/ncert_sections_extra_pc.jsonl") ? readJsonl("data/processed/ncert_sections_extra_pc.jsonl") : [];
+  const secs = [...readJsonl("data/processed/ncert_sections_pc.jsonl"), ...extra]
     .filter((s) => s.words >= 30)
     .map((s) => ({ id: s.id, chapter_id: s.chapter_id, section_no: s.number, title_en: s.title, word_count: s.words }));
   console.log(`Physics + Chemistry NCERT sections: ${secs.length}`);
@@ -123,6 +125,23 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
   }));
   console.log(`NCERT lines: ${lines.length}`);
   await inBatches(lines, 500, (b) => db.from("ncert_lines").upsert(b, { onConflict: "id" }));
+
+  // Physics / Chemistry lines are rebuilt from the PDFs; a line id that is no longer in the file is stale text (e.g. the
+  // shifted-font lines of Chemistry 11 units 4 and 8 before the fix) and is removed with its forecasts and links.
+  if (PC) {
+    const want = new Set(lines.map((l) => l.id));
+    const stale = [];
+    for (const pre of ["phy", "che"]) {
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from("ncert_lines").select("id").like("chapter_id", `${pre}%`).order("id").range(from, from + 999);
+        if (error) throw new Error(error.message);
+        for (const r of data) if (!want.has(r.id)) stale.push(r.id);
+        if (data.length < 1000) break;
+      }
+    }
+    console.log(`Stale Physics/Chemistry lines removed: ${stale.length}`);
+    await inBatches(stale, 200, (b) => db.from("ncert_lines").delete().in("id", b));
+  }
 
   console.log("Replacing automatic question → line links");
   {

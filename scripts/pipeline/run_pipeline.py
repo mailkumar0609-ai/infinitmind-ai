@@ -59,6 +59,9 @@ def read_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+SETTER_MARGIN = 0.01  # the setter model must beat the mix by 1 point of coverage to replace it
+
+
 def line_version(mix, subject: str | None = None) -> str:
     """mix = (line, paragraph, section[, book]); a book weight of 0 keeps the old name."""
     mix = tuple(mix)
@@ -107,17 +110,33 @@ def line_stage(registry: dict, key: str = "line", subject: str | None = None) ->
     champion = champion + (0,) * (4 - len(champion))
     s_ch, s_champ, s_section = score(challenger), score(champion), score((0, 0, 1))
     mix = challenger if s_ch > s_champ + 1e-9 else champion
+    s_mix = max(s_ch, s_champ) if mix == challenger else s_champ
     target = test[-1] + 1
-    rows = lf.reading_order(lines, links, target, mix, book)
+
+    # Challenger 2: the learned setter model (setter_model.py), judged on the same test years (each trained on
+    # earlier years only). It replaces the mix only when it is better by SETTER_MARGIN (and the mix takes back a
+    # subject only by the same margin), so noise does not flip models every week.
+    import setter_model as sm
+    setter = sm.SetterModel(lines, links, book)
+    vals = []
+    for y in test:
+        sc = setter.scores(y)
+        vals += [lrt.coverage(lines, sc, targets[y], b) for b in (0.10, 0.25)]
+    s_setter = sum(vals) / len(vals)
+    was_setter = registry.get(key, {}).get("kind") == "setter"
+    use_setter = s_setter > s_mix + SETTER_MARGIN if not was_setter else s_setter + SETTER_MARGIN >= s_mix
+    score_now = setter.scores(target) if use_setter else None
+    rows = lf.reading_order(lines, links, target, mix, book, score_now)
     with open(P / out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
+    version = (sm.MODEL_VERSION + (f"-{subject}" if subject else "")) if use_setter else line_version(mix, subject)
     return {
-        "version": line_version(mix, subject), "target_year": target, "mix": list(mix), "rows": len(rows),
+        "version": version, "kind": "setter" if use_setter else "mix", "target_year": target, "mix": list(mix), "rows": len(rows),
         "file": f"data/processed/{out}", "val_years": val, "test_years": test,
-        "metrics": {"coverage": round(max(s_ch, s_champ) if mix == challenger else s_champ, 4), "section_baseline": round(s_section, 4),
-                    "challenger": round(s_ch, 4), "champion": round(s_champ, 4)},
-        "promoted": mix != champion,
+        "metrics": {"coverage": round(s_setter if use_setter else s_mix, 4), "section_baseline": round(s_section, 4),
+                    "challenger": round(s_ch, 4), "champion": round(s_champ, 4), "setter": round(s_setter, 4)},
+        "promoted": version != registry.get(key, {}).get("version"),
     }
 
 
@@ -206,6 +225,7 @@ def main(argv) -> int:
             if t["failed"]:
                 raise RuntimeError(f'{len(t["failed"])} test file(s) failed: ' + ", ".join(f["file"] for f in t["failed"]))
         import exemplar_bank
+        import exemplar_sections_pc
         import line_links
         import ncert_lines
         import ncert_pc_lines
@@ -215,6 +235,7 @@ def main(argv) -> int:
         ncert_lines.main()
         exemplar_bank.main()
         tag_pc.main()
+        exemplar_sections_pc.main()
         ncert_pc_lines.main()
         pc_lines = [json.loads(x)["chapter_id"][:3] for x in open(P / "ncert_lines_pc.jsonl")]
         pc_links = [json.loads(x)["line_id"][:3] for x in open(P / "question_lines_pc.jsonl")]
@@ -243,7 +264,7 @@ def main(argv) -> int:
     REPORT.write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     if report["ok"]:
         REGISTRY.parent.mkdir(parents=True, exist_ok=True)
-        REGISTRY.write_text(json.dumps({k: {kk: v for kk, v in m.items() if kk in ("version", "target_year", "mix", "metrics")}
+        REGISTRY.write_text(json.dumps({k: {kk: v for kk, v in m.items() if kk in ("version", "kind", "target_year", "mix", "metrics")}
                                         for k, m in report["models"].items()}, indent=1), encoding="utf-8")
     print(json.dumps({"ok": report["ok"], "error": report.get("error"),
                       "models": {k: (v["version"], v["target_year"], v["metrics"]) for k, v in report.get("models", {}).items()}}, default=str))

@@ -76,10 +76,57 @@ def unshift_all(rows: list[dict]) -> int:
     small = {'of', 'a', 'an', 'in', 'to', 'is', 'it', 'as', 'at', 'be', 'by', 'on', 'or', 'the', 'and', 'are', 'for', 'its', 'we', 'if'}
     for r in rows:
         before = fixed
-        r['text'] = re.sub(r"[A-Za-z\\\]\[]{2,}", fix, r['text'])
+        r['text'] = re.sub(r"(?<![\w\[(])[A-Za-z][A-Za-z\\\]\[]+(?![\w\]])", fix, r['text'])  # not inside formulas like H3PO4
         if fixed - before > 10:  # a shifted section: short words too ("RI" = "of", "D" = "a")
             r['text'] = re.sub(r"\b[D-Z]{1,3}\b", lambda m: shifted(m.group(0)) if shifted(m.group(0)) in small else m.group(0), r['text'])
     return fixed
+
+
+SMALL = {'of', 'a', 'an', 'in', 'to', 'is', 'it', 'as', 'at', 'be', 'by', 'on', 'or', 'the', 'and', 'are', 'for', 'its',
+         'we', 'if', 'so', 'no', 'do', 'he', 'his', 'has', 'can', 'all', 'one', 'two', 'not', 'was', 'but', 'this'}
+
+
+def _zipf(w: str) -> float:
+    """English word frequency (0 = unknown); a token with anything but letters inside ('7he', 'eleFtrons') is unknown."""
+    from wordfreq import zipf_frequency
+    core = w.strip(".,;:()'’‘\"-")
+    return zipf_frequency(core.lower(), 'en') if re.fullmatch(r'[A-Za-z]+', core) else 0.0
+
+
+def unshift_line(t: str) -> str:
+    """Chemistry 11 units 4 and 8 draw some glyphs with codes shifted down by 29: '7he' = 'The', 'eleFtrons' =
+    'electrons', 'WKLV' = 'this', '\\x11' = '.', '\\x15' = '2'. Control characters are always shifted ones; a word is
+    decoded when it is not an English word and its decoded form is. Short words ('RI' = 'of') only in a line where
+    most long words were shifted."""
+    t = re.sub(r'[\x00-\x08\x0b-\x1f]', lambda m: chr(ord(m.group(0)) + 29), t)
+    if not re.search(r'[!-\]]', t):
+        return t
+    def dec(w):  # trailing , . ; : stay (they are real punctuation after a shifted word)
+        m = re.fullmatch(r'(.*?)([.,;:]*)', w)
+        return ''.join(chr(ord(c) + 29) if '!' <= c <= ']' else c for c in m.group(1)) + m.group(2)
+    words = t.split(' ')
+    longs = [i for i, w in enumerate(words) if len(w) >= 3]
+    hit = 0
+    for i in longs:
+        w = words[i]
+        d = dec(w)
+        if (re.search(r'[!-\]]', w) and re.search(r'[A-Za-z]', w) and re.fullmatch(r"[A-Za-z]{3,}[.,;:]?", d)
+                and _zipf(w) < 1.0 and _zipf(d) >= 2.5):  # '7.2' stays a number
+            words[i] = d
+            hit += 1
+    out = ' '.join(words)
+    if longs and hit >= max(2, 0.2 * len(longs)):  # a shifted line: also words that look English but decode better
+        def better(w):
+            d = dec(w)
+            if len(w) <= 4 and d.lower().strip('.,;:') in SMALL and _zipf(w) < 3:
+                return d
+            if re.search(r'[!-\]]', w) and re.search(r'[A-Za-z]', w) and re.fullmatch(r"[A-Za-z]{2,}[.,;:]?", d) \
+                    and _zipf(d) >= _zipf(w) + 1.5:
+                return d
+            return w
+        out = ' '.join(better(w) for w in words)
+        out = re.sub(r'([.?!]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), out)  # the font has no capitals
+    return out
 
 
 def line_text(spans) -> str:
@@ -121,7 +168,7 @@ def read_lines(pdf: str):
                 sp = [s for s in l['spans'] if s['text'].strip()]
                 if not sp:
                     continue
-                t = line_text(sp)
+                t = unshift_line(line_text(sp))
                 rows.append((pi, t, sp[0]['size'], bool(BOLD.search(sp[0]['font']) or sp[0]['flags'] & 16)))
     pages = Counter()
     for t in {(p, t) for p, t, size, _ in rows if size <= 9.6}:

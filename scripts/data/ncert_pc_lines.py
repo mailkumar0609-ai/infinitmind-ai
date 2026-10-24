@@ -10,12 +10,13 @@ functions so both work the same way:
             exercises and questions inside the text ("Example 5.3", "…?") count NOT_TEXT (a numerical question
             otherwise lands on the example that shares its numbers, not on the idea it tests). Question text =
             stem + correct option twice. Questions tagged to a chapter with no NCERT text (removed chapters, p-Block,
-            practical chemistry) get no link.
+            practical chemistry) get no link; p-Block 13-14 and 15-18 read NCERT Exemplar text instead
+            (ncert_sections_extra_pc.jsonl from exemplar_sections_pc.py).
   tiers     gold / high / core / rest from the links (ncert_lines.assign_tiers)
   cards     fill-the-blank drafts for gold/high lines (ncert_lines.build_cards); lines that are mostly formula
             (the text layer breaks equations) get none. Cards are drafts: the quality gate decides (CLAUDE.md rule 4).
 
-Inputs (data/processed/): ncert_sections_pc.jsonl, pc_tags.jsonl, physics_2007_2025.jsonl, chemistry_2007_2025.jsonl,
+Inputs (data/processed/): ncert_sections_pc.jsonl, ncert_sections_extra_pc.jsonl (optional), pc_tags.jsonl, physics_2007_2025.jsonl, chemistry_2007_2025.jsonl,
 physics_chemistry_examgoal.jsonl, line_link_reviews_pc.json (optional {question_id: {"line_id": id | null, "by": ...}})
 Outputs (data/processed/): ncert_chunks_pc.jsonl, ncert_lines_pc.jsonl, question_lines_pc.jsonl, line_cards_pc.jsonl
 
@@ -60,7 +61,9 @@ def subject_of(chapter_id: str) -> str:
 
 
 def build():
-    sections = [s for s in load_jsonl(P / "ncert_sections_pc.jsonl") if s["words"] >= MIN_SECTION_WORDS]
+    extra = P / "ncert_sections_extra_pc.jsonl"  # NCERT Exemplar text for syllabus chapters missing from the books
+    sections = [s for s in load_jsonl(P / "ncert_sections_pc.jsonl") + (load_jsonl(extra) if extra.exists() else [])
+                if s["words"] >= MIN_SECTION_WORDS]
     chunks = build_chunks(sections)
     lines = build_lines(chunks)
     questions = {q["id"]: q for name in Q_FILES for q in load_jsonl(P / name)}
