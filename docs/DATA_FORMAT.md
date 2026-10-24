@@ -16,7 +16,7 @@ This is the hand-off format between extraction (in chat or Claude Code) and the 
 | `set_code` | string or null | pyq | Test booklet code; must match the answer key's code |
 | `q_no` | int | pyq | Question number as printed in that booklet |
 | `section` | string or null | no | Heading as printed: `Botany`, `Zoology`, `Biology`, `Section B`, ... |
-| `subject` | string | yes | `botany` or `zoology` for Biology (`physics` / `chemistry` later) |
+| `subject` | string | yes | `botany` or `zoology` for Biology; `physics` / `chemistry` (past papers, drafts only for now) |
 | `stem_en` | string | yes | Question text in English. Keep line breaks of statements / lists as `\n`. |
 | `stem_hi` | string or null | no | Hindi text when the paper is bilingual |
 | `options_en` | object | yes | `{"A": "...", "B": "...", "C": "...", "D": "..."}` (papers printed as 1–4 are mapped to A–D) |

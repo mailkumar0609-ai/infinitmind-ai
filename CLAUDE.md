@@ -7,6 +7,9 @@ product and `docs/LOG.md` for what was done last, before starting any task.
 
 ## Product rules (never break these)
 1. **Biology-only MVP** (Botany + Zoology) until NEET 2027. Don't build Physics/Chemistry features yet.
+   Founder decision 2026-10-24: Physics and Chemistry past-paper questions (2007–2025) are in the database as
+   **drafts** (`scripts/extract/physics_chemistry.py`, `npm run db:load-physics-chemistry`). Students see none of them;
+   their text often has damaged formulas (`review_reason`), so none may be approved without checking against the paper.
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
 3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
 4. **Students only see `approved` questions and cards.** Generated content is saved as `draft` and approved

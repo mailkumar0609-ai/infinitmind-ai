@@ -20,6 +20,8 @@ on:
       - "data/processed/line_card_reviews.json"
       - "data/processed/exemplar_questions.jsonl"
       - "data/processed/exemplar_reviews.json"
+      - "data/processed/physics_2007_2025.jsonl"
+      - "data/processed/chemistry_2007_2025.jsonl"
       - "scripts/data/**"
       - "scripts/forecast/**"
       - "scripts/pipeline/**"
@@ -56,6 +58,7 @@ jobs:
         run: |
           npm run db:load-ncert
           npm run db:load-forecasts
+          npm run db:load-physics-chemistry
       - name: Commit rebuilt data
         if: ${{ always() }}
         run: |

@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-24 — Physics and Chemistry past-paper questions 2007–2025 (as drafts)
+**Done** (founder request; CLAUDE.md rule 1 updated: data only, no Physics/Chemistry screens yet)
+- Source: the same 19 papers as Biology (2007–2025 "answers & solutions" PDFs; 2023–2025 are scans → OCR, 2025
+  pages 1–45 newly OCR'd, best of two OCR modes kept per question). There is no 2026 full paper here (the 2026 file
+  had only the 90 Biology questions).
+- Each paper's non-Biology questions sit in two fixed blocks; which is Physics and which Chemistry was checked per
+  year by subject vocabulary (clear margins every year; 2012, 2015 and 2020 are Chemistry first).
+- `scripts/extract/physics_chemistry.py` → `physics_2007_2025.jsonl` (783) + `chemistry_2007_2025.jsonl` (816):
+  1,599 of 1,810 questions. 111 could not be found in the text; 100 had an empty stem/option and are listed in
+  `physics_chemistry_not_imported.jsonl` (nothing invented). Only the question and the answer letter are kept.
+- Quality flags on every question (`review_reason`): needs a figure, symbol/OCR noise, formula split over lines,
+  expression cut off, sub/superscripts lost or scrambled, √/fraction lost, start of question lost, looks like Biology.
+  775 have no flag. Hand check of 25 unflagged: 18 fully right — the rest lost a superscript (1.013 × 105 for 10⁵),
+  a √, a φ, or a reaction arrow. **So even unflagged questions must be checked before going live.**
+- `npm run db:load-physics-chemistry` (also in the pipeline's publish step): new questions as `draft`; status of
+  existing rows is never sent, so later approvals survive re-runs. Tested locally: Biology tests and live questions
+  unchanged; a signed-in student sees 0 Physics/Chemistry questions.
+
+**Next (when Physics/Chemistry screens are built)**
+- Show each question as an image of the original question (crop from the PDF page) and keep the text for search —
+  text extraction cannot reliably carry formulas, structures and circuits. Better still: the official NTA question
+  papers (2019+ are published by NTA) and NTA final answer keys.
+- Answer keys are the ones printed in the source PDFs (coaching solutions), like Biology before its cross-checks;
+  check against official keys before approval (rule 5).
+- NCERT Physics/Chemistry chapters and topic tags; then forecasts.
+
 ## 2026-10-23 — Full test run as a student, parent and founder (migration 0021, applied)
 **How**: a private local Supabase (Docker) with all 21 migrations and the real data (1,810 past-paper questions,
 382 Exemplar, 6,892 NCERT lines, 1,100 cards, forecasts), the production build, a phone-size browser, and a local
