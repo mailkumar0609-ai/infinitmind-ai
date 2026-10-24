@@ -43,7 +43,7 @@
    "coverage": 0.5728,
    "section_baseline": 0.4293,
    "challenger": 0.5728,
-   "champion": 0.5253
+   "champion": 0.5728
   }
  },
  "physics_section": {
@@ -74,7 +74,7 @@
    "coverage": 0.4492,
    "section_baseline": 0.3234,
    "challenger": 0.4492,
-   "champion": 0.4275
+   "champion": 0.4492
   }
  },
  "chemistry_section": {

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-24T14:55:37+00:00",
+ "generated_at": "2026-10-24T15:02:35+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -100,9 +100,9 @@
     "coverage": 0.5728,
     "section_baseline": 0.4293,
     "challenger": 0.5728,
-    "champion": 0.5253
+    "champion": 0.5728
    },
-   "promoted": true
+   "promoted": false
   },
   "physics_section": {
    "version": "sec-recency-v1-physics",
@@ -153,9 +153,9 @@
     "coverage": 0.4492,
     "section_baseline": 0.3234,
     "challenger": 0.4492,
-    "champion": 0.4275
+    "champion": 0.4492
    },
-   "promoted": true
+   "promoted": false
   },
   "chemistry_section": {
    "version": "sec-recency-v1-chemistry",
@@ -277,7 +277,7 @@
   {
    "name": "physics_line accuracy held",
    "ok": true,
-   "detail": "0.5728 vs last 0.5253"
+   "detail": "0.5728 vs last 0.5728"
   },
   {
    "name": "physics_section accuracy held",
@@ -297,7 +297,7 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4492 vs last 0.4275"
+   "detail": "0.4492 vs last 0.4492"
   },
   {
    "name": "chemistry_section accuracy held",
