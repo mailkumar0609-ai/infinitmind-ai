@@ -29,8 +29,11 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   section was removed (Physics 11, 2.5 relative velocity).
 
 **Next**
-- Push → the GitHub pipeline publishes (load-physics-chemistry, load-ncert, load-forecasts); then run
-  `supabase/data/past_paper_tests.sql` and check counts in the database.
+- Published by the GitHub pipeline and checked in the database: live questions Physics 590, Chemistry 708 (599 in
+  the current syllabus), Botany 1,298, Zoology 1,116; NCERT lines Physics 10,038, Chemistry 7,224, Biology 6,892;
+  all nine active models with their forecast rows. `past_paper_tests.sql` run: 29 Physics + 31 Chemistry past-paper
+  tests (12–45 questions each) and the NEET 2026 Biology paper. This week's all-India mock is still the Biology one;
+  from next Monday it is the full paper.
 - Check the typed-from-image questions (598 Physics, 475 Chemistry, 45 Biology) against the page images so they can go
   live; check the Physics/Chemistry line cards, then load them.
 - Figures for the 177 figure questions.
