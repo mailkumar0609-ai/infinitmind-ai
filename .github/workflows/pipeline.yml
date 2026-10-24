@@ -22,6 +22,8 @@ on:
       - "data/processed/exemplar_reviews.json"
       - "data/processed/physics_2007_2025.jsonl"
       - "data/processed/chemistry_2007_2025.jsonl"
+      - "data/processed/physics_chemistry_examgoal.jsonl"
+      - "data/processed/biology_2026_main.jsonl"
       - "scripts/data/**"
       - "scripts/forecast/**"
       - "scripts/pipeline/**"

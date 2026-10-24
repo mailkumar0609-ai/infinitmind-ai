@@ -49,8 +49,24 @@ def test_files_are_drafts_and_importable():
     print("ok test_files_are_drafts_and_importable")
 
 
+def test_examgoal_files():
+    """AIPMT 1988–2006 + NEET 2026 files: drafts only, own paper ids (_EG), never live, answers A–D or none."""
+    for name in ("physics_chemistry_examgoal.jsonl", "biology_2026_main.jsonl"):
+        p = OUT / name
+        if not p.exists():
+            continue
+        rows = [json.loads(x) for x in p.open(encoding="utf-8") if x.strip()]
+        assert rows and len({r["id"] for r in rows}) == len(rows)
+        assert all(r["status"] == "draft" and r["needs_review"] and "_EG_q" in r["id"] for r in rows)
+        assert all(r["answer"] in (None, "A", "B", "C", "D") and all(r["options_en"].get(k) for k in "ABCD") for r in rows)
+        subjects = {r["subject"] for r in rows}
+        assert subjects <= ({"physics", "chemistry"} if "physics" in name else {"botany", "zoology"})
+    print("ok test_examgoal_files")
+
+
 if __name__ == "__main__":
     test_clean_question_has_no_flags()
     test_damaged_text_is_flagged()
     test_blocks_and_style()
     test_files_are_drafts_and_importable()
+    test_examgoal_files()

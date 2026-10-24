@@ -2,6 +2,33 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-24 — AIPMT 1988–2006 + NEET 2026 + 2026 re-exam (founder's ExamGOAL PDFs)
+**Done**
+- Founder uploaded 21 ExamGOAL "PYQ PDF" files. They draw every formula as graphics (text layer: "If and denote …"),
+  so each question with formula graphics (1,191 Physics/Chemistry + 46 Biology) was rendered and typed in Unicode from
+  the image by Claude (AI) (/home/claude/pyq/old/tr, trb). The rest come from the text layer. Answer letters from the key
+  printed in each PDF (digits 6/8 have no text mapping there; numbers repaired by sequence; checked: no gaps).
+- `scripts/extract/examgoal_papers.py` → `physics_chemistry_examgoal.jsonl` (1,781: 936 Physics, 845 Chemistry;
+  AIPMT 1988–2006 = 1,603, NEET 2026 = 89, re-exam = 89) and `biology_2026_main.jsonl` (90; 46 Botany / 44 Zoology by
+  NCERT unit). 1 skipped (2003 "Chargaff" filed under Chemistry). 177 need a figure, 6 have no answer ("Scan QR" in key,
+  or two accepted answers).
+- q_no = ExamGOAL number (subject-wise, out-of-syllabus questions removed) → paper ids end in `_EG` so they never collide
+  with booklet-numbered papers (2005 Biology is already 2005_AIPMT_prelims_X q101–200). DATA_FORMAT.md updated.
+- All drafts with needs_review (rule 1; typed text to be checked). `npm run db:load-physics-chemistry` loads all four
+  files (drafts only; refuses anything else); added to the pipeline publish step. Tested locally: live questions and
+  tests unchanged (2,191 / 1,924).
+- Spot check: 20 random typed questions vs. the page and key, numericals worked out: 20/20 right.
+- 2026 re-exam Biology (already live) cross-checked against the ExamGOAL key: every one that could be matched agrees.
+
+**Next**
+- NEET 2026 main Biology: topic tags + official NTA key, then it can go live and join the forecasts (it changes the
+  2027 forecast inputs, so it waits for the pipeline's checks).
+- Physics/Chemistry screens: show the figure for the 177 figure questions.
+
+**Unsure**
+- Answer keys are ExamGOAL's (a coaching compilation), not NTA/CBSE final keys.
+- NEET 2026 papers: each shows 44 Physics questions (one missing in ExamGOAL's file).
+
 ## 2026-10-24 — Physics and Chemistry past-paper questions 2007–2025 (as drafts)
 **Done** (founder request; CLAUDE.md rule 1 updated: data only, no Physics/Chemistry screens yet)
 - Source: the same 19 papers as Biology (2007–2025 "answers & solutions" PDFs; 2023–2025 are scans → OCR, 2025

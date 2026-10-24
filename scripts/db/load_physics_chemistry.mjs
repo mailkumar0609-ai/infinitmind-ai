@@ -1,6 +1,8 @@
-// Load the Physics and Chemistry past-paper questions into Supabase, as DRAFTS only.
-// Reads data/processed/physics_2007_2025.jsonl and chemistry_2007_2025.jsonl (scripts/extract/physics_chemistry.py)
-// and the Supabase URL + service-role key from the environment or .env.local.
+// Load past-paper questions that must stay hidden into Supabase, as DRAFTS only:
+//   physics_2007_2025.jsonl, chemistry_2007_2025.jsonl   (scripts/extract/physics_chemistry.py)
+//   physics_chemistry_examgoal.jsonl                     AIPMT 1988–2006 + NEET 2026 + 2026 re-exam (examgoal_papers.py)
+//   biology_2026_main.jsonl                              NEET 2026 Biology, waiting for topic tags and a key check
+// Reads the Supabase URL + service-role key from the environment or .env.local.
 //
 // CLAUDE.md rule 1: there are no Physics/Chemistry screens yet, and the text of many questions is damaged
 // (formulas lost in extraction; see review_reason). So new questions are inserted as 'draft' and the status of a
@@ -27,7 +29,12 @@ if (!url || !key) {
 }
 const db = createClient(url, key, { auth: { persistSession: false } });
 
-const FILES = ["data/processed/physics_2007_2025.jsonl", "data/processed/chemistry_2007_2025.jsonl"];
+const FILES = [
+  "data/processed/physics_2007_2025.jsonl",
+  "data/processed/chemistry_2007_2025.jsonl",
+  "data/processed/physics_chemistry_examgoal.jsonl",
+  "data/processed/biology_2026_main.jsonl",
+];
 const rows = FILES.filter(existsSync).flatMap((p) =>
   readFileSync(p, "utf8")
     .split(/\r?\n/)
@@ -35,10 +42,11 @@ const rows = FILES.filter(existsSync).flatMap((p) =>
     .map((l) => JSON.parse(l)),
 );
 for (const r of rows) {
-  if (!["physics", "chemistry"].includes(r.subject)) throw new Error(`${r.id}: subject ${r.subject} is not physics/chemistry`);
+  if (!["physics", "chemistry", "botany", "zoology"].includes(r.subject)) throw new Error(`${r.id}: unknown subject ${r.subject}`);
+  if (r.status !== "draft") throw new Error(`${r.id}: this loader only adds drafts`);
   if (r.source !== "pyq") throw new Error(`${r.id}: only past-paper questions are loaded here`);
 }
-console.log(`Physics / Chemistry questions in the files: ${rows.length}`);
+console.log(`Draft past-paper questions in the files: ${rows.length}`);
 
 async function inBatches(list, size, fn) {
   for (let i = 0; i < list.length; i += size) {
@@ -53,7 +61,7 @@ const papers = [...new Map(rows.map((r) => [paperId(r), r])).values()].map((r) =
   year: r.year,
   exam: r.exam,
   paper: r.paper,
-  set_code: r.set_code,
+  set_code: r.set_code ?? null,
   languages: ["en"],
   source_file: r.source_file,
 }));

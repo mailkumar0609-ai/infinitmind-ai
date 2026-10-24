@@ -8,7 +8,7 @@ This is the hand-off format between extraction (in chat or Claude Code) and the 
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `id` | string | yes | `<year>_<exam>_<paper>_<set>_q<no>`, e.g. `2016_NEET_main_A_q91`. Use `X` when the set code is unknown. |
+| `id` | string | yes | `<year>_<exam>_<paper>_<set>_q<no>`, e.g. `2016_NEET_main_A_q91`. Use `X` when the set code is unknown; `EG` when the number is the one in an ExamGOAL compilation, not the booklet (subject-wise order, out-of-syllabus questions removed). |
 | `source` | string | yes | `pyq`, `generated` or `manual` |
 | `year` | int | pyq | Exam year |
 | `exam` | string | pyq | `AIPMT`, `NEET`, `NEET-II`, ... as printed |
