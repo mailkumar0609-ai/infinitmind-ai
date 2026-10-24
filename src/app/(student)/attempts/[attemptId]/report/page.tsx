@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import { ReportProblem } from "@/app/(student)/report/ReportProblem";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -7,7 +8,6 @@ import { getReport, type ReviewQuestion } from "@/lib/tests/report";
 import { acceptsAnswer } from "@/lib/agents/marker";
 import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
-import type { SubjectId } from "@/config/neetPattern";
 import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/(student)/tests/actions";
@@ -32,7 +32,7 @@ async function Report({ params }: { params: Params }) {
   if (out.kind === "open") redirect(`/attempts/${attemptId}`);
   const d = out.data;
   const r = d.result;
-  const subj = (s: string) => (s === "botany" ? t(lang, "botany") : s === "zoology" ? t(lang, "zoology") : s);
+  const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
 

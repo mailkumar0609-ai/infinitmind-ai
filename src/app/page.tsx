@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-24">
       <p className="text-sm font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-        InfinitMind AI · Biology beta
+        InfinitMind AI · NEET beta
       </p>
       <h1 className="text-3xl font-semibold leading-tight">
         Study the NCERT sections that matter most, and know exactly what to fix next.

@@ -565,7 +565,7 @@
 {"question_id": "2001_AIPMT_prelims_EG_q142", "line_id": "phy11-ch05-s5.9-p7-l12", "score": 0.2464, "margin": 0.0129, "source": "auto"}
 {"question_id": "2001_AIPMT_prelims_EG_q143", "line_id": "phy11-ch05-s5.4-p1-l2", "score": 0.2663, "margin": 0.0146, "source": "auto"}
 {"question_id": "2001_AIPMT_prelims_EG_q144", "line_id": "phy11-ch06-s6.4-p3-l1", "score": 0.2199, "margin": 0.0229, "source": "auto"}
-{"question_id": "2001_AIPMT_prelims_EG_q145", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.2515, "margin": 0.0235, "source": "auto"}
+{"question_id": "2001_AIPMT_prelims_EG_q145", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.3143, "margin": 0.0863, "source": "auto"}
 {"question_id": "2001_AIPMT_prelims_EG_q146", "line_id": "phy11-ch10-s10.9.1-p2-l4", "score": 0.2653, "margin": 0.0303, "source": "auto"}
 {"question_id": "2001_AIPMT_prelims_EG_q147", "line_id": "phy11-ch10-s10.9.4-p1-l5", "score": 0.2451, "margin": 0.0122, "source": "auto"}
 {"question_id": "2001_AIPMT_prelims_EG_q148", "line_id": "phy11-ch11-s11.9-p2-l2", "score": 0.4663, "margin": 0.2014, "source": "auto"}
@@ -608,7 +608,7 @@
 {"question_id": "2002_AIPMT_prelims_EG_q146", "line_id": "phy11-ch05-s5.4-p2-l4", "score": 0.1703, "margin": 0.0016, "source": "auto"}
 {"question_id": "2002_AIPMT_prelims_EG_q147", "line_id": "phy11-ch06-s6.12-p1-l3", "score": 0.4053, "margin": 0.0032, "source": "auto"}
 {"question_id": "2002_AIPMT_prelims_EG_q148", "line_id": "phy11-ch06-s6.9-p6-l5", "score": 0.2485, "margin": 0.0385, "source": "auto"}
-{"question_id": "2002_AIPMT_prelims_EG_q149", "line_id": "phy11-ch07-s7.6-p5-l6", "score": 0.304, "margin": 0.0776, "source": "auto"}
+{"question_id": "2002_AIPMT_prelims_EG_q149", "line_id": "phy11-ch07-s7.6-p5-l6", "score": 0.38, "margin": 0.097, "source": "auto"}
 {"question_id": "2002_AIPMT_prelims_EG_q150", "line_id": "phy11-ch05-s5.10-p2-l3", "score": 0.3453, "margin": 0.0658, "source": "auto"}
 {"question_id": "2002_AIPMT_prelims_EG_q151", "line_id": "phy11-ch10-s10.9.1-p1-l6", "score": 0.3011, "margin": 0.0449, "source": "auto"}
 {"question_id": "2002_AIPMT_prelims_EG_q152", "line_id": "phy11-ch10-s10.9.4-p4-l4", "score": 0.2536, "margin": 0.0084, "source": "auto"}
@@ -1078,8 +1078,8 @@
 {"question_id": "2012_AIPMT_prelims_B_q197", "line_id": "phy12-ch08-s8.3.2-p3-l2", "score": 0.1834, "margin": 0.039, "source": "auto"}
 {"question_id": "2012_AIPMT_prelims_B_q198", "line_id": "phy12-ch04-s4.1-p3-l3", "score": 0.2239, "margin": 0.0039, "source": "auto"}
 {"question_id": "2013_NEET_main_X_q1", "line_id": "phy11-ch01-s1.3.3-p1-l1", "score": 0.2553, "margin": 0.0555, "source": "auto"}
-{"question_id": "2013_NEET_main_X_q10", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.2764, "margin": 0.0441, "source": "auto"}
-{"question_id": "2013_NEET_main_X_q11", "line_id": "phy11-ch07-s7.6-p5-l6", "score": 0.202, "margin": 0.0339, "source": "auto"}
+{"question_id": "2013_NEET_main_X_q10", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.3455, "margin": 0.0551, "source": "auto"}
+{"question_id": "2013_NEET_main_X_q11", "line_id": "phy11-ch07-s7.6-p5-l6", "score": 0.2525, "margin": 0.0648, "source": "auto"}
 {"question_id": "2013_NEET_main_X_q12", "line_id": "phy11-ch08-s8.5.1-p5-l4", "score": 0.2764, "margin": 0.0773, "source": "auto"}
 {"question_id": "2013_NEET_main_X_q13", "line_id": "phy11-ch09-s9.6.3-p1-l2", "score": 0.5257, "margin": 0.1035, "source": "auto"}
 {"question_id": "2013_NEET_main_X_q15", "line_id": "phy11-ch10-s10.9.4-p1-l7", "score": 0.6979, "margin": 0.3873, "source": "auto"}
@@ -1339,7 +1339,7 @@
 {"question_id": "2019_NEET_main_P1_q26", "line_id": "phy11-ch05-s5.7-p2-l1", "score": 0.1528, "margin": 0.0089, "source": "auto"}
 {"question_id": "2019_NEET_main_P1_q27", "line_id": "phy12-ch12-s12.4-p7-l3", "score": 0.2758, "margin": 0.0126, "source": "auto"}
 {"question_id": "2019_NEET_main_P1_q28", "line_id": "phy12-ch09-s9.4-p2-l8", "score": 0.6036, "margin": 0.2072, "source": "auto"}
-{"question_id": "2019_NEET_main_P1_q29", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.3714, "margin": 0.0243, "source": "auto"}
+{"question_id": "2019_NEET_main_P1_q29", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.4643, "margin": 0.0303, "source": "auto"}
 {"question_id": "2019_NEET_main_P1_q3", "line_id": "phy12-ch04-s4.3-p1-l3", "score": 0.2393, "margin": 0.0249, "source": "auto"}
 {"question_id": "2019_NEET_main_P1_q30", "line_id": "phy11-ch05-s5.7-p4-l2", "score": 0.1832, "margin": 0.0388, "source": "auto"}
 {"question_id": "2019_NEET_main_P1_q31", "line_id": "phy12-ch13-s13.4.2-p1-l1", "score": 0.3814, "margin": 0.008, "source": "auto"}
@@ -1616,7 +1616,7 @@
 {"question_id": "2026_NEET_main_EG_q145", "line_id": "phy12-ch12-s12.4.1-p2-l5", "score": 0.5089, "margin": 0.09, "source": "auto"}
 {"question_id": "2026_NEET_main_EG_q146", "line_id": "phy11-ch04-s4.9.1-p6-l5", "score": 0.3607, "margin": 0.0347, "source": "auto"}
 {"question_id": "2026_NEET_main_EG_q147", "line_id": "phy12-ch02-s2.14.2-p2-l2", "score": 0.3624, "margin": 0.0459, "source": "auto"}
-{"question_id": "2026_NEET_main_EG_q148", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.3709, "margin": 0.0437, "source": "auto"}
+{"question_id": "2026_NEET_main_EG_q148", "line_id": "phy11-ch07-s7.6-p1-l2", "score": 0.4636, "margin": 0.0546, "source": "auto"}
 {"question_id": "2026_NEET_main_EG_q149", "line_id": "phy11-ch01-s1.3.2-p3-l7", "score": 0.5857, "margin": 0.174, "source": "auto"}
 {"question_id": "2026_NEET_main_EG_q150", "line_id": "phy11-ch02-s2.4-p9-l4", "score": 0.2627, "margin": 0.0812, "source": "auto"}
 {"question_id": "2026_NEET_main_EG_q151", "line_id": "phy11-ch13-s13.8-p1-l9", "score": 0.3256, "margin": 0.0566, "source": "auto"}

@@ -13,8 +13,9 @@
  *
  * All LLM calls go through src/lib/llm.ts (rule 7). The LLM never marks students (rule 2).
  */
+import type { SubjectGroup } from "@/config/neetPattern";
 import { getLLM, type LLMProvider } from "@/lib/llm";
-import { extractJson } from "@/lib/agents/generator";
+import { SUBJECT_NAME, extractJson } from "@/lib/agents/generator";
 import type { OptionLabel } from "@/lib/types";
 
 export const GATE_VERSION = "gate-v1";
@@ -49,10 +50,10 @@ export interface QuestionForCheck {
   explanation: string;
 }
 
-export async function verifyQuestions(passage: string, qs: QuestionForCheck[], llm: LLMProvider = getLLM()) {
+export async function verifyQuestions(passage: string, qs: QuestionForCheck[], llm: LLMProvider = getLLM(), subject: SubjectGroup = "biology") {
   if (qs.length === 0) return { verdicts: [] as (Verdict | null)[], inputTokens: 0, outputTokens: 0 };
   const system = [
-    "You are a strict NEET UG Biology examiner checking draft multiple-choice questions before students see them.",
+    `You are a strict NEET UG ${SUBJECT_NAME[subject]} examiner checking draft multiple-choice questions before students see them.`,
     "Use ONLY the NCERT passage given. For each question decide ok = true only if ALL hold:",
     "- the stated key is correct according to the passage;",
     "- exactly one option is correct; no other option can be defended from the passage;",
@@ -113,9 +114,9 @@ export interface CardForCheck {
 export async function checkCards(cards: CardForCheck[], llm: LLMProvider = getLLM()) {
   if (cards.length === 0) return { verdicts: [] as (Verdict | null)[], inputTokens: 0, outputTokens: 0 };
   const system = [
-    "You check fill-the-blank revision cards for NEET UG Biology. Each card is an exact NCERT sentence with one key term",
+    "You check fill-the-blank revision cards for NEET UG (Physics, Chemistry or Biology). Each card is an exact NCERT sentence with one key term",
     "blanked (_____), and the expected answer. ok = true only if ALL hold:",
-    "- the blank is a key Biology term a NEET student must recall (not an everyday word like 'secreted', 'diseases');",
+    "- the blank is a key term of the subject a NEET student must recall (not an everyday word like 'secreted', 'diseases', 'value');",
     "- a student who knows the topic can work out the answer from the sentence alone (no missing 'it/this' context);",
     "- the sentence is clean (no headings, page headers, figure labels or table fragments) and the fact is correct;",
     "- the answer is the only sensible fill (not any item from a list).",

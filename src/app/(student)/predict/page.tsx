@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getPrediction } from "@/lib/agent/weeklyMock";
-import { MIN_ANSWERED } from "@/lib/agents/predictor";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
@@ -14,7 +13,8 @@ export default function PredictPage() {
   );
 }
 
-const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
+const pct = (x: number | null) =>
+  x === null ? "–" : `${Math.round(x * 100)}%`;
 
 async function Predict() {
   const { profile } = await requireStudent("/predict");
@@ -22,43 +22,95 @@ async function Predict() {
   const p = await getPrediction();
   return (
     <Shell nav title={t(lang, "predictTitle")} lang={lang}>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "predictHelp")}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        {t(lang, "predictHelp")}
+      </p>
       {!p.enoughData ? (
-        <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">{tf(lang, "predictNotEnough", { n: MIN_ANSWERED, k: p.answered })}</p>
+        <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">
+          {tf(lang, "predictNotEnough", { n: p.needed })}
+        </p>
       ) : (
-        <>
-          <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
-            <p className="text-3xl font-semibold tabular-nums">
-              {p.low} – {p.high}
-              <span className="text-base font-normal text-zinc-500"> / {p.maxScore}</span>
-            </p>
-            <p className="text-sm">{tf(lang, "predictRange", { lo: p.low!, hi: p.high!, max: p.maxScore })}</p>
-            <p className="text-sm">{tf(lang, "predictMid", { s: p.score! })}</p>
-            {/* where the range sits on 0–360 */}
-            <div className="relative h-2 rounded bg-zinc-200 dark:bg-zinc-800" aria-hidden>
-              <div
-                className="absolute h-2 rounded bg-emerald-600"
-                style={{ left: `${(Math.max(0, p.low!) / p.maxScore) * 100}%`, width: `${((p.high! - Math.max(0, p.low!)) / p.maxScore) * 100}%` }}
-              />
-            </div>
-            <p className="text-xs text-zinc-500">{tf(lang, "predictBasis", { n: p.answered, a: pct(p.accuracy), r: pct(p.attemptRate) })}</p>
-          </section>
-          {p.gains.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="text-lg font-semibold">{t(lang, "predictGains")}</h2>
-              <ul className="list-disc pl-5 text-sm">
-                {p.gains.map((g) => (
-                  <li key={g.chapterId}>
-                    {tf(lang, "predictGainRow", { name: p.chapterNames.get(g.chapterId) ?? g.chapterId, m: g.marks, a: pct(g.accuracy) })}{" "}
-                    <Link href={`/tests/new?chapter=${g.chapterId}`} className={linkCls}>
-                      {t(lang, "planPractice")}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </>
+        <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+          <p className="text-3xl font-semibold tabular-nums">
+            {p.low} – {p.high}
+            <span className="text-base font-normal text-zinc-500">
+              {" "}
+              / {p.maxScore}
+            </span>
+          </p>
+          <p className="text-sm">
+            {tf(lang, "predictRange", {
+              lo: p.low!,
+              hi: p.high!,
+              max: p.maxScore,
+            })}
+          </p>
+          <p className="text-sm">{tf(lang, "predictMid", { s: p.score! })}</p>
+          {/* where the range sits on 0–720 */}
+          <div
+            className="relative h-2 rounded bg-zinc-200 dark:bg-zinc-800"
+            aria-hidden
+          >
+            <div
+              className="absolute h-2 rounded bg-emerald-600"
+              style={{
+                left: `${(Math.max(0, p.low!) / p.maxScore) * 100}%`,
+                width: `${((p.high! - Math.max(0, p.low!)) / p.maxScore) * 100}%`,
+              }}
+            />
+          </div>
+          <p className="text-xs text-zinc-500">
+            {tf(lang, "predictBasis", {
+              n: p.answered,
+              a: pct(p.accuracy),
+              r: pct(p.attemptRate),
+            })}
+          </p>
+        </section>
+      )}
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">
+          {t(lang, "predictPartsTitle")}
+        </h2>
+        <ul className="flex flex-col gap-1 text-sm">
+          {p.parts.map(({ group, prediction: q }) => (
+            <li key={group} className="tabular-nums">
+              {q.enoughData
+                ? tf(lang, "predictPartRow", {
+                    s: t(lang, group),
+                    lo: q.low!,
+                    hi: q.high!,
+                    max: q.maxScore,
+                  })
+                : tf(lang, "predictPartNeed", {
+                    s: t(lang, group),
+                    n: q.needed,
+                  })}
+            </li>
+          ))}
+        </ul>
+      </section>
+      {p.gains.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t(lang, "predictGains")}</h2>
+          <ul className="list-disc pl-5 text-sm">
+            {p.gains.map((g) => (
+              <li key={g.chapterId}>
+                {tf(lang, "predictGainRow", {
+                  name: p.chapterNames.get(g.chapterId) ?? g.chapterId,
+                  m: g.marks,
+                  a: pct(g.accuracy),
+                })}{" "}
+                <Link
+                  href={`/tests/new?chapter=${g.chapterId}`}
+                  className={linkCls}
+                >
+                  {t(lang, "planPractice")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <Link href="/mock" className={linkCls}>
         {t(lang, "mockTitle")} →

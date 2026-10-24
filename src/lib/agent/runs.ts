@@ -1,7 +1,7 @@
 import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { sendEmail } from "@/lib/email";
-import { activeModels } from "@/lib/models";
+import { activeModels, modelsFor } from "@/lib/models";
 import { monthlyBudget, tokensThisMonth } from "@/lib/llmBudget";
 
 /**
@@ -148,7 +148,9 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
     `- This month: ${used.toLocaleString("en-IN")} of ${budget.toLocaleString("en-IN")} tokens (${Math.round((100 * used) / budget)}%)`,
     "",
     "FORECAST MODELS IN USE",
-    `- Topics: ${models.concept.model} · Sections: ${models.section.model} · Reading order: ${models.line.model} (NEET ${models.line.targetYear})`,
+    ...(["concept", "section", "line"] as const).map(
+      (k) => `- ${{ concept: "Topics", section: "Sections", line: "Reading order" }[k]}: ${modelsFor(models, k).map((m) => `${m.group} ${m.model}`).join(" · ")} (NEET ${models[k].targetYear})`,
+    ),
   ];
   return { subject: needsYou.length ? `Weekly report: ${needsYou.length} thing(s) need you` : "Weekly report: all good", text: lines.join("\n"), needsYou };
 }

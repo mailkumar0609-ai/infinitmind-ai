@@ -1,5 +1,6 @@
 "use client";
 
+import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveAnswers, submitAttempt } from "@/app/(student)/tests/actions";
 import type { PlayerData, PlayerQuestion } from "@/lib/tests/data";
@@ -152,7 +153,7 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
 
   const counts = paletteCounts(ids, responses);
   const lowTime = left <= 300;
-  const subjectName = (s: string) => (s === "botany" ? t(lang, "botany") : s === "zoology" ? t(lang, "zoology") : s);
+  const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 py-3">

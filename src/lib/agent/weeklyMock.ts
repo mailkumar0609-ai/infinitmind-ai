@@ -1,20 +1,23 @@
 import "server-only";
-import { activeModels } from "@/lib/models";
+import { activeModels, modelsFor } from "@/lib/models";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
-import { BIOLOGY_MOCK_PATTERN } from "@/config/neetPattern";
+import { GROUPS, NEET_UG_PATTERN, groupOf, totalQuestions, type SubjectGroup } from "@/config/neetPattern";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
 import { addDays, weekStart } from "@/lib/agents/studyAgent";
-import { chapterWeightsFromForecast, predictScore, type Prediction } from "@/lib/agents/predictor";
+import { chapterWeightsFromForecast, predictPaper, type PaperPrediction } from "@/lib/agents/predictor";
 import type { MarkingResult } from "@/lib/types";
 import { loadShared, logEvent, type Shared } from "./missions";
 
 /**
- * Weekly all-India mock: one shared 90-question Biology paper per India week (Monday–Sunday). Built by the server
+ * Weekly all-India mock: one shared full NEET paper (NEET_UG_PATTERN: 45 Physics + 45 Chemistry + 45 Botany +
+ * 45 Zoology, 180 minutes) per India week (Monday–Sunday). Built by the server
  * from approved, non-disputed questions, preferring questions not used in the last RECENT_WEEKS mocks.
  * Only a student's first attempt submitted inside the week counts for rank.
  */
 const RECENT_WEEKS = 6;
+/** Older Biology concept models, used only while the active one has no rows yet. */
+const OLD_BIOLOGY_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
 const IST_OFFSET_MS = 5.5 * 3_600_000;
 
 const istMidnight = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - IST_OFFSET_MS);
@@ -39,11 +42,12 @@ export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServ
     qNo: q.qNo,
     seen: used.has(q.id), // "seen" by the whole cohort recently: used only if fresh ones run out
   }));
-  const ids = pickQuestions(pool, { kind: "mock", perSubject: BIOLOGY_MOCK_PATTERN.sections[0].questions }).ids;
+  const ids = pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;
+  const duration = Math.max(1, Math.round((NEET_UG_PATTERN.durationMin * ids.length) / totalQuestions(NEET_UG_PATTERN)));
   const label = new Date(`${week}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const { data: test, error } = await db
     .from("tests")
-    .insert({ kind: "mock", pattern_id: BIOLOGY_MOCK_PATTERN.id, title: `All-India Biology Mock · week of ${label}`, created_for: null, duration_min: BIOLOGY_MOCK_PATTERN.durationMin })
+    .insert({ kind: "mock", pattern_id: NEET_UG_PATTERN.id, title: `All-India NEET Mock · week of ${label}`, created_for: null, duration_min: duration })
     .select("id")
     .single();
   if (error || !test) throw new Error("could not create the weekly mock");
@@ -127,7 +131,7 @@ export async function getMockView(): Promise<MockView> {
   return {
     mockId: current.id,
     testId: current.testId,
-    title: (cur?.tests as unknown as { title: string } | undefined)?.title ?? "All-India Biology Mock",
+    title: (cur?.tests as unknown as { title: string } | undefined)?.title ?? "All-India NEET Mock",
     closesAt: cur?.closes_at ?? "",
     state: open ? "in_progress" : first?.submitted_at ? "submitted" : "new",
     attemptId: open?.id ?? first?.id ?? null,
@@ -137,24 +141,38 @@ export async function getMockView(): Promise<MockView> {
   };
 }
 
-/** The signed-in student's predicted Biology score (reads AS the student). */
-export async function getPrediction(): Promise<Prediction & { chapterNames: Map<string, string> }> {
+/** The signed-in student's predicted NEET score, in total and per subject (reads AS the student). */
+export async function getPrediction(): Promise<PaperPrediction & { chapterNames: Map<string, string> }> {
   const supabase = await getSupabaseServer();
-  const { concept } = await activeModels(supabase);
+  const models = modelsFor(await activeModels(supabase), "concept");
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const versions = [...new Set([...models.map((m) => m.model), ...OLD_BIOLOGY_MODELS])];
   const [{ data: attempts }, { data: forecasts }, { data: concepts }, { data: chapters }] = await Promise.all([
     supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since),
-    supabase.from("forecasts").select("model_version, concept_id, expected_questions").eq("target_year", concept.targetYear),
+    supabase
+      .from("forecasts")
+      .select("model_version, concept_id, expected_questions")
+      .eq("target_year", models[0].targetYear)
+      .in("model_version", versions)
+      .limit(5000),
     supabase.from("concepts").select("id, chapter_id").eq("in_current_syllabus", true),
-    supabase.from("chapters").select("id, name_en, in_current_syllabus"),
+    supabase.from("chapters").select("id, name_en, subject_id, in_current_syllabus"),
   ]);
-  const model = [concept.model, "s7-recency-v3", "s7-recency-v2", "s7-recency-v1"].find((m) => (forecasts ?? []).some((f) => f.model_version === m));
+  const has = (m: string) => (forecasts ?? []).some((f) => f.model_version === m);
   const live = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
+  const groupOfChapter = new Map((chapters ?? []).map((c) => [c.id as string, groupOf(c.subject_id)]));
   const chapterOf = new Map((concepts ?? []).filter((c) => live.has(c.chapter_id as string)).map((c) => [c.id as string, c.chapter_id as string]));
-  const weights = chapterWeightsFromForecast(
-    (forecasts ?? []).filter((f) => f.model_version === model).map((f) => ({ conceptId: f.concept_id as string, expectedQuestions: Number(f.expected_questions) })),
-    chapterOf,
-  );
-  const p = predictScore((attempts ?? []).map((a) => a.result as MarkingResult), weights);
+  const weights = {} as Record<SubjectGroup, Map<string, number>>;
+  for (const group of GROUPS) {
+    const active = models.find((m) => m.group === group)!.model;
+    // Biology falls back to older concept models while a new one has no rows yet.
+    const model = [active, ...(group === "biology" ? OLD_BIOLOGY_MODELS : [])].find(has);
+    const all = chapterWeightsFromForecast(
+      (forecasts ?? []).filter((f) => f.model_version === model).map((f) => ({ conceptId: f.concept_id as string, expectedQuestions: Number(f.expected_questions) })),
+      chapterOf,
+    );
+    weights[group] = new Map([...all].filter(([ch]) => groupOfChapter.get(ch) === group));
+  }
+  const p = predictPaper((attempts ?? []).map((a) => a.result as MarkingResult), weights);
   return { ...p, chapterNames: new Map((chapters ?? []).map((c) => [c.id as string, c.name_en as string])) };
 }

@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-10-24T13:38:17+00:00",
+ "generated_at": "2026-10-24T13:54:17+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 15,
+   "files": 16,
    "failed": []
   }
  },
@@ -108,7 +108,7 @@
    "rows": 350,
    "file": "data/processed/backtest/physics/study_plan_2027.csv",
    "metrics": {
-    "coverage": 0.5687
+    "coverage": 0.5657
    }
   },
   "physics_concept": {
@@ -210,6 +210,106 @@
    "name": "forecasts are for the next exam",
    "ok": true,
    "detail": "{'line': 2027, 'section': 2027, 'concept': 2027, 'physics_line': 2027, 'physics_section': 2027, 'physics_concept': 2027, 'chemistry_line': 2027, 'chemistry_section': 2027, 'chemistry_concept': 2027}"
+  },
+  {
+   "name": "links did not collapse",
+   "ok": true,
+   "detail": "1514 vs last 1514"
+  },
+  {
+   "name": "lines did not collapse",
+   "ok": true,
+   "detail": "6892 vs last 6892"
+  },
+  {
+   "name": "cards did not collapse",
+   "ok": true,
+   "detail": "1150 vs last 1150"
+  },
+  {
+   "name": "exemplar did not collapse",
+   "ok": true,
+   "detail": "382 vs last 382"
+  },
+  {
+   "name": "physics_lines did not collapse",
+   "ok": true,
+   "detail": "10038 vs last 10038"
+  },
+  {
+   "name": "chemistry_lines did not collapse",
+   "ok": true,
+   "detail": "7224 vs last 7224"
+  },
+  {
+   "name": "physics_links did not collapse",
+   "ok": true,
+   "detail": "1693 vs last 1693"
+  },
+  {
+   "name": "chemistry_links did not collapse",
+   "ok": true,
+   "detail": "1301 vs last 1301"
+  },
+  {
+   "name": "line accuracy held",
+   "ok": true,
+   "detail": "0.4118 vs last 0.4118"
+  },
+  {
+   "name": "section accuracy held",
+   "ok": true,
+   "detail": "0.4422 vs last 0.4422"
+  },
+  {
+   "name": "concept calibration held",
+   "ok": true,
+   "detail": "0.2189 vs last 0.2189"
+  },
+  {
+   "name": "chapter recall held",
+   "ok": true,
+   "detail": "0.3878 vs last 0.3878"
+  },
+  {
+   "name": "physics_line accuracy held",
+   "ok": true,
+   "detail": "0.5253 vs last 0.5253"
+  },
+  {
+   "name": "physics_section accuracy held",
+   "ok": true,
+   "detail": "0.5657 vs last 0.5687"
+  },
+  {
+   "name": "physics_concept calibration held",
+   "ok": true,
+   "detail": "0.1996 vs last 0.1996"
+  },
+  {
+   "name": "physics_chapter recall held",
+   "ok": true,
+   "detail": "0.4773 vs last 0.4773"
+  },
+  {
+   "name": "chemistry_line accuracy held",
+   "ok": true,
+   "detail": "0.4275 vs last 0.4275"
+  },
+  {
+   "name": "chemistry_section accuracy held",
+   "ok": true,
+   "detail": "0.3572 vs last 0.3572"
+  },
+  {
+   "name": "chemistry_concept calibration held",
+   "ok": true,
+   "detail": "0.206 vs last 0.206"
+  },
+  {
+   "name": "chemistry_chapter recall held",
+   "ok": true,
+   "detail": "0.4707 vs last 0.4707"
   }
  ]
 }

@@ -14,9 +14,13 @@ This file keeps the decisions Claude Code needs while building.
 | --- | --- | --- |
 | 0 Data + backtest | Nov – mid-Dec 2026 | Biology PYQs 2005–2026 digitised and tagged; forecast beats the frequency baseline |
 | 1 Biology MVP | mid-Dec 2026 – mid-Feb 2027 | Test player, Marker, Coach; 1,500 approved Biology questions |
-| 2 Free Biology beta | mid-Feb – Apr 2027 | 100 students, weekly 90-question mocks |
+| 2 Free NEET beta | mid-Feb – Apr 2027 | 100 students, weekly full 180-question mocks (all four subjects) |
 | 3 Forecast vs actual | May 2027 | Publish the comparison after NEET 2027 |
-| 4 Physics + Chemistry, paid launch | Jun – Aug 2027 | For the NEET 2028 batch |
+| 4 Paid launch | Jun – Aug 2027 | For the NEET 2028 batch |
+
+**Founder decision 2026-10-24:** full NEET from now on (Physics, Chemistry, Botany, Zoology), not Biology first.
+Physics/Chemistry past papers 1988–2026, NCERT Physics/Chemistry text, checked tags and per-subject forecasts are in;
+every screen works for all four subjects (subject lists from `src/config/neetPattern.ts`).
 
 ## Architecture
 Student app → orchestrator (API routes) → agents: Forecaster, Generator, Test builder, Marker, Coach

@@ -15,7 +15,8 @@ Rankings (density = recency-weighted past questions per word, half-life 8 like t
   mix        a*line + b*paragraph + c*section densities; a, b, c chosen on 2017-2021 only
 Ties (equal score) are ordered by book order, the same for every model.
 
-usage: python3 scripts/forecast/line_repeat_test.py [--csv out.csv]
+usage: python3 scripts/forecast/line_repeat_test.py [--subject physics|chemistry] [--csv out.csv]
+(no --subject = Biology)
 """
 import csv, itertools, json, os, sys
 from collections import Counter, defaultdict
@@ -99,8 +100,12 @@ def tune_mix(lines, dens, targets, val_years=None):
     return best[1]
 
 
+PC = {'physics': 'phy', 'chemistry': 'che'}
+
+
 def run(argv):
-    lines, links = load()
+    subject = argv[argv.index('--subject') + 1] if '--subject' in argv else 'biology'
+    lines, links = load() if subject == 'biology' else load('ncert_lines_pc.jsonl', 'question_lines_pc.jsonl', PC[subject])
     VAL, TEST = split_years(links)
     years = sorted({k['year'] for k in links})
     dens = {y: densities(lines, links, y) for y in VAL + TEST}

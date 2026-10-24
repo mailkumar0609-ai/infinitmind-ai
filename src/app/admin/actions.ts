@@ -1,12 +1,13 @@
 "use server";
 
+import { SECTION_ID_RE } from "@/config/neetPattern";
 import { revalidatePath } from "next/cache";
 import { currentAdmin } from "@/lib/auth/admin";
 import { generateDrafts, reviewDraft, type GenerateOutcome } from "@/lib/admin/generation";
 import { GENERATOR_STYLES, MAX_PER_REQUEST, type DifficultyLevel, type GeneratorStyle } from "@/lib/agents/generator";
 import type { OptionLabel } from "@/lib/types";
 
-const SECTION_ID = /^bio1[12]-ch\d{2}-s[\d.]{1,10}$/;
+const SECTION_ID = SECTION_ID_RE;
 const QID = /^[A-Za-z0-9_\-]{1,80}$/;
 
 export interface GenerateState extends GenerateOutcome {

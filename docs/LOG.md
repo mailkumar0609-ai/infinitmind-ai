@@ -2,6 +2,44 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-24 — Full NEET: Physics + Chemistry tagged, linked to NCERT, forecast, and in every screen
+**Done** (founder: "make the system function as a whole, not just Biology"; CLAUDE.md rule 1 = full NEET)
+- NCERT: downloaded the rationalised Physics and Chemistry books (Class 11 + 12, 47 chapters) and split them into 786
+  sections (`scripts/data/ncert_sections_pc.py`, font-based headings; decodes the shifted font of Chemistry unit 8).
+  Concept map `ncert_pc_concepts.py`: 61 chapters (incl. removed chapters and two "x" chapters in the NEET syllabus
+  but not the books: p-Block 15–18, practical chemistry), 209 concepts.
+- Tags: all 3,347 Physics/Chemistry questions tagged; every tag checked by Claude (AI), about 1 in 3 corrected
+  (`pc_tag_reviews.json`). NEET 2026 Biology (89) tagged and added to the Biology files.
+- NCERT links: 2,766 passages, 17,262 lines, 2,994 question→line links weighted by the checked concept
+  (`ncert_pc_lines.py`; spot check ~22/30 good). Physics/Chemistry line cards are built but NOT loaded (need the check).
+- Forecasts per subject (pipeline, gated like Biology): reading order Physics 53% / Chemistry 43% of questions in the
+  read list vs section ranking 43% / 32%; topic models Brier 0.200 / 0.206. Read-first track record per subject
+  (`line_repeat_test.py --subject`): top 10% of NCERT held Physics 49%, Chemistry 33%, Biology 30% of questions.
+- Migration 0022 (applied, locked): per-subject kinds in `active_models`.
+- App: `neetPattern.ts` has SUBJECTS / SUBJECT_GROUPS, Physics/Chemistry mock and past-paper patterns, a chapter-test
+  pattern for all subjects, chapter-id checks for all subjects. Test builder: full NEET mock (paper order Physics →
+  Chemistry → Botany → Zoology) or one subject; chapter tests from any subject. Daily-mission mock and the weekly
+  all-India mock are the full 180-question paper. Predictor: per subject (Physics /180, Chemistry /180, Biology /360)
+  and a total /720 once every subject has enough answers. Reading order, coverage, 7-day plan, missions and NCERT
+  search use every subject's model. Generator and checker prompts name the passage's subject. Strings (en + hi).
+- `supabase/data/past_paper_tests.sql`: one Physics and one Chemistry test per past paper (approved questions only).
+- Clean imports go live on load (rule 1): Physics 590, Chemistry 708, NEET 2026 Biology 43 have an answer and no
+  damage flag; typed-from-image questions stay draft.
+- New test `scripts/data/test_pc_curriculum.py`; concept sections fixed where the PDF has no heading (7.7) or the
+  section was removed (Physics 11, 2.5 relative velocity).
+
+**Next**
+- Push → the GitHub pipeline publishes (load-physics-chemistry, load-ncert, load-forecasts); then run
+  `supabase/data/past_paper_tests.sql` and check counts in the database.
+- Check the typed-from-image questions (598 Physics, 475 Chemistry, 45 Biology) against the page images so they can go
+  live; check the Physics/Chemistry line cards, then load them.
+- Figures for the 177 figure questions.
+
+**Unsure**
+- Past-paper Physics/Chemistry tests only hold the clean questions (often 30–40 of 45); titles show the count.
+- Line links for numericals are weaker than for Biology facts (the question shares few words with the NCERT line).
+- Answer keys for Physics/Chemistry are from the source compilations (rule 1 founder decision for 2026).
+
 ## 2026-10-24 — AIPMT 1988–2006 + NEET 2026 + 2026 re-exam (founder's ExamGOAL PDFs)
 **Done**
 - Founder uploaded 21 ExamGOAL "PYQ PDF" files. They draw every formula as graphics (text layer: "If and denote …"),

@@ -5,8 +5,8 @@ import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
 import { clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
-import { BIOLOGY_MOCK_PATTERN } from "@/config/neetPattern";
-import { CHAPTER_TEST_SIZES, createBuiltTest } from "@/lib/tests/builder";
+import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
+import { CHAPTER_TEST_SIZES, createBuiltTest, mockRequest } from "@/lib/tests/builder";
 import type { BuildRequest } from "@/lib/agents/testBuilder";
 import type { MsgKey } from "@/lib/i18n";
 
@@ -110,8 +110,10 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
   const { user, profile } = await requireTrackedStudent();
   const kind = fd.get("kind");
   let req: BuildRequest;
+  const asked = String(fd.get("scope") ?? "full");
+  const scope: MockScope = (MOCK_SCOPES as string[]).includes(asked) ? (asked as MockScope) : "full";
   if (kind === "mock") {
-    req = { kind: "mock", perSubject: BIOLOGY_MOCK_PATTERN.sections[0].questions };
+    req = mockRequest(scope);
   } else {
     const chapterIds = fd.getAll("chapter").map(String).filter((id) => CHAPTER_ID.test(id)).slice(0, 40);
     const count = Number(fd.get("count"));
@@ -119,7 +121,7 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
     if (!(CHAPTER_TEST_SIZES as readonly number[]).includes(count)) return { error: "errBuildFailed" };
     req = { kind: "chapter", chapterIds, count };
   }
-  const out = await createBuiltTest(user.id, req, profile.preferredLanguage);
+  const out = await createBuiltTest(user.id, req, profile.preferredLanguage, scope);
   if (!out.ok) return { error: out.error };
   await openAttempt(out.testId, user.id);
   return { error: null };

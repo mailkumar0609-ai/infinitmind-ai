@@ -5,22 +5,42 @@ import { buildTest, type BuildState } from "@/app/(student)/tests/actions";
 import type { ChapterOption } from "@/lib/tests/builder";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { ErrorText, buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
+import {
+  MOCK_PATTERNS,
+  MOCK_SCOPES,
+  SUBJECTS,
+  totalQuestions,
+} from "@/config/neetPattern";
 
 const initial: BuildState = { error: null };
 
-export function BuilderForm(props: { lang: Lang; chapters: ChapterOption[]; sizes: number[]; preselected?: string[] }) {
+export function BuilderForm(props: {
+  lang: Lang;
+  chapters: ChapterOption[];
+  sizes: number[];
+  preselected?: string[];
+}) {
   const { lang, chapters, sizes } = props;
   const [state, action, pending] = useActionState(buildTest, initial);
   const [picked, setPicked] = useState<Set<string>>(
-    () => new Set((props.preselected ?? []).filter((id) => chapters.some((c) => c.id === id && c.available > 0))),
+    () =>
+      new Set(
+        (props.preselected ?? []).filter((id) =>
+          chapters.some((c) => c.id === id && c.available > 0),
+        ),
+      ),
   );
-  const available = chapters.filter((c) => picked.has(c.id)).reduce((s, c) => s + c.available, 0);
+  const available = chapters
+    .filter((c) => picked.has(c.id))
+    .reduce((s, c) => s + c.available, 0);
 
-  const groups = (["botany", "zoology"] as const).flatMap((subject) =>
+  const groups = SUBJECTS.flatMap((subject) =>
     [11, 12].map((cls) => ({
       key: `${subject}-${cls}`,
       label: `${t(lang, subject)} · ${t(lang, cls === 11 ? "class11" : "class12")}`,
-      items: chapters.filter((c) => c.subject === subject && c.ncertClass === cls && c.available > 0),
+      items: chapters.filter(
+        (c) => c.subject === subject && c.ncertClass === cls && c.available > 0,
+      ),
     })),
   );
 
@@ -28,29 +48,70 @@ export function BuilderForm(props: { lang: Lang; chapters: ChapterOption[]; size
     <div className="flex flex-col gap-6">
       <ErrorText lang={lang} error={state.error} />
 
-      <form action={action} className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+      <form
+        action={action}
+        className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+      >
         <input type="hidden" name="kind" value="mock" />
         <h2 className="text-lg font-semibold">{t(lang, "buildMock")}</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildMockHelp")}</p>
-        <button type="submit" disabled={pending} className={`${buttonCls} self-start`}>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {t(lang, "buildMockHelp")}
+        </p>
+        <fieldset className="flex flex-col gap-1 text-sm">
+          {MOCK_SCOPES.map((scope) => {
+            const m = MOCK_PATTERNS[scope];
+            return (
+              <label key={scope} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="scope"
+                  value={scope}
+                  defaultChecked={scope === "full"}
+                />
+                {scope === "full"
+                  ? t(lang, "mockFull")
+                  : tf(lang, "mockPart", {
+                      s: t(lang, scope),
+                      n: totalQuestions(m),
+                      m: m.durationMin,
+                    })}
+              </label>
+            );
+          })}
+        </fieldset>
+        <button
+          type="submit"
+          disabled={pending}
+          className={`${buttonCls} self-start`}
+        >
           {pending ? "…" : t(lang, "buildMockStart")}
         </button>
       </form>
 
-      <form action={action} className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+      <form
+        action={action}
+        className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+      >
         <input type="hidden" name="kind" value="chapter" />
         <div>
           <h2 className="text-lg font-semibold">{t(lang, "buildChapter")}</h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildChapterHelp")}</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            {t(lang, "buildChapterHelp")}
+          </p>
         </div>
         {groups.map(
           (g) =>
             g.items.length > 0 && (
               <fieldset key={g.key} className="flex flex-col gap-1">
-                <legend className="mb-1 text-sm font-semibold">{g.label}</legend>
+                <legend className="mb-1 text-sm font-semibold">
+                  {g.label}
+                </legend>
                 <div className="grid gap-1 sm:grid-cols-2">
                   {g.items.map((c) => (
-                    <label key={c.id} className="flex items-start gap-2 text-sm">
+                    <label
+                      key={c.id}
+                      className="flex items-start gap-2 text-sm"
+                    >
                       <input
                         type="checkbox"
                         name="chapter"
@@ -65,7 +126,10 @@ export function BuilderForm(props: { lang: Lang; chapters: ChapterOption[]; size
                         }}
                       />
                       <span>
-                        {c.name} <span className="text-xs text-zinc-500">({tf(lang, "availableQs", { n: c.available })})</span>
+                        {c.name}{" "}
+                        <span className="text-xs text-zinc-500">
+                          ({tf(lang, "availableQs", { n: c.available })})
+                        </span>
                       </span>
                     </label>
                   ))}
@@ -76,19 +140,35 @@ export function BuilderForm(props: { lang: Lang; chapters: ChapterOption[]; size
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm font-medium">
             {t(lang, "questionCount")}
-            <select name="count" defaultValue={sizes[2] ?? sizes[0]} className={inputCls}>
+            <select
+              name="count"
+              defaultValue={sizes[2] ?? sizes[0]}
+              className={inputCls}
+            >
               {sizes.map((n) => (
-                <option key={n} value={n} disabled={picked.size > 0 && n > available}>
+                <option
+                  key={n}
+                  value={n}
+                  disabled={picked.size > 0 && n > available}
+                >
                   {n}
                 </option>
               ))}
             </select>
           </label>
-          <button type="submit" disabled={pending || picked.size === 0} className={buttonCls}>
+          <button
+            type="submit"
+            disabled={pending || picked.size === 0}
+            className={buttonCls}
+          >
             {pending ? "…" : t(lang, "buildStart")}
           </button>
           {picked.size > 0 && (
-            <button type="button" className={secondaryButtonCls} onClick={() => setPicked(new Set())}>
+            <button
+              type="button"
+              className={secondaryButtonCls}
+              onClick={() => setPicked(new Set())}
+            >
               {t(lang, "clearResponse")}
             </button>
           )}

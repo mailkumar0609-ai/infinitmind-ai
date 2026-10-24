@@ -1,0 +1,1748 @@
+{
+ "chapters": [
+  {
+   "id": "phy11-ch01",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 1,
+   "name_en": "Units and Measurement",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch02",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 2,
+   "name_en": "Motion in a Straight Line",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch03",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 3,
+   "name_en": "Motion in a Plane",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 4,
+   "name_en": "Laws of Motion",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch05",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 5,
+   "name_en": "Work, Energy and Power",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 6,
+   "name_en": "System of Particles and Rotational Motion",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 7,
+   "name_en": "Gravitation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch08",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 8,
+   "name_en": "Mechanical Properties of Solids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch09",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 9,
+   "name_en": "Mechanical Properties of Fluids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 10,
+   "name_en": "Thermal Properties of Matter",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch11",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 11,
+   "name_en": "Thermodynamics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch12",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 12,
+   "name_en": "Kinetic Theory",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch13",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 13,
+   "name_en": "Oscillations",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch14",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 14,
+   "name_en": "Waves",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-x01",
+   "subject_id": "physics",
+   "ncert_class": 11,
+   "ncert_chapter_no": 15,
+   "name_en": "Physical World (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "phy12-ch01",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 1,
+   "name_en": "Electric Charges and Fields",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch02",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 2,
+   "name_en": "Electrostatic Potential and Capacitance",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 3,
+   "name_en": "Current Electricity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 4,
+   "name_en": "Moving Charges and Magnetism",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch05",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 5,
+   "name_en": "Magnetism and Matter",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch06",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 6,
+   "name_en": "Electromagnetic Induction",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 7,
+   "name_en": "Alternating Current",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch08",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 8,
+   "name_en": "Electromagnetic Waves",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 9,
+   "name_en": "Ray Optics and Optical Instruments",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch10",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 10,
+   "name_en": "Wave Optics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch11",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 11,
+   "name_en": "Dual Nature of Radiation and Matter",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch12",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 12,
+   "name_en": "Atoms",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch13",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 13,
+   "name_en": "Nuclei",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 14,
+   "name_en": "Semiconductor Electronics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-x15",
+   "subject_id": "physics",
+   "ncert_class": 12,
+   "ncert_chapter_no": 15,
+   "name_en": "Communication Systems (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-ch01",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 1,
+   "name_en": "Some Basic Concepts of Chemistry",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 2,
+   "name_en": "Structure of Atom",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch03",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 3,
+   "name_en": "Classification of Elements and Periodicity in Properties",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 4,
+   "name_en": "Chemical Bonding and Molecular Structure",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch05",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 5,
+   "name_en": "Thermodynamics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 6,
+   "name_en": "Equilibrium",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch07",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 7,
+   "name_en": "Redox Reactions",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 8,
+   "name_en": "Organic Chemistry – Some Basic Principles and Techniques",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 9,
+   "name_en": "Hydrocarbons",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-x05",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 10,
+   "name_en": "States of Matter (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x09",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 11,
+   "name_en": "Hydrogen (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x10",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 12,
+   "name_en": "s-Block Elements (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x11",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 13,
+   "name_en": "p-Block Elements: Groups 13 and 14 (NEET syllabus; not in the current NCERT book)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-x14",
+   "subject_id": "chemistry",
+   "ncert_class": 11,
+   "ncert_chapter_no": 14,
+   "name_en": "Environmental Chemistry (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-ch01",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 1,
+   "name_en": "Solutions",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 2,
+   "name_en": "Electrochemistry",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch03",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 3,
+   "name_en": "Chemical Kinetics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch04",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 4,
+   "name_en": "The d- and f-Block Elements",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch05",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 5,
+   "name_en": "Coordination Compounds",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch06",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 6,
+   "name_en": "Haloalkanes and Haloarenes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch07",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 7,
+   "name_en": "Alcohols, Phenols and Ethers",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch08",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 8,
+   "name_en": "Aldehydes, Ketones and Carboxylic Acids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch09",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 9,
+   "name_en": "Amines",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 10,
+   "name_en": "Biomolecules",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x01",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 11,
+   "name_en": "The Solid State (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x05",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 12,
+   "name_en": "Surface Chemistry (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x06",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 13,
+   "name_en": "General Principles and Processes of Isolation of Elements (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x07",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 14,
+   "name_en": "p-Block Elements: Groups 15 to 18 (NEET syllabus; not in the current NCERT book)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x15",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 15,
+   "name_en": "Polymers (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x16",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 16,
+   "name_en": "Chemistry in Everyday Life (removed from current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x17",
+   "subject_id": "chemistry",
+   "ncert_class": 12,
+   "ncert_chapter_no": 17,
+   "name_en": "Principles Related to Practical Chemistry (NEET syllabus; not in the NCERT textbooks)",
+   "in_current_syllabus": true
+  }
+ ],
+ "concepts": [
+  {
+   "id": "phy11-ch01-si-units",
+   "chapter_id": "phy11-ch01",
+   "name_en": "SI units, fundamental and derived units, measurement of length, mass, time",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch01-errors-significant-figures",
+   "chapter_id": "phy11-ch01",
+   "name_en": "Significant figures, accuracy, precision, errors, least count (vernier, screw gauge)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch01-dimensions",
+   "chapter_id": "phy11-ch01",
+   "name_en": "Dimensions, dimensional formulae and dimensional analysis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch02-displacement-velocity",
+   "chapter_id": "phy11-ch02",
+   "name_en": "Position, displacement, speed, average and instantaneous velocity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch02-acceleration-graphs",
+   "chapter_id": "phy11-ch02",
+   "name_en": "Acceleration; velocity-time graphs",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch02-kinematic-equations",
+   "chapter_id": "phy11-ch02",
+   "name_en": "Equations of uniformly accelerated motion; free fall, motion under gravity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch02-relative-velocity-1d",
+   "chapter_id": "phy11-ch02",
+   "name_en": "Relative velocity in one dimension",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch03-vectors",
+   "chapter_id": "phy11-ch03",
+   "name_en": "Scalars and vectors; addition, resolution, unit vectors, scalar and vector products",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch03-motion-in-plane",
+   "chapter_id": "phy11-ch03",
+   "name_en": "Motion in a plane with constant acceleration; relative velocity in 2D, rain-umbrella, river-boat",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch03-projectile-motion",
+   "chapter_id": "phy11-ch03",
+   "name_en": "Projectile motion: range, maximum height, time of flight, trajectory",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch03-uniform-circular-motion",
+   "chapter_id": "phy11-ch03",
+   "name_en": "Uniform circular motion: angular velocity, centripetal acceleration",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04-newtons-laws",
+   "chapter_id": "phy11-ch04",
+   "name_en": "Inertia; Newton's first, second and third laws; force",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04-momentum-impulse",
+   "chapter_id": "phy11-ch04",
+   "name_en": "Linear momentum, impulse, conservation of momentum (gun recoil, rockets)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04-equilibrium-connected-bodies",
+   "chapter_id": "phy11-ch04",
+   "name_en": "Equilibrium of a particle, free-body diagrams, connected bodies, pulleys, strings",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04-friction",
+   "chapter_id": "phy11-ch04",
+   "name_en": "Static and kinetic friction, rolling friction, motion on inclined planes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch04-circular-motion-dynamics",
+   "chapter_id": "phy11-ch04",
+   "name_en": "Dynamics of circular motion: banking of roads, vehicle on a curve",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch05-work-kinetic-energy",
+   "chapter_id": "phy11-ch05",
+   "name_en": "Work by constant and variable force, kinetic energy, work-energy theorem",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch05-potential-energy-conservation",
+   "chapter_id": "phy11-ch05",
+   "name_en": "Potential energy, conservative forces, conservation of mechanical energy, spring PE",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch05-power",
+   "chapter_id": "phy11-ch05",
+   "name_en": "Power",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch05-collisions",
+   "chapter_id": "phy11-ch05",
+   "name_en": "Elastic and inelastic collisions; coefficient of restitution",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-centre-of-mass",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Centre of mass and its motion; momentum of a system",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-torque-angular-momentum",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Vector product, angular velocity, torque and angular momentum of a particle",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-rigid-body-equilibrium",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Equilibrium of a rigid body; principle of moments, centre of gravity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-moment-of-inertia",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Moment of inertia; radius of gyration; parallel and perpendicular axes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-rotational-dynamics",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Kinematics and dynamics of rotation; rotational KE, work, power; rolling",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch06-conservation-angular-momentum",
+   "chapter_id": "phy11-ch06",
+   "name_en": "Conservation of angular momentum",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-kepler-laws",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Kepler's laws of planetary motion",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-universal-law",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Universal law of gravitation; gravitational constant; shell theorem",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-variation-of-g",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Acceleration due to gravity; its variation with altitude and depth",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-gravitational-potential",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Gravitational potential energy and potential",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-escape-speed",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Escape speed",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch07-satellites",
+   "chapter_id": "phy11-ch07",
+   "name_en": "Earth satellites, orbital speed, period, energy, geostationary satellites",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch08-stress-strain",
+   "chapter_id": "phy11-ch08",
+   "name_en": "Elasticity, stress, strain, Hooke's law, stress-strain curve",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch08-elastic-moduli",
+   "chapter_id": "phy11-ch08",
+   "name_en": "Young's, bulk and shear modulus; Poisson's ratio; elastic potential energy",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch09-pressure",
+   "chapter_id": "phy11-ch09",
+   "name_en": "Pressure, Pascal's law, hydraulic machines, buoyancy",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch09-fluid-flow",
+   "chapter_id": "phy11-ch09",
+   "name_en": "Streamline flow, equation of continuity, Bernoulli's principle, Torricelli",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch09-viscosity",
+   "chapter_id": "phy11-ch09",
+   "name_en": "Viscosity, Stokes' law, terminal velocity, Reynolds number",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch09-surface-tension",
+   "chapter_id": "phy11-ch09",
+   "name_en": "Surface tension, surface energy, angle of contact, drops, bubbles, capillary rise",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10-temperature-scales",
+   "chapter_id": "phy11-ch10",
+   "name_en": "Temperature and heat, thermometry, ideal-gas equation, absolute temperature",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10-thermal-expansion",
+   "chapter_id": "phy11-ch10",
+   "name_en": "Thermal expansion (linear, area, volume); anomalous expansion of water",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10-calorimetry-change-of-state",
+   "chapter_id": "phy11-ch10",
+   "name_en": "Specific heat capacity, calorimetry, change of state, latent heat",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10-heat-transfer",
+   "chapter_id": "phy11-ch10",
+   "name_en": "Conduction, convection, radiation; thermal conductivity; black body, Stefan's and Wien's laws",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch10-newtons-law-of-cooling",
+   "chapter_id": "phy11-ch10",
+   "name_en": "Newton's law of cooling",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch11-first-law",
+   "chapter_id": "phy11-ch11",
+   "name_en": "Thermal equilibrium, zeroth law, heat, internal energy and work, first law",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch11-specific-heats-gases",
+   "chapter_id": "phy11-ch11",
+   "name_en": "Specific heat capacities of gases, Cp, Cv, Mayer relation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch11-thermodynamic-processes",
+   "chapter_id": "phy11-ch11",
+   "name_en": "State variables; isothermal, adiabatic, isobaric, isochoric, cyclic processes; P-V diagrams",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch11-second-law-heat-engines",
+   "chapter_id": "phy11-ch11",
+   "name_en": "Second law, reversible processes, heat engines, refrigerators, Carnot engine",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch12-ideal-gas-behaviour",
+   "chapter_id": "phy11-ch12",
+   "name_en": "Molecular nature of matter, behaviour of gases, ideal-gas laws",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch12-kinetic-theory-pressure",
+   "chapter_id": "phy11-ch12",
+   "name_en": "Kinetic theory: pressure of an ideal gas, rms speed, kinetic interpretation of temperature",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch12-equipartition",
+   "chapter_id": "phy11-ch12",
+   "name_en": "Law of equipartition of energy; degrees of freedom; specific heats of gases and solids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch12-mean-free-path",
+   "chapter_id": "phy11-ch12",
+   "name_en": "Mean free path",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch13-shm-kinematics",
+   "chapter_id": "phy11-ch13",
+   "name_en": "Periodic motion, SHM, phase, SHM and circular motion, velocity and acceleration in SHM",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch13-shm-force-energy",
+   "chapter_id": "phy11-ch13",
+   "name_en": "Force law for SHM, energy in SHM, spring-mass systems",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch13-simple-pendulum",
+   "chapter_id": "phy11-ch13",
+   "name_en": "The simple pendulum",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch14-wave-motion-speed",
+   "chapter_id": "phy11-ch14",
+   "name_en": "Transverse and longitudinal waves, displacement relation, speed of waves (string, sound)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch14-superposition-standing-waves",
+   "chapter_id": "phy11-ch14",
+   "name_en": "Superposition, reflection, standing waves, normal modes of strings and pipes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch14-beats",
+   "chapter_id": "phy11-ch14",
+   "name_en": "Beats",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy11-ch14-doppler-effect",
+   "chapter_id": "phy11-ch14",
+   "name_en": "Doppler effect (removed from the current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "phy11-x01-physical-world",
+   "chapter_id": "phy11-x01",
+   "name_en": "Scope of physics, fundamental forces in nature",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "phy12-ch01-charge-coulomb",
+   "chapter_id": "phy12-ch01",
+   "name_en": "Electric charge, conductors and insulators, quantisation, Coulomb's law, superposition",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch01-electric-field",
+   "chapter_id": "phy12-ch01",
+   "name_en": "Electric field, field due to point charges, field lines",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch01-electric-dipole",
+   "chapter_id": "phy12-ch01",
+   "name_en": "Electric dipole: field, torque and energy in a uniform field",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch01-gauss-law",
+   "chapter_id": "phy12-ch01",
+   "name_en": "Electric flux, continuous charge distributions, Gauss's law and its applications",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch02-electric-potential",
+   "chapter_id": "phy12-ch02",
+   "name_en": "Electrostatic potential due to point charges, dipoles and systems; equipotential surfaces",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch02-electrostatic-potential-energy",
+   "chapter_id": "phy12-ch02",
+   "name_en": "Potential energy of a system of charges and of a dipole in a field",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch02-conductors-dielectrics",
+   "chapter_id": "phy12-ch02",
+   "name_en": "Electrostatics of conductors; dielectrics and polarisation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch02-capacitors",
+   "chapter_id": "phy12-ch02",
+   "name_en": "Capacitance, parallel-plate capacitor, effect of dielectric, combination, energy stored",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03-current-ohm-drift",
+   "chapter_id": "phy12-ch03",
+   "name_en": "Electric current, Ohm's law, drift velocity, mobility, limitations of Ohm's law",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03-resistivity",
+   "chapter_id": "phy12-ch03",
+   "name_en": "Resistivity of materials, temperature dependence of resistance, colour code, combinations of resistors",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03-electrical-power",
+   "chapter_id": "phy12-ch03",
+   "name_en": "Electrical energy and power",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03-cells-emf",
+   "chapter_id": "phy12-ch03",
+   "name_en": "Cells, emf, internal resistance, cells in series and parallel",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch03-kirchhoff-bridge",
+   "chapter_id": "phy12-ch03",
+   "name_en": "Kirchhoff's rules, Wheatstone bridge, meter bridge, potentiometer",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04-magnetic-force-on-charges",
+   "chapter_id": "phy12-ch04",
+   "name_en": "Magnetic force, Lorentz force, motion in a magnetic field, cyclotron, velocity selector",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04-biot-savart",
+   "chapter_id": "phy12-ch04",
+   "name_en": "Magnetic field of a current element (Biot-Savart law), circular loop on its axis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04-ampere-solenoid",
+   "chapter_id": "phy12-ch04",
+   "name_en": "Ampere's circuital law, straight wire, solenoid, toroid",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04-force-torque-current",
+   "chapter_id": "phy12-ch04",
+   "name_en": "Force between parallel currents, torque on a current loop, magnetic dipole moment",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch04-galvanometer",
+   "chapter_id": "phy12-ch04",
+   "name_en": "Moving coil galvanometer; conversion to ammeter and voltmeter",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch05-bar-magnet",
+   "chapter_id": "phy12-ch05",
+   "name_en": "Bar magnet, magnetic field lines, magnet as dipole, Gauss's law for magnetism, earth's magnetism",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch05-magnetic-materials",
+   "chapter_id": "phy12-ch05",
+   "name_en": "Magnetisation, intensity, susceptibility; dia-, para- and ferromagnetism; hysteresis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch06-faraday-lenz",
+   "chapter_id": "phy12-ch06",
+   "name_en": "Magnetic flux, Faraday's law, Lenz's law",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch06-motional-emf",
+   "chapter_id": "phy12-ch06",
+   "name_en": "Motional emf, rotating rods and coils, eddy currents",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch06-inductance",
+   "chapter_id": "phy12-ch06",
+   "name_en": "Self and mutual inductance, energy stored in an inductor",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch06-ac-generator",
+   "chapter_id": "phy12-ch06",
+   "name_en": "AC generator",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07-ac-basics",
+   "chapter_id": "phy12-ch07",
+   "name_en": "AC voltage across a resistor; rms values, phasors",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07-reactance",
+   "chapter_id": "phy12-ch07",
+   "name_en": "AC across an inductor and a capacitor; inductive and capacitive reactance",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07-lcr-resonance",
+   "chapter_id": "phy12-ch07",
+   "name_en": "Series LCR circuit, resonance, quality factor, LC oscillations",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07-ac-power",
+   "chapter_id": "phy12-ch07",
+   "name_en": "Power in AC circuits, power factor, wattless current",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch07-transformers",
+   "chapter_id": "phy12-ch07",
+   "name_en": "Transformers",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch08-displacement-current",
+   "chapter_id": "phy12-ch08",
+   "name_en": "Displacement current",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch08-em-waves",
+   "chapter_id": "phy12-ch08",
+   "name_en": "Electromagnetic waves: nature, sources, energy, intensity, momentum",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch08-em-spectrum",
+   "chapter_id": "phy12-ch08",
+   "name_en": "Electromagnetic spectrum and uses",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09-mirrors",
+   "chapter_id": "phy12-ch09",
+   "name_en": "Reflection by spherical mirrors, mirror formula",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09-refraction-tir",
+   "chapter_id": "phy12-ch09",
+   "name_en": "Refraction, refractive index, apparent depth, total internal reflection, optical fibres",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09-lenses",
+   "chapter_id": "phy12-ch09",
+   "name_en": "Refraction at spherical surfaces, lenses, lens maker's formula, power, combinations",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09-prism-dispersion",
+   "chapter_id": "phy12-ch09",
+   "name_en": "Refraction through a prism, minimum deviation, dispersion",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch09-optical-instruments",
+   "chapter_id": "phy12-ch09",
+   "name_en": "Optical instruments: eye, microscopes, telescopes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch10-huygens",
+   "chapter_id": "phy12-ch10",
+   "name_en": "Wavefronts, Huygens principle, reflection and refraction using wavefronts",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch10-interference",
+   "chapter_id": "phy12-ch10",
+   "name_en": "Coherent sources, interference, Young's double-slit experiment, fringe width",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch10-diffraction",
+   "chapter_id": "phy12-ch10",
+   "name_en": "Diffraction at a single slit, resolving power, validity of ray optics",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch10-polarisation",
+   "chapter_id": "phy12-ch10",
+   "name_en": "Polarisation, Malus's law, Brewster's angle, polaroids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch11-photoelectric-effect",
+   "chapter_id": "phy12-ch11",
+   "name_en": "Electron emission, photoelectric effect, Einstein's equation, photons",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch11-matter-waves",
+   "chapter_id": "phy12-ch11",
+   "name_en": "Wave nature of matter, de Broglie wavelength, Davisson-Germer experiment",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch12-rutherford-model",
+   "chapter_id": "phy12-ch12",
+   "name_en": "Alpha-particle scattering, Rutherford's nuclear model, distance of closest approach",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch12-bohr-spectra",
+   "chapter_id": "phy12-ch12",
+   "name_en": "Atomic spectra, Bohr model, energy levels, hydrogen spectral series, de Broglie's explanation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch13-nuclear-composition-size",
+   "chapter_id": "phy12-ch13",
+   "name_en": "Atomic masses, composition and size of the nucleus, isotopes, isobars",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch13-binding-energy",
+   "chapter_id": "phy12-ch13",
+   "name_en": "Mass-energy equivalence, mass defect, binding energy per nucleon, nuclear force",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch13-radioactivity",
+   "chapter_id": "phy12-ch13",
+   "name_en": "Radioactivity: decay law, half-life, alpha, beta, gamma decay",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch13-nuclear-energy",
+   "chapter_id": "phy12-ch13",
+   "name_en": "Nuclear energy: fission, fusion, reactors",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14-semiconductor-basics",
+   "chapter_id": "phy12-ch14",
+   "name_en": "Metals, conductors and semiconductors; band theory; intrinsic and extrinsic semiconductors",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14-pn-junction-diode",
+   "chapter_id": "phy12-ch14",
+   "name_en": "p-n junction, depletion region, semiconductor diode, forward and reverse bias",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14-diode-applications",
+   "chapter_id": "phy12-ch14",
+   "name_en": "Diode as a rectifier; Zener diode, LED, photodiode, solar cell (NEET syllabus)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14-logic-gates",
+   "chapter_id": "phy12-ch14",
+   "name_en": "Logic gates: OR, AND, NOT, NAND, NOR (NEET syllabus; not in the current NCERT book)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "phy12-ch14-transistors",
+   "chapter_id": "phy12-ch14",
+   "name_en": "Junction transistor, amplifier, oscillator (removed from the current syllabus)",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "phy12-x15-communication-systems",
+   "chapter_id": "phy12-x15",
+   "name_en": "Communication systems: modulation, bandwidth, propagation of waves",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-ch01-matter-measurement",
+   "chapter_id": "che11-ch01",
+   "name_en": "Importance and nature of matter, properties, measurement, uncertainty, significant figures",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch01-laws-of-combination",
+   "chapter_id": "che11-ch01",
+   "name_en": "Laws of chemical combination, Dalton's atomic theory",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch01-mole-concept",
+   "chapter_id": "che11-ch01",
+   "name_en": "Atomic and molecular masses, mole concept, molar mass, Avogadro number",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch01-empirical-formula",
+   "chapter_id": "che11-ch01",
+   "name_en": "Percentage composition, empirical and molecular formula",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch01-stoichiometry",
+   "chapter_id": "che11-ch01",
+   "name_en": "Stoichiometry, limiting reagent, concentration of solutions (molarity, molality, mole fraction)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02-atomic-models",
+   "chapter_id": "che11-ch02",
+   "name_en": "Sub-atomic particles; Thomson and Rutherford models; atomic number, isotopes, isobars",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02-quantum-theory-radiation",
+   "chapter_id": "che11-ch02",
+   "name_en": "Electromagnetic radiation, Planck's quantum theory, photoelectric effect, atomic spectra",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02-bohr-model",
+   "chapter_id": "che11-ch02",
+   "name_en": "Bohr's model for the hydrogen atom: radius, energy, velocity of orbits",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02-dual-nature-uncertainty",
+   "chapter_id": "che11-ch02",
+   "name_en": "Dual behaviour of matter (de Broglie), Heisenberg's uncertainty principle",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch02-quantum-numbers-configuration",
+   "chapter_id": "che11-ch02",
+   "name_en": "Quantum mechanical model; orbitals, quantum numbers, nodes, Aufbau, Pauli, Hund's rule, electronic configuration",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch03-periodic-table",
+   "chapter_id": "che11-ch03",
+   "name_en": "Need for classification; Mendeleev, modern periodic law, IUPAC names for Z > 100",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch03-blocks",
+   "chapter_id": "che11-ch03",
+   "name_en": "Electronic configurations and types of elements: s, p, d, f blocks",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch03-periodic-trends",
+   "chapter_id": "che11-ch03",
+   "name_en": "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, electronegativity, valence",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-lewis-ionic-bond",
+   "chapter_id": "che11-ch04",
+   "name_en": "Kossel-Lewis approach, octet rule, formal charge, ionic bond, lattice enthalpy",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-bond-parameters",
+   "chapter_id": "che11-ch04",
+   "name_en": "Bond parameters: length, angle, enthalpy, order; resonance; polarity, dipole moment, Fajans' rules",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-vsepr",
+   "chapter_id": "che11-ch04",
+   "name_en": "VSEPR theory: shapes of molecules",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-vbt-hybridisation",
+   "chapter_id": "che11-ch04",
+   "name_en": "Valence bond theory, orbital overlap, sigma and pi bonds, hybridisation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-molecular-orbital-theory",
+   "chapter_id": "che11-ch04",
+   "name_en": "Molecular orbital theory, bond order, magnetic behaviour of homonuclear diatomic molecules",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch04-hydrogen-bonding",
+   "chapter_id": "che11-ch04",
+   "name_en": "Hydrogen bonding",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch05-first-law-enthalpy",
+   "chapter_id": "che11-ch05",
+   "name_en": "System and surroundings, state functions, work, heat, internal energy, first law, enthalpy, heat capacity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch05-enthalpy-changes",
+   "chapter_id": "che11-ch05",
+   "name_en": "Calorimetry; enthalpies of reaction, formation, combustion, atomisation, solution; Hess's law; bond enthalpy",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch05-spontaneity-gibbs",
+   "chapter_id": "che11-ch05",
+   "name_en": "Spontaneity, entropy, Gibbs energy, second and third laws, ΔG and equilibrium",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06-equilibrium-constant",
+   "chapter_id": "che11-ch06",
+   "name_en": "Equilibrium in physical and chemical processes; law of mass action; Kc, Kp, Q; homogeneous and heterogeneous equilibria",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06-le-chatelier",
+   "chapter_id": "che11-ch06",
+   "name_en": "Factors affecting equilibria: Le Chatelier's principle",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06-acids-bases-ph",
+   "chapter_id": "che11-ch06",
+   "name_en": "Ionic equilibrium; acids, bases and salts (Arrhenius, Brønsted-Lowry, Lewis); ionisation constants; pH; hydrolysis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06-buffers",
+   "chapter_id": "che11-ch06",
+   "name_en": "Buffer solutions, Henderson equation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch06-solubility-product",
+   "chapter_id": "che11-ch06",
+   "name_en": "Solubility equilibria of sparingly soluble salts, Ksp, common ion effect",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch07-redox-oxidation-number",
+   "chapter_id": "che11-ch07",
+   "name_en": "Classical and electron-transfer ideas of redox, oxidation number, types of redox reactions, balancing",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch07-electrode-processes",
+   "chapter_id": "che11-ch07",
+   "name_en": "Redox reactions and electrode processes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08-structure-representation",
+   "chapter_id": "che11-ch08",
+   "name_en": "Tetravalence of carbon, hybridisation in organic compounds, structural representations",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08-classification-nomenclature",
+   "chapter_id": "che11-ch08",
+   "name_en": "Classification of organic compounds, functional groups, homologous series, IUPAC nomenclature",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08-isomerism",
+   "chapter_id": "che11-ch08",
+   "name_en": "Structural isomerism and stereoisomerism (geometrical, optical)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08-reaction-mechanism-concepts",
+   "chapter_id": "che11-ch08",
+   "name_en": "Bond fission, carbocations, carbanions, free radicals, nucleophiles, electrophiles; inductive, resonance, electromeric effects, hyperconjugation; reaction types",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch08-purification-analysis",
+   "chapter_id": "che11-ch08",
+   "name_en": "Purification (crystallisation, distillation, chromatography), qualitative and quantitative analysis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09-alkanes",
+   "chapter_id": "che11-ch09",
+   "name_en": "Alkanes: preparation (Wurtz, Kolbe, decarboxylation), properties, conformations, halogenation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09-alkenes",
+   "chapter_id": "che11-ch09",
+   "name_en": "Alkenes: preparation, Markovnikov and anti-Markovnikov addition, ozonolysis, oxidation, polymerisation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09-alkynes",
+   "chapter_id": "che11-ch09",
+   "name_en": "Alkynes: preparation, acidic character, addition reactions",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09-aromatic-hydrocarbons",
+   "chapter_id": "che11-ch09",
+   "name_en": "Benzene: structure, aromaticity, electrophilic substitution, directive influence",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-ch09-carcinogenicity",
+   "chapter_id": "che11-ch09",
+   "name_en": "Carcinogenicity and toxicity of polynuclear hydrocarbons",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-x05-gases-liquids",
+   "chapter_id": "che11-x05",
+   "name_en": "Gas laws, ideal and real gases, van der Waals equation, kinetic theory of gases, liquefaction, liquid state",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x09-hydrogen",
+   "chapter_id": "che11-x09",
+   "name_en": "Hydrogen, hydrides, water, hard water, heavy water, hydrogen peroxide",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x10-s-block",
+   "chapter_id": "che11-x10",
+   "name_en": "Alkali and alkaline earth metals and their compounds",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che11-x11-group-13",
+   "chapter_id": "che11-x11",
+   "name_en": "Group 13: boron, aluminium; borax, boric acid, diborane, alums",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-x11-group-14",
+   "chapter_id": "che11-x11",
+   "name_en": "Group 14: carbon, silicon; allotropes, oxides, silicates, silicones, zeolites",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che11-x14-environmental-chemistry",
+   "chapter_id": "che11-x14",
+   "name_en": "Atmospheric, water and soil pollution; green chemistry",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-ch01-concentration-solubility",
+   "chapter_id": "che12-ch01",
+   "name_en": "Types of solutions, concentration terms, solubility, Henry's law",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch01-raoult-ideal-solutions",
+   "chapter_id": "che12-ch01",
+   "name_en": "Vapour pressure of solutions, Raoult's law, ideal and non-ideal solutions, azeotropes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch01-colligative-properties",
+   "chapter_id": "che12-ch01",
+   "name_en": "Colligative properties: relative lowering of vapour pressure, elevation of boiling point, depression of freezing point, osmotic pressure",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch01-abnormal-molar-mass",
+   "chapter_id": "che12-ch01",
+   "name_en": "Abnormal molar masses, van't Hoff factor, association and dissociation",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02-galvanic-cells",
+   "chapter_id": "che12-ch02",
+   "name_en": "Electrochemical and galvanic cells, electrode potential, standard hydrogen electrode, electrochemical series",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02-nernst-gibbs",
+   "chapter_id": "che12-ch02",
+   "name_en": "Nernst equation, equilibrium constant from cell potential, ΔG of cell reactions",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02-conductance",
+   "chapter_id": "che12-ch02",
+   "name_en": "Conductance, conductivity, molar conductivity, Kohlrausch law",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02-electrolysis",
+   "chapter_id": "che12-ch02",
+   "name_en": "Electrolytic cells, electrolysis, Faraday's laws, products of electrolysis",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch02-batteries-corrosion",
+   "chapter_id": "che12-ch02",
+   "name_en": "Batteries (dry cell, mercury cell, lead storage, Ni-Cd), fuel cells, corrosion",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch03-rate-law-order",
+   "chapter_id": "che12-ch03",
+   "name_en": "Rate of reaction, rate law, rate constant, order and molecularity",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch03-integrated-rate-half-life",
+   "chapter_id": "che12-ch03",
+   "name_en": "Integrated rate equations, zero and first order reactions, half-life, pseudo first order",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch03-arrhenius-catalysis",
+   "chapter_id": "che12-ch03",
+   "name_en": "Temperature dependence of rate, Arrhenius equation, activation energy, catalysts",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch03-collision-theory",
+   "chapter_id": "che12-ch03",
+   "name_en": "Collision theory of chemical reactions",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch04-transition-elements-properties",
+   "chapter_id": "che12-ch04",
+   "name_en": "Position, electronic configuration and general properties of transition elements (oxidation states, magnetic moment, colour, catalysis, interstitial compounds, alloys)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch04-important-compounds",
+   "chapter_id": "che12-ch04",
+   "name_en": "Potassium dichromate and potassium permanganate",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch04-lanthanoids-actinoids",
+   "chapter_id": "che12-ch04",
+   "name_en": "Lanthanoids and actinoids; lanthanoid contraction",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch04-applications",
+   "chapter_id": "che12-ch04",
+   "name_en": "Applications of d- and f-block elements",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch05-werner-nomenclature",
+   "chapter_id": "che12-ch05",
+   "name_en": "Werner's theory, ligands, coordination number, denticity, IUPAC nomenclature, EAN",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch05-isomerism-coordination",
+   "chapter_id": "che12-ch05",
+   "name_en": "Isomerism in coordination compounds (geometrical, optical, linkage, ionisation, hydrate, coordination)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch05-bonding-cft",
+   "chapter_id": "che12-ch05",
+   "name_en": "Bonding: VBT, crystal field theory, CFSE, spectrochemical series, colour, magnetic properties",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch05-carbonyls-applications",
+   "chapter_id": "che12-ch05",
+   "name_en": "Bonding in metal carbonyls; importance and applications of coordination compounds",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch06-classification-nature",
+   "chapter_id": "che12-ch06",
+   "name_en": "Classification, nomenclature and nature of the C–X bond",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch06-preparation",
+   "chapter_id": "che12-ch06",
+   "name_en": "Preparation of haloalkanes and haloarenes (from alcohols, Finkelstein, Swarts, Sandmeyer)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch06-reactions-mechanism",
+   "chapter_id": "che12-ch06",
+   "name_en": "Physical properties; SN1, SN2, elimination, reactions with metals (Wurtz, Wurtz-Fittig, Grignard), reactions of haloarenes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch06-polyhalogen-compounds",
+   "chapter_id": "che12-ch06",
+   "name_en": "Polyhalogen compounds: DCM, chloroform, iodoform, CCl4, freons, DDT",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch07-classification-structure",
+   "chapter_id": "che12-ch07",
+   "name_en": "Classification, nomenclature and structures of alcohols, phenols and ethers",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch07-alcohols-phenols",
+   "chapter_id": "che12-ch07",
+   "name_en": "Preparation, properties and reactions of alcohols and phenols (acidity, Lucas test, Reimer-Tiemann, Kolbe, dehydration, oxidation)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch07-ethers",
+   "chapter_id": "che12-ch07",
+   "name_en": "Ethers: preparation (Williamson synthesis), properties, cleavage by HI",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch08-carbonyl-preparation",
+   "chapter_id": "che12-ch08",
+   "name_en": "Nomenclature, structure, preparation and physical properties of aldehydes and ketones (Rosenmund, Stephen, Etard, Gattermann-Koch)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch08-carbonyl-reactions",
+   "chapter_id": "che12-ch08",
+   "name_en": "Reactions of aldehydes and ketones: nucleophilic addition, aldol, Cannizzaro, Clemmensen, Wolff-Kishner, Tollens, Fehling, haloform",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch08-carboxylic-acids",
+   "chapter_id": "che12-ch08",
+   "name_en": "Carboxylic acids: preparation, acidity, reactions (HVZ, decarboxylation, esterification, reduction)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch09-amine-structure",
+   "chapter_id": "che12-ch09",
+   "name_en": "Structure, classification and nomenclature of amines",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch09-amine-preparation",
+   "chapter_id": "che12-ch09",
+   "name_en": "Preparation of amines (Gabriel phthalimide, Hoffmann bromamide, reduction of nitro compounds, nitriles, amides)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch09-amine-properties",
+   "chapter_id": "che12-ch09",
+   "name_en": "Physical properties, basicity and reactions of amines (carbylamine, Hinsberg, acylation, nitrous acid)",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch09-diazonium-salts",
+   "chapter_id": "che12-ch09",
+   "name_en": "Diazonium salts: preparation, properties, reactions (Sandmeyer, coupling) and importance",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10-carbohydrates",
+   "chapter_id": "che12-ch10",
+   "name_en": "Carbohydrates: classification, glucose, fructose, disaccharides, polysaccharides",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10-proteins-enzymes",
+   "chapter_id": "che12-ch10",
+   "name_en": "Amino acids, peptides, proteins (structure, denaturation), enzymes",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10-vitamins",
+   "chapter_id": "che12-ch10",
+   "name_en": "Vitamins: classification and deficiency diseases",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10-nucleic-acids",
+   "chapter_id": "che12-ch10",
+   "name_en": "Nucleic acids: DNA, RNA, nucleosides, nucleotides",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-ch10-hormones",
+   "chapter_id": "che12-ch10",
+   "name_en": "Hormones",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x01-solid-state",
+   "chapter_id": "che12-x01",
+   "name_en": "Crystalline and amorphous solids, unit cells, packing, voids, density, defects, electrical and magnetic properties",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x05-surface-chemistry",
+   "chapter_id": "che12-x05",
+   "name_en": "Adsorption, catalysis, colloids, emulsions",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x06-metallurgy",
+   "chapter_id": "che12-x06",
+   "name_en": "Occurrence of metals, concentration, extraction, refining, Ellingham diagram",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x07-group-15",
+   "chapter_id": "che12-x07",
+   "name_en": "Group 15: nitrogen, phosphorus; ammonia, nitric acid, oxides, phosphine, halides, oxoacids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x07-group-16",
+   "chapter_id": "che12-x07",
+   "name_en": "Group 16: oxygen, sulphur; ozone, oxides, sulphuric acid, oxoacids",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x07-group-17",
+   "chapter_id": "che12-x07",
+   "name_en": "Group 17: halogens; HCl, interhalogen compounds, oxoacids of halogens",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x07-group-18",
+   "chapter_id": "che12-x07",
+   "name_en": "Group 18: noble gases and xenon compounds",
+   "in_current_syllabus": true
+  },
+  {
+   "id": "che12-x15-polymers",
+   "chapter_id": "che12-x15",
+   "name_en": "Classification, polymerisation, important polymers, rubber, biodegradable polymers",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x16-everyday-chemistry",
+   "chapter_id": "che12-x16",
+   "name_en": "Drugs, chemicals in food, cleansing agents",
+   "in_current_syllabus": false
+  },
+  {
+   "id": "che12-x17-practical-chemistry",
+   "chapter_id": "che12-x17",
+   "name_en": "Detection of elements and functional groups, preparation of inorganic and organic compounds, titrimetry, salt analysis",
+   "in_current_syllabus": true
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apportion, pickQuestions, seededRng, type PoolQuestion } from "./testBuilder";
-import type { SubjectId } from "@/config/neetPattern";
+import { BIOLOGY_MOCK_PATTERN, NEET_UG_PATTERN, type SubjectId } from "@/config/neetPattern";
 
 function pool(spec: [SubjectId, string, number, number?][]): PoolQuestion[] {
   // [subject, chapterId, how many, how many of them already seen]
@@ -40,14 +40,30 @@ describe("pickQuestions", () => {
   ]);
 
   it("builds a 45 + 45 mock, Botany first, no duplicates, reproducible", () => {
-    const r = pickQuestions(p, { kind: "mock", perSubject: 45 }, seededRng(1));
+    const r = pickQuestions(p, { kind: "mock", sections: BIOLOGY_MOCK_PATTERN.sections }, seededRng(1));
     expect(r.ids).toHaveLength(90);
     expect(new Set(r.ids).size).toBe(90);
     expect(r.ids.slice(0, 45).every((id) => id.startsWith("b"))).toBe(true);
     expect(r.ids.slice(45).every((id) => id.startsWith("z"))).toBe(true);
     expect(r.ids.filter((id) => id.startsWith("b1")).length).toBe(27); // 60 / 100 of 45
     expect(r.repeats).toBe(0);
-    expect(pickQuestions(p, { kind: "mock", perSubject: 45 }, seededRng(1)).ids).toEqual(r.ids);
+    expect(pickQuestions(p, { kind: "mock", sections: BIOLOGY_MOCK_PATTERN.sections }, seededRng(1)).ids).toEqual(r.ids);
+  });
+
+  it("builds the full paper in NTA order: Physics, Chemistry, Botany, Zoology", () => {
+    const full = pool([
+      ["zoology", "z1", 50],
+      ["botany", "b1", 50],
+      ["chemistry", "c1", 50],
+      ["physics", "p1", 30],
+    ]);
+    const r = pickQuestions(full, { kind: "mock", sections: NEET_UG_PATTERN.sections }, seededRng(4));
+    expect(r.ids).toHaveLength(165);
+    expect(r.shortBy).toBe(15); // only 30 Physics questions
+    expect(r.ids.slice(0, 30).every((id) => id.startsWith("p1"))).toBe(true);
+    expect(r.ids.slice(30, 75).every((id) => id.startsWith("c1"))).toBe(true);
+    expect(r.ids.slice(75, 120).every((id) => id.startsWith("b1"))).toBe(true);
+    expect(r.ids.slice(120).every((id) => id.startsWith("z1"))).toBe(true);
   });
 
   it("uses only the chosen chapters and avoids questions already seen", () => {

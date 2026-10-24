@@ -1,14 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { BIOLOGY_CHAPTER_PATTERN, BIOLOGY_MOCK_PATTERN, MINUTES_PER_QUESTION, type SubjectId } from "@/config/neetPattern";
-import { pickQuestions, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
+import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
+import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
 /**
  * Student-built tests (S11). Uses the service role because the choice depends on answer-key status, which
  * students cannot read; every write is scoped to the student (tests.created_for = student).
- * Only approved Botany/Zoology questions with a usable key (not disputed) from current-syllabus chapters are used.
+ * Only approved questions (all NEET subjects) with a usable key (not disputed) from current-syllabus chapters are used.
  */
 
 export const MAX_BUILDS_PER_DAY = 20;
@@ -47,7 +47,7 @@ async function loadChapters(admin: SupabaseClient): Promise<ChapterRow[]> {
   const { data, error } = await admin
     .from("chapters")
     .select("id, subject_id, ncert_class, ncert_chapter_no, name_en, name_hi")
-    .in("subject_id", ["botany", "zoology"])
+    .in("subject_id", SUBJECTS)
     .eq("in_current_syllabus", true)
     .order("ncert_class")
     .order("ncert_chapter_no");
@@ -62,7 +62,7 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
       .from("questions")
       .select("id, q_no, subject_id, chapter_id")
       .eq("status", "approved")
-      .in("subject_id", ["botany", "zoology"])
+      .in("subject_id", SUBJECTS)
       .neq("key_status", "disputed")
       .not("answer", "is", null)
       .not("chapter_id", "is", null)
@@ -119,7 +119,12 @@ function chapterTitle(names: string[], n: number): string {
   return `Chapter test · ${shown}${more} (${n} questions)`;
 }
 
-export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang): Promise<BuildOutcome> {
+/** A mock request for one of the mock patterns (full paper or one subject's part). */
+export function mockRequest(scope: MockScope): BuildRequest {
+  return { kind: "mock", sections: MOCK_PATTERNS[scope].sections };
+}
+
+export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope = "full"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -138,24 +143,25 @@ export async function createBuiltTest(studentId: string, req: BuildRequest, lang
   }
   const pool = await loadPool(admin, chapters, studentId);
   const picked = pickQuestions(pool, req);
-  const wanted = req.kind === "mock" ? req.perSubject * 2 : req.count;
+  const wanted = wantedBy(req);
   // A test with fewer than half the questions asked for is not worth starting.
   if (picked.ids.length === 0 || picked.ids.length < wanted / 2) return { ok: false, error: "errNotEnough" };
 
   const n = picked.ids.length;
   const names = new Map(chapters.map((c) => [c.id, (lang === "hi" && c.name_hi) || c.name_en]));
   const isMock = req.kind === "mock";
+  const mock = MOCK_PATTERNS[scope];
   const { data: test, error } = await admin
     .from("tests")
     .insert({
       kind: isMock ? "mock" : "chapter",
-      pattern_id: isMock ? BIOLOGY_MOCK_PATTERN.id : BIOLOGY_CHAPTER_PATTERN.id,
+      pattern_id: isMock ? mock.id : CHAPTER_TEST_PATTERN.id,
       title:
         req.kind === "mock"
-          ? `Biology mock · ${new Date().toISOString().slice(0, 10)} (${n} questions)`
+          ? `${mock.name} · ${new Date().toISOString().slice(0, 10)} (${n} questions)`
           : chapterTitle(req.chapterIds.map((id) => names.get(id) ?? id), n),
       created_for: studentId,
-      duration_min: isMock ? BIOLOGY_MOCK_PATTERN.durationMin : Math.max(1, Math.round(n * MINUTES_PER_QUESTION)),
+      duration_min: isMock ? Math.max(1, Math.round((mock.durationMin * n) / wanted)) : Math.max(1, Math.round(n * MINUTES_PER_QUESTION)),
     })
     .select("id")
     .single();

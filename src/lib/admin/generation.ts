@@ -1,4 +1,5 @@
 import "server-only";
+import { groupOf, type SubjectId } from "@/config/neetPattern";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import {
@@ -9,7 +10,7 @@ import {
   type GeneratorStyle,
   type StyleExample,
 } from "@/lib/agents/generator";
-import { activeModels } from "@/lib/models";
+import { activeModels, modelVersions } from "@/lib/models";
 import { budgetedLLM } from "@/lib/llmBudget";
 import { GATE_VERSION, questionDecision, verifyQuestions, type Verdict } from "@/lib/agents/qualityGate";
 import type { OptionLabel } from "@/lib/types";
@@ -47,14 +48,15 @@ async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: T
 
 export async function listSections(): Promise<SectionChoice[]> {
   const db = getSupabaseAdminServer();
-  const { section } = await activeModels(db);
+  const models = await activeModels(db);
+  const { section } = models;
   const [chunks, chapters, gens, forecasts] = await Promise.all([
     pageAll<{ id: string; section_id: string; chapter_id: string; heading: string }>((f, t) =>
       db.from("ncert_chunks").select("id, section_id, chapter_id, heading").order("id").range(f, t),
     ),
     db.from("chapters").select("id, name_en, ncert_class, ncert_chapter_no").order("ncert_class").order("ncert_chapter_no"),
     pageAll<{ chunk_id: string }>((f, t) => db.from("question_generation").select("chunk_id").order("question_id").range(f, t)),
-    db.from("section_forecasts").select("section_id, probability, model_version").eq("model_version", section.model).eq("target_year", section.targetYear),
+    db.from("section_forecasts").select("section_id, probability, model_version").in("model_version", modelVersions(models, "section")).eq("target_year", section.targetYear).limit(5000),
   ]);
   const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
   const chapterName = new Map((chapters.data ?? []).map((c) => [c.id as string, `${c.ncert_class}.${c.ncert_chapter_no} ${c.name_en}`]));
@@ -149,7 +151,7 @@ export async function generateDrafts(
   let result;
   try {
     result = await generateQuestions({
-      passage: { id: p.id, chapterName, heading: p.heading, content: p.content },
+      passage: { id: p.id, chapterName, heading: p.heading, content: p.content, subject: groupOf(p.chapters.subject_id as SubjectId) },
       style,
       difficulty,
       count,
@@ -163,7 +165,7 @@ export async function generateDrafts(
   // Quality gate: a strict checker that sees the key (the blind solver already ran inside the generator).
   let verdicts: (Verdict | null)[] = result.drafts.map(() => null);
   try {
-    const v = await verifyQuestions(p.content, result.drafts, budgetedLLM("check-question", db));
+    const v = await verifyQuestions(p.content, result.drafts, budgetedLLM("check-question", db), groupOf(p.chapters.subject_id as SubjectId));
     verdicts = v.verdicts;
     result.inputTokens += v.inputTokens;
     result.outputTokens += v.outputTokens;

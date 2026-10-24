@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { modelsFor } from "@/lib/models";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { qualitySummary } from "@/lib/admin/quality";
@@ -54,7 +55,11 @@ async function Quality() {
         )}
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           AI usage this month: {usage.used.toLocaleString("en-IN")} of {usage.budget.toLocaleString("en-IN")} tokens ({Math.round((100 * usage.used) / usage.budget)}%).
-          Models in use: {models.concept.model}, {models.section.model}, {models.line.model} (NEET {models.line.targetYear}).
+          Models in use (NEET {models.line.targetYear}):{" "}
+          {(["concept", "section", "line"] as const)
+            .flatMap((k) => modelsFor(models, k).map((m) => `${m.group} ${k}: ${m.model}`))
+            .join(" · ")}
+          .
         </p>
       </section>
 

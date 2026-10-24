@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { isChapterId } from "@/config/neetPattern";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getBuilderChapters, CHAPTER_TEST_SIZES } from "@/lib/tests/builder";
@@ -18,7 +19,7 @@ export default function NewTestPage({ searchParams }: { searchParams: SP }) {
 
 async function NewTest({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const pre = [sp.chapter ?? []].flat().filter((c) => /^bio1[12]-ch\d{2}$/.test(c));
+  const pre = [sp.chapter ?? []].flat().filter((c) => isChapterId(c));
   const { profile } = await requireStudent("/tests/new");
   const lang = profile.preferredLanguage;
   const [consent, chapters] = await Promise.all([getConsentState(profile), getBuilderChapters(lang)]);

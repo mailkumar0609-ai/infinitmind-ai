@@ -259,8 +259,8 @@
 {"id": "2013_NEET_main_X_q6", "year": 2013, "chapter_id": "phy11-ch05", "concept_id": "phy11-ch05-work-kinetic-energy", "section_id": "phy11-ch05-s5.2", "score": 0.068}
 {"id": "2013_NEET_main_X_q7", "year": 2013, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-centre-of-mass", "section_id": "phy11-ch06-s6.3", "score": 0.052}
 {"id": "2013_NEET_main_X_q9", "year": 2013, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-rotational-dynamics", "section_id": "phy11-ch06-s6.10", "score": 0.076}
-{"id": "2013_NEET_main_X_q10", "year": 2013, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
-{"id": "2013_NEET_main_X_q11", "year": 2013, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
+{"id": "2013_NEET_main_X_q10", "year": 2013, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.121}
+{"id": "2013_NEET_main_X_q11", "year": 2013, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.064}
 {"id": "2013_NEET_main_X_q12", "year": 2013, "chapter_id": "phy11-ch08", "concept_id": "phy11-ch08-elastic-moduli", "section_id": "phy11-ch08-s8.5.1", "score": 0.129}
 {"id": "2013_NEET_main_X_q13", "year": 2013, "chapter_id": "phy11-ch09", "concept_id": "phy11-ch09-surface-tension", "section_id": "phy11-ch09-s9.6.3", "score": 0.184}
 {"id": "2013_NEET_main_X_q15", "year": 2013, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.4", "score": 0.19}
@@ -522,7 +522,7 @@
 {"id": "2019_NEET_main_P1_q26", "year": 2019, "chapter_id": "phy12-ch05", "concept_id": "phy12-ch05-bar-magnet", "section_id": "phy12-ch05-s5.3", "score": 0.017}
 {"id": "2019_NEET_main_P1_q27", "year": 2019, "chapter_id": "phy12-ch12", "concept_id": "phy12-ch12-bohr-spectra", "section_id": "phy12-ch12-s12.4.1", "score": 0.117}
 {"id": "2019_NEET_main_P1_q28", "year": 2019, "chapter_id": "phy12-ch09", "concept_id": "phy12-ch09-refraction-tir", "section_id": "phy12-ch09-s9.4", "score": 0.206}
-{"id": "2019_NEET_main_P1_q29", "year": 2019, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
+{"id": "2019_NEET_main_P1_q29", "year": 2019, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.166}
 {"id": "2019_NEET_main_P1_q30", "year": 2019, "chapter_id": "phy11-ch02", "concept_id": "phy11-ch02-kinematic-equations", "section_id": "phy11-ch02-s2.4", "score": 0.033}
 {"id": "2019_NEET_main_P1_q31", "year": 2019, "chapter_id": "phy12-ch13", "concept_id": "phy12-ch13-nuclear-composition-size", "section_id": "phy12-ch13-s13.2", "score": 0.086}
 {"id": "2019_NEET_main_P1_q32", "year": 2019, "chapter_id": "phy11-ch03", "concept_id": "phy11-ch03-motion-in-plane", "section_id": "phy11-ch03-s3.7.1", "score": 0.016}
@@ -1354,7 +1354,7 @@
 {"id": "2001_AIPMT_prelims_EG_q142", "year": 2001, "chapter_id": "phy11-ch05", "concept_id": "phy11-ch05-potential-energy-conservation", "section_id": "phy11-ch05-s5.7", "score": 0.077}
 {"id": "2001_AIPMT_prelims_EG_q143", "year": 2001, "chapter_id": "phy11-ch05", "concept_id": "phy11-ch05-work-kinetic-energy", "section_id": "phy11-ch05-s5.4", "score": 0.083}
 {"id": "2001_AIPMT_prelims_EG_q144", "year": 2001, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-rotational-dynamics", "section_id": "phy11-ch06-s6.10", "score": 0.035}
-{"id": "2001_AIPMT_prelims_EG_q145", "year": 2001, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
+{"id": "2001_AIPMT_prelims_EG_q145", "year": 2001, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.147}
 {"id": "2001_AIPMT_prelims_EG_q146", "year": 2001, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.1", "score": 0.092}
 {"id": "2001_AIPMT_prelims_EG_q147", "year": 2001, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.4", "score": 0.084}
 {"id": "2001_AIPMT_prelims_EG_q148", "year": 2001, "chapter_id": "phy11-ch11", "concept_id": "phy11-ch11-second-law-heat-engines", "section_id": "phy11-ch11-s11.9", "score": 0.156}
@@ -1399,7 +1399,7 @@
 {"id": "2002_AIPMT_prelims_EG_q146", "year": 2002, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-rotational-dynamics", "section_id": "phy11-ch06-s6.10", "score": 0.043}
 {"id": "2002_AIPMT_prelims_EG_q147", "year": 2002, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-conservation-angular-momentum", "section_id": "phy11-ch06-s6.12.1", "score": 0.162}
 {"id": "2002_AIPMT_prelims_EG_q148", "year": 2002, "chapter_id": "phy11-ch06", "concept_id": "phy11-ch06-moment-of-inertia", "section_id": "phy11-ch06-s6.9", "score": 0.077}
-{"id": "2002_AIPMT_prelims_EG_q149", "year": 2002, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
+{"id": "2002_AIPMT_prelims_EG_q149", "year": 2002, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.14}
 {"id": "2002_AIPMT_prelims_EG_q150", "year": 2002, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.4", "score": 0.045}
 {"id": "2002_AIPMT_prelims_EG_q151", "year": 2002, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.1", "score": 0.14}
 {"id": "2002_AIPMT_prelims_EG_q152", "year": 2002, "chapter_id": "phy11-ch10", "concept_id": "phy11-ch10-heat-transfer", "section_id": "phy11-ch10-s10.9.4", "score": 0.06}
@@ -1632,7 +1632,7 @@
 {"id": "2026_NEET_main_EG_q145", "year": 2026, "chapter_id": "phy12-ch12", "concept_id": "phy12-ch12-bohr-spectra", "section_id": "phy12-ch12-s12.4.1", "score": 0.233}
 {"id": "2026_NEET_main_EG_q146", "year": 2026, "chapter_id": "phy11-ch04", "concept_id": "phy11-ch04-friction", "section_id": "phy11-ch04-s4.9.1", "score": 0.189}
 {"id": "2026_NEET_main_EG_q147", "year": 2026, "chapter_id": "phy12-ch02", "concept_id": "phy12-ch02-capacitors", "section_id": "phy12-ch02-s2.14.2", "score": 0.182}
-{"id": "2026_NEET_main_EG_q148", "year": 2026, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": null, "score": 0.0}
+{"id": "2026_NEET_main_EG_q148", "year": 2026, "chapter_id": "phy11-ch07", "concept_id": "phy11-ch07-gravitational-potential", "section_id": "phy11-ch07-s7.6", "score": 0.166}
 {"id": "2026_NEET_main_EG_q149", "year": 2026, "chapter_id": "phy11-ch01", "concept_id": "phy11-ch01-errors-significant-figures", "section_id": "phy11-ch01-s1.3.2", "score": 0.223}
 {"id": "2026_NEET_main_EG_q150", "year": 2026, "chapter_id": "phy11-ch02", "concept_id": "phy11-ch02-kinematic-equations", "section_id": "phy11-ch02-s2.4", "score": 0.11}
 {"id": "2026_NEET_main_EG_q151", "year": 2026, "chapter_id": "phy11-ch13", "concept_id": "phy11-ch13-simple-pendulum", "section_id": "phy11-ch13-s13.8", "score": 0.144}

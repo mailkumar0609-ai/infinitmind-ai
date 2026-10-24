@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { BIOLOGY_CHAPTER_PATTERN, BIOLOGY_MOCK_PATTERN, MINUTES_PER_QUESTION, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
@@ -17,7 +17,7 @@ import {
 } from "@/lib/agents/studyAgent";
 import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
-import { activeModels } from "@/lib/models";
+import { activeModels, modelVersions } from "@/lib/models";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -25,6 +25,7 @@ import { activeModels } from "@/lib/models";
  * tracked (adults, or minors with parental consent — DPDP Act).
  */
 
+/** Older Biology concept models, used only when the active Biology model has no rows yet. */
 const FORECAST_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
 const PAGE = 1000;
 const HISTORY_DAYS = 21;
@@ -63,17 +64,24 @@ export interface Shared {
 
 /** Data that is the same for every student (cached per process run, e.g. one cron run). */
 export async function loadShared(db: SupabaseClient): Promise<Shared> {
-  const { concept } = await activeModels(db);
+  const models = await activeModels(db);
+  const { concept } = models;
+  const versions = modelVersions(models, "concept"); // one per subject group
   const [concepts, chapters, forecasts, questions, links, qlines] = await Promise.all([
     db.from("concepts").select("id, chapter_id, name_en").eq("in_current_syllabus", true),
     db.from("chapters").select("id, ncert_class, ncert_chapter_no, in_current_syllabus").order("ncert_class").order("ncert_chapter_no"),
-    db.from("forecasts").select("model_version, concept_id, probability").eq("target_year", concept.targetYear),
+    db
+      .from("forecasts")
+      .select("model_version, concept_id, probability")
+      .eq("target_year", concept.targetYear)
+      .in("model_version", [...new Set([...versions, ...FORECAST_MODELS])])
+      .limit(5000),
     pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null }>((f, t) =>
       db
         .from("questions")
         .select("id, subject_id, chapter_id, q_no")
         .eq("status", "approved")
-        .in("subject_id", ["botany", "zoology"])
+        .in("subject_id", SUBJECTS)
         .neq("key_status", "disputed")
         .not("answer", "is", null)
         .not("chapter_id", "is", null)
@@ -94,8 +102,13 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
   }
   const live = new Set((chapters.data ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const chapterOrder = new Map((chapters.data ?? []).map((c, i) => [c.id as string, i]));
-  const model = [concept.model, ...FORECAST_MODELS].find((m) => (forecasts.data ?? []).some((f) => f.model_version === m));
-  const prob = new Map((forecasts.data ?? []).filter((f) => f.model_version === model).map((f) => [f.concept_id as string, Number(f.probability)]));
+  const has = (m: string) => (forecasts.data ?? []).some((f) => f.model_version === m);
+  const bio = [concept.model, ...FORECAST_MODELS].find(has);
+  const use = new Set([...versions.filter(has), ...(bio ? [bio] : [])]);
+  // Concept ids are unique across subjects, so one map holds every subject's probabilities.
+  const prob = new Map(
+    (forecasts.data ?? []).filter((f) => use.has(f.model_version as string)).map((f) => [f.concept_id as string, Number(f.probability)]),
+  );
   const main = new Map<string, { c: string; w: number }>();
   for (const l of links) {
     const cur = main.get(l.question_id);
@@ -152,6 +165,7 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     }
     if (a.coach_report) lastCoach = a.coach_report as CoachReport;
     const kind = (a.tests as unknown as { kind: string } | null)?.kind;
+    // A full paper or the Biology half counts as the mock; a 45-question Physics or Chemistry part does not.
     if (kind === "mock" && (a.result as MarkingResult).questions.length >= 85) lastMockDate = date;
   }
   const inPool = new Set(shared.pool.map((q) => q.id));
@@ -224,7 +238,7 @@ function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<s
       qNo: q.qNo,
       seen: seen.has(q.id),
     }));
-    return pickQuestions(pool, { kind: "mock", perSubject: BIOLOGY_MOCK_PATTERN.sections[0].questions }).ids;
+    return pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;
   }
   const conceptPool: ConceptPoolQuestion[] = shared.pool
     .filter((q) => q.conceptId)
@@ -273,10 +287,12 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     .from("tests")
     .insert({
       kind: isMock ? "mock" : "daily",
-      pattern_id: isMock ? BIOLOGY_MOCK_PATTERN.id : BIOLOGY_CHAPTER_PATTERN.id,
-      title: isMock ? `Daily mission · ${label} · Biology mock (${ids.length} questions)` : `Daily mission · ${label} (${ids.length} questions)`,
+      pattern_id: isMock ? NEET_UG_PATTERN.id : CHAPTER_TEST_PATTERN.id,
+      title: isMock ? `Daily mission · ${label} · NEET mock (${ids.length} questions)` : `Daily mission · ${label} (${ids.length} questions)`,
       created_for: studentId,
-      duration_min: isMock ? BIOLOGY_MOCK_PATTERN.durationMin : Math.max(5, Math.round(ids.length * MINUTES_PER_QUESTION)),
+      duration_min: isMock
+        ? Math.max(5, Math.round((NEET_UG_PATTERN.durationMin * ids.length) / 180))
+        : Math.max(5, Math.round(ids.length * MINUTES_PER_QUESTION)),
     })
     .select("id")
     .single();

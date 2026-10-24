@@ -2,8 +2,9 @@ import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { weeklyPlan, type ConceptInfo, type MasteryState, type PlanDay, type PlanItem } from "@/lib/agents/coach";
 import type { Lang } from "@/lib/i18n";
+import { activeModels, modelVersions } from "@/lib/models";
 
-/** Forecast versions to use, newest first (the first one found for 2027 wins). */
+/** Older Biology concept models, used only while the active Biology model has no rows yet. */
 const FORECAST_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
 export const TARGET_YEAR = 2027;
 
@@ -32,14 +33,24 @@ export interface PlanData {
 /** The signed-in student's 7-day plan and weakest concepts. Reads AS the student (own mastery only). */
 export async function getPlan(lang: Lang): Promise<PlanData> {
   const supabase = await getSupabaseServer();
+  const models = await activeModels(supabase);
+  const versions = modelVersions(models, "concept"); // Physics, Chemistry, Biology
   const [{ data: concepts }, { data: chapters }, { data: mastery }, { data: forecasts }] = await Promise.all([
     supabase.from("concepts").select("id, chapter_id, name_en, name_hi").eq("in_current_syllabus", true),
     supabase.from("chapters").select("id, name_en, name_hi, in_current_syllabus"),
     supabase.from("concept_mastery").select("concept_id, mastery, attempts_count"),
-    supabase.from("forecasts").select("model_version, concept_id, probability").eq("target_year", TARGET_YEAR),
+    supabase
+      .from("forecasts")
+      .select("model_version, concept_id, probability")
+      .eq("target_year", models.concept.targetYear)
+      .in("model_version", [...new Set([...versions, ...FORECAST_MODELS])])
+      .limit(5000),
   ]);
-  const model = FORECAST_MODELS.find((m) => (forecasts ?? []).some((f) => f.model_version === m));
-  const prob = new Map((forecasts ?? []).filter((f) => f.model_version === model).map((f) => [f.concept_id as string, Number(f.probability)]));
+  const has = (v: string) => (forecasts ?? []).some((f) => f.model_version === v);
+  const bio = [models.concept.model, ...FORECAST_MODELS].find(has);
+  const use = new Set([...versions.filter(has), ...(bio ? [bio] : [])]);
+  // Concept ids are unique across subjects, so one map holds every subject's probabilities.
+  const prob = new Map((forecasts ?? []).filter((f) => use.has(f.model_version as string)).map((f) => [f.concept_id as string, Number(f.probability)]));
   const chapterName = new Map((chapters ?? []).map((c) => [c.id as string, ((lang === "hi" && c.name_hi) || c.name_en) as string]));
   const liveChapters = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const m = new Map<string, MasteryState>(

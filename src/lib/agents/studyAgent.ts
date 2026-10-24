@@ -2,6 +2,8 @@
  * Study Agent — decides each student's mission for the day, on its own, and explains why.
  *
  * Loop (runs every morning from a scheduled job, or when the student opens the app):
+ * All four subjects (Physics, Chemistry, Botany, Zoology) compete for focus by the same priority.
+ *
  *   observe  → topic strength (concept_mastery), recent missions, recent mistakes, last Coach report, 2027 forecast
  *   decide   → decideMission(): what kind of day, which concepts, which old mistakes to retry
  *   act      → the server builds the day's test from approved questions (pickForConcepts)
@@ -9,7 +11,8 @@
  *
  * Deterministic rules (no LLM), so the plan is explainable and testable:
  *   - no history yet            → "warmup": 15 questions on the top high-probability concepts (a diagnostic)
- *   - 7+ days since a full mock  → "mock": a 90-question Biology mock (after the first 6 completed missions)
+ *   - 7+ days since a full mock  → "mock": a full 180-question NEET mock (NEET_UG_PATTERN; after the first 6
+ *                                  completed missions)
  *   - otherwise                  → 20 questions on the 2 highest-priority concepts (forecast × weakness, not
  *                                  focused in the last 2 days unless very weak) + up to 5 earlier wrong answers
  *                                  brought back for another try (spaced repetition: wrong ≥ 1 day ago and not
@@ -19,6 +22,7 @@
  */
 import { DEFAULT_MASTERY, type ConceptInfo, type DiagnosisSummary, type MasteryState } from "./coach";
 import type { Rng } from "./testBuilder";
+import { NEET_UG_PATTERN, totalQuestions as paperSize } from "@/config/neetPattern";
 
 export type MissionKind = "warmup" | "focus" | "review" | "mock";
 
@@ -163,7 +167,7 @@ export function decideMission(s: AgentState): MissionDecision {
     : doneCount >= MISSIONS_BEFORE_FIRST_MOCK;
   if (mockDue && !missedYesterday) {
     reasons.push({ key: s.lastMockDate ? "rsMockDue" : "rsFirstMock", vars: { d: s.lastMockDate ? daysBetween(s.lastMockDate, s.today) : 0 } });
-    return { kind: "mock", focus: [], reviewIds: [], totalQuestions: 90, reasons };
+    return { kind: "mock", focus: [], reviewIds: [], totalQuestions: paperSize(NEET_UG_PATTERN), reasons };
   }
 
   const total = missedYesterday ? SHORT_MISSION_SIZE : MISSION_SIZE;

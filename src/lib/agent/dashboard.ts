@@ -2,7 +2,6 @@ import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { coverageByTier, highYieldShare, type CoverageRow } from "@/lib/lines";
 import { weekStart } from "@/lib/agents/studyAgent";
-import { MIN_ANSWERED } from "@/lib/agents/predictor";
 import { getPrediction } from "./weeklyMock";
 import { dueCards } from "@/lib/lines/server";
 
@@ -37,7 +36,7 @@ export async function getDashboardStats(studentId: string, tracking: boolean): P
   }
   return {
     prediction: prediction.enoughData ? { low: prediction.low!, high: prediction.high!, max: prediction.maxScore } : null,
-    questionsToPrediction: Math.max(0, MIN_ANSWERED - prediction.answered),
+    questionsToPrediction: prediction.needed,
     highYieldShare: highYieldShare(tiers),
     highYieldMastered: hy.reduce((a, x) => a + x.mastered, 0),
     highYieldTotal: hy.reduce((a, x) => a + x.total, 0),

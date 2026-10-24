@@ -2,14 +2,15 @@
  * Test builder agent — picks questions for a student-built test. Pure and deterministic for a given random
  * source (no DB, no LLM). The caller passes only APPROVED questions with a usable answer key.
  *
- *  - Full Biology mock: 45 Botany + 45 Zoology (BIOLOGY_MOCK_PATTERN), chapters in proportion to how often
- *    they appear across past papers (the pool itself), so the mix looks like a real paper.
+ *  - Mock: the sections of a mock pattern (full NEET 45 Physics + 45 Chemistry + 45 Botany + 45 Zoology, or one
+ *    subject's part, MOCK_PATTERNS), chapters in proportion to how often they appear across past papers (the pool
+ *    itself), so the mix looks like a real paper. Questions are ordered as in the paper (subject, then syllabus).
  *  - Chapter test: N questions from the chosen chapters, shared out in proportion to each chapter's pool size.
  *  - Questions the student has already answered are used only when there are not enough fresh ones.
  *
  * Later (S14 Coach): weight chapters by the forecast and the student's weak concepts.
  */
-import type { SubjectId } from "@/config/neetPattern";
+import { subjectOrder, type SubjectId, type SubjectSection } from "@/config/neetPattern";
 
 export interface PoolQuestion {
   id: string;
@@ -22,7 +23,7 @@ export interface PoolQuestion {
 }
 
 export type BuildRequest =
-  | { kind: "mock"; perSubject: number }
+  | { kind: "mock"; sections: SubjectSection[] }
   | { kind: "chapter"; chapterIds: string[]; count: number };
 
 export interface BuildResult {
@@ -110,19 +111,24 @@ function pickBalanced(pool: PoolQuestion[], count: number, rng: Rng): PoolQuesti
 }
 
 const order = (a: PoolQuestion, b: PoolQuestion) =>
-  (a.subject === b.subject ? 0 : a.subject === "botany" ? -1 : 1) ||
+  subjectOrder(a.subject) - subjectOrder(b.subject) ||
   a.chapterOrder - b.chapterOrder ||
   a.id.localeCompare(b.id);
+
+/** Number of questions a request asks for. */
+export function wantedBy(req: BuildRequest): number {
+  return req.kind === "mock" ? req.sections.reduce((n, s) => n + s.questions, 0) : req.count;
+}
 
 export function pickQuestions(pool: PoolQuestion[], req: BuildRequest, rng: Rng = Math.random): BuildResult {
   let picked: PoolQuestion[];
   let wanted: number;
   if (req.kind === "mock") {
-    wanted = req.perSubject * 2;
-    picked = (["botany", "zoology"] as SubjectId[]).flatMap((s) =>
+    wanted = wantedBy(req);
+    picked = req.sections.flatMap((s) =>
       pickBalanced(
-        pool.filter((q) => q.subject === s),
-        req.perSubject,
+        pool.filter((q) => q.subject === s.subject),
+        s.questions,
         rng,
       ),
     );

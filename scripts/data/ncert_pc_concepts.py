@@ -25,7 +25,7 @@ CHAPTERS = [
         ('displacement-velocity', 'Position, displacement, speed, average and instantaneous velocity', r'average (speed|velocity)|instantaneous|displacement|distance travelled|uniform (motion|velocity)|position[- ]time|x ?- ?t graph', ['2.1', '2.2']),
         ('acceleration-graphs', 'Acceleration; velocity-time graphs', r'acceleration|velocity[- ]time|v ?- ?t graph|retardat|decelerat', ['2.3']),
         ('kinematic-equations', 'Equations of uniformly accelerated motion; free fall, motion under gravity', r'uniformly accelerated|equations? of motion|dropped|thrown (vertically|upward|up)|free(ly)? fall|falls? freely|height of|from the top of|tower|maximum height|stone is (thrown|dropped)|released from rest|starts from rest|nth second', ['2.4']),
-        ('relative-velocity-1d', 'Relative velocity in one dimension', r'relative (velocity|speed)|with respect to the (other|train|car)|overtak|two trains|two cars', ['2.5']),
+        ('relative-velocity-1d', 'Relative velocity in one dimension', r'relative (velocity|speed)|with respect to the (other|train|car)|overtak|two trains|two cars', []),  # removed from the rationalised book (no NCERT text)
     ]),
     ('phy11-ch03', 'physics', 11, 3, 'Motion in a Plane', True, [
         ('vectors', 'Scalars and vectors; addition, resolution, unit vectors, scalar and vector products', r'vector|scalar|resultant|unit vector|\bî|\bĵ|i ?\^|dot product|cross product|resolution|parallelogram law|triangle law|magnitude of (the )?(sum|resultant)', ['3.2', '3.3', '3.4', '3.5', '3.6']),
@@ -58,7 +58,7 @@ CHAPTERS = [
         ('kepler-laws', "Kepler's laws of planetary motion", r"kepler|areal velocity|planet.{0,40}(orbit|ellip|sun)|perihelion|aphelion|time period.{0,20}planet", ['7.1', '7.2']),
         ('universal-law', 'Universal law of gravitation; gravitational constant; shell theorem', r'universal (law of )?gravitation|gravitational (force|constant|attraction|field)|\bG\b ?=|newton.{0,10}law of gravitation|two (point )?masses|mass of the (earth|sun|planet)|cavendish', ['7.3', '7.4']),
         ('variation-of-g', 'Acceleration due to gravity; its variation with altitude and depth', r'acceleration due to gravity|value of g|\bg\b (at|on|decreases|increases)|height (above|from) the (earth|surface)|depth|below the surface|weight .{0,30}(planet|moon|height)|altitude', ['7.5', '7.6']),
-        ('gravitational-potential', 'Gravitational potential energy and potential', r'gravitational potential|potential energy of (a|the) (body|mass|satellite|system)|binding energy of (a )?satellite', ['7.7']),
+        ('gravitational-potential', 'Gravitational potential energy and potential', r'gravitational potential|potential energy of (a|the) (body|mass|satellite|system)|binding energy of (a )?satellite', ['7.6', '7.7']),  # 7.7 heading is not in the PDF text layer: its text sits at the end of 7.6
         ('escape-speed', 'Escape speed', r'escape (speed|velocity)', ['7.8']),
         ('satellites', 'Earth satellites, orbital speed, period, energy, geostationary satellites', r'satellite|orbital (speed|velocity)|geostationary|polar satellite|revolv(es|ing) (around|round) the earth|orbit(ing)? (around|round)|weightless', ['7.9', '7.10']),
     ]),

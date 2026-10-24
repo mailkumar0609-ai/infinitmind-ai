@@ -48,7 +48,7 @@
   "version": "sec-recency-v1-physics",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.5687
+   "coverage": 0.5657
   }
  },
  "physics_concept": {

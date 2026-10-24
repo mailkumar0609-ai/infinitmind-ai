@@ -1,4 +1,11 @@
 import { Suspense } from "react";
+import {
+  GROUPS,
+  SUBJECTS,
+  SUBJECT_GROUPS,
+  isChapterId,
+  type SubjectId,
+} from "@/config/neetPattern";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { highlight } from "@/lib/report";
@@ -22,45 +29,92 @@ interface Hit {
   content: string;
 }
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const one = (v: string | string[] | undefined) =>
+  (Array.isArray(v) ? v[0] : v) ?? "";
 
 async function Ncert({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const { profile } = await requireStudent("/ncert");
   const lang = profile.preferredLanguage;
   const q = one(sp.q).trim().slice(0, 300);
-  const chapter = /^bio1[12]-ch\d{2}$/.test(one(sp.chapter)) ? one(sp.chapter) : "";
+  const chapter = isChapterId(one(sp.chapter)) ? one(sp.chapter) : "";
 
   const supabase = await getSupabaseServer();
   const [{ data: chapters }, search] = await Promise.all([
     supabase
       .from("chapters")
-      .select("id, name_en, name_hi, ncert_class, ncert_chapter_no")
+      .select("id, subject_id, name_en, name_hi, ncert_class, ncert_chapter_no")
       .eq("in_current_syllabus", true)
-      .in("subject_id", ["botany", "zoology"])
+      .in("subject_id", SUBJECTS)
       .order("ncert_class")
       .order("ncert_chapter_no"),
-    q ? supabase.rpc("search_ncert", { p_query: q, p_chapter: chapter || null, p_limit: 8 }) : Promise.resolve({ data: null }),
+    q
+      ? supabase.rpc("search_ncert", {
+          p_query: q,
+          p_chapter: chapter || null,
+          p_limit: 8,
+        })
+      : Promise.resolve({ data: null }),
   ]);
-  const name = new Map((chapters ?? []).map((c) => [c.id as string, ((lang === "hi" && c.name_hi) || c.name_en) as string]));
+  const name = new Map(
+    (chapters ?? []).map((c) => [
+      c.id as string,
+      ((lang === "hi" && c.name_hi) || c.name_en) as string,
+    ]),
+  );
   const hits = (search.data ?? []) as Hit[];
 
   return (
     <Shell nav title={t(lang, "ncertSearchTitle")} lang={lang} wide>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Tile href="/ncert/first" label={t(lang, "readFirstTitle")} value={t(lang, "ncertHubFirst")} tone="good" />
-        <Tile href="/coverage" label={t(lang, "coverageTitle")} value={t(lang, "ncertHubRead")} />
-        <Tile href="/cards" label={t(lang, "cardsTitle")} value={t(lang, "ncertHubCards")} />
+        <Tile
+          href="/ncert/first"
+          label={t(lang, "readFirstTitle")}
+          value={t(lang, "ncertHubFirst")}
+          tone="good"
+        />
+        <Tile
+          href="/coverage"
+          label={t(lang, "coverageTitle")}
+          value={t(lang, "ncertHubRead")}
+        />
+        <Tile
+          href="/cards"
+          label={t(lang, "cardsTitle")}
+          value={t(lang, "ncertHubCards")}
+        />
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "ncertSearchHelp")}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        {t(lang, "ncertSearchHelp")}
+      </p>
       <form action="/ncert" className="flex flex-col gap-2 sm:flex-row">
-        <input name="q" defaultValue={q} required maxLength={300} className={`${inputCls} flex-1`} aria-label={t(lang, "ncertSearchTitle")} />
-        <select name="chapter" defaultValue={chapter} className={inputCls} aria-label={t(lang, "chapterCol")}>
+        <input
+          name="q"
+          defaultValue={q}
+          required
+          maxLength={300}
+          className={`${inputCls} flex-1`}
+          aria-label={t(lang, "ncertSearchTitle")}
+        />
+        <select
+          name="chapter"
+          defaultValue={chapter}
+          className={inputCls}
+          aria-label={t(lang, "chapterCol")}
+        >
           <option value="">{t(lang, "ncertAllChapters")}</option>
-          {(chapters ?? []).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.ncert_class}.{c.ncert_chapter_no} {name.get(c.id)}
-            </option>
+          {GROUPS.map((g) => (
+            <optgroup key={g} label={t(lang, g)}>
+              {(chapters ?? [])
+                .filter((c) =>
+                  SUBJECT_GROUPS[g].includes(c.subject_id as SubjectId),
+                )
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.ncert_class}.{c.ncert_chapter_no} {name.get(c.id)}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
         <button type="submit" className={buttonCls}>
@@ -68,10 +122,15 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
         </button>
       </form>
 
-      {q && hits.length === 0 && <p className="text-sm">{t(lang, "ncertNoResults")}</p>}
+      {q && hits.length === 0 && (
+        <p className="text-sm">{t(lang, "ncertNoResults")}</p>
+      )}
       <ol className="flex flex-col gap-4">
         {hits.map((h) => (
-          <li key={h.id} className="flex flex-col gap-1 rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+          <li
+            key={h.id}
+            className="flex flex-col gap-1 rounded-md border border-zinc-200 p-3 dark:border-zinc-800"
+          >
             <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
               NCERT · {name.get(h.chapter_id) ?? h.chapter_id} · {h.heading}
             </p>
@@ -88,7 +147,10 @@ function Passage({ text, query }: { text: string; query: string }) {
     <p className="text-sm leading-relaxed">
       {highlight(text, query).map((p, i) =>
         p.hit ? (
-          <mark key={i} className="rounded bg-amber-200 px-0.5 dark:bg-amber-700/60">
+          <mark
+            key={i}
+            className="rounded bg-amber-200 px-0.5 dark:bg-amber-700/60"
+          >
             {p.text}
           </mark>
         ) : (
@@ -98,4 +160,3 @@ function Passage({ text, query }: { text: string; query: string }) {
     </p>
   );
 }
-

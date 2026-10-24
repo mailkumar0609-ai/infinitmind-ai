@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { isChapterId } from "@/config/neetPattern";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
@@ -19,7 +20,7 @@ export default function ReadPage({ params }: { params: Params }) {
 
 async function Read({ params }: { params: Params }) {
   const { chapterId } = await params;
-  if (!/^bio1[12]-ch\d{2}$/.test(chapterId)) notFound();
+  if (!isChapterId(chapterId)) notFound();
   const { profile } = await requireStudent(`/ncert/read/${chapterId}`);
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();

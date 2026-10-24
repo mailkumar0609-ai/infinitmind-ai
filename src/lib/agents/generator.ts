@@ -1,5 +1,5 @@
 /**
- * Generator agent — drafts original NEET-style Biology MCQs from ONE NCERT passage.
+ * Generator agent — drafts original NEET-style MCQs (Physics, Chemistry or Biology) from ONE NCERT passage.
  *
  * Rules (CLAUDE.md):
  *  - Output is saved as status "draft"; it goes live only if the quality gate passes (rule 4, qualityGate.ts).
@@ -20,6 +20,10 @@
 import { z } from "zod";
 import { getLLM, type LLMProvider } from "@/lib/llm";
 import type { OptionLabel, QuestionStyle } from "@/lib/types";
+import type { SubjectGroup } from "@/config/neetPattern";
+
+/** Subject names as they appear in the prompts. */
+export const SUBJECT_NAME: Record<SubjectGroup, string> = { physics: "Physics", chemistry: "Chemistry", biology: "Biology" };
 
 export const PROMPT_VERSION = "gen-v2";
 export const MAX_STYLE_EXAMPLES = 3;
@@ -36,6 +40,8 @@ export interface SourcePassage {
   chapterName: string;
   heading: string;
   content: string;
+  /** Subject of the passage (default Biology). */
+  subject?: SubjectGroup;
 }
 
 export interface GenerateRequest {
@@ -180,7 +186,7 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
       'NEET format: "Given below are two statements: one is labelled as Assertion (A) and the other is labelled as Reason (R)." Options must be the four standard A/R combinations.',
   };
   const system = [
-    "You write ORIGINAL multiple-choice questions for NEET UG Biology, strictly from the NCERT passage you are given.",
+    `You write ORIGINAL multiple-choice questions for NEET UG ${SUBJECT_NAME[req.passage.subject ?? "biology"]}, strictly from the NCERT passage you are given.`,
     "Rules:",
     "- Every question must be answerable from the passage alone. Do not use facts that are not in the passage.",
     "- Exactly four options A–D, exactly one correct. Distractors must be plausible and drawn from the same topic.",
@@ -196,7 +202,7 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
     .map((e, i) => `Example ${i + 1}. ${e.stem}\n${LABELS.map((l) => `(${l}) ${e.options[l]}`).join("\n")}\nAnswer: ${e.answer}`)
     .join("\n\n");
   const user = [
-    `NCERT Biology, ${req.passage.chapterName}, section ${req.passage.heading}:`,
+    `NCERT ${SUBJECT_NAME[req.passage.subject ?? "biology"]}, ${req.passage.chapterName}, section ${req.passage.heading}:`,
     "<passage>",
     req.passage.content,
     "</passage>",

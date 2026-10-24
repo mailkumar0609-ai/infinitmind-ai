@@ -1,3 +1,5 @@
+import type { SubjectGroup } from "@/config/neetPattern";
+
 /**
  * NCERT line-level memory model (pure; no I/O).
  *
@@ -218,11 +220,25 @@ export const READ_BUDGETS = [5, 10, 25] as const;
 export type ReadBudget = (typeof READ_BUDGETS)[number];
 export const DEFAULT_BUDGET: ReadBudget = 10;
 /**
- * Honest track record, from scripts/forecast/line_repeat_test.py on the 2022-2026 papers (never used to tune):
- * % of questions whose NCERT line was inside the top X% of the reading order, and % that hit a line asked before.
+ * Honest track record per subject, from scripts/forecast/line_repeat_test.py [--subject physics|chemistry] on the
+ * 2022-2026 papers (never used to tune): % of questions whose NCERT line was inside the top X% of that subject's
+ * reading order, and the yearly range of % that hit a line asked in an earlier year (Oct 2026 run).
  */
-export const READ_FIRST_BACKTEST: Record<ReadBudget, number> = { 5: 21, 10: 30, 25: 52 };
-export const REPEAT_LINE_SHARE = { low: 35, high: 45 };
+export const READ_FIRST_BACKTEST: Record<SubjectGroup, Record<ReadBudget, number>> = {
+  physics: { 5: 40, 10: 49, 25: 56 },
+  chemistry: { 5: 21, 10: 33, 25: 53 },
+  biology: { 5: 21, 10: 30, 25: 52 },
+};
+export const REPEAT_LINE_SHARE_BY: Record<SubjectGroup, { low: number; high: number }> = {
+  physics: { low: 43, high: 52 },
+  chemistry: { low: 26, high: 47 },
+  biology: { low: 35, high: 45 },
+};
+/** The range over all subjects (shown on the repeat-lines pack). */
+export const REPEAT_LINE_SHARE = {
+  low: Math.min(...Object.values(REPEAT_LINE_SHARE_BY).map((r) => r.low)),
+  high: Math.max(...Object.values(REPEAT_LINE_SHARE_BY).map((r) => r.high)),
+};
 
 export function parseBudget(v: unknown): ReadBudget {
   const n = Number(Array.isArray(v) ? v[0] : v);

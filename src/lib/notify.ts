@@ -87,7 +87,7 @@ export function weeklySummary(
 // ── email text ──────────────────────────────────────────────────────────────
 
 const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
-const FOOTER = "InfinitMind AI · NEET Biology practice";
+const FOOTER = "InfinitMind AI · NEET practice";
 
 const MISSION_KIND: Record<string, Record<Lang, string>> = {
   warmup: { en: "Warm-up", hi: "वार्म-अप" },
@@ -164,7 +164,7 @@ export function parentWeeklyEmail(o: {
       to: o.to,
       subject: `${who} की इस सप्ताह की प्रगति — InfinitMind AI`,
       text: [
-        `नमस्ते, यह ${who} की NEET Biology तैयारी का साप्ताहिक सारांश है।`,
+        `नमस्ते, यह ${who} की NEET तैयारी का साप्ताहिक सारांश है।`,
         "",
         `• दैनिक मिशन पूरे: ${s.missionsDone} / ${s.missionDays}`,
         `• टेस्ट दिए: ${s.tests}`,
@@ -186,7 +186,7 @@ export function parentWeeklyEmail(o: {
     to: o.to,
     subject: `${who}'s progress this week — InfinitMind AI`,
     text: [
-      `Hello, here is ${o.studentName ? `${o.studentName}'s` : "your child's"} NEET Biology practice for the week.`,
+      `Hello, here is ${o.studentName ? `${o.studentName}'s` : "your child's"} NEET practice for the week.`,
       "",
       `• Daily missions done: ${s.missionsDone} of ${s.missionDays}`,
       `• Tests taken: ${s.tests}`,

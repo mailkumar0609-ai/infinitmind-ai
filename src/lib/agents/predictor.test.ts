@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { chapterWeightsFromForecast, predictScore } from "./predictor";
+import { chapterWeightsFromForecast, predictPaper, predictScore } from "./predictor";
 import type { MarkingResult, QuestionOutcome, QuestionResult } from "@/lib/types";
+import type { SubjectId } from "@/config/neetPattern";
 
-function result(spec: [string, QuestionOutcome, number][]): MarkingResult {
+function result(spec: [string, QuestionOutcome, number][], subject: SubjectId = "botany"): MarkingResult {
   const questions: QuestionResult[] = spec.flatMap(([chapterId, outcome, n], k) =>
     Array.from({ length: n }, (_, i) => ({
       questionId: `${chapterId}-${k}-${i}`,
-      subject: "botany" as const,
+      subject,
       chapterId,
       outcome,
       marks: 0,
@@ -62,6 +63,36 @@ describe("predictScore", () => {
     const half = predictScore([result([["a", "correct", 40], ["b", "correct", 40], ["a", "unattempted", 80]])], weights);
     expect(half.attemptRate).toBeCloseTo(0.5);
     expect(half.score!).toBeLessThan(all.score! * 0.6);
+  });
+});
+
+describe("predictPaper", () => {
+  const w = { physics: new Map([["p", 1]]), chemistry: new Map([["c", 1]]), biology: weights };
+  const bio = result([["a", "correct", 50], ["b", "correct", 50]]);
+
+  it("predicts each subject from its own answers and needs every subject for the total", () => {
+    const only = predictPaper([bio], w);
+    expect(only.maxScore).toBe(720);
+    expect(only.enoughData).toBe(false);
+    expect(only.score).toBeNull();
+    expect(only.needed).toBe(40); // 20 Physics + 20 Chemistry answers still missing
+    const [phy, che, b] = only.parts;
+    expect([phy.group, che.group, b.group]).toEqual(["physics", "chemistry", "biology"]);
+    expect(b.prediction.maxScore).toBe(360);
+    expect(b.prediction.score).toBeGreaterThanOrEqual(330);
+    expect(phy.prediction.maxScore).toBe(180);
+    expect(phy.prediction.enoughData).toBe(false);
+  });
+
+  it("adds the parts once every subject has enough answers", () => {
+    const phy = result([["p", "correct", 10], ["p", "wrong", 10]], "physics"); // 50%
+    const che = result([["c", "correct", 20]], "chemistry");
+    const p = predictPaper([bio, phy, che], w);
+    expect(p.enoughData).toBe(true);
+    const sum = p.parts.reduce((n, x) => n + x.prediction.score!, 0);
+    expect(Math.abs(p.score! - sum)).toBeLessThanOrEqual(10); // rounding to 5 per part
+    expect(p.high!).toBeLessThanOrEqual(720);
+    expect(p.gains[0].chapterId).toBe("p"); // weakest subject has the most marks to gain
   });
 });
 

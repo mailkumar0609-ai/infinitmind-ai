@@ -2,7 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
-import { activeModels } from "@/lib/models";
+import { activeModels, kindFor, modelVersions, modelsFor } from "@/lib/models";
+import { groupOfChapter } from "@/config/neetPattern";
 import {
   MASTERY_COLUMNS,
   answerMatches,
@@ -207,14 +208,15 @@ export async function dueCards(studentId: string, limit = 10): Promise<{ cards: 
 
 async function readingRanks(db: SupabaseClient, lineIds: string[]): Promise<Map<string, number>> {
   const rank = new Map<string, number>();
-  const { line } = await activeModels(db);
+  const models = await activeModels(db);
+  const versions = modelVersions(models, "line"); // line ids are unique across subjects
   const ids = [...new Set(lineIds)];
   for (let i = 0; i < ids.length; i += 150) {
     const { data } = await db
       .from("line_forecasts")
       .select("line_id, rank")
-      .eq("model_version", line.model)
-      .eq("target_year", line.targetYear)
+      .in("model_version", versions)
+      .eq("target_year", models.line.targetYear)
       .in("line_id", ids.slice(i, i + 150));
     for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
   }
@@ -339,10 +341,14 @@ export interface FirstLine extends ReadingLine {
   lastAsked: number | null;
 }
 
-/** One chapter's read-first lines (top `budget`% of the reading order) in book order, with the student's status. */
+/**
+ * One chapter's read-first lines (top `budget`% of its subject's reading order) in book order, with the student's
+ * status. Each subject has its own reading order (Physics, Chemistry, Biology), so `budget` is a share of that
+ * subject's NCERT books.
+ */
 export async function readFirstLines(budget: ReadBudget, chapterId: string): Promise<FirstLine[]> {
   const supabase = await getSupabaseServer();
-  const { line } = await activeModels(supabase);
+  const line = (await activeModels(supabase))[kindFor("line", groupOfChapter(chapterId))];
   const rows = await pageAll<{
     line_id: string;
     rank: number;
@@ -392,17 +398,19 @@ export interface FirstChapter {
   fading: number;
 }
 
-/** Read-first lines per chapter and how many the signed-in student has mastered (most read-first lines first). */
+/**
+ * Read-first lines per chapter of every subject (top `budget`% of each subject's reading order) and how many the
+ * signed-in student has mastered (most read-first lines first).
+ */
 export async function readFirstSummary(budget: ReadBudget): Promise<FirstChapter[]> {
   const supabase = await getSupabaseServer();
-  const { line } = await activeModels(supabase);
-  const { data, error } = await supabase.rpc("read_first_progress", {
-    p_model: line.model,
-    p_year: line.targetYear,
-    p_budget: budget,
-  });
-  if (error) throw new Error("database read failed");
-  return ((data ?? []) as { chapter_id: string; total: number; practised: number; mastered: number; fading: number }[])
+  const models = modelsFor(await activeModels(supabase), "line");
+  const parts = await Promise.all(
+    models.map((m) => supabase.rpc("read_first_progress", { p_model: m.model, p_year: m.targetYear, p_budget: budget })),
+  );
+  if (parts.some((p) => p.error)) throw new Error("database read failed");
+  return parts
+    .flatMap((p) => (p.data ?? []) as { chapter_id: string; total: number; practised: number; mastered: number; fading: number }[])
     .map((r) => ({ chapterId: r.chapter_id, total: r.total, practised: r.practised, mastered: r.mastered, fading: r.fading }))
     .sort((a, b) => b.total - a.total || a.chapterId.localeCompare(b.chapterId));
 }

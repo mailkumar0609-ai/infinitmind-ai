@@ -68,6 +68,38 @@ export const NEET_UG_PATTERN: ExamPattern = {
   marking: NEET_MARKING,
 };
 
+/** Subjects in the order NTA prints them in the paper (Physics, Chemistry, Botany, Zoology). */
+export const SUBJECTS: SubjectId[] = NEET_UG_PATTERN.sections.map((s) => s.subject);
+
+/** Position of a subject in the paper, for ordering a test. */
+export const subjectOrder = (s: SubjectId) => SUBJECTS.indexOf(s);
+
+/**
+ * The three NEET subjects as students and forecasts see them: Biology is printed as Botany + Zoology but is one
+ * subject in NCERT, in the past-paper data and in the forecast models.
+ */
+export type SubjectGroup = "physics" | "chemistry" | "biology";
+export const SUBJECT_GROUPS: Record<SubjectGroup, SubjectId[]> = {
+  physics: ["physics"],
+  chemistry: ["chemistry"],
+  biology: ["botany", "zoology"],
+};
+export const GROUPS = Object.keys(SUBJECT_GROUPS) as SubjectGroup[];
+export const groupOf = (s: SubjectId): SubjectGroup =>
+  GROUPS.find((g) => SUBJECT_GROUPS[g].includes(s)) ?? "biology";
+
+/** Part of the paper for one subject group: same sections and 1 minute per question. */
+function partPattern(id: string, name: string, group: SubjectGroup): ExamPattern {
+  const sections = NEET_UG_PATTERN.sections.filter((s) => SUBJECT_GROUPS[group].includes(s.subject));
+  const n = sections.reduce((sum, s) => sum + s.questions, 0);
+  return { ...NEET_UG_PATTERN, id, name, verifiedFor: null, sections, durationMin: Math.round((NEET_UG_PATTERN.durationMin * n) / 180) };
+}
+
+/** Physics part of the paper: 45 questions, 45 minutes. */
+export const PHYSICS_MOCK_PATTERN = partPattern("physics-mock-45", "Physics mock", "physics");
+/** Chemistry part of the paper: 45 questions, 45 minutes. */
+export const CHEMISTRY_MOCK_PATTERN = partPattern("chemistry-mock-45", "Chemistry mock", "chemistry");
+
 /** MVP mock: Biology half of the paper (Botany + Zoology), 90 questions, time scaled to 90 minutes. */
 export const BIOLOGY_MOCK_PATTERN: ExamPattern = {
   id: "biology-mock-90",
@@ -124,7 +156,34 @@ export const BIOLOGY_PYQ_SECTION_B_PATTERN: ExamPattern = {
   ],
 };
 
-/** Student-built chapter test: any number of questions, NEET marking, 1 minute per question. */
+/**
+ * Past NEET/AIPMT Physics or Chemistry papers played as practice tests (supabase/data/past_paper_tests.sql). Only
+ * the questions that passed the import checks are in the test, so it can be shorter than the printed 45–50; 1 minute
+ * per question, stored per test in tests.duration_min.
+ */
+export const PHYSICS_PYQ_PATTERN: ExamPattern = { ...PHYSICS_MOCK_PATTERN, id: "physics-pyq", name: "Past NEET/AIPMT Physics paper" };
+export const CHEMISTRY_PYQ_PATTERN: ExamPattern = { ...CHEMISTRY_MOCK_PATTERN, id: "chemistry-pyq", name: "Past NEET/AIPMT Chemistry paper" };
+
+/**
+ * NEET 2021–2024 Physics / Chemistry: 35 compulsory + 15 in Section B (answer any 10; if more are answered, only the
+ * first 10 attempted count). Question numbers as printed: Physics 1–50 (B 36–50), Chemistry 51–100 (B 86–100).
+ */
+export const PHYSICS_PYQ_SECTION_B_PATTERN: ExamPattern = {
+  ...PHYSICS_PYQ_PATTERN,
+  id: "physics-pyq-2021",
+  name: "Past NEET Physics paper with Section B (2021–2024)",
+  verifiedFor: 2024,
+  optionalGroups: [{ id: "physics-B", subject: "physics", fromQ: 36, toQ: 50, evaluateFirst: 10 }],
+};
+export const CHEMISTRY_PYQ_SECTION_B_PATTERN: ExamPattern = {
+  ...CHEMISTRY_PYQ_PATTERN,
+  id: "chemistry-pyq-2021",
+  name: "Past NEET Chemistry paper with Section B (2021–2024)",
+  verifiedFor: 2024,
+  optionalGroups: [{ id: "chemistry-B", subject: "chemistry", fromQ: 86, toQ: 100, evaluateFirst: 10 }],
+};
+
+/** Older Biology-only chapter tests (kept so their attempts still mark); new ones use CHAPTER_TEST_PATTERN. */
 export const BIOLOGY_CHAPTER_PATTERN: ExamPattern = {
   id: "biology-chapter",
   name: "Chapter test (Biology)",
@@ -138,6 +197,27 @@ export const BIOLOGY_CHAPTER_PATTERN: ExamPattern = {
   marking: NEET_MARKING,
 };
 
+/** Student-built chapter test over any subjects: any number of questions, NEET marking, 1 minute per question. */
+export const CHAPTER_TEST_PATTERN: ExamPattern = {
+  id: "neet-chapter",
+  name: "Chapter test",
+  verifiedFor: null,
+  durationMin: 30,
+  optionsPerQuestion: 4,
+  sections: SUBJECTS.map((subject) => ({ subject, questions: 0 })),
+  marking: NEET_MARKING,
+};
+
+/** Mocks a student can take: the full paper or one subject's part of it. */
+export type MockScope = "full" | SubjectGroup;
+export const MOCK_PATTERNS: Record<MockScope, ExamPattern> = {
+  full: NEET_UG_PATTERN,
+  physics: PHYSICS_MOCK_PATTERN,
+  chemistry: CHEMISTRY_MOCK_PATTERN,
+  biology: BIOLOGY_MOCK_PATTERN,
+};
+export const MOCK_SCOPES = Object.keys(MOCK_PATTERNS) as MockScope[];
+
 /** Minutes allowed per question in practice tests built from past papers or by the test builder. */
 export const MINUTES_PER_QUESTION = 1;
 
@@ -147,6 +227,13 @@ export const PATTERNS: Record<string, ExamPattern> = {
   [BIOLOGY_PYQ_PATTERN.id]: BIOLOGY_PYQ_PATTERN,
   [BIOLOGY_PYQ_SECTION_B_PATTERN.id]: BIOLOGY_PYQ_SECTION_B_PATTERN,
   [BIOLOGY_CHAPTER_PATTERN.id]: BIOLOGY_CHAPTER_PATTERN,
+  [PHYSICS_MOCK_PATTERN.id]: PHYSICS_MOCK_PATTERN,
+  [CHEMISTRY_MOCK_PATTERN.id]: CHEMISTRY_MOCK_PATTERN,
+  [CHAPTER_TEST_PATTERN.id]: CHAPTER_TEST_PATTERN,
+  [PHYSICS_PYQ_PATTERN.id]: PHYSICS_PYQ_PATTERN,
+  [CHEMISTRY_PYQ_PATTERN.id]: CHEMISTRY_PYQ_PATTERN,
+  [PHYSICS_PYQ_SECTION_B_PATTERN.id]: PHYSICS_PYQ_SECTION_B_PATTERN,
+  [CHEMISTRY_PYQ_SECTION_B_PATTERN.id]: CHEMISTRY_PYQ_SECTION_B_PATTERN,
 };
 
 /** The optional group a question belongs to, by its printed question number. */
@@ -166,3 +253,15 @@ export const totalQuestions = (p: ExamPattern) =>
   p.sections.reduce((sum, s) => sum + s.questions, 0);
 
 export const maxScore = (p: ExamPattern) => totalQuestions(p) * p.marking.correct;
+
+/**
+ * NCERT chapter ids of every subject: bio11-ch05, phy12-ch03, che11-ch07; "x" chapters are NEET syllabus topics with
+ * no chapter in the current NCERT books (che12-x07 p-Block 15–18, che12-x17 practical chemistry).
+ */
+export const CHAPTER_ID_RE = /^(bio|phy|che)1[12]-(ch|x)\d{2}$/;
+export const SECTION_ID_RE = /^(bio|phy|che)1[12]-(ch|x)\d{2}-s[\d.]{1,10}$/;
+export const isChapterId = (v: string): boolean => CHAPTER_ID_RE.test(v);
+
+/** Subject group of an NCERT chapter, line or section id (bio… / phy… / che…). */
+export const groupOfChapter = (id: string): SubjectGroup =>
+  id.startsWith("phy") ? "physics" : id.startsWith("che") ? "chemistry" : "biology";
