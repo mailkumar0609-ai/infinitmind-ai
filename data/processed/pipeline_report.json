@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-10-24T19:30:26+00:00",
+ "generated_at": "2026-10-24T19:39:07+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 16,
+   "files": 17,
    "failed": []
   }
  },
@@ -243,12 +243,12 @@
   {
    "name": "physics_lines did not collapse",
    "ok": true,
-   "detail": "10039 vs last 10038"
+   "detail": "10039 vs last 10039"
   },
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8300 vs last 7224"
+   "detail": "8300 vs last 8300"
   },
   {
    "name": "physics_links did not collapse",
@@ -258,7 +258,7 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1445 vs last 1301"
+   "detail": "1445 vs last 1445"
   },
   {
    "name": "line accuracy held",
@@ -283,12 +283,12 @@
   {
    "name": "physics_line accuracy held",
    "ok": true,
-   "detail": "0.6102 vs last 0.5728"
+   "detail": "0.6102 vs last 0.6102"
   },
   {
    "name": "physics_section accuracy held",
    "ok": true,
-   "detail": "0.5581 vs last 0.5657"
+   "detail": "0.5581 vs last 0.5581"
   },
   {
    "name": "physics_concept calibration held",
@@ -303,12 +303,12 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4855 vs last 0.4492"
+   "detail": "0.4855 vs last 0.4855"
   },
   {
    "name": "chemistry_section accuracy held",
    "ok": true,
-   "detail": "0.359 vs last 0.3572"
+   "detail": "0.359 vs last 0.359"
   },
   {
    "name": "chemistry_concept calibration held",
