@@ -13,7 +13,11 @@ Stages (in order; any failure stops the run and nothing is published):
                   (never used for tuning). The better one is used; ties keep the champion. Must beat section ranking.
   5. sections     scripts/forecast/section_forecast.py (study plan)
   6. concepts     scripts/forecast/s7_models.py (picks its own winner on validation years)
-  7. gates        row counts and accuracy must not collapse against the last good run (catches broken data).
+  7. Physics, Chemistry  scripts/data/tag_pc.py (checked chapter/concept/section tags), ncert_pc_lines.py (passages,
+                  lines, links, tiers, cards), then stages 4-6 once per subject on its own lines, sections and tags
+                  (model keys physics_line, physics_section, physics_concept, chemistry_…; versions end in -physics /
+                  -chemistry). Forecasts use 45 questions per subject, Biology 90.
+  8. gates        row counts and accuracy must not collapse against the last good run (catches broken data).
 Writes data/processed/pipeline_report.json (ok, models to activate, metrics, gate results) and, when ok, the registry.
 The loaders (scripts/db/load_ncert.mjs, scripts/db/load_forecasts.mjs) refuse to publish a report that is not ok.
 
@@ -41,18 +45,23 @@ for d in ("data", "forecast"):
 
 Q_FILES = ["biology_2007_2025.jsonl", "biology_2026_questions.jsonl"]
 TAG_FILES = ["biology_tags.jsonl", "biology_tags_2026.jsonl", "biology_tags_book_1988_2006.jsonl", "biology_tags_book_extra_papers.jsonl"]
+PC_Q_FILES = ["physics_2007_2025.jsonl", "chemistry_2007_2025.jsonl", "physics_chemistry_examgoal.jsonl"]
+PC_SUBJECTS = {"physics": "phy", "chemistry": "che"}
+PC_PAPER = 45  # questions per subject (src/config/neetPattern.ts NEET_UG_PATTERN)
 
 # How far a metric may fall against the last good run before the pipeline refuses to publish.
 TOL = {"coverage": 0.05, "brier": 0.01, "recall": 0.06}
-MIN_SHARE = {"links": 0.9, "lines": 0.95, "cards": 0.8, "exemplar": 0.9}
+MIN_SHARE = {"links": 0.9, "lines": 0.95, "cards": 0.8, "exemplar": 0.9, "physics_lines": 0.95, "chemistry_lines": 0.95,
+             "physics_links": 0.9, "chemistry_links": 0.9}
 
 
 def read_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def line_version(mix) -> str:
-    return "line-mix-v1" if tuple(mix) == (1, 0.25, 2) else "line-mix-" + "-".join(str(x) for x in mix)
+def line_version(mix, subject: str | None = None) -> str:
+    base = "line-mix-v1" if tuple(mix) == (1, 0.25, 2) else "line-mix-" + "-".join(str(x) for x in mix)
+    return f"{base}-{subject}" if subject else base
 
 
 def run_tests() -> dict:
@@ -65,11 +74,16 @@ def run_tests() -> dict:
     return {"files": len(files), "failed": failed}
 
 
-def line_stage(registry: dict) -> dict:
+def line_stage(registry: dict, key: str = "line", subject: str | None = None) -> dict:
     import line_forecast as lf
     import line_repeat_test as lrt
 
-    lines, links = lrt.load()
+    if subject:
+        lines, links = lrt.load("ncert_lines_pc.jsonl", "question_lines_pc.jsonl", PC_SUBJECTS[subject])
+        out = f"line_forecast_{subject}.jsonl"
+    else:
+        lines, links = lrt.load()
+        out = "line_forecast.jsonl"
     val, test = lrt.split_years(links)
     dens = {y: lrt.densities(lines, links, y) for y in val + test}
     targets = {y: [k["line"] for k in links if k["year"] == y] for y in val + test}
@@ -80,41 +94,64 @@ def line_stage(registry: dict) -> dict:
         return sum(vals) / len(vals)
 
     challenger = tuple(lrt.tune_mix(lines, dens, targets, val))
-    champion = tuple(registry.get("line", {}).get("mix") or challenger)
+    champion = tuple(registry.get(key, {}).get("mix") or challenger)
     s_ch, s_champ, s_section = score(challenger), score(champion), score((0, 0, 1))
     mix = challenger if s_ch > s_champ + 1e-9 else champion
     target = test[-1] + 1
     rows = lf.reading_order(lines, links, target, mix)
-    with open(P / "line_forecast.jsonl", "w", encoding="utf-8") as f:
+    with open(P / out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
     return {
-        "version": line_version(mix), "target_year": target, "mix": list(mix), "rows": len(rows),
-        "file": "data/processed/line_forecast.jsonl", "val_years": val, "test_years": test,
+        "version": line_version(mix, subject), "target_year": target, "mix": list(mix), "rows": len(rows),
+        "file": f"data/processed/{out}", "val_years": val, "test_years": test,
         "metrics": {"coverage": round(max(s_ch, s_champ) if mix == challenger else s_champ, 4), "section_baseline": round(s_section, 4),
                     "challenger": round(s_ch, 4), "champion": round(s_champ, 4)},
         "promoted": mix != champion,
     }
 
 
-def section_stage() -> dict:
+def subject_files(subject: str) -> tuple[Path, Path, Path]:
+    """One subject's sections and question->section rows from the Physics + Chemistry files, in backtest/<subject>/."""
+    d = BT / subject
+    d.mkdir(parents=True, exist_ok=True)
+    pre = PC_SUBJECTS[subject]
+    for src, dst in (("ncert_sections_pc.jsonl", "ncert_sections.jsonl"), ("question_sections_pc.jsonl", "question_sections.jsonl")):
+        with open(P / src, encoding="utf-8") as f, open(d / dst, "w", encoding="utf-8") as g:
+            for line in f:
+                if json.loads(line)["chapter_id"].startswith(pre):
+                    g.write(line)
+    return d / "ncert_sections.jsonl", d / "question_sections.jsonl", d
+
+
+def section_stage(subject: str | None = None) -> dict:
     import section_forecast as sf
 
-    bt, plan = sf.run(str(P / "ncert_sections.jsonl"), str(P / "question_sections.jsonl"), str(BT))
+    if subject:
+        secs, qsec, out = subject_files(subject)
+        bt, plan = sf.run(str(secs), str(qsec), str(out), PC_PAPER)
+    else:
+        out = BT
+        bt, plan = sf.run(str(P / "ncert_sections.jsonl"), str(P / "question_sections.jsonl"), str(BT))
     at25 = [r["model"] for r in bt if r["budget"] == 0.25]
     target = plan[0]["target_year"]
-    return {"version": sf.MODEL_VERSION, "target_year": target, "rows": len(plan), "file": f"data/processed/backtest/study_plan_{target}.csv",
-            "metrics": {"coverage": round(sum(at25) / len(at25), 4)}}
+    return {"version": sf.MODEL_VERSION + (f"-{subject}" if subject else ""), "target_year": target, "rows": len(plan),
+            "file": os.path.relpath(out / f"study_plan_{target}.csv", ROOT), "metrics": {"coverage": round(sum(at25) / len(at25), 4)}}
 
 
-def concept_stage() -> dict:
+def concept_stage(subject: str | None = None) -> dict:
     import s7_models as s7
 
-    res = s7.run(",".join(str(P / f) for f in Q_FILES), ",".join(str(P / f) for f in TAG_FILES), str(BT))
+    if subject:
+        out = BT / subject
+        res = s7.run(",".join(str(P / f) for f in PC_Q_FILES), str(P / "pc_tags.jsonl"), str(out), subject)
+    else:
+        out = BT
+        res = s7.run(",".join(str(P / f) for f in Q_FILES), ",".join(str(P / f) for f in TAG_FILES), str(BT))
     w = res["winner"]
     target = res["forecast"][0]["target_year"]
-    return {"version": s7.MODEL_VERSION.format(w), "target_year": target, "rows": len(res["forecast"]), "winner": w,
-            "file": f"data/processed/backtest/forecast_{target}_{w}.csv",
+    return {"version": s7.MODEL_VERSION.format(w) + (f"-{subject}" if subject else ""), "target_year": target,
+            "rows": len(res["forecast"]), "winner": w, "file": os.path.relpath(out / f"forecast_{target}_{w}.csv", ROOT),
             "metrics": {"brier": round(res["test"][(w, "co_brier_cal")], 4), "recall": round(res["test"][(w, "ch_recall@10")], 4)}}
 
 
@@ -125,21 +162,26 @@ def gates(report: dict, last: dict | None) -> list[dict]:
         out.append({"name": name, "ok": bool(ok), "detail": detail})
 
     m = report["models"]
-    gate("line ranking beats section ranking", m["line"]["metrics"]["coverage"] > m["line"]["metrics"]["section_baseline"],
-         f'{m["line"]["metrics"]["coverage"]} vs {m["line"]["metrics"]["section_baseline"]}')
-    gate("one reading-order row per NCERT line", m["line"]["rows"] == report["counts"]["lines"], f'{m["line"]["rows"]} / {report["counts"]["lines"]}')
+    for pre, n_lines in [("", report["counts"]["lines"])] + [(f"{s}_", report["counts"][f"{s}_lines"]) for s in PC_SUBJECTS]:
+        lm = m[pre + "line"]
+        gate(f"{pre}line ranking beats section ranking", lm["metrics"]["coverage"] > lm["metrics"]["section_baseline"],
+             f'{lm["metrics"]["coverage"]} vs {lm["metrics"]["section_baseline"]}')
+        gate(f"one {pre}reading-order row per NCERT line", lm["rows"] == n_lines, f'{lm["rows"]} / {n_lines}')
     gate("forecasts are for the next exam", len({m[k]["target_year"] for k in m}) == 1, str({k: m[k]["target_year"] for k in m}))
     if last and last.get("ok"):
         for k, share in MIN_SHARE.items():
             prev = last["counts"].get(k, 0)
             now = report["counts"].get(k, 0)
             gate(f"{k} did not collapse", now >= share * prev, f"{now} vs last {prev}")
-        for kind in ("line", "section"):
-            prev = last["models"][kind]["metrics"]["coverage"]
-            gate(f"{kind} accuracy held", m[kind]["metrics"]["coverage"] >= prev - TOL["coverage"], f'{m[kind]["metrics"]["coverage"]} vs last {prev}')
-        prev = last["models"]["concept"]["metrics"]
-        gate("concept calibration held", m["concept"]["metrics"]["brier"] <= prev["brier"] + TOL["brier"], f'{m["concept"]["metrics"]["brier"]} vs last {prev["brier"]}')
-        gate("chapter recall held", m["concept"]["metrics"]["recall"] >= prev["recall"] - TOL["recall"], f'{m["concept"]["metrics"]["recall"]} vs last {prev["recall"]}')
+        for pre in [""] + [f"{s}_" for s in PC_SUBJECTS]:
+            if pre + "concept" not in last["models"]:  # a subject's first run has nothing to compare with
+                continue
+            for kind in (pre + "line", pre + "section"):
+                prev = last["models"][kind]["metrics"]["coverage"]
+                gate(f"{kind} accuracy held", m[kind]["metrics"]["coverage"] >= prev - TOL["coverage"], f'{m[kind]["metrics"]["coverage"]} vs last {prev}')
+            prev, now = last["models"][pre + "concept"]["metrics"], m[pre + "concept"]["metrics"]
+            gate(f"{pre}concept calibration held", now["brier"] <= prev["brier"] + TOL["brier"], f'{now["brier"]} vs last {prev["brier"]}')
+            gate(f"{pre}chapter recall held", now["recall"] >= prev["recall"] - TOL["recall"], f'{now["recall"]} vs last {prev["recall"]}')
     return out
 
 
@@ -156,18 +198,31 @@ def main(argv) -> int:
         import exemplar_bank
         import line_links
         import ncert_lines
+        import ncert_pc_lines
+        import tag_pc
 
         line_links.main()
         ncert_lines.main()
         exemplar_bank.main()
+        tag_pc.main()
+        ncert_pc_lines.main()
+        pc_lines = [json.loads(x)["chapter_id"][:3] for x in open(P / "ncert_lines_pc.jsonl")]
+        pc_links = [json.loads(x)["line_id"][:3] for x in open(P / "question_lines_pc.jsonl")]
         counts = {
             "links": sum(1 for _ in open(P / "question_lines.jsonl")),
             "lines": sum(1 for _ in open(P / "ncert_lines.jsonl")),
             "cards": sum(1 for _ in open(P / "line_cards.jsonl")),
             "exemplar": sum(1 for _ in open(P / "exemplar_bank.jsonl")),
         }
+        for subj, pre in PC_SUBJECTS.items():
+            counts[f"{subj}_lines"] = pc_lines.count(pre)
+            counts[f"{subj}_links"] = pc_links.count(pre)
         report["counts"] = counts
         report["models"] = {"line": line_stage(registry), "section": section_stage(), "concept": concept_stage()}
+        for subj in PC_SUBJECTS:
+            report["models"][f"{subj}_line"] = line_stage(registry, f"{subj}_line", subj)
+            report["models"][f"{subj}_section"] = section_stage(subj)
+            report["models"][f"{subj}_concept"] = concept_stage(subj)
         report["gates"] = gates(report, last)
         bad = [g for g in report["gates"] if not g["ok"]]
         if bad:

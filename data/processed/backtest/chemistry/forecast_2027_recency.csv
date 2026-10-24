@@ -1,0 +1,87 @@
+rank,concept_id,concept,chapter,expected_questions,probability,model_version,target_year
+1,che12-ch04-transition-elements-properties,"Position, electronic configuration and general properties of transition elements (oxidation states, magnetic moment, colour, catalysis, interstitial compounds, alloys)",The d- and f-Block Elements,1.42,0.6491,s7-recency-v3,2027
+2,che12-ch05-bonding-cft,"Bonding: VBT, crystal field theory, CFSE, spectrochemical series, colour, magnetic properties",Coordination Compounds,1.36,0.6491,s7-recency-v3,2027
+3,che12-ch08-carbonyl-reactions,"Reactions of aldehydes and ketones: nucleophilic addition, aldol, Cannizzaro, Clemmensen, Wolff-Kishner, Tollens, Fehling, haloform","Aldehydes, Ketones and Carboxylic Acids",1.169,0.6,s7-recency-v3,2027
+4,che11-ch06-acids-bases-ph,"Ionic equilibrium; acids, bases and salts (Arrhenius, Brønsted-Lowry, Lewis); ionisation constants; pH; hydrolysis",Equilibrium,1.161,0.5364,s7-recency-v3,2027
+5,che11-ch06-equilibrium-constant,"Equilibrium in physical and chemical processes; law of mass action; Kc, Kp, Q; homogeneous and heterogeneous equilibria",Equilibrium,1.113,0.5364,s7-recency-v3,2027
+6,che11-ch07-redox-oxidation-number,"Classical and electron-transfer ideas of redox, oxidation number, types of redox reactions, balancing",Redox Reactions,1.044,0.5364,s7-recency-v3,2027
+7,che12-ch05-werner-nomenclature,"Werner's theory, ligands, coordination number, denticity, IUPAC nomenclature, EAN",Coordination Compounds,1.002,0.5364,s7-recency-v3,2027
+8,che12-ch09-amine-properties,"Physical properties, basicity and reactions of amines (carbylamine, Hinsberg, acylation, nitrous acid)",Amines,0.961,0.5364,s7-recency-v3,2027
+9,che11-ch02-quantum-numbers-configuration,"Quantum mechanical model; orbitals, quantum numbers, nodes, Aufbau, Pauli, Hund's rule, electronic configuration",Structure of Atom,0.942,0.5364,s7-recency-v3,2027
+10,che11-ch05-first-law-enthalpy,"System and surroundings, state functions, work, heat, internal energy, first law, enthalpy, heat capacity",Thermodynamics,0.935,0.5364,s7-recency-v3,2027
+11,che12-x07-group-16,"Group 16: oxygen, sulphur; ozone, oxides, sulphuric acid, oxoacids",p-Block Elements: Groups 15 to 18 (NEET syllabus; not in the current NCERT book),0.925,0.5283,s7-recency-v3,2027
+12,che12-ch07-alcohols-phenols,"Preparation, properties and reactions of alcohols and phenols (acidity, Lucas test, Reimer-Tiemann, Kolbe, dehydration, oxidation)","Alcohols, Phenols and Ethers",0.913,0.5283,s7-recency-v3,2027
+13,che12-ch03-integrated-rate-half-life,"Integrated rate equations, zero and first order reactions, half-life, pseudo first order",Chemical Kinetics,0.908,0.5283,s7-recency-v3,2027
+14,che12-ch08-carboxylic-acids,"Carboxylic acids: preparation, acidity, reactions (HVZ, decarboxylation, esterification, reduction)","Aldehydes, Ketones and Carboxylic Acids",0.907,0.5283,s7-recency-v3,2027
+15,che11-ch04-vsepr,VSEPR theory: shapes of molecules,Chemical Bonding and Molecular Structure,0.895,0.5283,s7-recency-v3,2027
+16,che11-ch03-periodic-trends,"Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, electronegativity, valence",Classification of Elements and Periodicity in Properties,0.877,0.5283,s7-recency-v3,2027
+17,che11-ch04-bond-parameters,"Bond parameters: length, angle, enthalpy, order; resonance; polarity, dipole moment, Fajans' rules",Chemical Bonding and Molecular Structure,0.869,0.5283,s7-recency-v3,2027
+18,che11-ch05-spontaneity-gibbs,"Spontaneity, entropy, Gibbs energy, second and third laws, ΔG and equilibrium",Thermodynamics,0.855,0.5283,s7-recency-v3,2027
+19,che11-ch04-molecular-orbital-theory,"Molecular orbital theory, bond order, magnetic behaviour of homonuclear diatomic molecules",Chemical Bonding and Molecular Structure,0.839,0.5283,s7-recency-v3,2027
+20,che11-ch01-mole-concept,"Atomic and molecular masses, mole concept, molar mass, Avogadro number",Some Basic Concepts of Chemistry,0.823,0.5283,s7-recency-v3,2027
+21,che11-ch09-aromatic-hydrocarbons,"Benzene: structure, aromaticity, electrophilic substitution, directive influence",Hydrocarbons,0.821,0.5283,s7-recency-v3,2027
+22,che11-ch01-stoichiometry,"Stoichiometry, limiting reagent, concentration of solutions (molarity, molality, mole fraction)",Some Basic Concepts of Chemistry,0.799,0.513,s7-recency-v3,2027
+23,che11-ch08-purification-analysis,"Purification (crystallisation, distillation, chromatography), qualitative and quantitative analysis",Organic Chemistry – Some Basic Principles and Techniques,0.79,0.513,s7-recency-v3,2027
+24,che12-ch06-reactions-mechanism,"Physical properties; SN1, SN2, elimination, reactions with metals (Wurtz, Wurtz-Fittig, Grignard), reactions of haloarenes",Haloalkanes and Haloarenes,0.773,0.513,s7-recency-v3,2027
+25,che12-ch04-lanthanoids-actinoids,Lanthanoids and actinoids; lanthanoid contraction,The d- and f-Block Elements,0.752,0.513,s7-recency-v3,2027
+26,che12-ch03-rate-law-order,"Rate of reaction, rate law, rate constant, order and molecularity",Chemical Kinetics,0.747,0.513,s7-recency-v3,2027
+27,che11-x11-group-14,"Group 14: carbon, silicon; allotropes, oxides, silicates, silicones, zeolites",p-Block Elements: Groups 13 and 14 (NEET syllabus; not in the current NCERT book),0.726,0.513,s7-recency-v3,2027
+28,che11-ch08-isomerism,"Structural isomerism and stereoisomerism (geometrical, optical)",Organic Chemistry – Some Basic Principles and Techniques,0.721,0.513,s7-recency-v3,2027
+29,che12-ch01-raoult-ideal-solutions,"Vapour pressure of solutions, Raoult's law, ideal and non-ideal solutions, azeotropes",Solutions,0.711,0.513,s7-recency-v3,2027
+30,che12-ch01-colligative-properties,"Colligative properties: relative lowering of vapour pressure, elevation of boiling point, depression of freezing point, osmotic pressure",Solutions,0.687,0.513,s7-recency-v3,2027
+31,che12-x07-group-15,"Group 15: nitrogen, phosphorus; ammonia, nitric acid, oxides, phosphine, halides, oxoacids",p-Block Elements: Groups 15 to 18 (NEET syllabus; not in the current NCERT book),0.681,0.513,s7-recency-v3,2027
+32,che12-x07-group-17,"Group 17: halogens; HCl, interhalogen compounds, oxoacids of halogens",p-Block Elements: Groups 15 to 18 (NEET syllabus; not in the current NCERT book),0.664,0.513,s7-recency-v3,2027
+33,che12-ch10-carbohydrates,"Carbohydrates: classification, glucose, fructose, disaccharides, polysaccharides",Biomolecules,0.628,0.4,s7-recency-v3,2027
+34,che11-ch05-enthalpy-changes,"Calorimetry; enthalpies of reaction, formation, combustion, atomisation, solution; Hess's law; bond enthalpy",Thermodynamics,0.606,0.4,s7-recency-v3,2027
+35,che11-x11-group-13,"Group 13: boron, aluminium; borax, boric acid, diborane, alums",p-Block Elements: Groups 13 and 14 (NEET syllabus; not in the current NCERT book),0.603,0.4,s7-recency-v3,2027
+36,che11-ch06-solubility-product,"Solubility equilibria of sparingly soluble salts, Ksp, common ion effect",Equilibrium,0.598,0.4,s7-recency-v3,2027
+37,che11-ch09-alkanes,"Alkanes: preparation (Wurtz, Kolbe, decarboxylation), properties, conformations, halogenation",Hydrocarbons,0.598,0.4,s7-recency-v3,2027
+38,che11-ch04-vbt-hybridisation,"Valence bond theory, orbital overlap, sigma and pi bonds, hybridisation",Chemical Bonding and Molecular Structure,0.592,0.4,s7-recency-v3,2027
+39,che12-ch10-proteins-enzymes,"Amino acids, peptides, proteins (structure, denaturation), enzymes",Biomolecules,0.588,0.4,s7-recency-v3,2027
+40,che12-ch05-isomerism-coordination,"Isomerism in coordination compounds (geometrical, optical, linkage, ionisation, hydrate, coordination)",Coordination Compounds,0.564,0.4,s7-recency-v3,2027
+41,che11-ch08-reaction-mechanism-concepts,"Bond fission, carbocations, carbanions, free radicals, nucleophiles, electrophiles; inductive, resonance, electromeric effects, hyperconjugation; reaction types",Organic Chemistry – Some Basic Principles and Techniques,0.521,0.4,s7-recency-v3,2027
+42,che12-ch02-conductance,"Conductance, conductivity, molar conductivity, Kohlrausch law",Electrochemistry,0.518,0.4,s7-recency-v3,2027
+43,che12-ch02-electrolysis,"Electrolytic cells, electrolysis, Faraday's laws, products of electrolysis",Electrochemistry,0.505,0.4,s7-recency-v3,2027
+44,che12-x17-practical-chemistry,"Detection of elements and functional groups, preparation of inorganic and organic compounds, titrimetry, salt analysis",Principles Related to Practical Chemistry (NEET syllabus; not in the NCERT textbooks),0.504,0.4,s7-recency-v3,2027
+45,che12-ch02-nernst-gibbs,"Nernst equation, equilibrium constant from cell potential, ΔG of cell reactions",Electrochemistry,0.501,0.4,s7-recency-v3,2027
+46,che11-ch09-alkenes,"Alkenes: preparation, Markovnikov and anti-Markovnikov addition, ozonolysis, oxidation, polymerisation",Hydrocarbons,0.496,0.4,s7-recency-v3,2027
+47,che12-ch04-important-compounds,Potassium dichromate and potassium permanganate,The d- and f-Block Elements,0.49,0.4,s7-recency-v3,2027
+48,che12-ch03-arrhenius-catalysis,"Temperature dependence of rate, Arrhenius equation, activation energy, catalysts",Chemical Kinetics,0.464,0.4,s7-recency-v3,2027
+49,che12-ch02-galvanic-cells,"Electrochemical and galvanic cells, electrode potential, standard hydrogen electrode, electrochemical series",Electrochemistry,0.461,0.4,s7-recency-v3,2027
+50,che11-ch08-classification-nomenclature,"Classification of organic compounds, functional groups, homologous series, IUPAC nomenclature",Organic Chemistry – Some Basic Principles and Techniques,0.438,0.3361,s7-recency-v3,2027
+51,che11-ch02-quantum-theory-radiation,"Electromagnetic radiation, Planck's quantum theory, photoelectric effect, atomic spectra",Structure of Atom,0.433,0.3361,s7-recency-v3,2027
+52,che11-ch02-atomic-models,"Sub-atomic particles; Thomson and Rutherford models; atomic number, isotopes, isobars",Structure of Atom,0.41,0.3361,s7-recency-v3,2027
+53,che12-ch07-ethers,"Ethers: preparation (Williamson synthesis), properties, cleavage by HI","Alcohols, Phenols and Ethers",0.383,0.3361,s7-recency-v3,2027
+54,che11-ch09-alkynes,"Alkynes: preparation, acidic character, addition reactions",Hydrocarbons,0.347,0.3361,s7-recency-v3,2027
+55,che11-ch06-buffers,"Buffer solutions, Henderson equation",Equilibrium,0.301,0.2763,s7-recency-v3,2027
+56,che12-ch05-carbonyls-applications,Bonding in metal carbonyls; importance and applications of coordination compounds,Coordination Compounds,0.297,0.2763,s7-recency-v3,2027
+57,che12-ch09-amine-preparation,"Preparation of amines (Gabriel phthalimide, Hoffmann bromamide, reduction of nitro compounds, nitriles, amides)",Amines,0.295,0.2763,s7-recency-v3,2027
+58,che11-ch02-bohr-model,"Bohr's model for the hydrogen atom: radius, energy, velocity of orbits",Structure of Atom,0.29,0.2763,s7-recency-v3,2027
+59,che12-ch10-nucleic-acids,"Nucleic acids: DNA, RNA, nucleosides, nucleotides",Biomolecules,0.289,0.2763,s7-recency-v3,2027
+60,che12-x07-group-18,Group 18: noble gases and xenon compounds,p-Block Elements: Groups 15 to 18 (NEET syllabus; not in the current NCERT book),0.268,0.2763,s7-recency-v3,2027
+61,che12-ch10-vitamins,Vitamins: classification and deficiency diseases,Biomolecules,0.267,0.2763,s7-recency-v3,2027
+62,che12-ch08-carbonyl-preparation,"Nomenclature, structure, preparation and physical properties of aldehydes and ketones (Rosenmund, Stephen, Etard, Gattermann-Koch)","Aldehydes, Ketones and Carboxylic Acids",0.236,0.1828,s7-recency-v3,2027
+63,che11-ch06-le-chatelier,Factors affecting equilibria: Le Chatelier's principle,Equilibrium,0.233,0.1828,s7-recency-v3,2027
+64,che11-ch03-periodic-table,"Need for classification; Mendeleev, modern periodic law, IUPAC names for Z > 100",Classification of Elements and Periodicity in Properties,0.232,0.1828,s7-recency-v3,2027
+65,che12-ch01-concentration-solubility,"Types of solutions, concentration terms, solubility, Henry's law",Solutions,0.22,0.1828,s7-recency-v3,2027
+66,che11-ch01-empirical-formula,"Percentage composition, empirical and molecular formula",Some Basic Concepts of Chemistry,0.216,0.1828,s7-recency-v3,2027
+67,che12-ch09-diazonium-salts,"Diazonium salts: preparation, properties, reactions (Sandmeyer, coupling) and importance",Amines,0.211,0.1828,s7-recency-v3,2027
+68,che12-ch06-classification-nature,"Classification, nomenclature and nature of the C–X bond",Haloalkanes and Haloarenes,0.177,0.1828,s7-recency-v3,2027
+69,che12-ch06-preparation,"Preparation of haloalkanes and haloarenes (from alcohols, Finkelstein, Swarts, Sandmeyer)",Haloalkanes and Haloarenes,0.17,0.1828,s7-recency-v3,2027
+70,che11-ch04-hydrogen-bonding,Hydrogen bonding,Chemical Bonding and Molecular Structure,0.146,0.1397,s7-recency-v3,2027
+71,che12-ch03-collision-theory,Collision theory of chemical reactions,Chemical Kinetics,0.146,0.1397,s7-recency-v3,2027
+72,che11-ch01-matter-measurement,"Importance and nature of matter, properties, measurement, uncertainty, significant figures",Some Basic Concepts of Chemistry,0.136,0.1397,s7-recency-v3,2027
+73,che11-ch04-lewis-ionic-bond,"Kossel-Lewis approach, octet rule, formal charge, ionic bond, lattice enthalpy",Chemical Bonding and Molecular Structure,0.131,0.1397,s7-recency-v3,2027
+74,che12-ch10-hormones,Hormones,Biomolecules,0.131,0.1397,s7-recency-v3,2027
+75,che11-ch03-blocks,"Electronic configurations and types of elements: s, p, d, f blocks",Classification of Elements and Periodicity in Properties,0.119,0.1397,s7-recency-v3,2027
+76,che11-ch01-laws-of-combination,"Laws of chemical combination, Dalton's atomic theory",Some Basic Concepts of Chemistry,0.105,0.1397,s7-recency-v3,2027
+77,che12-ch06-polyhalogen-compounds,"Polyhalogen compounds: DCM, chloroform, iodoform, CCl4, freons, DDT",Haloalkanes and Haloarenes,0.088,0.1397,s7-recency-v3,2027
+78,che12-ch01-abnormal-molar-mass,"Abnormal molar masses, van't Hoff factor, association and dissociation",Solutions,0.085,0.1397,s7-recency-v3,2027
+79,che11-ch02-dual-nature-uncertainty,"Dual behaviour of matter (de Broglie), Heisenberg's uncertainty principle",Structure of Atom,0.081,0.1397,s7-recency-v3,2027
+80,che11-ch08-structure-representation,"Tetravalence of carbon, hybridisation in organic compounds, structural representations",Organic Chemistry – Some Basic Principles and Techniques,0.034,0.045,s7-recency-v3,2027
+81,che12-ch07-classification-structure,"Classification, nomenclature and structures of alcohols, phenols and ethers","Alcohols, Phenols and Ethers",0.031,0.045,s7-recency-v3,2027
+82,che12-ch02-batteries-corrosion,"Batteries (dry cell, mercury cell, lead storage, Ni-Cd), fuel cells, corrosion",Electrochemistry,0.018,0.045,s7-recency-v3,2027
+83,che12-ch09-amine-structure,"Structure, classification and nomenclature of amines",Amines,0.007,0.045,s7-recency-v3,2027
+84,che11-ch07-electrode-processes,Redox reactions and electrode processes,Redox Reactions,0.0,0.045,s7-recency-v3,2027
+85,che11-ch09-carcinogenicity,Carcinogenicity and toxicity of polynuclear hydrocarbons,Hydrocarbons,0.0,0.045,s7-recency-v3,2027
+86,che12-ch04-applications,Applications of d- and f-block elements,The d- and f-Block Elements,0.0,0.045,s7-recency-v3,2027

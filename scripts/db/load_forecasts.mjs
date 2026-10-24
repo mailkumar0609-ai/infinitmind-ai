@@ -1,7 +1,8 @@
 // Publish the forecasts chosen by the data pipeline (scripts/pipeline/run_pipeline.py) and switch the app to them.
 // Reads data/processed/pipeline_report.json and refuses to run unless it says ok. For each kind (concept, section,
-// line): replaces that model's rows for its target year, then points active_models at it, so pages and agents use
-// the new model with no code change. A model whose rows did not change is skipped. Every run is logged in agent_runs.
+// line, once for Biology and once each for Physics and Chemistry): replaces that model's rows for its target year,
+// then points active_models at it (kinds concept / section / line for Biology, concept_physics … line_chemistry for
+// the other subjects, migration 0022), so pages and agents use the new model with no code change. A model whose rows did not change is skipped. Every run is logged in agent_runs.
 // Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (.env.local, or the environment in GitHub Actions).
 //
 // usage:  npm run db:load-forecasts
@@ -108,14 +109,21 @@ async function rowsFor(kind, m) {
     .map((r) => ({ model_version: m.version, target_year: m.target_year, line_id: r.line_id, rank: r.rank, score: r.score, read_pct: r.read_pct }));
 }
 
-async function publish(kind, m) {
-  const rows = await rowsFor(kind, m);
+/** Report key → [active_models kind, base kind]: "line" → ["line", "line"], "physics_line" → ["line_physics", "line"]. */
+export function kindOf(key) {
+  const [a, b] = key.split("_");
+  return b ? [`${b}_${a}`, b] : [a, a];
+}
+
+async function publish(key, m) {
+  const [kind, base] = kindOf(key);
+  const rows = await rowsFor(base, m);
   if (rows.length === 0) throw new Error(`${kind}: no rows match the database (load NCERT data first)`);
   const sum = checksum(rows);
   const { data: cur } = await db.from("active_models").select("model_version, target_year, metrics").eq("kind", kind).maybeSingle();
   const same = cur && cur.model_version === m.version && cur.target_year === m.target_year && cur.metrics?.checksum === sum;
   if (same) return { kind, version: m.version, rows: rows.length, changed: false };
-  const table = TABLE[kind];
+  const table = TABLE[base];
   const { error: d } = await db.from(table).delete().eq("model_version", m.version).eq("target_year", m.target_year);
   if (d) throw new Error(`${kind}: ${d.message}`);
   await inBatches(rows, 500, (b) => db.from(table).insert(b));
@@ -134,7 +142,7 @@ try {
   const report = JSON.parse(readFileSync("data/processed/pipeline_report.json", "utf8"));
   if (!report.ok) throw new Error(`pipeline report is not ok: ${report.error ?? "unknown"} — nothing published`);
   const results = [];
-  for (const kind of ["concept", "section", "line"]) results.push(await publish(kind, report.models[kind]));
+  for (const key of Object.keys(report.models)) results.push(await publish(key, report.models[key]));
   for (const r of results) console.log(`${r.kind}: ${r.version} · ${r.rows} rows · ${r.changed ? (r.switched ? "SWITCHED" : "updated") : "unchanged"}`);
   await log(true, { results, generated_at: report.generated_at });
 } catch (e) {

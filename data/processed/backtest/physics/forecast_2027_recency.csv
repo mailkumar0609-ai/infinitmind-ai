@@ -1,0 +1,111 @@
+rank,concept_id,concept,chapter,expected_questions,probability,model_version,target_year
+1,phy12-ch11-photoelectric-effect,"Electron emission, photoelectric effect, Einstein's equation, photons",Dual Nature of Radiation and Matter,1.472,0.6189,s7-recency-v3,2027
+2,phy12-ch12-bohr-spectra,"Atomic spectra, Bohr model, energy levels, hydrogen spectral series, de Broglie's explanation",Atoms,1.265,0.5672,s7-recency-v3,2027
+3,phy11-ch01-errors-significant-figures,"Significant figures, accuracy, precision, errors, least count (vernier, screw gauge)",Units and Measurement,1.087,0.5672,s7-recency-v3,2027
+4,phy12-ch02-capacitors,"Capacitance, parallel-plate capacitor, effect of dielectric, combination, energy stored",Electrostatic Potential and Capacitance,1.07,0.5672,s7-recency-v3,2027
+5,phy12-ch03-kirchhoff-bridge,"Kirchhoff's rules, Wheatstone bridge, meter bridge, potentiometer",Current Electricity,1.026,0.5672,s7-recency-v3,2027
+6,phy12-ch08-em-waves,"Electromagnetic waves: nature, sources, energy, intensity, momentum",Electromagnetic Waves,0.974,0.5672,s7-recency-v3,2027
+7,phy12-ch11-matter-waves,"Wave nature of matter, de Broglie wavelength, Davisson-Germer experiment",Dual Nature of Radiation and Matter,0.843,0.5672,s7-recency-v3,2027
+8,phy12-ch09-lenses,"Refraction at spherical surfaces, lenses, lens maker's formula, power, combinations",Ray Optics and Optical Instruments,0.842,0.5672,s7-recency-v3,2027
+9,phy11-ch06-rotational-dynamics,"Kinematics and dynamics of rotation; rotational KE, work, power; rolling",System of Particles and Rotational Motion,0.835,0.5672,s7-recency-v3,2027
+10,phy12-ch14-logic-gates,"Logic gates: OR, AND, NOT, NAND, NOR (NEET syllabus; not in the current NCERT book)",Semiconductor Electronics,0.78,0.5672,s7-recency-v3,2027
+11,phy12-ch03-resistivity,"Resistivity of materials, temperature dependence of resistance, colour code, combinations of resistors",Current Electricity,0.766,0.526,s7-recency-v3,2027
+12,phy11-ch01-dimensions,"Dimensions, dimensional formulae and dimensional analysis",Units and Measurement,0.749,0.526,s7-recency-v3,2027
+13,phy12-ch14-pn-junction-diode,"p-n junction, depletion region, semiconductor diode, forward and reverse bias",Semiconductor Electronics,0.747,0.526,s7-recency-v3,2027
+14,phy12-ch03-cells-emf,"Cells, emf, internal resistance, cells in series and parallel",Current Electricity,0.738,0.526,s7-recency-v3,2027
+15,phy12-ch10-interference,"Coherent sources, interference, Young's double-slit experiment, fringe width",Wave Optics,0.732,0.526,s7-recency-v3,2027
+16,phy11-ch14-superposition-standing-waves,"Superposition, reflection, standing waves, normal modes of strings and pipes",Waves,0.676,0.526,s7-recency-v3,2027
+17,phy12-ch13-radioactivity,"Radioactivity: decay law, half-life, alpha, beta, gamma decay",Nuclei,0.648,0.526,s7-recency-v3,2027
+18,phy11-ch06-moment-of-inertia,Moment of inertia; radius of gyration; parallel and perpendicular axes,System of Particles and Rotational Motion,0.647,0.526,s7-recency-v3,2027
+19,phy12-ch02-electric-potential,"Electrostatic potential due to point charges, dipoles and systems; equipotential surfaces",Electrostatic Potential and Capacitance,0.644,0.526,s7-recency-v3,2027
+20,phy11-ch13-shm-kinematics,"Periodic motion, SHM, phase, SHM and circular motion, velocity and acceleration in SHM",Oscillations,0.635,0.526,s7-recency-v3,2027
+21,phy12-ch07-reactance,AC across an inductor and a capacitor; inductive and capacitive reactance,Alternating Current,0.627,0.526,s7-recency-v3,2027
+22,phy11-ch11-thermodynamic-processes,"State variables; isothermal, adiabatic, isobaric, isochoric, cyclic processes; P-V diagrams",Thermodynamics,0.605,0.4,s7-recency-v3,2027
+23,phy11-ch02-kinematic-equations,"Equations of uniformly accelerated motion; free fall, motion under gravity",Motion in a Straight Line,0.604,0.4,s7-recency-v3,2027
+24,phy11-ch09-surface-tension,"Surface tension, surface energy, angle of contact, drops, bubbles, capillary rise",Mechanical Properties of Fluids,0.597,0.4,s7-recency-v3,2027
+25,phy11-ch12-ideal-gas-behaviour,"Molecular nature of matter, behaviour of gases, ideal-gas laws",Kinetic Theory,0.576,0.4,s7-recency-v3,2027
+26,phy11-ch13-simple-pendulum,The simple pendulum,Oscillations,0.561,0.4,s7-recency-v3,2027
+27,phy11-ch04-momentum-impulse,"Linear momentum, impulse, conservation of momentum (gun recoil, rockets)",Laws of Motion,0.523,0.4,s7-recency-v3,2027
+28,phy12-ch01-electric-dipole,"Electric dipole: field, torque and energy in a uniform field",Electric Charges and Fields,0.523,0.4,s7-recency-v3,2027
+29,phy12-ch04-biot-savart,"Magnetic field of a current element (Biot-Savart law), circular loop on its axis",Moving Charges and Magnetism,0.521,0.4,s7-recency-v3,2027
+30,phy12-ch07-lcr-resonance,"Series LCR circuit, resonance, quality factor, LC oscillations",Alternating Current,0.513,0.4,s7-recency-v3,2027
+31,phy11-ch10-heat-transfer,"Conduction, convection, radiation; thermal conductivity; black body, Stefan's and Wien's laws",Thermal Properties of Matter,0.503,0.4,s7-recency-v3,2027
+32,phy11-ch04-friction,"Static and kinetic friction, rolling friction, motion on inclined planes",Laws of Motion,0.499,0.4,s7-recency-v3,2027
+33,phy11-ch07-universal-law,Universal law of gravitation; gravitational constant; shell theorem,Gravitation,0.49,0.4,s7-recency-v3,2027
+34,phy12-ch14-diode-applications,"Diode as a rectifier; Zener diode, LED, photodiode, solar cell (NEET syllabus)",Semiconductor Electronics,0.488,0.4,s7-recency-v3,2027
+35,phy12-ch10-polarisation,"Polarisation, Malus's law, Brewster's angle, polaroids",Wave Optics,0.486,0.4,s7-recency-v3,2027
+36,phy12-ch06-faraday-lenz,"Magnetic flux, Faraday's law, Lenz's law",Electromagnetic Induction,0.485,0.4,s7-recency-v3,2027
+37,phy12-ch04-magnetic-force-on-charges,"Magnetic force, Lorentz force, motion in a magnetic field, cyclotron, velocity selector",Moving Charges and Magnetism,0.484,0.4,s7-recency-v3,2027
+38,phy12-ch06-inductance,"Self and mutual inductance, energy stored in an inductor",Electromagnetic Induction,0.483,0.4,s7-recency-v3,2027
+39,phy12-ch14-semiconductor-basics,"Metals, conductors and semiconductors; band theory; intrinsic and extrinsic semiconductors",Semiconductor Electronics,0.481,0.4,s7-recency-v3,2027
+40,phy12-ch09-refraction-tir,"Refraction, refractive index, apparent depth, total internal reflection, optical fibres",Ray Optics and Optical Instruments,0.473,0.4,s7-recency-v3,2027
+41,phy12-ch09-optical-instruments,"Optical instruments: eye, microscopes, telescopes",Ray Optics and Optical Instruments,0.472,0.4,s7-recency-v3,2027
+42,phy12-ch03-electrical-power,Electrical energy and power,Current Electricity,0.471,0.4,s7-recency-v3,2027
+43,phy12-ch05-bar-magnet,"Bar magnet, magnetic field lines, magnet as dipole, Gauss's law for magnetism, earth's magnetism",Magnetism and Matter,0.454,0.4,s7-recency-v3,2027
+44,phy12-ch04-ampere-solenoid,"Ampere's circuital law, straight wire, solenoid, toroid",Moving Charges and Magnetism,0.453,0.4,s7-recency-v3,2027
+45,phy11-ch05-potential-energy-conservation,"Potential energy, conservative forces, conservation of mechanical energy, spring PE","Work, Energy and Power",0.418,0.3744,s7-recency-v3,2027
+46,phy11-ch06-conservation-angular-momentum,Conservation of angular momentum,System of Particles and Rotational Motion,0.418,0.3846,s7-recency-v3,2027
+47,phy12-ch09-prism-dispersion,"Refraction through a prism, minimum deviation, dispersion",Ray Optics and Optical Instruments,0.405,0.3689,s7-recency-v3,2027
+48,phy11-ch02-displacement-velocity,"Position, displacement, speed, average and instantaneous velocity",Motion in a Straight Line,0.399,0.3689,s7-recency-v3,2027
+49,phy11-ch05-power,Power,"Work, Energy and Power",0.375,0.3689,s7-recency-v3,2027
+50,phy12-ch05-magnetic-materials,"Magnetisation, intensity, susceptibility; dia-, para- and ferromagnetism; hysteresis",Magnetism and Matter,0.37,0.3689,s7-recency-v3,2027
+51,phy12-ch13-binding-energy,"Mass-energy equivalence, mass defect, binding energy per nucleon, nuclear force",Nuclei,0.362,0.34,s7-recency-v3,2027
+52,phy12-ch08-displacement-current,Displacement current,Electromagnetic Waves,0.361,0.34,s7-recency-v3,2027
+53,phy11-ch08-elastic-moduli,"Young's, bulk and shear modulus; Poisson's ratio; elastic potential energy",Mechanical Properties of Solids,0.356,0.34,s7-recency-v3,2027
+54,phy12-ch04-galvanometer,Moving coil galvanometer; conversion to ammeter and voltmeter,Moving Charges and Magnetism,0.355,0.34,s7-recency-v3,2027
+55,phy11-ch05-work-kinetic-energy,"Work by constant and variable force, kinetic energy, work-energy theorem","Work, Energy and Power",0.349,0.34,s7-recency-v3,2027
+56,phy12-ch07-transformers,Transformers,Alternating Current,0.344,0.34,s7-recency-v3,2027
+57,phy11-ch14-wave-motion-speed,"Transverse and longitudinal waves, displacement relation, speed of waves (string, sound)",Waves,0.333,0.34,s7-recency-v3,2027
+58,phy11-ch11-second-law-heat-engines,"Second law, reversible processes, heat engines, refrigerators, Carnot engine",Thermodynamics,0.332,0.34,s7-recency-v3,2027
+59,phy11-ch03-uniform-circular-motion,"Uniform circular motion: angular velocity, centripetal acceleration",Motion in a Plane,0.33,0.34,s7-recency-v3,2027
+60,phy11-ch06-centre-of-mass,Centre of mass and its motion; momentum of a system,System of Particles and Rotational Motion,0.326,0.34,s7-recency-v3,2027
+61,phy12-ch08-em-spectrum,Electromagnetic spectrum and uses,Electromagnetic Waves,0.326,0.34,s7-recency-v3,2027
+62,phy12-ch04-force-torque-current,"Force between parallel currents, torque on a current loop, magnetic dipole moment",Moving Charges and Magnetism,0.323,0.34,s7-recency-v3,2027
+63,phy11-ch03-projectile-motion,"Projectile motion: range, maximum height, time of flight, trajectory",Motion in a Plane,0.322,0.34,s7-recency-v3,2027
+64,phy11-ch03-motion-in-plane,"Motion in a plane with constant acceleration; relative velocity in 2D, rain-umbrella, river-boat",Motion in a Plane,0.318,0.2986,s7-recency-v3,2027
+65,phy11-ch07-variation-of-g,Acceleration due to gravity; its variation with altitude and depth,Gravitation,0.318,0.2986,s7-recency-v3,2027
+66,phy12-ch01-charge-coulomb,"Electric charge, conductors and insulators, quantisation, Coulomb's law, superposition",Electric Charges and Fields,0.304,0.2986,s7-recency-v3,2027
+67,phy11-ch04-circular-motion-dynamics,"Dynamics of circular motion: banking of roads, vehicle on a curve",Laws of Motion,0.298,0.2986,s7-recency-v3,2027
+68,phy11-ch12-kinetic-theory-pressure,"Kinetic theory: pressure of an ideal gas, rms speed, kinetic interpretation of temperature",Kinetic Theory,0.292,0.2986,s7-recency-v3,2027
+69,phy11-ch10-thermal-expansion,"Thermal expansion (linear, area, volume); anomalous expansion of water",Thermal Properties of Matter,0.289,0.2986,s7-recency-v3,2027
+70,phy11-ch11-first-law,"Thermal equilibrium, zeroth law, heat, internal energy and work, first law",Thermodynamics,0.286,0.2986,s7-recency-v3,2027
+71,phy12-ch02-conductors-dielectrics,Electrostatics of conductors; dielectrics and polarisation,Electrostatic Potential and Capacitance,0.286,0.2986,s7-recency-v3,2027
+72,phy11-ch12-equipartition,Law of equipartition of energy; degrees of freedom; specific heats of gases and solids,Kinetic Theory,0.284,0.2986,s7-recency-v3,2027
+73,phy12-ch13-nuclear-composition-size,"Atomic masses, composition and size of the nucleus, isotopes, isobars",Nuclei,0.279,0.2986,s7-recency-v3,2027
+74,phy11-ch06-torque-angular-momentum,"Vector product, angular velocity, torque and angular momentum of a particle",System of Particles and Rotational Motion,0.278,0.2986,s7-recency-v3,2027
+75,phy11-ch07-kepler-laws,Kepler's laws of planetary motion,Gravitation,0.267,0.2986,s7-recency-v3,2027
+76,phy11-ch04-equilibrium-connected-bodies,"Equilibrium of a particle, free-body diagrams, connected bodies, pulleys, strings",Laws of Motion,0.259,0.2986,s7-recency-v3,2027
+77,phy12-ch03-current-ohm-drift,"Electric current, Ohm's law, drift velocity, mobility, limitations of Ohm's law",Current Electricity,0.237,0.2986,s7-recency-v3,2027
+78,phy11-ch09-fluid-flow,"Streamline flow, equation of continuity, Bernoulli's principle, Torricelli",Mechanical Properties of Fluids,0.227,0.2986,s7-recency-v3,2027
+79,phy11-ch04-newtons-laws,"Inertia; Newton's first, second and third laws; force",Laws of Motion,0.223,0.2373,s7-recency-v3,2027
+80,phy12-ch12-rutherford-model,"Alpha-particle scattering, Rutherford's nuclear model, distance of closest approach",Atoms,0.218,0.2373,s7-recency-v3,2027
+81,phy12-ch01-gauss-law,"Electric flux, continuous charge distributions, Gauss's law and its applications",Electric Charges and Fields,0.216,0.2373,s7-recency-v3,2027
+82,phy12-ch06-motional-emf,"Motional emf, rotating rods and coils, eddy currents",Electromagnetic Induction,0.213,0.2373,s7-recency-v3,2027
+83,phy11-ch06-rigid-body-equilibrium,"Equilibrium of a rigid body; principle of moments, centre of gravity",System of Particles and Rotational Motion,0.207,0.2373,s7-recency-v3,2027
+84,phy11-ch03-vectors,"Scalars and vectors; addition, resolution, unit vectors, scalar and vector products",Motion in a Plane,0.204,0.2373,s7-recency-v3,2027
+85,phy11-ch05-collisions,Elastic and inelastic collisions; coefficient of restitution,"Work, Energy and Power",0.201,0.2373,s7-recency-v3,2027
+86,phy12-ch01-electric-field,"Electric field, field due to point charges, field lines",Electric Charges and Fields,0.199,0.2373,s7-recency-v3,2027
+87,phy12-ch13-nuclear-energy,"Nuclear energy: fission, fusion, reactors",Nuclei,0.194,0.1988,s7-recency-v3,2027
+88,phy11-ch07-escape-speed,Escape speed,Gravitation,0.19,0.1988,s7-recency-v3,2027
+89,phy11-ch14-beats,Beats,Waves,0.185,0.1988,s7-recency-v3,2027
+90,phy11-ch07-gravitational-potential,Gravitational potential energy and potential,Gravitation,0.183,0.1988,s7-recency-v3,2027
+91,phy11-ch13-shm-force-energy,"Force law for SHM, energy in SHM, spring-mass systems",Oscillations,0.181,0.1988,s7-recency-v3,2027
+92,phy11-ch10-calorimetry-change-of-state,"Specific heat capacity, calorimetry, change of state, latent heat",Thermal Properties of Matter,0.18,0.1988,s7-recency-v3,2027
+93,phy11-ch09-viscosity,"Viscosity, Stokes' law, terminal velocity, Reynolds number",Mechanical Properties of Fluids,0.177,0.1988,s7-recency-v3,2027
+94,phy11-ch02-relative-velocity-1d,Relative velocity in one dimension,Motion in a Straight Line,0.152,0.1988,s7-recency-v3,2027
+95,phy12-ch10-diffraction,"Diffraction at a single slit, resolving power, validity of ray optics",Wave Optics,0.151,0.1988,s7-recency-v3,2027
+96,phy11-ch09-pressure,"Pressure, Pascal's law, hydraulic machines, buoyancy",Mechanical Properties of Fluids,0.144,0.1988,s7-recency-v3,2027
+97,phy12-ch07-ac-basics,"AC voltage across a resistor; rms values, phasors",Alternating Current,0.128,0.1988,s7-recency-v3,2027
+98,phy11-ch07-satellites,"Earth satellites, orbital speed, period, energy, geostationary satellites",Gravitation,0.103,0.1988,s7-recency-v3,2027
+99,phy11-ch10-newtons-law-of-cooling,Newton's law of cooling,Thermal Properties of Matter,0.101,0.1988,s7-recency-v3,2027
+100,phy11-ch02-acceleration-graphs,Acceleration; velocity-time graphs,Motion in a Straight Line,0.096,0.1988,s7-recency-v3,2027
+101,phy12-ch07-ac-power,"Power in AC circuits, power factor, wattless current",Alternating Current,0.091,0.1988,s7-recency-v3,2027
+102,phy11-ch12-mean-free-path,Mean free path,Kinetic Theory,0.09,0.1988,s7-recency-v3,2027
+103,phy12-ch09-mirrors,"Reflection by spherical mirrors, mirror formula",Ray Optics and Optical Instruments,0.089,0.1988,s7-recency-v3,2027
+104,phy11-ch08-stress-strain,"Elasticity, stress, strain, Hooke's law, stress-strain curve",Mechanical Properties of Solids,0.081,0.1988,s7-recency-v3,2027
+105,phy11-ch01-si-units,"SI units, fundamental and derived units, measurement of length, mass, time",Units and Measurement,0.063,0.1988,s7-recency-v3,2027
+106,phy12-ch02-electrostatic-potential-energy,Potential energy of a system of charges and of a dipole in a field,Electrostatic Potential and Capacitance,0.063,0.1988,s7-recency-v3,2027
+107,phy11-ch11-specific-heats-gases,"Specific heat capacities of gases, Cp, Cv, Mayer relation",Thermodynamics,0.05,0.1538,s7-recency-v3,2027
+108,phy12-ch06-ac-generator,AC generator,Electromagnetic Induction,0.03,0.1385,s7-recency-v3,2027
+109,phy11-ch10-temperature-scales,"Temperature and heat, thermometry, ideal-gas equation, absolute temperature",Thermal Properties of Matter,0.025,0.1385,s7-recency-v3,2027
+110,phy12-ch10-huygens,"Wavefronts, Huygens principle, reflection and refraction using wavefronts",Wave Optics,0.002,0.1304,s7-recency-v3,2027

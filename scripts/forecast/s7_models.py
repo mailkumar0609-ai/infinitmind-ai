@@ -33,6 +33,8 @@ CAL_FROM = 2012              # calibrators learn from out-of-sample predictions 
 BASE = ['recency', 'hier', 'hazard', 'lgbm']
 MODEL_VERSION = 's7-{}-v3'  # v2: + 1988-2006 book papers; v3: 6 deleted NCERT sub-topics excluded
 HL_CANDIDATES = (2, 4, 6, 8, 12, 16, 24, 40)  # recency half-life, picked on validation years
+# Questions per subject group in one NEET paper (src/config/neetPattern.ts NEET_UG_PATTERN: 45 per subject)
+PAPER = {'biology': 90, 'physics': 45, 'chemistry': 45}
 
 
 # ── features ────────────────────────────────────────────────────────────────
@@ -104,7 +106,7 @@ def training_set(ctx, year):
             continue
         X.append(ctx['feat'](t))
         d = ctx['data'][t]
-        y.append([d['co'].get(c, 0) * 90 / d['n'] for c in ctx['universe']])
+        y.append([d['co'].get(c, 0) * ctx.get('paper', 90) / d['n'] for c in ctx['universe']])
     return np.vstack(X), np.concatenate(y)
 
 
@@ -170,11 +172,11 @@ def logloss_p(probs, actual):
 
 
 # ── driver ─────────────────────────────────────────────────────────────────
-def build_ctx(q_path, t_path):
-    cur_ch, cur_co, co_ch, names = bt.syllabus()
-    data = bt.load(q_path, t_path)
+def build_ctx(q_path, t_path, subject='biology'):
+    cur_ch, cur_co, co_ch, names = bt.syllabus(subject)
+    data = bt.load(q_path, t_path, None if subject == 'biology' else subject)
     n_in_ch = Counter(co_ch[c] for c in cur_co)
-    ctx = dict(data=data, universe=cur_co, chapters=cur_ch, co_ch=co_ch, names=names)
+    ctx = dict(data=data, universe=cur_co, chapters=cur_ch, co_ch=co_ch, names=names, paper=PAPER[subject])
     cache = {}
 
     def feat(year):
@@ -237,9 +239,9 @@ def choose(val):
     return best
 
 
-def run(q_path, t_path, outdir):
+def run(q_path, t_path, outdir, subject='biology'):
     os.makedirs(outdir, exist_ok=True)
-    ctx = build_ctx(q_path, t_path)
+    ctx = build_ctx(q_path, t_path, subject)
     data = ctx['data']
     nxt = max(data) + 1
     years = [y for y in range(CAL_FROM, nxt) if y in data]
@@ -262,7 +264,7 @@ def run(q_path, t_path, outdir):
             for k in metrics:
                 w.writerow([m, k, round(val[(m, k)], 4), round(test[(m, k)], 4), round(hout[(m, k)], 4) if hout else ''])
     # forecast for the next exam from the winner, calibrated on every past year
-    n90 = 90
+    n90 = ctx['paper']
     probs = calibrated(preds, data, winner, nxt, n90, ctx['universe'])
     version = MODEL_VERSION.format(winner)
     fc = []

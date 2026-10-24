@@ -6,17 +6,23 @@ Solo-founder project: an agentic study app for NEET UG aspirants. Read `docs/PLA
 product and `docs/LOG.md` for what was done last, before starting any task.
 
 ## Product rules (never break these)
-1. **Biology-only MVP** (Botany + Zoology) until NEET 2027. Don't build Physics/Chemistry features yet.
-   Founder decision 2026-10-24: Physics and Chemistry past-paper questions (1988–2026) are in the database as
-   **drafts** (`scripts/extract/physics_chemistry.py`, `scripts/extract/examgoal_papers.py`, `npm run db:load-physics-chemistry`). Students see none of them;
-   their text often has damaged formulas (`review_reason`), so none may be approved without checking against the paper.
+1. **Full NEET: Physics, Chemistry, Botany, Zoology** (founder decision 2026-10-24; was Biology-only). Every
+   feature works for all four subjects; subject lists come from `src/config/neetPattern.ts`, never hard-coded.
+   Physics/Chemistry past-paper questions (1988–2026: `scripts/extract/physics_chemistry.py`,
+   `scripts/extract/examgoal_papers.py`, `npm run db:load-physics-chemistry`) and the NEET 2026 Biology paper
+   (`biology_2026_main.jsonl`) are imported as **drafts**; the loader
+   approves only those whose text passed the damage checks (empty `review_reason` apart from the numbering note) and
+   that have an answer. Questions with damaged formulas, formulas typed from the page image (not yet checked against
+   the paper), a missing figure or no answer stay draft. Founder decision 2026-10-24: NTA has not published a 2026
+   key, so the key printed in the ExamGOAL PDFs is accepted as final for NEET 2026 and the 2026 re-exam.
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
 3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
 4. **Students only see `approved` questions and cards.** Generated content is saved as `draft` and approved
    **automatically** only when every quality check passes (`src/lib/agents/qualityGate.ts`: hard checks, a blind
    solver that agrees with the key, a strict checker); every automatic approval is marked `auto_approved`. Items are
    withdrawn automatically after 2 student reports or bad answer statistics (`src/lib/agent/content.ts`).
-   Founder decision 2026-10-22 (no human reviewer). Past-paper questions are never auto-approved or auto-withdrawn.
+   Founder decision 2026-10-22 (no human reviewer). Past-paper questions are never auto-approved (except the clean
+   imports in rule 1) or auto-withdrawn.
    NCERT Exemplar questions (`source = 'exemplar'`, official NCERT answers) go live from the checked bank
    (`scripts/data/exemplar_bank.py`) and can be withdrawn by student reports; they are practice only, never forecast input.
 5. **Never guess an answer key.** No matching official key → `answer = null`, `needs_review = true`.

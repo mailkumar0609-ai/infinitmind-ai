@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-24T08:29:09+00:00",
+ "generated_at": "2026-10-24T13:38:17+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -8,10 +8,14 @@
   }
  },
  "counts": {
-  "links": 1426,
+  "links": 1514,
   "lines": 6892,
-  "cards": 1100,
-  "exemplar": 382
+  "cards": 1150,
+  "exemplar": 382,
+  "physics_lines": 10038,
+  "physics_links": 1693,
+  "chemistry_lines": 7224,
+  "chemistry_links": 1301
  },
  "models": {
   "line": {
@@ -39,10 +43,10 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.413,
-    "section_baseline": 0.3178,
-    "challenger": 0.413,
-    "champion": 0.413
+    "coverage": 0.4118,
+    "section_baseline": 0.3184,
+    "challenger": 0.4118,
+    "champion": 0.4118
    },
    "promoted": false
   },
@@ -52,7 +56,7 @@
    "rows": 379,
    "file": "data/processed/backtest/study_plan_2027.csv",
    "metrics": {
-    "coverage": 0.4419
+    "coverage": 0.4422
    }
   },
   "concept": {
@@ -65,13 +69,117 @@
     "brier": 0.2189,
     "recall": 0.3878
    }
+  },
+  "physics_line": {
+   "version": "line-mix-0.25-0-0-physics",
+   "target_year": 2027,
+   "mix": [
+    0.25,
+    0,
+    0
+   ],
+   "rows": 10038,
+   "file": "data/processed/line_forecast_physics.jsonl",
+   "val_years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+   ],
+   "test_years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "metrics": {
+    "coverage": 0.5253,
+    "section_baseline": 0.4293,
+    "challenger": 0.5253,
+    "champion": 0.5253
+   },
+   "promoted": false
+  },
+  "physics_section": {
+   "version": "sec-recency-v1-physics",
+   "target_year": 2027,
+   "rows": 350,
+   "file": "data/processed/backtest/physics/study_plan_2027.csv",
+   "metrics": {
+    "coverage": 0.5687
+   }
+  },
+  "physics_concept": {
+   "version": "s7-recency-v3-physics",
+   "target_year": 2027,
+   "rows": 110,
+   "winner": "recency",
+   "file": "data/processed/backtest/physics/forecast_2027_recency.csv",
+   "metrics": {
+    "brier": 0.1996,
+    "recall": 0.4773
+   }
+  },
+  "chemistry_line": {
+   "version": "line-mix-2-0.25-0.25-chemistry",
+   "target_year": 2027,
+   "mix": [
+    2,
+    0.25,
+    0.25
+   ],
+   "rows": 7224,
+   "file": "data/processed/line_forecast_chemistry.jsonl",
+   "val_years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+   ],
+   "test_years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "metrics": {
+    "coverage": 0.4275,
+    "section_baseline": 0.3234,
+    "challenger": 0.4275,
+    "champion": 0.4275
+   },
+   "promoted": false
+  },
+  "chemistry_section": {
+   "version": "sec-recency-v1-chemistry",
+   "target_year": 2027,
+   "rows": 376,
+   "file": "data/processed/backtest/chemistry/study_plan_2027.csv",
+   "metrics": {
+    "coverage": 0.3572
+   }
+  },
+  "chemistry_concept": {
+   "version": "s7-recency-v3-chemistry",
+   "target_year": 2027,
+   "rows": 86,
+   "winner": "recency",
+   "file": "data/processed/backtest/chemistry/forecast_2027_recency.csv",
+   "metrics": {
+    "brier": 0.206,
+    "recall": 0.4707
+   }
   }
  },
  "gates": [
   {
    "name": "line ranking beats section ranking",
    "ok": true,
-   "detail": "0.413 vs 0.3178"
+   "detail": "0.4118 vs 0.3184"
   },
   {
    "name": "one reading-order row per NCERT line",
@@ -79,49 +187,29 @@
    "detail": "6892 / 6892"
   },
   {
+   "name": "physics_line ranking beats section ranking",
+   "ok": true,
+   "detail": "0.5253 vs 0.4293"
+  },
+  {
+   "name": "one physics_reading-order row per NCERT line",
+   "ok": true,
+   "detail": "10038 / 10038"
+  },
+  {
+   "name": "chemistry_line ranking beats section ranking",
+   "ok": true,
+   "detail": "0.4275 vs 0.3234"
+  },
+  {
+   "name": "one chemistry_reading-order row per NCERT line",
+   "ok": true,
+   "detail": "7224 / 7224"
+  },
+  {
    "name": "forecasts are for the next exam",
    "ok": true,
-   "detail": "{'line': 2027, 'section': 2027, 'concept': 2027}"
-  },
-  {
-   "name": "links did not collapse",
-   "ok": true,
-   "detail": "1426 vs last 1426"
-  },
-  {
-   "name": "lines did not collapse",
-   "ok": true,
-   "detail": "6892 vs last 6892"
-  },
-  {
-   "name": "cards did not collapse",
-   "ok": true,
-   "detail": "1100 vs last 1100"
-  },
-  {
-   "name": "exemplar did not collapse",
-   "ok": true,
-   "detail": "382 vs last 382"
-  },
-  {
-   "name": "line accuracy held",
-   "ok": true,
-   "detail": "0.413 vs last 0.413"
-  },
-  {
-   "name": "section accuracy held",
-   "ok": true,
-   "detail": "0.4419 vs last 0.4419"
-  },
-  {
-   "name": "concept calibration held",
-   "ok": true,
-   "detail": "0.2189 vs last 0.2189"
-  },
-  {
-   "name": "chapter recall held",
-   "ok": true,
-   "detail": "0.3878 vs last 0.3878"
+   "detail": "{'line': 2027, 'section': 2027, 'concept': 2027, 'physics_line': 2027, 'physics_section': 2027, 'physics_concept': 2027, 'chemistry_line': 2027, 'chemistry_section': 2027, 'chemistry_concept': 2027}"
   }
  ]
 }

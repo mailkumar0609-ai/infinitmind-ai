@@ -4,6 +4,13 @@
 // and the Supabase URL + service-role key from .env.local. Safe to re-run: passages are upserted,
 // automatic links are replaced, links set by a human (linked_by = 'human') are kept.
 //
+// Physics + Chemistry (full NEET, founder decision 2026-10-24): chapters and concepts (curriculum_pc.json), NCERT
+// sections, passages and lines (ncert_sections_pc / ncert_chunks_pc / ncert_lines_pc.jsonl), question → line links
+// (question_lines_pc.jsonl) and the checked chapter / concept / section tag of every Physics and Chemistry question
+// and of the NEET 2026 Biology paper. Run npm run db:load-physics-chemistry first so the questions exist.
+// Physics/Chemistry line cards are not loaded yet: every card needs the card check first (line_card_reviews.json),
+// and unchecked drafts are removed below.
+//
 // usage:  npm run db:load-ncert
 import { readFileSync, existsSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -50,7 +57,23 @@ async function inBatches(rows, size, fn) {
   process.stdout.write("\n");
 }
 
-const chunks = readJsonl("data/processed/ncert_chunks.jsonl").map((c) => ({
+// ── Physics + Chemistry curriculum and NCERT sections (before passages, which refer to them) ─────────────────
+const PC = existsSync("data/processed/curriculum_pc.json");
+if (PC) {
+  const cur = JSON.parse(readFileSync("data/processed/curriculum_pc.json", "utf8"));
+  console.log(`Physics + Chemistry chapters ${cur.chapters.length}, concepts ${cur.concepts.length}`);
+  await inBatches(cur.chapters, 200, (b) => db.from("chapters").upsert(b, { onConflict: "id" }));
+  await inBatches(cur.concepts, 200, (b) => db.from("concepts").upsert(b, { onConflict: "id" }));
+  // Same rule as Biology: heading-only sections (< 30 words) are not loaded.
+  const secs = readJsonl("data/processed/ncert_sections_pc.jsonl")
+    .filter((s) => s.words >= 30)
+    .map((s) => ({ id: s.id, chapter_id: s.chapter_id, section_no: s.number, title_en: s.title, word_count: s.words }));
+  console.log(`Physics + Chemistry NCERT sections: ${secs.length}`);
+  await inBatches(secs, 200, (b) => db.from("ncert_sections").upsert(b, { onConflict: "id" }));
+}
+const pcFile = (name) => (PC && existsSync(`data/processed/${name}`) ? readJsonl(`data/processed/${name}`) : []);
+
+const chunks = [...readJsonl("data/processed/ncert_chunks.jsonl"), ...pcFile("ncert_chunks_pc.jsonl")].map((c) => ({
   id: c.id,
   chapter_id: c.chapter_id,
   language: "en",
@@ -87,7 +110,7 @@ await inBatches(rows, 500, (b) => db.from("question_chunks").upsert(b, { onConfl
 
 // ── NCERT lines (S: line-level mastery) ─────────────────────────────────────
 if (existsSync("data/processed/ncert_lines.jsonl")) {
-  const lines = readJsonl("data/processed/ncert_lines.jsonl").map((l) => ({
+  const lines = [...readJsonl("data/processed/ncert_lines.jsonl"), ...pcFile("ncert_lines_pc.jsonl")].map((l) => ({
     id: l.id,
     chunk_id: l.chunk_id,
     section_id: l.section_id,
@@ -106,7 +129,17 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
     const { error } = await db.from("question_lines").delete().eq("linked_by", "auto");
     if (error) throw new Error(error.message);
   }
-  const qlines = readJsonl("data/processed/question_lines.jsonl")
+  // Physics / Chemistry / NEET 2026 questions are not in question_chunks, so look them up too.
+  const pcLinks = pcFile("question_lines_pc.jsonl");
+  {
+    const more = [...new Set(pcLinks.map((l) => l.question_id))].filter((id) => !known.has(id));
+    for (let i = 0; i < more.length; i += 150) {
+      const { data, error } = await db.from("questions").select("id").in("id", more.slice(i, i + 150));
+      if (error) throw new Error(error.message);
+      for (const r of data) known.add(r.id);
+    }
+  }
+  const qlines = [...readJsonl("data/processed/question_lines.jsonl"), ...pcLinks]
     .filter((l) => known.has(l.question_id))
     .map((l) => ({ question_id: l.question_id, line_id: l.line_id, score: l.score, linked_by: "auto" }));
   await inBatches(qlines, 500, (b) => db.from("question_lines").upsert(b, { onConflict: "question_id,line_id", ignoreDuplicates: true }));
@@ -231,6 +264,53 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
 
   const { count: lc } = await db.from("ncert_lines").select("id", { count: "exact", head: true });
   console.log(`ncert_lines in the database: ${lc}`);
+}
+
+// ── Checked tags: Physics + Chemistry questions and the NEET 2026 Biology paper ─────────────────────────────
+// questions.chapter_id, the main concept (question_concepts, weight 1) and the NCERT section (question_sections).
+if (PC) {
+  const tags = [
+    ...pcFile("pc_tags.jsonl"),
+    ...readJsonl("data/processed/biology_tags_2026.jsonl").filter((t) => t.id.startsWith("2026_NEET_main_EG_")),
+  ];
+  const secOf = new Map(
+    [...pcFile("question_sections_pc.jsonl"), ...readJsonl("data/processed/question_sections.jsonl")]
+      .filter((r) => r.section_id)
+      .map((r) => [r.id, r.section_id]),
+  );
+  const exist = new Set();
+  const ids = tags.map((t) => t.id);
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data, error } = await db.from("questions").select("id").in("id", ids.slice(i, i + 150));
+    if (error) throw new Error(error.message);
+    for (const r of data) exist.add(r.id);
+  }
+  const mine = tags.filter((t) => exist.has(t.id));
+  const byChapter = new Map();
+  for (const t of mine) byChapter.set(t.chapter_id, [...(byChapter.get(t.chapter_id) ?? []), t.id]);
+  for (const [chapter, qids] of byChapter) {
+    for (let i = 0; i < qids.length; i += 150) {
+      const { error } = await db.from("questions").update({ chapter_id: chapter }).in("id", qids.slice(i, i + 150));
+      if (error) throw new Error(error.message);
+    }
+  }
+  // A re-tag replaces the question's old automatic concept / section rows.
+  for (let i = 0; i < mine.length; i += 150) {
+    const part = mine.slice(i, i + 150).map((t) => t.id);
+    const { error: e1 } = await db.from("question_concepts").delete().in("question_id", part).eq("tagged_by", "llm");
+    if (e1) throw new Error(e1.message);
+    const { error: e2 } = await db.from("question_sections").delete().in("question_id", part).eq("mapped_by", "auto");
+    if (e2) throw new Error(e2.message);
+  }
+  const qc = mine.map((t) => ({ question_id: t.id, concept_id: t.concepts[0][0], weight: 1, tagged_by: "llm", verified: false }));
+  await inBatches(qc, 500, (b) => db.from("question_concepts").upsert(b, { onConflict: "question_id,concept_id", ignoreDuplicates: true }));
+  const { data: secRows } = await db.from("ncert_sections").select("id").like("id", "%-s%").limit(5000);
+  const knownSec = new Set((secRows ?? []).map((r) => r.id));
+  const qs = mine
+    .filter((t) => knownSec.has(secOf.get(t.id)))
+    .map((t) => ({ question_id: t.id, section_id: secOf.get(t.id), mapped_by: "auto" }));
+  await inBatches(qs, 500, (b) => db.from("question_sections").upsert(b, { onConflict: "question_id,section_id", ignoreDuplicates: true }));
+  console.log(`Tags: ${mine.length} questions in ${byChapter.size} chapters, ${qs.length} with an NCERT section`);
 }
 
 const { count } = await db.from("ncert_chunks").select("id", { count: "exact", head: true });

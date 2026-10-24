@@ -82,7 +82,8 @@ def backtest(sections, by_year):
     return rows
 
 
-def run(sections_path, qs_path, outdir):
+def run(sections_path, qs_path, outdir, paper=PAPER):
+    """paper = questions of this subject group in one NEET paper (90 Biology, 45 Physics, 45 Chemistry)."""
     os.makedirs(outdir, exist_ok=True)
     sections, by_year = load(sections_path, qs_path)
     bt = backtest(sections, by_year)
@@ -98,7 +99,7 @@ def run(sections_path, qs_path, outdir):
     plan, cw = [], 0
     for rank, s in enumerate(order, 1):
         cw += sections[s]['words']
-        exp_q = pred.get(s, 0.0) * PAPER
+        exp_q = pred.get(s, 0.0) * paper
         plan.append(dict(study_rank=rank, section_id=s, chapter_id=sections[s]['chapter_id'], section_no=sections[s]['number'],
                          title=sections[s]['title'], words=sections[s]['words'], expected_questions=round(exp_q, 3),
                          probability=round(1 - math.exp(-exp_q), 4), questions_per_1000_words=round(exp_q / sections[s]['words'] * 1000, 3),

@@ -24,31 +24,39 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 from ncert_bio_concepts import CHAPTERS, concept_in_syllabus
+import ncert_pc_concepts as pc  # noqa: E402
+
+# chapter-id prefix of each subject group's NCERT chapters (Biology = Botany + Zoology, one 90-question half)
+PREFIX = {'biology': 'bio', 'physics': 'phy', 'chemistry': 'che'}
 
 TEST_YEARS = list(range(2021, 2026))
 CH_K = (5, 10, 15)
 CO_K = (20, 40)
 
 
-def syllabus():
+def syllabus(subject='biology'):
+    """Current-syllabus chapters and concepts of one subject group ('biology', 'physics' or 'chemistry')."""
+    chapters, in_syl = (CHAPTERS, concept_in_syllabus) if subject == 'biology' else \
+        ([c for c in pc.CHAPTERS if c[0].startswith(PREFIX[subject])], pc.concept_in_syllabus)
     cur_ch, cur_co, co_ch, names = [], [], {}, {}
-    for ch_id, _s, _c, _n, name, cur, cons in CHAPTERS:
+    for ch_id, _s, _c, _n, name, cur, cons in chapters:
         names[ch_id] = name
         if cur:
             cur_ch.append(ch_id)
-        for slug, cname, _kw in cons:
+        for slug, cname, *_rest in cons:
             cid = f'{ch_id}-{slug}'
             co_ch[cid] = ch_id
             names[cid] = cname
-            if concept_in_syllabus(cid, cur):
+            if in_syl(cid, cur):
                 cur_co.append(cid)
     return cur_ch, cur_co, co_ch, names
 
 
-def load(q_path, t_path):
+def load(q_path, t_path, subject=None):
     """-> {year: {'n': questions, 'ch': Counter, 'co': Counter}} using each question's main concept.
     Both arguments may be comma-separated lists. A tag record may carry its own 'year';
-    records marked 'duplicate_of' (same question printed twice) are not counted."""
+    records marked 'duplicate_of' (same question printed twice) are not counted. With subject, only tags of that
+    subject group's chapters count (the Physics + Chemistry tag file holds both)."""
     year_of = {}
     for path in q_path.split(','):
         for line in open(path):
@@ -58,7 +66,7 @@ def load(q_path, t_path):
     for path in t_path.split(','):
         for line in open(path):
             t = json.loads(line)
-            if t.get('duplicate_of'):
+            if t.get('duplicate_of') or (subject and not t['chapter_id'].startswith(PREFIX[subject])):
                 continue
             d = data[t.get('year') or year_of[t['id']]]
             d['n'] += 1

@@ -36,14 +36,15 @@ BUDGETS = (0.05, 0.10, 0.25, 0.50)
 MIX_GRID = [0, 0.25, 0.5, 1, 2, 4]
 
 
-def load():
-    lines = [json.loads(l) for l in open(DP('ncert_lines.jsonl'))]
+def load(lines_file='ncert_lines.jsonl', links_file='question_lines.jsonl', prefix=None):
+    """Lines and question->line links. prefix ('phy' / 'che') keeps one subject of the Physics + Chemistry files."""
+    lines = [l for l in map(json.loads, open(DP(lines_file))) if not prefix or l['chapter_id'].startswith(prefix)]
     for i, l in enumerate(lines):
         l['words'] = max(1, len(l['text'].split()))
         l['order'] = i
     by_id = {l['id']: l for l in lines}
     links = []
-    for r in map(json.loads, open(DP('question_lines.jsonl'))):
+    for r in map(json.loads, open(DP(links_file))):
         l = by_id.get(r['line_id'])
         if l:
             links.append({'year': int(r['question_id'][:4]), 'line': l['id'], 'chunk': l['chunk_id'], 'section': l['section_id']})

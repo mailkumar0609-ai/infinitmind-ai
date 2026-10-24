@@ -24,6 +24,9 @@ on:
       - "data/processed/chemistry_2007_2025.jsonl"
       - "data/processed/physics_chemistry_examgoal.jsonl"
       - "data/processed/biology_2026_main.jsonl"
+      - "data/processed/ncert_sections_pc.jsonl"
+      - "data/processed/pc_tag_reviews.json"
+      - "data/processed/line_link_reviews_pc.json"
       - "scripts/data/**"
       - "scripts/forecast/**"
       - "scripts/pipeline/**"
@@ -58,9 +61,9 @@ jobs:
       - name: Publish to the database
         if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: |
+          npm run db:load-physics-chemistry
           npm run db:load-ncert
           npm run db:load-forecasts
-          npm run db:load-physics-chemistry
       - name: Commit rebuilt data
         if: ${{ always() }}
         run: |

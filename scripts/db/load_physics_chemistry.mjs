@@ -1,13 +1,15 @@
-// Load past-paper questions that must stay hidden into Supabase, as DRAFTS only:
+// Load the Physics + Chemistry past-paper questions and the NEET 2026 Biology paper into Supabase:
 //   physics_2007_2025.jsonl, chemistry_2007_2025.jsonl   (scripts/extract/physics_chemistry.py)
 //   physics_chemistry_examgoal.jsonl                     AIPMT 1988–2006 + NEET 2026 + 2026 re-exam (examgoal_papers.py)
-//   biology_2026_main.jsonl                              NEET 2026 Biology, waiting for topic tags and a key check
+//   biology_2026_main.jsonl                              NEET 2026 Biology (examgoal_papers.py)
 // Reads the Supabase URL + service-role key from the environment or .env.local.
 //
-// CLAUDE.md rule 1: there are no Physics/Chemistry screens yet, and the text of many questions is damaged
-// (formulas lost in extraction; see review_reason). So new questions are inserted as 'draft' and the status of a
-// question that is already in the database is never sent, so a later approval is never undone by a re-run.
-// Safe to re-run.
+// CLAUDE.md rule 1 (founder decision 2026-10-24, full NEET): every question is inserted as 'draft'. Then the clean
+// ones go live: an answer, and no flag in review_reason apart from the ExamGOAL numbering note (no damaged formula,
+// no missing figure, no formula typed from the page image that is still to be checked). A live question whose file
+// row is no longer clean (a later check flagged it) goes back to draft. Questions withdrawn by hand
+// (withdrawn_at set) are never re-approved. The NEET 2026 key is the ExamGOAL key (founder decision 2026-10-24).
+// Topic tags and NCERT links are loaded by npm run db:load-ncert (run it after this). Safe to re-run.
 //
 // usage:  npm run db:load-physics-chemistry
 import { readFileSync, existsSync } from "node:fs";
@@ -96,6 +98,38 @@ await inBatches(fresh, 200, (b) => db.from("questions").insert(b));
 await inBatches(known, 200, (b) => db.from("questions").upsert(b, { onConflict: "id" }));
 const options = rows.flatMap((r) => ["A", "B", "C", "D"].map((label) => ({ question_id: r.id, label, text_en: r.options_en[label] })));
 await inBatches(options, 500, (b) => db.from("question_options").upsert(b, { onConflict: "question_id,label" }));
+
+// ── Go live: clean imports only (rule 1) ────────────────────────────────────────────────────────────────────
+const flagsOf = (r) =>
+  (r.review_reason ?? "")
+    .split(";")
+    .map((x) => x.trim())
+    .filter((x) => x && !x.startsWith("numbered as in the ExamGOAL"));
+const isClean = (r) => Boolean(r.answer) && !r.has_diagram && flagsOf(r).length === 0;
+const clean = rows.filter(isClean).map((r) => r.id);
+const flagged = rows.filter((r) => !isClean(r)).map((r) => r.id);
+let approvedNow = 0;
+let unpublished = 0;
+for (let i = 0; i < clean.length; i += 200) {
+  const { count: c, error } = await db
+    .from("questions")
+    .update({ status: "approved", needs_review: false, auto_approved: true }, { count: "exact" })
+    .in("id", clean.slice(i, i + 200))
+    .eq("status", "draft")
+    .is("withdrawn_at", null);
+  if (error) throw new Error(error.message);
+  approvedNow += c ?? 0;
+}
+for (let i = 0; i < flagged.length; i += 200) {
+  const { count: c, error } = await db
+    .from("questions")
+    .update({ status: "draft", needs_review: true }, { count: "exact" })
+    .in("id", flagged.slice(i, i + 200))
+    .eq("status", "approved");
+  if (error) throw new Error(error.message);
+  unpublished += c ?? 0;
+}
+console.log(`Clean in the files: ${clean.length} (newly live ${approvedNow}); flagged, kept draft: ${flagged.length} (taken back ${unpublished}).`);
 
 const { count } = await db.from("questions").select("id", { count: "exact", head: true }).in("subject_id", ["physics", "chemistry"]);
 const { count: live } = await db.from("questions").select("id", { count: "exact", head: true }).in("subject_id", ["physics", "chemistry"]).eq("status", "approved");
