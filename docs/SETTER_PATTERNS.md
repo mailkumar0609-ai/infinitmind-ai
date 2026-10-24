@@ -147,3 +147,25 @@ For the most recent papers (2024–2026), the reading needed to cover 90% of the
    vs 67% at 25% of NCERT.
 4. **Biology did not improve.** About half of each Biology paper comes from lines never asked before, and nothing
    tried so far predicts which of those lines will be used.
+
+## Oct 25 2026: Biology never-asked lines
+Where each 2022–2026 Biology question's NCERT line stood before that exam (516 linked questions):
+
+| Where the line stood before that exam | Share of questions |
+|---|---|
+| The line itself had been asked | 40% |
+| New line, but its paragraph had been asked | 40% |
+| New paragraph, but its section had been asked | 13% |
+| Section never asked | 7% |
+
+- Paragraphs asked before 2026 make up 59% of NCERT Biology; sections asked before make up 85%.
+- **Text model tried:** a model of "what the setter likes to ask" (logistic regression on the wording of each line,
+  trained on lines asked in the previous 15 years) was blended with the current model. Results for 2016–2026:
+  - Top 25%: no change (43% → 43%).
+  - Top 50%: +3 points.
+  - Never-asked-line questions inside the top 25%: 26% (161 of 614), the same as reading a random 25%.
+- **Conclusion:** which new line of an asked paragraph gets picked looks random to every signal tried (history,
+  wording, book problems). The history ceiling is to read every paragraph asked before (59% of NCERT), which covers
+  about 80% of questions. Covering 90% of a Biology paper needs about 75–78% of NCERT. Not adopted.
+- **Lab manual (practical chemistry):** still not added. The NCERT site cannot be reached from the session, and only
+  unofficial mirrors were found (CLAUDE.md rule 6: official sources only).

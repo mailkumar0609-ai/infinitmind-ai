@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Biology never-asked lines: tested, no model gain; lab manual still pending
+**Done**
+- Biology 2022-2026: 40% of questions hit a line asked before, 40% a new line in an asked paragraph, 13% a new paragraph
+  of an asked section, 7% a new section. A text model of "what the setter asks" (TF-IDF + logistic regression, rolling,
+  blended by rank) gave top 25% 43% -> 43%, top 50% +3; never-asked-line questions in the top 25% = 26% (random 25%).
+  Not adopted. Write-up: `docs/SETTER_PATTERNS.md`.
+- Lab manual: NCERT site unreachable from the session; only unofficial mirrors online (rule 6). Not added.
+
+**Next**
+- Founder: attach the NCERT Chemistry lab manual PDFs (Class 11 + 12) to add practical chemistry.
+- Product: for Biology, a paragraph-complete practice mode (every line of the asked paragraphs, 59% of NCERT, ~80% of
+  questions) instead of chasing single lines.
+
 ## 2026-10-25 — Toward 90%: learned setter model (Physics), Chemistry text repaired, p-Block from Exemplar
 **Done** (founder: split the 90% problem into parts; parts 1-4)
 - Blind year-by-year test 2016-2026 (each paper predicted from earlier papers only, denominator = whole paper).
