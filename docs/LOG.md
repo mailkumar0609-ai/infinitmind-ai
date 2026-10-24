@@ -8,10 +8,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   so each question with formula graphics (1,191 Physics/Chemistry + 46 Biology) was rendered and typed in Unicode from
   the image by Claude (AI) (/home/claude/pyq/old/tr, trb). The rest come from the text layer. Answer letters from the key
   printed in each PDF (digits 6/8 have no text mapping there; numbers repaired by sequence; checked: no gaps).
-- `scripts/extract/examgoal_papers.py` → `physics_chemistry_examgoal.jsonl` (1,781: 936 Physics, 845 Chemistry;
-  AIPMT 1988–2006 = 1,603, NEET 2026 = 89, re-exam = 89) and `biology_2026_main.jsonl` (90; 46 Botany / 44 Zoology by
-  NCERT unit). 1 skipped (2003 "Chargaff" filed under Chemistry). 177 need a figure, 6 have no answer ("Scan QR" in key,
-  or two accepted answers).
+- `scripts/extract/examgoal_papers.py` → `physics_chemistry_examgoal.jsonl` (1,748: 926 Physics, 822 Chemistry;
+  AIPMT 1988–2006 = 1,573, NEET 2026 = 88, re-exam = 87) and `biology_2026_main.jsonl` (89; 45 Botany / 44 Zoology by
+  NCERT unit). Left out: 34 whose options are pictures only (nothing invented) and 1 Biology question filed under
+  Chemistry (2003 "Chargaff"). 143 need a figure, 6 have no answer ("Scan QR" in key, or two accepted answers).
 - q_no = ExamGOAL number (subject-wise, out-of-syllabus questions removed) → paper ids end in `_EG` so they never collide
   with booklet-numbered papers (2005 Biology is already 2005_AIPMT_prelims_X q101–200). DATA_FORMAT.md updated.
 - All drafts with needs_review (rule 1; typed text to be checked). `npm run db:load-physics-chemistry` loads all four
