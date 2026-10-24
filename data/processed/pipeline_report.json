@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-24T13:54:17+00:00",
+ "generated_at": "2026-10-24T14:00:18+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -279,7 +279,7 @@
   {
    "name": "physics_section accuracy held",
    "ok": true,
-   "detail": "0.5657 vs last 0.5687"
+   "detail": "0.5657 vs last 0.5657"
   },
   {
    "name": "physics_concept calibration held",
