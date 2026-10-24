@@ -222,11 +222,12 @@ export const DEFAULT_BUDGET: ReadBudget = 10;
 /**
  * Honest track record per subject, from scripts/forecast/line_repeat_test.py [--subject physics|chemistry] on the
  * 2022-2026 papers (never used to tune): % of questions whose NCERT line was inside the top X% of that subject's
- * reading order, and the yearly range of % that hit a line asked in an earlier year (Oct 2026 run).
+ * reading order, and the yearly range of % that hit a line asked in an earlier year (Oct 2026 run). Physics and
+ * Chemistry include the book signal (NCERT exercises, examples and Exemplar problems per paragraph; Oct 24 2026).
  */
 export const READ_FIRST_BACKTEST: Record<SubjectGroup, Record<ReadBudget, number>> = {
-  physics: { 5: 40, 10: 49, 25: 56 },
-  chemistry: { 5: 21, 10: 33, 25: 53 },
+  physics: { 5: 42, 10: 52, 25: 62 },
+  chemistry: { 5: 21, 10: 35, 25: 55 },
   biology: { 5: 21, 10: 30, 25: 52 },
 };
 export const REPEAT_LINE_SHARE_BY: Record<SubjectGroup, { low: number; high: number }> = {

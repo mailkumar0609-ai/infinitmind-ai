@@ -26,5 +26,31 @@ def test_order_and_read_pct():
     print("ok test_order_and_read_pct")
 
 
+def test_book_weight_breaks_ties():
+    """With no past questions, the book density (4th mix weight) decides the order; weight 0 ignores it."""
+    book = {"l0": 0.0, "l1": 0.0, "l2": 0.0, "l3": 0.05}
+    rows = reading_order(LINES, [], 2027, (1, 0.25, 2, 1), book)
+    assert rows[0]["line_id"] == "l3", rows
+    rows = reading_order(LINES, [], 2027, (1, 0.25, 2, 0), book)
+    assert [r["line_id"] for r in rows] == ["l0", "l1", "l2", "l3"], rows
+    print("ok test_book_weight_breaks_ties")
+
+
+def test_book_density():
+    from book_signal import book_density
+    lines = [{"id": "a", "chunk_id": "p1", "text": "Photosynthesis uses light energy to fix carbon dioxide"},
+             {"id": "b", "chunk_id": "p1", "text": "Chlorophyll absorbs red and blue light"},
+             {"id": "c", "chunk_id": "p2", "text": "The heart pumps blood through arteries and veins"}]
+    units = [{"text": "How does photosynthesis fix carbon dioxide using light energy?"},
+             {"text": "Name the pigment that absorbs red and blue light."},
+             {"text": "Completely unrelated words about volcanoes"}]
+    d = book_density(lines, units)
+    assert d["a"] == d["b"] == 2 / 14 and d["c"] == 0, d  # two matched problems in a 14-word paragraph
+    assert book_density(lines, []) == {"a": 0.0, "b": 0.0, "c": 0.0}
+    print("ok test_book_density")
+
+
 if __name__ == "__main__":
     test_order_and_read_pct()
+    test_book_weight_breaks_ties()
+    test_book_density()

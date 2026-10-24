@@ -1,0 +1,3 @@
+q51 N; q52 D+x; q53 D; q54 N; q56 N; q57 D; q58 N+x; q60 D; q61 D+x; q62 X; q63 N+x; q64 C; q65 X; q66 C+x; q67 N+x
+q68 D; q69 D; q70 D; q71 C; q72 N; q73 C+r; q74 N+x; q75 D; q76 N; q77 N+e+r; q79 D; q80 N; q83 C; q84 C+x; q85 N+x
+q86 D; q87 N+e; q88 N; q89 C+x; q91 N+x; q92 C; q93 C; q94 D; q96 N; q98 D; q99 N; q100 D+x

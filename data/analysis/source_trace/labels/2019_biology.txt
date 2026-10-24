@@ -1,0 +1,7 @@
+q100 T+e; q101 D+x; q102 D; q103 N; q104 R; q105 N+x; q106 R; q107 C; q108 N+x; q109 N; q110 N+x; q111 N+x; q112 O; q113 N
+q114 N; q115 N; q116 N+r; q117 N+x; q118 N+x; q119 N+e; q120 N; q121 C; q122 N+r; q123 N+r+x; q124 D+x; q125 N+x+r; q126 D
+q127 N; q128 R+e; q129 N; q130 C+x; q131 D+x; q132 N+x; q133 R+x; q134 D; q135 N+e+x; q136 N+x+r; q137 N+e+x+r; q138 N+x
+q139 D+x+r; q140 N+x; q141 C+r; q142 N; q143 X; q144 E; q145 N+r; q146 N; q147 C+r; q148 N+x; q149 N; q150 R; q151 C+r; q152 O+e
+q153 N; q154 N; q155 N+e; q156 N; q157 N+e; q158 N; q159 N; q160 N; q161 O; q162 X+r; q163 O; q164 D; q165 N; q166 N; q167 N+r
+q168 D; q169 N+x+r; q170 N; q171 R; q172 C; q173 N+x; q174 X+r; q175 N+x+r; q176 N+r; q177 D+x; q178 D; q179 N+e; q180 N+x+r
+q91 N+x; q92 N+x+r; q93 N+x; q94 N; q95 E+x; q96 N+e+r; q97 D+r; q98 R; q99 N+r

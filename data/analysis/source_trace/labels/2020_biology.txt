@@ -1,0 +1,7 @@
+q1 N+x+r; q10 R; q11 N+x; q12 C; q13 D+r; q14 N+x; q15 R; q16 N+r; q17 R; q18 N+x+r; q19 N+e; q2 N+x+r; q20 N; q21 N+x+r
+q22 N; q23 N+e+x+r; q24 N+x; q25 D; q26 N; q27 N+r; q28 D+x+r; q29 N+x; q3 N+x; q30 N; q31 N; q32 N; q33 N; q34 N+x; q35 N+r
+q36 E; q37 N; q38 N+r; q39 N+r; q4 N; q40 D+x+r; q41 N+e; q42 N+x; q43 N+x+r; q44 N; q45 N+x; q46 D; q47 D; q48 N+e+x+r
+q49 N+x; q5 N+x; q50 N+x; q51 N+r; q52 N+e+r; q53 N; q54 N; q55 N+e+r; q56 D+x+r; q57 N+x+r; q58 R; q59 D+x; q6 N; q60 N+e+x+r
+q61 N; q62 D+x; q63 R; q64 N+x; q65 N; q66 N; q67 N+x; q68 N; q69 N+e+x+r; q7 N; q70 N; q71 N; q72 N+x+e; q73 N+x+r; q74 N
+q75 N+x+r; q76 N; q77 N; q78 N; q79 N+x+r; q8 N; q80 N+r; q81 N; q82 R; q83 N+e; q84 N+x+r; q85 N+x; q86 N+x+r; q87 N+e
+q88 N+x; q89 N; q9 N+x; q90 D+x

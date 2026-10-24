@@ -60,7 +60,13 @@ def read_json(path: Path, default):
 
 
 def line_version(mix, subject: str | None = None) -> str:
-    base = "line-mix-v1" if tuple(mix) == (1, 0.25, 2) else "line-mix-" + "-".join(str(x) for x in mix)
+    """mix = (line, paragraph, section[, book]); a book weight of 0 keeps the old name."""
+    mix = tuple(mix)
+    if len(mix) == 4 and not mix[3]:
+        mix = mix[:3]
+    base = "line-mix-v1" if mix == (1, 0.25, 2) else "line-mix-" + "-".join(str(x) for x in mix[:3])
+    if len(mix) == 4:
+        base += f"-book{mix[3]}"
     return f"{base}-{subject}" if subject else base
 
 
@@ -75,6 +81,7 @@ def run_tests() -> dict:
 
 
 def line_stage(registry: dict, key: str = "line", subject: str | None = None) -> dict:
+    import book_signal
     import line_forecast as lf
     import line_repeat_test as lrt
 
@@ -85,7 +92,8 @@ def line_stage(registry: dict, key: str = "line", subject: str | None = None) ->
         lines, links = lrt.load()
         out = "line_forecast.jsonl"
     val, test = lrt.split_years(links)
-    dens = {y: lrt.densities(lines, links, y) for y in val + test}
+    book = book_signal.for_lines(lines)
+    dens = {y: lrt.densities(lines, links, y, book) for y in val + test}
     targets = {y: [k["line"] for k in links if k["year"] == y] for y in val + test}
 
     def score(mix):
@@ -93,12 +101,14 @@ def line_stage(registry: dict, key: str = "line", subject: str | None = None) ->
         vals = [lrt.coverage(lines, s(dens[y], *mix), targets[y], b) for y in test for b in (0.10, 0.25)]
         return sum(vals) / len(vals)
 
-    challenger = tuple(lrt.tune_mix(lines, dens, targets, val))
+    pyq_mix = tuple(lrt.tune_mix(lines, dens, targets, val))
+    challenger = pyq_mix + (lrt.tune_book(lines, dens, targets, pyq_mix, val),)
     champion = tuple(registry.get(key, {}).get("mix") or challenger)
+    champion = champion + (0,) * (4 - len(champion))
     s_ch, s_champ, s_section = score(challenger), score(champion), score((0, 0, 1))
     mix = challenger if s_ch > s_champ + 1e-9 else champion
     target = test[-1] + 1
-    rows = lf.reading_order(lines, links, target, mix)
+    rows = lf.reading_order(lines, links, target, mix, book)
     with open(P / out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")

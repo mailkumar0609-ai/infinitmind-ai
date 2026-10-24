@@ -1,0 +1,8 @@
+q101 N+x+r; q102 N+x; q103 N; q104 N+x+e; q105 N+e+x; q106 N+x+r; q107 N; q108 N+r; q109 N+x; q110 D; q111 T+x; q112 N; q113 N+e+r
+q114 R+x; q115 N+x; q116 R+e; q117 D+x; q118 N+x+r; q119 N; q120 N+e+r; q121 N+r; q122 N; q123 N; q124 N+e; q125 N+x+r; q126 N+e+r
+q127 R; q128 N+x+r; q129 D+r; q130 N; q131 N+r; q132 N; q133 N; q134 N; q135 N; q136 N; q137 D; q138 D+r; q139 N; q140 N+x
+q141 N+x+r; q142 N+e; q143 N; q144 N+e+x; q145 N+r; q146 N; q147 N; q148 N+x; q149 N+e; q150 C; q151 T; q152 N+e; q153 T+e+r
+q154 N+r; q155 C+e+r; q156 C; q157 R; q158 D+x+r; q159 N+x; q160 N+x+r; q161 T; q162 N+x; q163 N+x+r; q164 N+x; q165 N+x+r; q166 N+x
+q167 N; q168 N+x; q169 N; q170 N+e+r; q171 X+r; q172 N; q173 D+x; q174 T+x; q175 D+x; q176 N+e; q177 C; q178 N; q179 N+x+r
+q180 D+x+r; q181 N+x; q182 D; q183 T; q184 N; q185 N+x+r; q186 N; q187 N; q188 N+x; q189 R; q190 X; q191 N; q192 N+e+x+r
+q193 N+x; q194 X; q195 D+x; q196 N+r; q197 N; q198 N+e+r; q199 T+x; q200 D+x

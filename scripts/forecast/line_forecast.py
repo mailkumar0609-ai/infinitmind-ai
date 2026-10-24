@@ -25,9 +25,10 @@ from line_repeat_test import DP, densities, load, model_scores, split_years, tun
 MODEL_VERSION = "line-mix-v1"
 
 
-def reading_order(lines, links, year, mix):
-    """Lines sorted by mix score (ties in book order) with their cumulative share of NCERT words."""
-    score = model_scores(densities(lines, links, year), *mix)
+def reading_order(lines, links, year, mix, book=None):
+    """Lines sorted by mix score (ties in book order) with their cumulative share of NCERT words.
+    mix = (line, paragraph, section[, book]) weights; book = book_signal densities (needed when the 4th weight > 0)."""
+    score = model_scores(densities(lines, links, year, book), *mix)
     asked, last = Counter(), {}
     for k in links:
         if k["year"] < year:

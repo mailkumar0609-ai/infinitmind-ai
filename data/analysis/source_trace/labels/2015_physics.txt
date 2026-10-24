@@ -1,0 +1,3 @@
+q136 C; q137 C; q138 C; q139 E; q140 C+e; q141 C; q142 C+x; q143 C; q144 D; q145 C; q146 C+e; q147 C; q148 C; q149 N; q150 C
+q151 C+e; q152 C+r; q153 C; q154 C; q155 C; q156 C; q157 C; q158 C; q160 C; q161 C; q162 C; q163 C; q164 C+e; q165 X; q166 N+x
+q167 C; q168 C+x; q169 C+r; q170 C; q171 C; q172 C; q173 D; q174 C; q175 C+e; q176 N; q178 E; q179 C; q180 C

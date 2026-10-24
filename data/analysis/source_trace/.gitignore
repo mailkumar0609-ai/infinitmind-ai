@@ -1,0 +1,6 @@
+# Rebuilt by scripts/analysis/source_trace.py and review_sheets*.py (see scripts/analysis/README.md)
+trace.jsonl
+cand.jsonl
+auto.json
+review/
+pc/

@@ -52,8 +52,9 @@ def load(lines_file='ncert_lines.jsonl', links_file='question_lines.jsonl', pref
     return lines, links
 
 
-def densities(lines, links, year):
-    """Recency-weighted past-question density per line, paragraph, section (years < year only)."""
+def densities(lines, links, year, book=None):
+    """Recency-weighted past-question density per line, paragraph, section (years < year only), plus the static
+    book density (book_signal.py; 0 when not given) as a 4th value."""
     w = {lvl: Counter() for lvl in ('line', 'chunk', 'section')}
     for k in links:
         if k['year'] < year:
@@ -67,7 +68,8 @@ def densities(lines, links, year):
         words['section'][l['section_id']] += l['words']
     d = {}
     for l in lines:
-        d[l['id']] = tuple(w[lvl][key] / words[lvl][key] for lvl, key in (('line', l['id']), ('chunk', l['chunk_id']), ('section', l['section_id'])))
+        d[l['id']] = tuple(w[lvl][key] / words[lvl][key] for lvl, key in (('line', l['id']), ('chunk', l['chunk_id']), ('section', l['section_id']))) \
+            + ((book or {}).get(l['id'], 0.0),)
     return d
 
 
@@ -83,8 +85,9 @@ def coverage(lines, score, targets, budget):
     return sum(t in picked for t in targets) / len(targets) if targets else 0.0
 
 
-def model_scores(d, a, b, c):
-    return {k: a * v[0] + b * v[1] + c * v[2] for k, v in d.items()}
+def model_scores(d, a, b, c, g=0):
+    """a*line + b*paragraph + c*section PYQ density + g*book density."""
+    return {k: a * v[0] + b * v[1] + c * v[2] + g * v[3] for k, v in d.items()}
 
 
 def tune_mix(lines, dens, targets, val_years=None):
@@ -100,6 +103,21 @@ def tune_mix(lines, dens, targets, val_years=None):
     return best[1]
 
 
+BOOK_GRID = [0, 0.05, 0.1, 0.25, 0.5, 1, 2]
+
+
+def tune_book(lines, dens, targets, mix, val_years=None):
+    """Book weight g (added to a fixed PYQ mix) with the best mean coverage at 10% and 25% on val_years; 0 unless it
+    strictly helps."""
+    val_years = val_years or VAL_YEARS
+    best = None
+    for g in BOOK_GRID:
+        s = sum(coverage(lines, model_scores(dens[y], *mix[:3], g), targets[y], bud) for y in val_years for bud in (0.10, 0.25))
+        if best is None or s > best[0] + 1e-9:
+            best = (s, g)
+    return best[1]
+
+
 PC = {'physics': 'phy', 'chemistry': 'che'}
 
 
@@ -108,7 +126,9 @@ def run(argv):
     lines, links = load() if subject == 'biology' else load('ncert_lines_pc.jsonl', 'question_lines_pc.jsonl', PC[subject])
     VAL, TEST = split_years(links)
     years = sorted({k['year'] for k in links})
-    dens = {y: densities(lines, links, y) for y in VAL + TEST}
+    from book_signal import for_lines
+    book = for_lines(lines)
+    dens = {y: densities(lines, links, y, book) for y in VAL + TEST}
     targets = {y: [k['line'] for k in links if k['year'] == y] for y in years}
 
     # 1) repeat rates
@@ -134,12 +154,13 @@ def run(argv):
 
     # 2) tune the mix on validation years only
     mix = tune_mix(lines, dens, targets, VAL)
-    models = {'section': (0, 0, 1), 'paragraph': (0, 1, 0), 'line': (1, 0, 0), 'mix': mix}
-    print(f'\n2) READING-LIST RACE (test years {TEST[0]}-{TEST[-1]}; mix weights line/paragraph/section = {mix}, chosen on {VAL[0]}-{VAL[-1]})')
+    g = tune_book(lines, dens, targets, mix, VAL)
+    models = {'section': (0, 0, 1), 'paragraph': (0, 1, 0), 'line': (1, 0, 0), 'mix': mix, 'mix+book': (*mix, g)}
+    print(f'\n2) READING-LIST RACE (test years {TEST[0]}-{TEST[-1]}; mix weights line/paragraph/section = {mix}, chosen on {VAL[0]}-{VAL[-1]}; book weight {g})')
     out = []
     for y in TEST:
-        for name, (a, b, c) in models.items():
-            sc = model_scores(dens[y], a, b, c)
+        for name, w in models.items():
+            sc = model_scores(dens[y], *w)
             for bud in BUDGETS:
                 out.append({'year': y, 'model': name, 'budget': bud, 'coverage': coverage(lines, sc, targets[y], bud)})
     print('   share of questions whose NCERT line was in the reading list (mean over test years; random = the budget)')

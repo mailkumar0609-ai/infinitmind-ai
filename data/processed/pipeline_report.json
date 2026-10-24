@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-24T14:00:18+00:00",
+ "generated_at": "2026-10-24T14:55:37+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -24,7 +24,8 @@
    "mix": [
     1,
     0.25,
-    2
+    2,
+    0
    ],
    "rows": 6892,
    "file": "data/processed/line_forecast.jsonl",
@@ -71,12 +72,13 @@
    }
   },
   "physics_line": {
-   "version": "line-mix-0.25-0-0-physics",
+   "version": "line-mix-0.25-0-0-book0.1-physics",
    "target_year": 2027,
    "mix": [
     0.25,
     0,
-    0
+    0,
+    0.1
    ],
    "rows": 10038,
    "file": "data/processed/line_forecast_physics.jsonl",
@@ -95,12 +97,12 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.5253,
+    "coverage": 0.5728,
     "section_baseline": 0.4293,
-    "challenger": 0.5253,
+    "challenger": 0.5728,
     "champion": 0.5253
    },
-   "promoted": false
+   "promoted": true
   },
   "physics_section": {
    "version": "sec-recency-v1-physics",
@@ -123,12 +125,13 @@
    }
   },
   "chemistry_line": {
-   "version": "line-mix-2-0.25-0.25-chemistry",
+   "version": "line-mix-2-0.25-0.25-book0.1-chemistry",
    "target_year": 2027,
    "mix": [
     2,
     0.25,
-    0.25
+    0.25,
+    0.1
    ],
    "rows": 7224,
    "file": "data/processed/line_forecast_chemistry.jsonl",
@@ -147,12 +150,12 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.4275,
+    "coverage": 0.4492,
     "section_baseline": 0.3234,
-    "challenger": 0.4275,
+    "challenger": 0.4492,
     "champion": 0.4275
    },
-   "promoted": false
+   "promoted": true
   },
   "chemistry_section": {
    "version": "sec-recency-v1-chemistry",
@@ -189,7 +192,7 @@
   {
    "name": "physics_line ranking beats section ranking",
    "ok": true,
-   "detail": "0.5253 vs 0.4293"
+   "detail": "0.5728 vs 0.4293"
   },
   {
    "name": "one physics_reading-order row per NCERT line",
@@ -199,7 +202,7 @@
   {
    "name": "chemistry_line ranking beats section ranking",
    "ok": true,
-   "detail": "0.4275 vs 0.3234"
+   "detail": "0.4492 vs 0.3234"
   },
   {
    "name": "one chemistry_reading-order row per NCERT line",
@@ -274,7 +277,7 @@
   {
    "name": "physics_line accuracy held",
    "ok": true,
-   "detail": "0.5253 vs last 0.5253"
+   "detail": "0.5728 vs last 0.5253"
   },
   {
    "name": "physics_section accuracy held",
@@ -294,7 +297,7 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4275 vs last 0.4275"
+   "detail": "0.4492 vs last 0.4275"
   },
   {
    "name": "chemistry_section accuracy held",

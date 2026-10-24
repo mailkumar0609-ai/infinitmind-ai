@@ -1,0 +1,3 @@
+q1 C; q2 C; q3 N; q4 D; q5 C; q6 C; q7 C; q8 N; q9 C; q10 C; q11 C; q12 C+x; q13 C; q14 C; q15 C; q16 C; q17 D; q18 C+e
+q19 C; q20 C; q21 C; q22 C+e+r; q23 C; q24 C+r; q25 C; q26 E; q27 C+r; q28 C; q29 C; q30 C+r; q31 C; q32 C+e; q33 C; q34 R
+q35 C; q36 C; q37 R; q38 C; q39 C; q40 C; q41 C; q42 R; q43 N; q44 C+e; q45 C+x

@@ -1,0 +1,13 @@
+m1 R; m2 R; m3 N; m4 N; m5 N; m6 R+e; m7 N; m8 N; m9 N; m10 R; m11 N+x; m12 N; m13 N+x+r; m14 N; m15 N; m16 R; m17 C; m18 N
+m19 N; m20 N+x+r; m21 N; m22 D; m23 N; m24 N; m25 N; m26 N+e+x; m27 R; m29 R+e+x; m30 N; m31 N+x; m32 E+x; m33 N; m34 N
+m35 N; m36 N+e; m37 R+x; m38 N+r; m39 N+x; m40 R; m41 N; m42 N+x; m43 N+r; m44 N+x+r; m45 N+x; m46 N; m47 N+x; m48 X; m49 N
+m50 N; m51 N; m52 N+r; m53 C+e+x; m54 R+x; m55 N+x; m56 N; m57 N; m58 N; m59 N+r; m60 T; m61 N; m62 N; m63 N; m64 N; m65 N+x
+m66 R+e+x; m67 N; m68 N+e+x; m69 N+x; m70 N; m71 N+x; m72 N; m73 X; m74 N+e; m75 N; m76 N; m77 N; m78 N; m79 N; m80 N+x
+m81 N; m82 N; m83 R; m84 N; m85 N; m86 N; m87 N; m88 X; m89 N; m90 N+x
+r91 N; r92 N; r93 R+e; r94 E; r95 N; r96 N; r97 N+e+r; r98 N; r99 N; r100 N; r101 N+r; r102 N; r103 N; r104 T; r105 N
+r106 N+r; r107 N+x; r108 R; r109 C; r110 N; r111 N+x; r112 N; r113 N; r114 N; r115 N; r116 C+x; r117 N; r118 T+e; r119 R+e
+r120 N+x; r121 N; r122 N; r123 R+x; r124 N; r125 X; r126 N; r127 N; r128 R; r129 N; r130 N; r131 N; r132 N; r133 C; r134 T
+r135 N; r136 N+x; r137 R; r138 N; r139 N+r; r140 N; r141 N; r142 X; r143 N+e; r144 T; r145 N; r146 N+e+r; r147 C; r148 N
+r149 N+r; r150 N; r151 N; r152 N; r153 N; r154 N; r155 N; r156 X; r157 N; r158 N+x; r159 N+r; r160 N; r161 C; r162 N; r163 N
+r164 N+e; r165 N; r166 X; r167 N; r168 N+x; r169 E+x; r170 N; r171 N+x+r; r172 N; r173 X; r174 N+x; r175 N; r176 N; r177 N
+r178 N; r179 N; r180 N

@@ -2,6 +2,30 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-24 — Source trace 2015–2026: how NEET questions are set; book signal added to the reading order
+**Done** (founder: "trace them from where they are being taken ... learn the mind of the question setter")
+- Traced all 2,298 questions 2015–2026 (Physics, Chemistry, Biology; NEET 2026 and the re-exam) to NCERT line/paragraph,
+  NCERT exercise/example, NCERT Exemplar and earlier papers; each labelled by Claude (AI), year by year
+  (`data/analysis/source_trace/labels/`, scripts in `scripts/analysis/`). Findings: `docs/SETTER_PATTERNS.md`.
+- Main patterns: 98% trace to NCERT (current or old book) or an earlier paper; removed-NCERT content fell from ~1 in 3
+  Chemistry / 1 in 8 Biology questions to 1–7% from 2024; Biology 83% NCERT text since 2024; Chemistry applied concepts
+  30% → 55%; ~1 in 8 Physics questions (1 in 6 in NEET 2026 main) is nearly an NCERT exercise/example/Exemplar problem;
+  half the paper is now match/statement/assertion framing; Biology repeat gap median 6 years.
+- New forecast signal `scripts/forecast/book_signal.py` (8,557 book problems, `data/processed/book_questions.jsonl`):
+  book problems per NCERT paragraph, weight tuned on 2017–2021, champion/challenger in the pipeline. Test 2022–2026,
+  top 25% of NCERT: Physics 56% → 62%, Chemistry 53% → 55% (better in 4 of 5 years); Biology chose weight 0 (no gain).
+  Pipeline run passed all gates; new versions `line-mix-0.25-0-0-book0.1-physics`, `line-mix-2-0.25-0.25-book0.1-chemistry`
+  (`models.ts` defaults and `READ_FIRST_BACKTEST` updated). Tried and not adopted: half-life 4/16 (±1–2 points).
+
+**Next**
+- GitHub pipeline publishes the new Physics/Chemistry reading orders on push.
+- Possible: a "book problems" practice pack for Physics/Chemistry (NCERT exercises + Exemplar on high-probability
+  paragraphs); multi-fact framing practice (match/statement) built from one NCERT paragraph.
+
+**Unsure**
+- Labels are one AI labeller's judgement with no second check (treat shares as ±5 points). Physics papers have 33–47
+  traced questions of 45–50 (figure-only or damaged ones missing).
+
 ## 2026-10-24 — Full NEET: Physics + Chemistry tagged, linked to NCERT, forecast, and in every screen
 **Done** (founder: "make the system function as a whole, not just Biology"; CLAUDE.md rule 1 = full NEET)
 - NCERT: downloaded the rationalised Physics and Chemistry books (Class 11 + 12, 47 chapters) and split them into 786

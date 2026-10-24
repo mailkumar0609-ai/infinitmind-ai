@@ -63,6 +63,8 @@ def test_subjects_are_gated():
 def test_line_version():
     assert line_version((1, 0.25, 2)) == "line-mix-v1"
     assert line_version((2, 0.5, 1)) == "line-mix-2-0.5-1"
+    assert line_version((1, 0.25, 2, 0)) == "line-mix-v1"  # book weight 0 keeps the old name
+    assert line_version((0.25, 0, 0, 0.1), "physics") == "line-mix-0.25-0-0-book0.1-physics"
     print("ok test_line_version")
 
 

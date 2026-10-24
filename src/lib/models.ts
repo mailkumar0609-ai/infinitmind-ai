@@ -28,10 +28,10 @@ export const DEFAULT_MODELS: ActiveModels = {
   line: { model: BASE.line, targetYear: 2027 },
   concept_physics: { model: `${BASE.concept}-physics`, targetYear: 2027 },
   section_physics: { model: `${BASE.section}-physics`, targetYear: 2027 },
-  line_physics: { model: "line-mix-0.25-0-0-physics", targetYear: 2027 },
+  line_physics: { model: "line-mix-0.25-0-0-book0.1-physics", targetYear: 2027 },
   concept_chemistry: { model: `${BASE.concept}-chemistry`, targetYear: 2027 },
   section_chemistry: { model: `${BASE.section}-chemistry`, targetYear: 2027 },
-  line_chemistry: { model: "line-mix-2-0.25-0.25-chemistry", targetYear: 2027 },
+  line_chemistry: { model: "line-mix-2-0.25-0.25-book0.1-chemistry", targetYear: 2027 },
 };
 
 /** The active_models kind of a forecast kind for one subject group. */
