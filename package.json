@@ -14,7 +14,8 @@
     "db:load-forecasts": "node scripts/db/load_forecasts.mjs",
     "pipeline": "python3 scripts/pipeline/run_pipeline.py",
     "check:migrations": "node scripts/ci/check_migrations.mjs",
-    "db:load-physics-chemistry": "node scripts/db/load_physics_chemistry.mjs"
+    "db:load-physics-chemistry": "node scripts/db/load_physics_chemistry.mjs",
+    "test:e2e": "node scripts/e2e/smoke.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

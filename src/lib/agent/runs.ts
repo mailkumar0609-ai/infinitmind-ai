@@ -1,4 +1,5 @@
 import "server-only";
+import { ERROR_SPIKE, errorSummary } from "@/lib/errors";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { sendEmail } from "@/lib/email";
 import { activeModels, modelsFor } from "@/lib/models";
@@ -101,6 +102,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
     db.from("agent_runs").select("started_at").like("job", "pipeline%").eq("ok", true).order("started_at", { ascending: false }).limit(1),
   ]);
   const { count: cardsWithdrawn } = await db.from("line_cards").select("id", head).gte("withdrawn_at", weekAgo);
+  const errors = await errorSummary(24 * 7, now);
   const { data: firstDaily } = await db.from("agent_runs").select("started_at").eq("job", "daily").order("started_at").limit(1);
   const rs = (runs.data ?? []) as Run[];
   const byJob = new Map<string, { ok: number; bad: number }>();
@@ -121,6 +123,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
   if (!pipelineAt || now.getTime() - Date.parse(pipelineAt) > 10 * DAY) needsYou.push("The data pipeline has not published for over 10 days. Check GitHub → Actions → Data pipeline.");
   if (used >= 0.8 * budget) needsYou.push(`AI usage is at ${Math.round((100 * used) / budget)}% of this month's budget; automatic question writing stops at 100%.`);
   if (!process.env.ANTHROPIC_API_KEY) needsYou.push("No ANTHROPIC_API_KEY is set, so no new questions or card checks are being made.");
+  if (errors.count >= ERROR_SPIKE) needsYou.push(`${errors.count} server errors this week (most: ${errors.top.map(([p]) => p).join(", ")}). See the app_errors table.`);
   if ((reports.count ?? 0) >= 10) needsYou.push(`${reports.count} student reports are open (mostly handled automatically; see /admin/quality).`);
 
   const lines = [
@@ -133,6 +136,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
     ...[...byJob].map(([job, c]) => `- ${job}: ${c.ok} ok, ${c.bad} failed`),
     ...(failures.length ? ["Latest failures:", ...failures.map((f) => `  · ${f.started_at.slice(0, 16)} ${f.job}: ${(f.error ?? "").slice(0, 160)}`)] : []),
     `- Data pipeline last published: ${pipelineAt ? pipelineAt.slice(0, 10) : "never"}`,
+    `- Server errors: ${errors.count}${errors.top.length ? ` (most: ${errors.top.map(([p, n]) => `${p} ${n}`).join(", ")})` : ""}`,
     "",
     "STUDENTS",
     `- Took a test this week: ${students}`,

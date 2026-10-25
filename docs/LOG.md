@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Launch basics: error log, e2e smoke test, security review; compliance audit
+**Done**
+- Migration 0024 `app_errors` (applied, locked) + `src/instrumentation.ts` onRequestError: server errors logged with
+  no personal data; daily job alerts on >= 50 errors / 24 h and prunes after 30 days; weekly digest shows the count.
+- `npm run test:e2e` (`scripts/e2e/smoke.mjs`): real browser, public pages render, 9 student pages redirect to
+  /login, health check well formed. Passes locally; CI runs it once `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a repo secret.
+- Security advisors reviewed (`docs/OPERATIONS.md`); `docs/COMPLIANCE.md`: every content source, copyright risk
+  (NCERT full text needs NCERT permission; past papers came via coaching PDFs), DPDP Rules 2025 (verifiable parental
+  consent from about May 2027).
+- Pipeline commit-back no longer fails when two runs touch the same derived files.
+
+**Next (founder)**
+- Add repo secret `NEXT_PUBLIC_SUPABASE_ANON_KEY`; uptime monitor on /api/health after deploy; Supabase Pro backups +
+  one restore drill; leaked-password protection; decide on a staging database; NCERT permission request; lawyer review.
+
 ## 2026-10-25 — Answer keys: blind re-solve of live Physics/Chemistry 2016+; NTA key reader
 **Done**
 - `scripts/data/nta_key_pdf.py` (+ test): reads an official NTA/CBSE final key PDF into `data/raw/keys/<paper_id>.csv`

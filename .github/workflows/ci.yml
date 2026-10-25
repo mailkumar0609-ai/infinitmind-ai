@@ -13,6 +13,10 @@ jobs:
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # public settings only (they are in every page sent to the browser); the smoke test skips when they are not set
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +30,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: End-to-end smoke test (public pages render, student pages need login)
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "skip: no NEXT_PUBLIC_SUPABASE_ANON_KEY secret"; exit 0; fi
+          npm i --no-save playwright@1.56.0 && npx playwright install --with-deps chromium
+          npm run test:e2e
   data:
     runs-on: ubuntu-latest
     timeout-minutes: 20

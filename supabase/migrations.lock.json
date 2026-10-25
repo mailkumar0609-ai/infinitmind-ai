@@ -21,5 +21,6 @@
  "0020_exemplar_questions.sql": "2d1f3e3fae660147b35f7b651b210ea7c5a5953c9926342001d37d9794753ee2",
  "0021_account_deletion.sql": "827d9e2ff631bfc0f577cedda6e3b6a0edc936deb419fb30e10ec8ccf6873cfd",
  "0022_full_neet.sql": "9e4d5b4ed5790fab73d29b27f9334406caf3953038cf1f4e28e1cd7977a1a1bb",
- "0023_paragraph_plan.sql": "e0155edeb0f5a42e41c1310d81b8136fa55ec5d00d02562cac5fe30e80e0c6d7"
+ "0023_paragraph_plan.sql": "e0155edeb0f5a42e41c1310d81b8136fa55ec5d00d02562cac5fe30e80e0c6d7",
+ "0024_app_errors.sql": "f3f59ba10096dbba1ed6442b8f318f266f0da6dc842a93863fcaf1234f6275bd"
 }
