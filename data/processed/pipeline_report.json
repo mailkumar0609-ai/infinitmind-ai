@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T06:16:03+00:00",
+ "generated_at": "2026-10-25T07:20:03+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -277,11 +277,11 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.4611,
-    "section_baseline": 0.3102,
-    "challenger": 0.4412,
-    "champion": 0.4611,
-    "setter": 0.4488
+    "coverage": 0.46,
+    "section_baseline": 0.3075,
+    "challenger": 0.4399,
+    "champion": 0.46,
+    "setter": 0.4333
    },
    "promoted": false
   },
@@ -446,7 +446,7 @@
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8483 vs last 8483"
+   "detail": "8578 vs last 8578"
   },
   {
    "name": "physics_links did not collapse",
@@ -456,7 +456,7 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1447 vs last 1447"
+   "detail": "1456 vs last 1456"
   },
   {
    "name": "line accuracy held",
@@ -501,12 +501,12 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4611 vs last 0.4611"
+   "detail": "0.46 vs last 0.4611"
   },
   {
    "name": "chemistry_section accuracy held",
    "ok": true,
-   "detail": "0.3676 vs last 0.3683"
+   "detail": "0.3676 vs last 0.3676"
   },
   {
    "name": "chemistry_concept calibration held",
