@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Answer keys: blind re-solve of live Physics/Chemistry 1988–2015
+**Done**
+- Blind re-solve by Claude (AI) of the 907 live Physics/Chemistry questions from before 2016 (keys from the ExamGOAL
+  and coaching PDFs, never official). 878 solvable: 853 agree with the stored key, 26 disagree.
+- After looking at each disagreement: 12 keys marked disputed (9 confident, e.g. 2009 q50 spring extension 2Mg/k,
+  2015 q45 Cu2O reduced by Cu2S, 2012 q29 H3PO2 is monoprotic; 3 borderline), added to `manual_disputed.csv`,
+  `key_status.sql` regenerated and the 12 updates applied in the database (disputed = left out of scoring). In the
+  other 14 the stored key is defensible or my answer was wrong (e.g. the electron gain enthalpy order O < S < F < Cl).
+- 29 not solvable as stored (figure, structure or reaction missing; options garbled, square roots and fractions lost)
+  are flagged in `review_reason`; the loader takes them back to draft on the next pipeline run (live
+  Physics + Chemistry: 1,282 -> 1,253).
+
+**Next**
+- Founder: attach official keys where they exist (CBSE AIPMT 2007-2015 final keys) so disputed keys can be settled.
+
+**Unsure**
+- One AI's answers; a disagreement only marks a key disputed, never changes it.
+
 ## 2026-10-25 — Damaged Physics/Chemistry NCERT text repaired
 **Done**
 - The old decoder (`ncert_sections_pc.py`) changed real text as well as the shifted glyphs: "pH" became "pe", "Kc"
