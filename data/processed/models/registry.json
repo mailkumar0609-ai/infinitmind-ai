@@ -76,11 +76,11 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.4906,
-   "section_baseline": 0.3154,
-   "challenger": 0.4906,
-   "champion": 0.4872,
-   "setter": 0.4446
+   "coverage": 0.4919,
+   "section_baseline": 0.3161,
+   "challenger": 0.4782,
+   "champion": 0.4919,
+   "setter": 0.4854
   }
  },
  "chemistry_section": {

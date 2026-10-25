@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T02:22:24+00:00",
+ "generated_at": "2026-10-25T02:28:21+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -14,8 +14,8 @@
   "exemplar": 382,
   "physics_lines": 10039,
   "physics_links": 1693,
-  "chemistry_lines": 8395,
-  "chemistry_links": 1454
+  "chemistry_lines": 8300,
+  "chemistry_links": 1445
  },
  "models": {
   "line": {
@@ -138,7 +138,7 @@
     0.25,
     0.1
    ],
-   "rows": 8395,
+   "rows": 8300,
    "file": "data/processed/line_forecast_chemistry.jsonl",
    "val_years": [
     2017,
@@ -155,13 +155,13 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.4906,
-    "section_baseline": 0.3154,
-    "challenger": 0.4906,
-    "champion": 0.4872,
-    "setter": 0.4446
+    "coverage": 0.4919,
+    "section_baseline": 0.3161,
+    "challenger": 0.4782,
+    "champion": 0.4919,
+    "setter": 0.4854
    },
-   "promoted": true
+   "promoted": false
   },
   "chemistry_section": {
    "version": "sec-recency-v1-chemistry",
@@ -208,12 +208,12 @@
   {
    "name": "chemistry_line ranking beats section ranking",
    "ok": true,
-   "detail": "0.4906 vs 0.3154"
+   "detail": "0.4919 vs 0.3161"
   },
   {
    "name": "one chemistry_reading-order row per NCERT line",
    "ok": true,
-   "detail": "8395 / 8395"
+   "detail": "8300 / 8300"
   },
   {
    "name": "forecasts are for the next exam",
@@ -248,7 +248,7 @@
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8395 vs last 8300"
+   "detail": "8300 vs last 8395"
   },
   {
    "name": "physics_links did not collapse",
@@ -258,7 +258,7 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1454 vs last 1445"
+   "detail": "1445 vs last 1454"
   },
   {
    "name": "line accuracy held",
@@ -303,7 +303,7 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4906 vs last 0.4855"
+   "detail": "0.4919 vs last 0.4906"
   },
   {
    "name": "chemistry_section accuracy held",
