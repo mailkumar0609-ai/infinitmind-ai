@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T07:20:03+00:00",
+ "generated_at": "2026-10-25T07:20:46+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -14,8 +14,8 @@
   "exemplar": 382,
   "physics_lines": 10050,
   "physics_links": 1693,
-  "chemistry_lines": 8578,
-  "chemistry_links": 1456
+  "chemistry_lines": 8483,
+  "chemistry_links": 1447
  },
  "models": {
   "line": {
@@ -260,7 +260,7 @@
     0.25,
     0.1
    ],
-   "rows": 8578,
+   "rows": 8483,
    "file": "data/processed/line_forecast_chemistry.jsonl",
    "val_years": [
     2017,
@@ -308,7 +308,7 @@
   "chemistry_paragraph": {
    "version": "para-hot-v1-chemistry",
    "target_year": 2027,
-   "rows": 673,
+   "rows": 667,
    "file": "data/processed/paragraph_plan_chemistry.jsonl",
    "test_years": [
     2022,
@@ -318,16 +318,16 @@
     2026
    ],
    "metrics": {
-    "in_list": 0.7237,
-    "within_25": 0.45,
-    "within_50": 0.7237,
-    "listed_share_of_ncert": 47.094
+    "in_list": 0.7288,
+    "within_25": 0.4521,
+    "within_50": 0.7288,
+    "listed_share_of_ncert": 47.352
    },
    "by_year": [
     {
      "year": 2022,
      "questions": 32,
-     "listed_share_of_ncert": 45.47,
+     "listed_share_of_ncert": 45.74,
      "in_list": 0.5625,
      "within_25": 0.40625,
      "within_50": 0.5625
@@ -335,34 +335,34 @@
     {
      "year": 2023,
      "questions": 30,
-     "listed_share_of_ncert": 46.58,
+     "listed_share_of_ncert": 46.86,
      "in_list": 0.7333333333333333,
      "within_25": 0.4666666666666667,
      "within_50": 0.7333333333333333
     },
     {
      "year": 2024,
-     "questions": 44,
-     "listed_share_of_ncert": 47.13,
-     "in_list": 0.7727272727272727,
+     "questions": 42,
+     "listed_share_of_ncert": 47.42,
+     "in_list": 0.7857142857142857,
      "within_25": 0.5,
-     "within_50": 0.7727272727272727
+     "within_50": 0.7857142857142857
     },
     {
      "year": 2025,
      "questions": 34,
-     "listed_share_of_ncert": 47.89,
+     "listed_share_of_ncert": 48.12,
      "in_list": 0.7941176470588235,
      "within_25": 0.4117647058823529,
      "within_50": 0.7941176470588235
     },
     {
      "year": 2026,
-     "questions": 86,
-     "listed_share_of_ncert": 48.4,
-     "in_list": 0.7558139534883721,
-     "within_25": 0.46511627906976744,
-     "within_50": 0.7558139534883721
+     "questions": 82,
+     "listed_share_of_ncert": 48.62,
+     "in_list": 0.7682926829268293,
+     "within_25": 0.47560975609756095,
+     "within_50": 0.7682926829268293
     }
    ]
   }
@@ -401,17 +401,17 @@
   {
    "name": "chemistry_line ranking beats section ranking",
    "ok": true,
-   "detail": "0.46 vs 0.3075"
+   "detail": "0.4611 vs 0.3102"
   },
   {
    "name": "one chemistry_reading-order row per NCERT line",
    "ok": true,
-   "detail": "8578 / 8578"
+   "detail": "8483 / 8483"
   },
   {
    "name": "chemistry_hot paragraphs hold most questions",
    "ok": true,
-   "detail": "0.7237 of questions in 673 paragraphs"
+   "detail": "0.7288 of questions in 667 paragraphs"
   },
   {
    "name": "forecasts are for the next exam",
@@ -446,7 +446,7 @@
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8578 vs last 8578"
+   "detail": "8483 vs last 8578"
   },
   {
    "name": "physics_links did not collapse",
@@ -456,7 +456,7 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1456 vs last 1456"
+   "detail": "1447 vs last 1456"
   },
   {
    "name": "line accuracy held",
