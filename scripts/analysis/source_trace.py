@@ -11,6 +11,9 @@ Writes trace.jsonl (one row per question with all scores and the best unit's tex
 """
 import os as _os
 _ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..')) + '/'
+import sys as _sys
+_sys.path.insert(0, _ROOT + 'scripts/data')
+from private_files import mtg_book  # noqa: E402
 _NCERT = _os.environ.get('NCERT_DIR', '/home/claude/ncert')
 import json, re, sys
 from collections import defaultdict
@@ -41,7 +44,7 @@ for f, subj in (('biology_2007_2025.jsonl', 'biology'), ('physics_2007_2025.json
         qs.append({'id': q['id'], 'year': int(q['year']), 'subject': s, 'stem': q.get('stem_en') or '', 'options': opts,
                    'answer': ans, 'style': q.get('style'), 'q_no': q.get('q_no')})
 book = []
-for q in L(P + 'book_mtg_1988_2020_questions.jsonl'):  # official Biology PYQs 1988-2020 (MTG compilation of the papers)
+for q in L(mtg_book()):  # official Biology PYQs 1988-2020 (MTG compilation of the papers)
     yrs = [y for y, _ in q.get('labels') or [] if isinstance(y, int)]
     if yrs:
         book.append({'id': f"book-{q['chapter_no']}-{q['q_no']}", 'year': min(yrs), 'subject': 'biology', 'stem': q['stem'],

@@ -7,7 +7,7 @@ Questions from removed chapters or removed concepts get no section (those sectio
 
 usage: python3 scripts/data/map_questions_to_sections.py <out.jsonl>
 Reads (data/processed/): ncert_sections.jsonl, biology_2007_2025.jsonl, biology_2026_questions.jsonl,
-book_mtg_1988_2020_questions.jsonl and the tag files. Writes {id, year, chapter_id, concept_id, section_id, score}.
+the tag files, and the MTG book extract (kept out of the repo: private_files.py). Writes {id, year, chapter_id, concept_id, section_id, score}.
 """
 import json, os, re, sys
 from collections import defaultdict
@@ -20,6 +20,7 @@ P = os.path.join(HERE, '..', '..', 'data', 'processed')
 sys.path.insert(0, HERE)
 import tag_concepts as tc  # noqa: E402
 from ncert_bio_concepts import REMOVED_CONCEPTS  # noqa: E402
+from private_files import mtg_book  # noqa: E402
 
 BETA = 0.15
 KW = {cid: rx for cid, _ch, _s, rx in tc.CONCEPTS}
@@ -46,7 +47,7 @@ def question_texts():
             continue
         r = q[t['id']]
         out[t['id']] = (r['year'], r['stem_en'] + ' ' + ' '.join(r['options_en'].values()), t['chapter_id'], t['concepts'][0][0])
-    book = {(b['chapter_no'], b['q_no']): b for b in jl('book_mtg_1988_2020_questions.jsonl')}
+    book = {(b['chapter_no'], b['q_no']): b for b in jl(str(mtg_book()))}
     for name in ('biology_tags_book_1988_2006.jsonl', 'biology_tags_book_extra_papers.jsonl'):
         for t in jl(name):
             m = re.match(r'book-c(\d+)-q(\d+)-', t['id'])

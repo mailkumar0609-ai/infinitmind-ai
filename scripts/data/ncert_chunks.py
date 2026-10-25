@@ -27,6 +27,9 @@ from pathlib import Path
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_files import mtg_book  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 P = ROOT / "data" / "processed"
 
@@ -143,8 +146,8 @@ def disputed_ids() -> set[str]:
 
 def evaluate(links: list[dict], chunks: list[dict], mapping: dict[str, dict]) -> dict:
     """Proxy check against the MTG book's own topic labels (its section titles) for matched questions."""
-    book_path, match_path = P / "book_mtg_1988_2020_questions.jsonl", P / "book_mtg_matches.json"
-    if not book_path.exists():
+    book_path, match_path = mtg_book(required=False), P / "book_mtg_matches.json"
+    if book_path is None:
         return {}
     book = {(r["chapter_no"], r["q_no"]): r for r in load_jsonl(book_path)}
     title = {c["id"]: c["heading"] for c in chunks}

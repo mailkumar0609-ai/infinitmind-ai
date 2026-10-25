@@ -23,6 +23,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_files import mtg_book  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = ROOT / "data" / "processed"
 OUR_FILES = ["biology_2007_2025.jsonl", "biology_2026_questions.jsonl"]
@@ -74,13 +77,13 @@ def load_jsonl(path: Path) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--answers", type=Path, required=True, help="JSON {question_id: answer} snapshot of the DB")
-    ap.add_argument("--book", type=Path, default=PROCESSED / "book_mtg_1988_2020_questions.jsonl")
+    ap.add_argument("--book", type=Path, default=None, help="MTG book extract (default: MTG_BOOK_FILE or data/private/)")
     ap.add_argument("--matches", type=Path, default=PROCESSED / "book_mtg_matches.json")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
     answers: dict[str, str] = json.loads(args.answers.read_text(encoding="utf-8"))
-    book = {(r["chapter_no"], r["q_no"]): r for r in load_jsonl(args.book)}
+    book = {(r["chapter_no"], r["q_no"]): r for r in load_jsonl(args.book or mtg_book())}
     ours: dict[str, dict] = {}
     for name in OUR_FILES:
         p = PROCESSED / name

@@ -43,8 +43,9 @@ __pycache__/
 /data/raw/**
 !/data/raw/README.md
 # processed data IS committed (hand tags, tag sources, forecasts) except:
-#  - question text extracted from the publisher's chapterwise book (copyrighted compilation; regenerate locally)
 #  - generated SQL load files (regenerate with the scripts)
+# copies of commercial books (the MTG chapterwise extract) live only in data/private/, never committed
+/data/private/
 /data/processed/book_mtg_1988_2020_questions.jsonl
 /data/processed/sql/
 /data/cache/

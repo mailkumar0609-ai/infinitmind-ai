@@ -6,6 +6,9 @@
 usage: python3 review.py   -> review/<year>_<subject>.txt and cand.jsonl"""
 import os as _os
 _ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..')) + '/'
+import sys as _sys
+_sys.path.insert(0, _ROOT + 'scripts/data')
+from private_files import mtg_book  # noqa: E402
 _NCERT = _os.environ.get('NCERT_DIR', '/home/claude/ncert')
 import json, re, os
 from collections import defaultdict
@@ -42,7 +45,7 @@ for f, subj in (('biology_2007_2025.jsonl', 'biology'), ('physics_2007_2025.json
         qs[q['id']] = {'id': q['id'], 'year': int(q['year']), 'subject': subj or q['subject'], 'stem': q.get('stem_en') or '',
                        'options': q.get('options_en') or {}, 'answer': q.get('answer') or answers.get(q['id'])}
 book = []
-for q in L(P + 'book_mtg_1988_2020_questions.jsonl'):
+for q in L(mtg_book()):
     yrs = [y for y, _ in q.get('labels') or [] if isinstance(y, int)]
     if yrs:
         book.append({'id': f"book{min(yrs)}", 'year': min(yrs), 'subject': 'biology', 'stem': q['stem'],
