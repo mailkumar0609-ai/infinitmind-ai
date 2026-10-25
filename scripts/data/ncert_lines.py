@@ -158,9 +158,11 @@ def card_worthy(text: str) -> bool:
     return not text.rstrip().endswith("?") and not re.search(r"\bFig(ure)?\.?\s*\d", text)
 
 
-def build_cards(lines: list[dict], questions: dict, reviews: dict | None = None) -> list[dict]:
-    """Draft cards. A review (line_card_reviews.json) for the same auto blank decides: ok keeps it, fix uses the
-    reviewer's blank, reject drops it. Cards carry check_ok (True / None = not checked) for the admin page."""
+def build_cards(lines: list[dict], questions: dict, reviews: dict | None = None, hot_chunks: set[str] | None = None) -> list[dict]:
+    """Draft cards for gold/high lines and for EVERY line of a hot paragraph (hot_chunks: paragraphs NEET has asked
+    before, for the hot-paragraph practice deck). A review (line_card_reviews.json) for the same auto blank decides:
+    ok keeps it, fix uses the reviewer's blank, reject drops it. Cards carry check_ok (True / None = not checked)."""
+    hot_chunks = hot_chunks or set()
     reviews = reviews or {}
     by = reviews.get("by")
     checked = reviews.get("cards", {})
@@ -170,7 +172,7 @@ def build_cards(lines: list[dict], questions: dict, reviews: dict | None = None)
     option_vocab, stem_vocab = exam_vocab(questions)
     cards = []
     for l in lines:
-        if l["tier"] not in CARD_TIERS or not card_worthy(l["text"]):
+        if (l["tier"] not in CARD_TIERS and l["chunk_id"] not in hot_chunks) or not card_worthy(l["text"]):
             continue
         term = pick_term(l["text"], df, option_vocab, stem_vocab)
         if not term:
@@ -201,7 +203,10 @@ def main() -> int:
     links = [{"chunk_id": known[q["line_id"]]["chunk_id"]} for q in qlines]
     assign_tiers(lines, qlines, links, {k: int(v.get("year") or 0) for k, v in questions.items()})
     rp = P / "line_card_reviews.json"
-    cards = build_cards(lines, questions, json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None)
+    # hot paragraphs: every paragraph a question has touched (all the lines it tests, line_links_multi.py)
+    multi = P / "question_lines_multi.jsonl"
+    hot = {known[q["line_id"]]["chunk_id"] for q in (load_jsonl(multi) if multi.exists() else qlines) if q["line_id"] in known}
+    cards = build_cards(lines, questions, json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None, hot)
 
     for name, rows in (("ncert_lines.jsonl", lines), ("line_cards.jsonl", cards)):
         with (P / name).open("w", encoding="utf-8") as f:
