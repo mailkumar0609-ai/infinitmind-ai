@@ -92,6 +92,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args(argv)
     answers = json.loads(args.answers.read_text(encoding="utf-8"))
+    # Physics / Chemistry keys live in their question files (not in the Biology snapshot)
+    for name in ("physics_2007_2025.jsonl", "chemistry_2007_2025.jsonl", "physics_chemistry_examgoal.jsonl"):
+        path = ROOT / "data" / "processed" / name
+        if path.exists():
+            for line in path.open(encoding="utf-8"):
+                q = json.loads(line)
+                if q.get("answer"):
+                    answers.setdefault(q["id"], q["answer"])
     disputed = collect(
         answers,
         KEYS / "mtg_crosscheck.csv",

@@ -2,6 +2,23 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Answer keys: blind re-solve of live Physics/Chemistry 2016+; NTA key reader
+**Done**
+- `scripts/data/nta_key_pdf.py` (+ test): reads an official NTA/CBSE final key PDF into `data/raw/keys/<paper_id>.csv`
+  for `official_keys.py`; refuses a wrong booklet code or an incomplete table. nta.ac.in is blocked from the session.
+- Blind re-solve by Claude (AI) of the 391 live Physics/Chemistry questions 2016+: 375 solvable, 4 disagree with the
+  source key (2020 q109 confident; 2018 q50, 2018 q90, 2022 q73 borderline) -> `manual_disputed.csv`, `key_status.py`
+  now includes Physics/Chemistry keys (`key_status.sql` regenerated). 16 not solvable as stored (figure/structure
+  missing, options garbled) -> flagged in `review_reason` so the loader takes them back to draft.
+
+**Next**
+- Apply the 4 disputed keys in the database (needs the founder's approval of the SQL prompt).
+- Founder: attach NTA final keys 2019 P1, 2020 E1, 2021 M1, 2022 Q2, 2023 E1, 2024 Q1, 2025 45 (+ CBSE 2016-2018).
+- Re-solve the live 2007-2015 and pre-2007 Physics/Chemistry questions (~900).
+
+**Unsure**
+- The re-solve is one AI's answers; disagreements only make a key disputed (not scored), never change it.
+
 ## 2026-10-25 — Biology: questions linked to all their lines; hot-paragraph study mode
 **Done** (founder: Biology steps 1-4)
 - Step 1 `scripts/data/line_links_multi.py`: match / statement / assertion / multi-statement questions are split into
