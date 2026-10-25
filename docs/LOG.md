@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Biology hot-paragraph practice cards checked
+**Done**
+- Checked the 1,887 new fill-in-the-blank cards made from hot-paragraph lines (Claude review, by
+  `claude-review-2026-10`): 485 kept as made, 164 kept with a better key term as the blank (e.g. "mimicry",
+  "tonoplast", "acetabulum", "ELISA"), 1,234 rejected (table fragments, garbled lines, generic blanks), 4 left
+  unchecked (the better term sat in a neighbouring line). Verdicts merged into `data/processed/line_card_reviews.json`.
+- Rebuilt `ncert_lines.py`: 1,758 Biology cards, 1,754 checked; the pipeline loads them on push.
+
+**Next**
+- Physics/Chemistry card drafts (~2,600) are still unchecked.
+- Re-solve older live Physics/Chemistry questions (2007–2015, pre-2007).
+
+**Unsure**
+- The check is by an AI, not a teacher; student reports still withdraw bad cards automatically.
+
 ## 2026-10-25 — Launch basics: error log, e2e smoke test, security review; compliance audit
 **Done**
 - Migration 0024 `app_errors` (applied, locked) + `src/instrumentation.ts` onRequestError: server errors logged with
