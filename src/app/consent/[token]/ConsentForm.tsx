@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { decide, type DecideState } from "./actions";
 import type { ConsentStatus } from "@/lib/consent";
 import { t, type Lang } from "@/lib/i18n";
-import { buttonCls, secondaryButtonCls, ErrorText } from "@/app/ui";
+import { buttonCls, inputCls, secondaryButtonCls, ErrorText } from "@/app/ui";
 
 export function ConsentForm({ lang, token, initialStatus }: { lang: Lang; token: string; initialStatus: ConsentStatus }) {
   const [state, action, pending] = useActionState<DecideState, FormData>(decide, { status: null, error: null });
@@ -32,6 +32,27 @@ export function ConsentForm({ lang, token, initialStatus }: { lang: Lang; token:
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
+      <fieldset className="flex flex-col gap-1 text-sm">
+        <legend className="mb-1">{t(lang, "parentRelationLabel")}</legend>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="relation" value="parent" /> {t(lang, "parentRelationParent")}
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="relation" value="guardian" /> {t(lang, "parentRelationGuardian")}
+        </label>
+      </fieldset>
+      <label className="flex flex-col gap-1 text-sm">
+        <span>{t(lang, "parentBirthYearLabel")}</span>
+        <input
+          type="text"
+          name="birth_year"
+          inputMode="numeric"
+          pattern="[0-9]{4}"
+          maxLength={4}
+          autoComplete="bday-year"
+          className={`w-28 ${inputCls}`}
+        />
+      </label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="declare" className="mt-1" />
         <span>{t(lang, "parentDeclare")}</span>

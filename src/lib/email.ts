@@ -69,4 +69,4 @@ export function emailConfigured(env: Record<string, string | undefined> = proces
   return false;
 }
 
-export { consentEmail } from "@/lib/emailTemplates";
+export { consentConfirmEmail, consentEmail } from "@/lib/emailTemplates";

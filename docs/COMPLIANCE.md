@@ -26,9 +26,17 @@ Indian IP / data-protection lawyer.
   - It asks for parental consent before tracking an under-18 student.
   - It collects the minimum data.
   - It has a privacy page and account deletion (migration 0021).
-- **Gap:** consent today is confirmed by a link sent to the parent. That is unlikely to count as "verifiable" under
-  Rule 10. Before May 2027, add a stronger check of the parent's identity and age (DigiLocker or another government
-  token), keep a record of each consent, and have a lawyer review the privacy notice.
+- Since migration 0025 (Oct 25 2026), each parent decision records the privacy notice version shown, the parent's
+  relation (parent / legal guardian), their declared year of birth (the database refuses anyone under 18), and a
+  hash of the IP address and the browser. Every request, decision, withdrawal and erasure goes to an append-only
+  trail (`consent_events`). The parent gets a confirmation email with the withdrawal link. **Withdrawing consent
+  now erases the student's saved tests, answers and progress** (DPDP Act s. 8(7)), not just stops new tracking.
+  Tested in `supabase/tests/consent_test.sql`.
+- **Gap that remains:** the parent's identity and age are *declared*, and the email link proves they control the
+  address. Rule 10 asks for *verifiable* identity and age (for example DigiLocker, which needs registration as a
+  requesting entity). Before May 2027: add that check (`verification_method = 'digilocker'` is ready in the
+  schema), decide how long consent records are kept after an account is deleted (today they go with the account),
+  and have a lawyer review the privacy notice.
 
 ## 3. Order of work
 1. Answer keys: attach the official NTA/CBSE final keys and run `nta_key_pdf.py` → `official_keys.py` for each paper

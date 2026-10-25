@@ -6,11 +6,14 @@ import {
   hashConsentToken,
   isWellFormedToken,
   newConsentToken,
+  adultBirthYear,
+  hashIp,
+  isParentRelation,
   CONSENT_TTL_DAYS,
 } from "./consent";
 import { messageKeys, t, toLang } from "./i18n";
 import { parseEmail, parseOnboarding, parseOtp, parseProfileUpdate, safeNextPath, targetYearOptions } from "./validation/profile";
-import { consentEmail } from "./emailTemplates";
+import { consentConfirmEmail, consentEmail } from "./emailTemplates";
 
 const NOW = new Date("2026-10-21T08:00:00Z");
 
@@ -142,5 +145,37 @@ describe("consent email", () => {
     expect(m.text).toContain(t("hi", "parentTitle"));
     expect(m.text).toContain(t("en", "parentTitle"));
     expect(m.text.indexOf(t("hi", "parentTitle"))).toBeLessThan(m.text.indexOf(t("en", "parentTitle")));
+  });
+});
+
+describe("parent declaration (migration 0025)", () => {
+  it("accepts only an adult's four-digit year of birth", () => {
+    expect(adultBirthYear("1980", NOW)).toBe(1980);
+    expect(adultBirthYear(" 2008 ", NOW)).toBe(2008); // turns 18 in 2026
+    expect(adultBirthYear("2009", NOW)).toBeNull(); // under 18
+    expect(adultBirthYear("1899", NOW)).toBeNull();
+    expect(adultBirthYear("80", NOW)).toBeNull();
+    expect(adultBirthYear(null, NOW)).toBeNull();
+  });
+  it("accepts parent or guardian only", () => {
+    expect(isParentRelation("parent")).toBe(true);
+    expect(isParentRelation("guardian")).toBe(true);
+    expect(isParentRelation("uncle")).toBe(false);
+    expect(isParentRelation(null)).toBe(false);
+  });
+  it("stores a hash, never the IP address", () => {
+    const h = hashIp("203.0.113.9, 10.0.0.1");
+    expect(h).toMatch(/^[0-9a-f]{32}$/);
+    expect(h).toBe(hashIp("203.0.113.9"));
+    expect(h).not.toContain("203");
+    expect(hashIp(null)).toBeNull();
+    expect(hashIp("")).toBeNull();
+  });
+  it("confirms a grant with the withdrawal link in both languages", () => {
+    const m = consentConfirmEmail({ to: "papa@example.in", studentName: "Asha", link: "https://app/consent/TOKEN", lang: "en", noticeVersion: "2026-10-25" });
+    expect(m.subject).toContain("Asha");
+    expect(m.text.split("https://app/consent/TOKEN").length - 1).toBe(2);
+    expect(m.text).toContain("2026-10-25");
+    expect(m.text.indexOf(t("en", "parentConfirmTitle"))).toBeLessThan(m.text.indexOf(t("hi", "parentConfirmTitle")));
   });
 });

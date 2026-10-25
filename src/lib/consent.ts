@@ -7,6 +7,31 @@
 import { createHash, randomBytes } from "node:crypto";
 
 export const CONSENT_TTL_DAYS = 7;
+/** Version of the privacy notice (src/app/privacy/page.tsx). Change it whenever the notice changes; every parent
+ * decision records the version they were shown (migration 0025). */
+export const PRIVACY_NOTICE_VERSION = "2026-10-25";
+/** A parent or guardian must be an adult (DPDP Act s. 2(j): a child is under 18). */
+export const PARENT_MIN_AGE = 18;
+
+export type ParentRelation = "parent" | "guardian";
+
+export function isParentRelation(v: unknown): v is ParentRelation {
+  return v === "parent" || v === "guardian";
+}
+
+/** The declared year of birth as a number, or null when it is not a four-digit year that makes the parent an adult. */
+export function adultBirthYear(v: unknown, now: Date): number | null {
+  const s = String(v ?? "").trim();
+  if (!/^\d{4}$/.test(s)) return null;
+  const y = Number(s);
+  return y >= 1900 && y <= now.getFullYear() - PARENT_MIN_AGE ? y : null;
+}
+
+/** Hash of the IP address stored with a decision (evidence of the decision without keeping the address itself). */
+export function hashIp(ip: string | null): string | null {
+  const v = (ip ?? "").split(",")[0].trim();
+  return v ? createHash("sha256").update(`ip:${v}`, "utf8").digest("hex").slice(0, 32) : null;
+}
 /** At most this many consent emails per student per rolling 24 hours (stops a student spamming an address). */
 export const MAX_CONSENT_EMAILS_PER_DAY = 3;
 
