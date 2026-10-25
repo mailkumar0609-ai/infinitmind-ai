@@ -14,7 +14,8 @@ functions so both work the same way:
             (ncert_sections_extra_pc.jsonl from exemplar_sections_pc.py).
   tiers     gold / high / core / rest from the links (ncert_lines.assign_tiers)
   cards     fill-the-blank drafts for gold/high lines (ncert_lines.build_cards); lines that are mostly formula
-            (the text layer breaks equations) get none. Cards are drafts: the quality gate decides (CLAUDE.md rule 4).
+            (the text layer breaks equations) get none. The card check in line_card_reviews.json decides (ok / fix /
+            reject); checked cards go live through load_ncert.mjs, unchecked ones stay drafts (CLAUDE.md rule 4).
 
 Inputs (data/processed/): ncert_sections_pc.jsonl, ncert_sections_extra_pc.jsonl (optional), pc_tags.jsonl, physics_2007_2025.jsonl, chemistry_2007_2025.jsonl,
 physics_chemistry_examgoal.jsonl, line_link_reviews_pc.json (optional {question_id: {"line_id": id | null, "by": ...}})
@@ -104,7 +105,9 @@ def build():
     known = {l["id"]: l for l in lines}
     assign_tiers(lines, links, [{"chunk_id": known[k["line_id"]]["chunk_id"]} for k in links],
                  {k: int(v.get("year") or 0) for k, v in questions.items()})
-    cards = [c for c in build_cards(lines, questions) if mostly_words(known[c["line_id"]]["text"])]
+    cp = P / "line_card_reviews.json"  # the card check (shared with Biology; line ids are unique across subjects)
+    card_reviews = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else None
+    cards = [c for c in build_cards(lines, questions, card_reviews) if mostly_words(known[c["line_id"]]["text"])]
     return chunks, lines, links, cards
 
 

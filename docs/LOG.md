@@ -2,6 +2,25 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Physics/Chemistry practice cards checked and loaded
+**Done**
+- Checked all 2,604 Physics/Chemistry fill-in-the-blank card drafts (Claude review, `claude-review-2026-10`): 428 kept
+  as made, 149 kept with a better key term as the blank (e.g. "Arrhenius", "Wheatstone", "Ziegler", "Gabriel"
+  style terms), 2,025 rejected, 2 left unchecked. Rejections are mostly generic blanks ("radii", "reverse"), lines from
+  exam questions in the Exemplar text, and lines with damaged text (see Unsure).
+- `ncert_pc_lines.py` now applies the card check (same `line_card_reviews.json` as Biology): 579 cards, 577 checked.
+- `load_ncert.mjs` now loads `line_cards_pc.jsonl` too. Before this, Physics/Chemistry cards were built but never
+  loaded, so students had no Physics/Chemistry cards at all.
+
+**Next**
+- Fix the shifted-font text still left in Chemistry 11: "pe" for pH, "hc"/"nc" for Kc/Qc, "ie Chatelier" (unit 7),
+  "D" for "a" and lower-case sentences in unit 8 (organic basics), "96(35" for VSEPR and "1+3" for NH3 (unit 4),
+  and "pi"/"de" for Si/Ge in Physics 12 semiconductors. The same +29 code shift as before, but on single capitals.
+  Cards on those lines were rejected; after the fix they can be made and checked again.
+
+**Unsure**
+- The check is by an AI, not a teacher; student reports still withdraw bad cards automatically.
+
 ## 2026-10-25 — Biology hot-paragraph practice cards checked
 **Done**
 - Checked the 1,887 new fill-in-the-blank cards made from hot-paragraph lines (Claude review, by

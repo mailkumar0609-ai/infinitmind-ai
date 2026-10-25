@@ -165,7 +165,7 @@ if (existsSync("data/processed/ncert_lines.jsonl")) {
 
   // New cards are added as drafts; cards already there keep their approve / reject decision (status is never sent).
   // The pre-check (check_ok / checked_by / check_note) is refreshed on every card in the file.
-  const cards = readJsonl("data/processed/line_cards.jsonl").map((c) => ({
+  const cards = [...readJsonl("data/processed/line_cards.jsonl"), ...pcFile("line_cards_pc.jsonl")].map((c) => ({
     line_id: c.line_id,
     prompt: c.prompt,
     answer: c.answer,
