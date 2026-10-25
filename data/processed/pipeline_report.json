@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T07:38:12+00:00",
+ "generated_at": "2026-10-25T08:03:48+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -501,7 +501,7 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4611 vs last 0.46"
+   "detail": "0.4611 vs last 0.4611"
   },
   {
    "name": "chemistry_section accuracy held",
