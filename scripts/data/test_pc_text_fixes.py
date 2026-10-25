@@ -27,6 +27,10 @@ def test_font_maps():
     assert set(maps) == {"AAA+Book"}, maps  # the same face, but only the shifted subset is decoded
     assert _shift("tKXV D ch\x16 IRUPXODs bHU]LOLXV –oh", True) == "Thus a CH3 formulas Berzilius –OH"
     assert _shift("eleFtron 3air 96(35 1a&l \u00c1uorine", False) == "electron Pair VSEPR NaCl fluorine"
+    from ncert_sections_pc import unshift_all
+    rows = [{"text": "a strong base like NaOH; the propene SroSene"}]
+    unshift_all(rows)
+    assert rows[0]["text"] == "a strong base like NaOH; the propene propene", rows  # formulas are never decoded
     print("ok test_font_maps")
 
 

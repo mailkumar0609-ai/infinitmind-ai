@@ -66,8 +66,9 @@ def unshift_all(rows: list[dict]) -> int:
     def fix(m):
         nonlocal fixed
         w = m.group(0)
-        if len(w) < 3 or w.lower() in vocab or not re.search(r'[D-Z\\\]\[%&$#@!]', w) or _zipf(w) >= 1.0:
-            return w  # 'pH', 'Kc', 'Le', 'Si' and real words stay
+        if len(w) < 3 or w.lower() in vocab or not re.search(r'[D-Z\\\]\[%&$#@!]', w) or _zipf(w) >= 1.0 \
+                or FORMULA.fullmatch(w):
+            return w  # 'pH', 'Kc', 'Le', 'Si', formulas ('NaOH', not 'kale') and real words stay
         d = shifted(w)
         if d.lower() in vocab:
             fixed += 1
@@ -76,7 +77,7 @@ def unshift_all(rows: list[dict]) -> int:
     small = {'of', 'a', 'an', 'in', 'to', 'is', 'it', 'as', 'at', 'be', 'by', 'on', 'or', 'the', 'and', 'are', 'for', 'its', 'we', 'if'}
     for r in rows:
         before = fixed
-        r['text'] = re.sub(r"(?<![\w\[(])[A-Za-z%&$#@!][A-Za-z\\\]\[]+(?![\w\]])", fix, r['text'])  # not inside formulas like H3PO4
+        r['text'] = re.sub(r"(?<![\w\[(∆\uf044])[A-Za-z%&$#@!][A-Za-z\\\]\[]+(?![\w\]])", fix, r['text'])  # not inside formulas like H3PO4
         if fixed - before > 10:  # a shifted section: short words too ("RI" = "of", "D" = "a")
             r['text'] = re.sub(r"\b[D-Z]{1,3}\b", lambda m: shifted(m.group(0)) if shifted(m.group(0)) in small else m.group(0), r['text'])
     return fixed
@@ -254,6 +255,8 @@ def decode_with(t: str, fmap: tuple[set[str], bool | None] | None) -> str:
         return _shift(t, full, glyphs)
     words = ctrl.split(' ')
     for i, w in enumerate(words):
+        if FORMULA.fullmatch(w.strip('.,;:()')):  # already a formula ('NaOH', 'KMnO4')
+            continue
         if not re.search('[a-z]', w):  # all capitals and digits: a formula or an acronym ('HSO4', 'NCERT')
             f = re.sub(r'[!-\'*@](?=[a-z])|(?<=[A-Za-z])[!-\'*@]', lambda m: chr(ord(m.group(0)) + 29), w)
             if f != w and FORMULA.fullmatch(f.strip('.,;:')) and not FORMULA.fullmatch(w.strip('.,;:')):
@@ -266,7 +269,8 @@ def decode_with(t: str, fmap: tuple[set[str], bool | None] | None) -> str:
                 words[i] = d  # 'oI' = 'of'
                 continue
         d = _shift(w, False)  # a rarer mis-mapped glyph: 'SroSene' = 'propene'
-        if len(re.sub('[^A-Za-z]', '', d)) >= 4 and _zipf(w) < 1.0 and _zipf(d) >= 2.5:
+        if len(re.sub('[^A-Za-z]', '', d)) >= 4 and _zipf(w) < 1.0 and _zipf(d) >= 2.5 \
+                and not FORMULA.fullmatch(w.strip('.,;:()')):  # 'NaOH' stays (not 'kale')
             words[i] = d
         else:  # formulas: '%r' = 'Br', '21a' = '2Na' (a symbol, or a digit before a small letter, stands for a capital)
             f = re.sub(r'[!-\'*@](?=[a-z])|(?<=[A-Za-z])[!-\'*@]|\d(?=[a-z])', lambda m: chr(ord(m.group(0)) + 29), w)
