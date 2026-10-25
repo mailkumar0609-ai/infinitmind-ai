@@ -31,7 +31,7 @@ export const DEFAULT_MODELS: ActiveModels = {
   line_physics: { model: "line-setter-v1-physics", targetYear: 2027 },
   concept_chemistry: { model: `${BASE.concept}-chemistry`, targetYear: 2027 },
   section_chemistry: { model: `${BASE.section}-chemistry`, targetYear: 2027 },
-  line_chemistry: { model: "line-mix-2-0.25-0.25-book0.1-chemistry", targetYear: 2027 },
+  line_chemistry: { model: "line-mix-1-0.25-0.25-book0.1-chemistry", targetYear: 2027 },
 };
 
 /** The active_models kind of a forecast kind for one subject group. */

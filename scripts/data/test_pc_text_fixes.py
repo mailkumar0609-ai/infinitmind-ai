@@ -27,6 +27,19 @@ def test_exemplar_sections():
     print("ok test_exemplar_sections")
 
 
+def test_lab_sections():
+    import tempfile
+    from exemplar_sections_pc import lab_sections
+    d = Path(tempfile.mkdtemp())
+    (d / "README.md").write_text("# notes\nno sections here")
+    (d / "lelm106.md").write_text("## Redox titrations\nKMnO4 is a self indicator.\n\n## Mohr's salt\nFe2+ to Fe3+.\n")
+    rows = lab_sections([d / "lelm106.md", d / "README.md"])
+    assert [r["id"] for r in rows] == ["che12-x17-s17.1", "che12-x17-s17.2"], rows
+    assert rows[0]["title"] == "Practical chemistry: Redox titrations" and rows[0]["text"] == "KMnO4 is a self indicator."
+    print("ok test_lab_sections")
+
+
 if __name__ == "__main__":
+    test_lab_sections()
     test_unshift_line()
     test_exemplar_sections()

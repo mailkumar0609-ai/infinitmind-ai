@@ -66,21 +66,21 @@
   }
  },
  "chemistry_line": {
-  "version": "line-mix-2-0.25-0.25-book0.1-chemistry",
+  "version": "line-mix-1-0.25-0.25-book0.1-chemistry",
   "kind": "mix",
   "target_year": 2027,
   "mix": [
-   2,
+   1,
    0.25,
    0.25,
    0.1
   ],
   "metrics": {
-   "coverage": 0.4855,
-   "section_baseline": 0.3161,
-   "challenger": 0.4782,
-   "champion": 0.4855,
-   "setter": 0.4854
+   "coverage": 0.4906,
+   "section_baseline": 0.3154,
+   "challenger": 0.4906,
+   "champion": 0.4872,
+   "setter": 0.4446
   }
  },
  "chemistry_section": {

@@ -167,5 +167,6 @@ Where each 2022–2026 Biology question's NCERT line stood before that exam (516
 - **Conclusion:** which new line of an asked paragraph gets picked looks random to every signal tried (history,
   wording, book problems). The history ceiling is to read every paragraph asked before (59% of NCERT), which covers
   about 80% of questions. Covering 90% of a Biology paper needs about 75–78% of NCERT. Not adopted.
-- **Lab manual (practical chemistry):** still not added. The NCERT site cannot be reached from the session, and only
-  unofficial mirrors were found (CLAUDE.md rule 6: official sources only).
+- **Lab manual (practical chemistry):** four Class XII units added as study notes (`data/raw/lab_manual/`): units 6, 9,
+  10 and 11. Salt analysis and functional-group tests (lelm107, lelm108, kelm206, kelm207) still need the PDFs; the
+  NCERT site blocked the reader.

@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Practical chemistry: NCERT Lab Manual notes (4 units)
+**Done**
+- Read four official NCERT Laboratory Manual Chemistry XII units through the web reader (the session shell cannot reach
+  ncert.nic.in; the site then blocked the reader): 6 redox titration, 9 inorganic preparations (Mohr's salt, potash alum,
+  trioxalatoferrate), 10 organic preparations (acetanilide, p-nitroacetanilide, azo dyes), 11 carbohydrate / fat /
+  protein tests. Saved as our own study notes in `data/raw/lab_manual/` (not a copy of the manual).
+- `exemplar_sections_pc.py` turns each note block into a section of che12-x17 (Principles Related to Practical
+  Chemistry); 13 sections. Links: 10 questions now reach practical text, including 2024 Mohr's salt and 2026 potash alum
+  / KMnO4-oxalic acid / phenolphthalein. Pipeline promoted Chemistry `line-mix-1-0.25-0.25-book0.1-chemistry`
+  (test coverage 0.486 -> 0.491).
+
+**Next**
+- Founder: attach lelm107 (salt analysis), lelm108 (functional-group tests), kelm206 (acid-base titration), kelm207
+  (qualitative analysis); the 2024-2026 cation-group, acetate and phthalein-dye questions need them.
+
+**Unsure**
+- Notes were written from the web reader's account of each unit, not checked page by page against the PDF.
+
 ## 2026-10-25 — Biology never-asked lines: tested, no model gain; lab manual still pending
 **Done**
 - Biology 2022-2026: 40% of questions hit a line asked before, 40% a new line in an asked paragraph, 13% a new paragraph
