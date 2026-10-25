@@ -97,10 +97,10 @@
   ],
   "metrics": {
    "coverage": 0.4569,
-   "section_baseline": 0.3104,
-   "challenger": 0.4399,
+   "section_baseline": 0.3165,
+   "challenger": 0.4412,
    "champion": 0.4569,
-   "setter": 0.4317
+   "setter": 0.4547
   }
  },
  "chemistry_section": {
@@ -122,10 +122,10 @@
   "version": "para-hot-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "in_list": 0.726,
-   "within_25": 0.45,
-   "within_50": 0.726,
-   "listed_share_of_ncert": 47.094
+   "in_list": 0.7312,
+   "within_25": 0.4521,
+   "within_50": 0.7312,
+   "listed_share_of_ncert": 47.27
   }
  }
 }
