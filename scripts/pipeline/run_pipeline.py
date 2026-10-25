@@ -59,6 +59,7 @@ def read_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+PARAGRAPH_MIN_SHARE = 0.6  # hot paragraphs must contain at least 60% of the test years' questions
 SETTER_MARGIN = 0.01  # the setter model must beat the mix by 1 point of coverage to replace it
 
 
@@ -95,9 +96,12 @@ def line_stage(registry: dict, key: str = "line", subject: str | None = None) ->
         lines, links = lrt.load()
         out = "line_forecast.jsonl"
     val, test = lrt.split_years(links)
+    targets = {y: [k["line"] for k in links if k["year"] == y] for y in val + test}  # one (primary) line per question
+    if not subject and (P / "question_lines_multi.jsonl").exists():
+        # Biology learns from every line a question tests (line_links_multi.py); it is still judged on primary lines
+        links = lrt.load("ncert_lines.jsonl", "question_lines_multi.jsonl")[1]
     book = book_signal.for_lines(lines)
     dens = {y: lrt.densities(lines, links, y, book) for y in val + test}
-    targets = {y: [k["line"] for k in links if k["year"] == y] for y in val + test}
 
     def score(mix):
         s = lrt.model_scores
@@ -138,6 +142,13 @@ def line_stage(registry: dict, key: str = "line", subject: str | None = None) ->
                     "challenger": round(s_ch, 4), "champion": round(s_champ, 4), "setter": round(s_setter, 4)},
         "promoted": version != registry.get(key, {}).get("version"),
     }
+
+
+def paragraph_stage(subject: str = "biology") -> dict:
+    """Hot paragraphs (paragraph_plan.py) for the next exam, with their backtest on the line model's test years."""
+    import paragraph_plan as pp
+
+    return pp.run(subject)
 
 
 def subject_files(subject: str) -> tuple[Path, Path, Path]:
@@ -196,6 +207,10 @@ def gates(report: dict, last: dict | None) -> list[dict]:
         gate(f"{pre}line ranking beats section ranking", lm["metrics"]["coverage"] > lm["metrics"]["section_baseline"],
              f'{lm["metrics"]["coverage"]} vs {lm["metrics"]["section_baseline"]}')
         gate(f"one {pre}reading-order row per NCERT line", lm["rows"] == n_lines, f'{lm["rows"]} / {n_lines}')
+        pm = m.get(pre + "paragraph")
+        if pm:  # hot paragraphs must still hold most of the test years' questions
+            gate(f"{pre}hot paragraphs hold most questions", pm["rows"] > 0 and pm["metrics"]["in_list"] >= PARAGRAPH_MIN_SHARE,
+                 f'{pm["metrics"]["in_list"]} of questions in {pm["rows"]} paragraphs')
     gate("forecasts are for the next exam", len({m[k]["target_year"] for k in m}) == 1, str({k: m[k]["target_year"] for k in m}))
     if last and last.get("ok"):
         for k, share in MIN_SHARE.items():
@@ -227,11 +242,13 @@ def main(argv) -> int:
         import exemplar_bank
         import exemplar_sections_pc
         import line_links
+        import line_links_multi
         import ncert_lines
         import ncert_pc_lines
         import tag_pc
 
         line_links.main()
+        line_links_multi.main()
         ncert_lines.main()
         exemplar_bank.main()
         tag_pc.main()
@@ -249,11 +266,13 @@ def main(argv) -> int:
             counts[f"{subj}_lines"] = pc_lines.count(pre)
             counts[f"{subj}_links"] = pc_links.count(pre)
         report["counts"] = counts
-        report["models"] = {"line": line_stage(registry), "section": section_stage(), "concept": concept_stage()}
+        report["models"] = {"line": line_stage(registry), "section": section_stage(), "concept": concept_stage(),
+                            "paragraph": paragraph_stage("biology")}
         for subj in PC_SUBJECTS:
             report["models"][f"{subj}_line"] = line_stage(registry, f"{subj}_line", subj)
             report["models"][f"{subj}_section"] = section_stage(subj)
             report["models"][f"{subj}_concept"] = concept_stage(subj)
+            report["models"][f"{subj}_paragraph"] = paragraph_stage(subj)
         report["gates"] = gates(report, last)
         bad = [g for g in report["gates"] if not g["ok"]]
         if bad:

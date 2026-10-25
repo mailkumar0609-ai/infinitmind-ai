@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHUNK_ID_RE,
+  HOT_PARAGRAPH_BACKTEST,
   answerMatches,
   MEMORY,
   applyLineEvent,
@@ -172,5 +174,17 @@ describe("reading order helpers", () => {
       { id: "e", status: "practised" as const, rank: 9 },
     ]);
     expect(out.map((x) => x.id)).toEqual(["c", "e", "a", "d"]);
+  });
+  it("accepts NCERT paragraph ids only", () => {
+    expect(CHUNK_ID_RE.test("bio11-ch17-s17.5-p1")).toBe(true);
+    expect(CHUNK_ID_RE.test("che12-x07-s7.1-p2")).toBe(true);
+    expect(CHUNK_ID_RE.test("bio11-ch17-s17.5")).toBe(false);
+    expect(CHUNK_ID_RE.test("bio11-ch17-s17.5-p1' or 1=1")).toBe(false);
+  });
+  it("hot-paragraph track record is a share of the questions and of NCERT", () => {
+    for (const r of Object.values(HOT_PARAGRAPH_BACKTEST)) {
+      expect(r.held).toBeGreaterThan(r.ncert);
+      expect(r.held).toBeLessThanOrEqual(100);
+    }
   });
 });

@@ -1,20 +1,20 @@
 {
  "line": {
-  "version": "line-mix-v1",
+  "version": "line-mix-2-0.25-1-book0.05",
   "kind": "mix",
   "target_year": 2027,
   "mix": [
-   1,
-   0.25,
    2,
-   0
+   0.25,
+   1,
+   0.05
   ],
   "metrics": {
-   "coverage": 0.4118,
-   "section_baseline": 0.3184,
-   "challenger": 0.4118,
-   "champion": 0.4118,
-   "setter": 0.4073
+   "coverage": 0.4205,
+   "section_baseline": 0.3041,
+   "challenger": 0.4205,
+   "champion": 0.4054,
+   "setter": 0.3752
   }
  },
  "section": {
@@ -30,6 +30,16 @@
   "metrics": {
    "brier": 0.2189,
    "recall": 0.3878
+  }
+ },
+ "paragraph": {
+  "version": "para-hot-v1-biology",
+  "target_year": 2027,
+  "metrics": {
+   "in_list": 0.8505,
+   "within_25": 0.4777,
+   "within_50": 0.7619,
+   "listed_share_of_ncert": 60.058
   }
  },
  "physics_line": {
@@ -65,6 +75,16 @@
    "recall": 0.4773
   }
  },
+ "physics_paragraph": {
+  "version": "para-hot-v1-physics",
+  "target_year": 2027,
+  "metrics": {
+   "in_list": 0.7724,
+   "within_25": 0.5757,
+   "within_50": 0.7724,
+   "listed_share_of_ncert": 44.648
+  }
+ },
  "chemistry_line": {
   "version": "line-mix-1-0.25-0.25-book0.1-chemistry",
   "kind": "mix",
@@ -76,11 +96,11 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.4919,
-   "section_baseline": 0.3161,
-   "challenger": 0.4782,
-   "champion": 0.4919,
-   "setter": 0.4854
+   "coverage": 0.4906,
+   "section_baseline": 0.3154,
+   "challenger": 0.4906,
+   "champion": 0.4906,
+   "setter": 0.4446
   }
  },
  "chemistry_section": {
@@ -96,6 +116,16 @@
   "metrics": {
    "brier": 0.206,
    "recall": 0.4707
+  }
+ },
+ "chemistry_paragraph": {
+  "version": "para-hot-v1-chemistry",
+  "target_year": 2027,
+  "metrics": {
+   "in_list": 0.7102,
+   "within_25": 0.4469,
+   "within_50": 0.7102,
+   "listed_share_of_ncert": 47.098
   }
  }
 }

@@ -2,6 +2,30 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Biology: questions linked to all their lines; hot-paragraph study mode
+**Done** (founder: Biology steps 1-4)
+- Step 1 `scripts/data/line_links_multi.py`: match / statement / assertion / multi-statement questions are split into
+  parts, each linked to its NCERT line (2,137 links, 275 questions with 2+ lines; `question_lines_multi.jsonl`). The
+  Biology reading order now learns from all of them (pipeline; still judged on the primary line). Promoted
+  `line-mix-2-0.25-1-book0.05` (test 0.412 -> 0.421). Blind 2024-2026, 25% / 50% / 75% of NCERT: 50/71/87% -> 52/74/90%
+  (primary line); 54/75/90% -> 57/79/92% when a question counts as covered once half its facts are read.
+- Step 2 `scripts/data/ncert_figures_bio.py`: 256 NCERT Biology figures, captions + labels read by OCR (tesseract) from
+  the diagrams (`ncert_figures_bio.jsonl`). As ranked lines they added 4% reading for no gain, so they are not in the
+  reading order; they are shown with their paragraph in the new page.
+- Step 3 chapter-quota reading order: tested (4 variants), within ±1-2 points; not adopted.
+- Step 4 hot paragraphs: `scripts/forecast/paragraph_plan.py` (pipeline stage + gate "hot paragraphs hold most
+  questions" >= 60%), migration 0023 (`paragraph_forecasts`, kinds `paragraph*`, `hot_paragraph_progress`; applied and
+  locked), loader, page `/ncert/paragraphs` (every line of each asked paragraph with status, its figures, a practice
+  deck `/cards?pack=paragraph&p=<id>`), NCERT hub tile, en + hi strings. Track record 2022-2026: Biology hot paragraphs
+  = 60% of NCERT, 85% of questions; Physics 45% / 77%; Chemistry 47% / 71%.
+
+**Next**
+- Founder: try `/ncert/paragraphs` on a phone; figure labels come from OCR and are marked as such.
+- Cards exist for about 1 in 6 lines; hot-paragraph lines without cards need cards (generator + quality gate).
+
+**Unsure**
+- Part links are automatic (spot check ~13/18 right at the chosen cut-off); not hand-reviewed.
+
 ## 2026-10-25 — Practical chemistry: NCERT Lab Manual notes (4 units)
 **Done**
 - Read four official NCERT Laboratory Manual Chemistry XII units through the web reader (the session shell cannot reach

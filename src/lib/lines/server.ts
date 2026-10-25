@@ -135,13 +135,18 @@ export interface DueCard {
   status: LineStatus;
 }
 
-type CardRow = { id: string; line_id: string; prompt: string; ncert_lines: { tier: Tier; chapter_id: string; asked: number } | null };
+type CardRow = {
+  id: string;
+  line_id: string;
+  prompt: string;
+  ncert_lines: { tier: Tier; chapter_id: string; asked: number; chunk_id: string } | null;
+};
 
 async function approvedCardsAndMastery(studentId: string) {
   const db = getSupabaseAdminServer();
   const [cards, mastery] = await Promise.all([
     pageAll<CardRow>((f, t) =>
-      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id, asked)").eq("status", "approved").order("id").range(f, t),
+      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id, asked, chunk_id)").eq("status", "approved").order("id").range(f, t),
     ),
     pageAll<MasteryRow>((f, t) =>
       db
@@ -234,6 +239,22 @@ export async function repeatCards(studentId: string, limit = 10): Promise<{ card
   const now = new Date();
   const pack = reviewQueue(
     asked.map((c) => ({ item: c, tier: c.ncert_lines!.tier, state: states.get(c.line_id), rank: rank.get(c.line_id) ?? null })),
+    now,
+    Number.MAX_SAFE_INTEGER,
+  );
+  return { dueTotal: pack.length, cards: pack.slice(0, limit).map(toDueQ) };
+}
+
+/**
+ * Paragraph pack: approved cards for every line of one NCERT paragraph (hot-paragraph study), due ones first, then in
+ * book order. No daily cap: the student opened this paragraph on purpose.
+ */
+export async function paragraphCards(studentId: string, chunkId: string, limit = 20): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const { cards, states } = await approvedCardsAndMastery(studentId);
+  const mine = firstPerLine(cards.filter((c) => c.ncert_lines!.chunk_id === chunkId).map((c) => ({ c }))).map(({ c }) => c);
+  const now = new Date();
+  const pack = reviewQueue(
+    mine.map((c, i) => ({ item: c, tier: c.ncert_lines!.tier, state: states.get(c.line_id), rank: i })),
     now,
     Number.MAX_SAFE_INTEGER,
   );
@@ -413,4 +434,93 @@ export async function readFirstSummary(budget: ReadBudget): Promise<FirstChapter
     .flatMap((p) => (p.data ?? []) as { chapter_id: string; total: number; practised: number; mastered: number; fading: number }[])
     .map((r) => ({ chapterId: r.chapter_id, total: r.total, practised: r.practised, mastered: r.mastered, fading: r.fading }))
     .sort((a, b) => b.total - a.total || a.chapterId.localeCompare(b.chapterId));
+}
+
+export interface HotFigure {
+  figure: string;
+  caption: string;
+  labels: string[];
+}
+export interface HotParagraph {
+  chunkId: string;
+  rank: number;
+  asked: number;
+  lastAsked: number | null;
+  readPct: number;
+  figures: HotFigure[];
+  hasCards: boolean;
+  lines: ReadingLine[];
+}
+
+/**
+ * One chapter's hot paragraphs (asked before, paragraph_forecasts) in rank order, each with ALL its lines in book
+ * order and the signed-in student's status per line, plus the NCERT figures it introduces.
+ */
+export async function hotParagraphs(chapterId: string): Promise<HotParagraph[]> {
+  const supabase = await getSupabaseServer();
+  const model = (await activeModels(supabase))[kindFor("paragraph", groupOfChapter(chapterId))];
+  const { data: paras, error } = await supabase
+    .from("paragraph_forecasts")
+    .select("chunk_id, rank, asked, last_asked, read_pct, figures")
+    .eq("model_version", model.model)
+    .eq("target_year", model.targetYear)
+    .eq("chapter_id", chapterId)
+    .order("rank");
+  if (error || !paras || paras.length === 0) return [];
+  const chunkIds = paras.map((p) => p.chunk_id as string);
+  const lines: { id: string; chunk_id: string; seq: number; text: string; tier: Tier; asked: number }[] = [];
+  const carded = new Set<string>();
+  for (let i = 0; i < chunkIds.length; i += 100) {
+    const part = chunkIds.slice(i, i + 100);
+    const [l, c] = await Promise.all([
+      supabase.from("ncert_lines").select("id, chunk_id, seq, text, tier, asked").in("chunk_id", part),
+      supabase.from("line_cards").select("line_id, ncert_lines!inner(chunk_id)").eq("status", "approved").in("ncert_lines.chunk_id", part),
+    ]);
+    lines.push(...((l.data ?? []) as typeof lines));
+    for (const r of (c.data ?? []) as unknown as { ncert_lines: { chunk_id: string } }[]) carded.add(r.ncert_lines.chunk_id);
+  }
+  const states = new Map<string, LineState>();
+  const ids = lines.map((l) => l.id);
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await supabase.from("line_mastery").select(MASTERY_COLUMNS).in("line_id", ids.slice(i, i + 150));
+    for (const r of (data ?? []) as MasteryRow[]) states.set(r.line_id, toState(r));
+  }
+  const now = new Date();
+  const byChunk = new Map<string, ReadingLine[]>();
+  for (const l of [...lines].sort((a, b) => a.seq - b.seq)) {
+    const list = byChunk.get(l.chunk_id) ?? [];
+    list.push({ id: l.id, text: l.text, tier: l.tier, asked: l.asked, status: lineStatus(states.get(l.id), now) });
+    byChunk.set(l.chunk_id, list);
+  }
+  return paras.map((p) => ({
+    chunkId: p.chunk_id as string,
+    rank: p.rank as number,
+    asked: p.asked as number,
+    lastAsked: (p.last_asked as number | null) ?? null,
+    readPct: p.read_pct as number,
+    figures: (p.figures as HotFigure[] | null) ?? [],
+    hasCards: carded.has(p.chunk_id as string),
+    lines: byChunk.get(p.chunk_id as string) ?? [],
+  }));
+}
+
+export interface HotChapter {
+  chapterId: string;
+  paragraphs: number;
+  total: number;
+  practised: number;
+  mastered: number;
+  fading: number;
+}
+
+/** Hot paragraphs per chapter of every subject, with how many of their lines the signed-in student has mastered. */
+export async function hotParagraphSummary(): Promise<HotChapter[]> {
+  const supabase = await getSupabaseServer();
+  const models = modelsFor(await activeModels(supabase), "paragraph");
+  const parts = await Promise.all(models.map((m) => supabase.rpc("hot_paragraph_progress", { p_model: m.model, p_year: m.targetYear })));
+  if (parts.some((p) => p.error)) throw new Error("database read failed");
+  return parts
+    .flatMap((p) => (p.data ?? []) as { chapter_id: string; paragraphs: number; total: number; practised: number; mastered: number; fading: number }[])
+    .map((r) => ({ chapterId: r.chapter_id, paragraphs: r.paragraphs, total: r.total, practised: r.practised, mastered: r.mastered, fading: r.fading }))
+    .sort((a, b) => b.paragraphs - a.paragraphs || a.chapterId.localeCompare(b.chapterId));
 }

@@ -215,7 +215,7 @@ export function coverageByChapter(rows: CoverageRow[]): ChapterCoverage[] {
  * NCERT reading order (table line_forecasts, from scripts/forecast/line_forecast.py). Change here when a new model is
  * loaded. These are high-probability lines to read first, not predicted questions.
  */
-export const LINE_FORECAST = { model: "line-mix-v1", targetYear: 2027 } as const;
+export const LINE_FORECAST = { model: "line-mix-2-0.25-1-book0.05", targetYear: 2027 } as const;
 export const READ_BUDGETS = [5, 10, 25] as const;
 export type ReadBudget = (typeof READ_BUDGETS)[number];
 export const DEFAULT_BUDGET: ReadBudget = 10;
@@ -229,13 +229,26 @@ export const DEFAULT_BUDGET: ReadBudget = 10;
 export const READ_FIRST_BACKTEST: Record<SubjectGroup, Record<ReadBudget, number>> = {
   physics: { 5: 38, 10: 51, 25: 71 },
   chemistry: { 5: 25, 10: 39, 25: 58 },
-  biology: { 5: 21, 10: 30, 25: 52 },
+  biology: { 5: 19, 10: 31, 25: 53 },
 };
 export const REPEAT_LINE_SHARE_BY: Record<SubjectGroup, { low: number; high: number }> = {
   physics: { low: 43, high: 52 },
   chemistry: { low: 26, high: 47 },
   biology: { low: 35, high: 45 },
 };
+/**
+ * Hot paragraphs track record (scripts/forecast/paragraph_plan.py, 2022-2026 papers, each built only from earlier
+ * years): share of a paper's questions whose NCERT line was in a paragraph NEET had asked before, and how much of the
+ * subject's NCERT those paragraphs are (Oct 25 2026 run).
+ */
+export const HOT_PARAGRAPH_BACKTEST: Record<SubjectGroup, { held: number; ncert: number }> = {
+  physics: { held: 77, ncert: 45 },
+  chemistry: { held: 71, ncert: 47 },
+  biology: { held: 85, ncert: 60 },
+};
+/** NCERT paragraph (chunk) ids, e.g. bio11-ch17-s17.5-p1. */
+export const CHUNK_ID_RE = /^(bio|phy|che)1[12]-(ch|x)\d{2}-s[\d.]{1,10}-p\d{1,3}$/;
+
 /** The range over all subjects (shown on the repeat-lines pack). */
 export const REPEAT_LINE_SHARE = {
   low: Math.min(...Object.values(REPEAT_LINE_SHARE_BY).map((r) => r.low)),

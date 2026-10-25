@@ -72,6 +72,32 @@ def build_lines(chunks: list[dict]) -> list[dict]:
     return out
 
 
+def add_figure_lines(lines: list[dict], path: Path | None = None) -> list[dict]:
+    """NCERT Biology figures (caption + labels read from the diagram, ncert_figures_bio.py) as extra lines, each placed
+    right after the first line of its chapter that mentions it ("Figure 9.4" / "Fig. 9.4"); id <chunk>-fig9.4.
+    Not used for the reading order: as ranked lines they added 4% more reading for no extra coverage (blind test
+    2016-2026, Oct 25 2026). Used to show each paragraph's figures in the paragraph practice mode."""
+    path = path or Path(__file__).resolve().parents[2] / "data" / "processed" / "ncert_figures_bio.jsonl"
+    if not path.exists():
+        return lines
+    figs = [json.loads(x) for x in path.open(encoding="utf-8") if x.strip()]
+    after: dict[int, list[dict]] = {}
+    for f in figs:
+        ref = re.compile(rf"\bFig(?:ure|\.)\s*{re.escape(f['figure'])}(?!\d)")
+        at = next((i for i, l in enumerate(lines) if l["chapter_id"] == f["chapter_id"] and ref.search(l["text"])), None)
+        if at is None:
+            continue
+        l = lines[at]
+        after.setdefault(at, []).append({"id": f"{l['chunk_id']}-fig{f['figure']}", "chunk_id": l["chunk_id"], "section_id": l["section_id"],
+                                         "chapter_id": l["chapter_id"], "seq": 900 + len(after.get(at, [])) + int(f['figure'].split('.')[1]),
+                                         "text": f["text"], "kind": "figure"})
+    out = []
+    for i, l in enumerate(lines):
+        out.append(l)
+        out += after.get(i, [])
+    return out
+
+
 def assign_tiers(lines: list[dict], qlines: list[dict], links: list[dict], year_of: dict[str, int]) -> None:
     asked = Counter(ql["line_id"] for ql in qlines)
     last: dict[str, int] = {}

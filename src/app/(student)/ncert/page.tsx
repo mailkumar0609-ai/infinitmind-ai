@@ -74,6 +74,12 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
           tone="good"
         />
         <Tile
+          href="/ncert/paragraphs"
+          label={t(lang, "hotTitle")}
+          value={t(lang, "ncertHubHot")}
+          tone="good"
+        />
+        <Tile
           href="/coverage"
           label={t(lang, "coverageTitle")}
           value={t(lang, "ncertHubRead")}

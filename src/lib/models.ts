@@ -7,12 +7,12 @@ import { GROUPS, type SubjectGroup } from "@/config/neetPattern";
  * new model there only after it beats the current one on past papers (scripts/pipeline/run_pipeline.py), so pages
  * and agents pick it up without a code change. Defaults are used when the table cannot be read.
  *
- * Each subject group has its own models: kind "concept" / "section" / "line" is Biology (Botany + Zoology), and
+ * Each subject group has its own models: kind "concept" / "section" / "line" / "paragraph" is Biology (Botany + Zoology), and
  * "concept_physics", "line_chemistry", … are Physics and Chemistry. Model versions are unique across subjects
  * (the Physics/Chemistry ones end in "-physics" / "-chemistry"), so forecast rows of all subjects can be read with
  * one `model_version in (…)` filter (modelVersions).
  */
-export type ForecastKind = "concept" | "section" | "line";
+export type ForecastKind = "concept" | "section" | "line" | "paragraph";
 export type ModelKind = ForecastKind | `${ForecastKind}_physics` | `${ForecastKind}_chemistry`;
 export interface ActiveModel {
   model: string;
@@ -20,18 +20,26 @@ export interface ActiveModel {
 }
 export type ActiveModels = Record<ModelKind, ActiveModel>;
 
-const BASE: Record<ForecastKind, string> = { concept: "s7-recency-v3", section: "sec-recency-v1", line: "line-mix-v1" };
+const BASE: Record<ForecastKind, string> = {
+  concept: "s7-recency-v3",
+  section: "sec-recency-v1",
+  line: "line-mix-2-0.25-1-book0.05",
+  paragraph: "para-hot-v1-biology", // hot paragraphs (migration 0023): every subject's version ends in its name
+};
 
 export const DEFAULT_MODELS: ActiveModels = {
   concept: { model: BASE.concept, targetYear: 2027 },
   section: { model: BASE.section, targetYear: 2027 },
   line: { model: BASE.line, targetYear: 2027 },
+  paragraph: { model: BASE.paragraph, targetYear: 2027 },
   concept_physics: { model: `${BASE.concept}-physics`, targetYear: 2027 },
   section_physics: { model: `${BASE.section}-physics`, targetYear: 2027 },
   line_physics: { model: "line-setter-v1-physics", targetYear: 2027 },
+  paragraph_physics: { model: "para-hot-v1-physics", targetYear: 2027 },
   concept_chemistry: { model: `${BASE.concept}-chemistry`, targetYear: 2027 },
   section_chemistry: { model: `${BASE.section}-chemistry`, targetYear: 2027 },
   line_chemistry: { model: "line-mix-1-0.25-0.25-book0.1-chemistry", targetYear: 2027 },
+  paragraph_chemistry: { model: "para-hot-v1-chemistry", targetYear: 2027 },
 };
 
 /** The active_models kind of a forecast kind for one subject group. */

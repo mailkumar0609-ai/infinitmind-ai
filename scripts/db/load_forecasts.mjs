@@ -1,6 +1,6 @@
 // Publish the forecasts chosen by the data pipeline (scripts/pipeline/run_pipeline.py) and switch the app to them.
 // Reads data/processed/pipeline_report.json and refuses to run unless it says ok. For each kind (concept, section,
-// line, once for Biology and once each for Physics and Chemistry): replaces that model's rows for its target year,
+// line, paragraph — once for Biology and once each for Physics and Chemistry): replaces that model's rows for its target year,
 // then points active_models at it (kinds concept / section / line for Biology, concept_physics … line_chemistry for
 // the other subjects, migration 0022), so pages and agents use the new model with no code change. A model whose rows did not change is skipped. Every run is logged in agent_runs.
 // Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (.env.local, or the environment in GitHub Actions).
@@ -80,7 +80,7 @@ async function allIds(table, col = "id") {
   }
 }
 
-const TABLE = { concept: "forecasts", section: "section_forecasts", line: "line_forecasts" };
+const TABLE = { concept: "forecasts", section: "section_forecasts", line: "line_forecasts", paragraph: "paragraph_forecasts" };
 
 async function rowsFor(kind, m) {
   if (kind === "concept") {
@@ -102,6 +102,15 @@ async function rowsFor(kind, m) {
       study_rank: i + 1,
       cumulative_word_share: Number(r.cumulative_word_share),
     }));
+  }
+  if (kind === "paragraph") {
+    const known = await allIds("ncert_chunks");
+    return readJsonl(m.file)
+      .filter((r) => known.has(r.chunk_id))
+      .map((r) => ({
+        model_version: m.version, target_year: m.target_year, chunk_id: r.chunk_id, chapter_id: r.chapter_id, rank: r.rank,
+        score: r.score, read_pct: r.read_pct, asked: r.asked, last_asked: r.last_asked ?? null, figures: r.figures ?? [],
+      }));
   }
   const known = await allIds("ncert_lines");
   return readJsonl(m.file)
