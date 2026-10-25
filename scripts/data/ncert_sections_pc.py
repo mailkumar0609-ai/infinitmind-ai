@@ -53,7 +53,7 @@ def chapter_of(pdf: str):
 
 
 def shifted(w: str) -> str:
-    return ''.join(chr(ord(c) + 29) if 'D' <= c <= ']' else c for c in w)
+    return ''.join(chr(ord(c) + 29) if 'D' <= c <= ']' or c in '!%&$#@' else c for c in w)
 
 
 def unshift_all(rows: list[dict]) -> int:
@@ -66,8 +66,8 @@ def unshift_all(rows: list[dict]) -> int:
     def fix(m):
         nonlocal fixed
         w = m.group(0)
-        if w.lower() in vocab or not re.search(r'[D-Z\\\]\[]', w):
-            return w
+        if len(w) < 3 or w.lower() in vocab or not re.search(r'[D-Z\\\]\[%&$#@!]', w) or _zipf(w) >= 1.0:
+            return w  # 'pH', 'Kc', 'Le', 'Si' and real words stay
         d = shifted(w)
         if d.lower() in vocab:
             fixed += 1
@@ -76,7 +76,7 @@ def unshift_all(rows: list[dict]) -> int:
     small = {'of', 'a', 'an', 'in', 'to', 'is', 'it', 'as', 'at', 'be', 'by', 'on', 'or', 'the', 'and', 'are', 'for', 'its', 'we', 'if'}
     for r in rows:
         before = fixed
-        r['text'] = re.sub(r"(?<![\w\[(])[A-Za-z][A-Za-z\\\]\[]+(?![\w\]])", fix, r['text'])  # not inside formulas like H3PO4
+        r['text'] = re.sub(r"(?<![\w\[(])[A-Za-z%&$#@!][A-Za-z\\\]\[]+(?![\w\]])", fix, r['text'])  # not inside formulas like H3PO4
         if fixed - before > 10:  # a shifted section: short words too ("RI" = "of", "D" = "a")
             r['text'] = re.sub(r"\b[D-Z]{1,3}\b", lambda m: shifted(m.group(0)) if shifted(m.group(0)) in small else m.group(0), r['text'])
     return fixed
@@ -93,40 +93,74 @@ def _zipf(w: str) -> float:
     return zipf_frequency(core.lower(), 'en') if re.fullmatch(r'[A-Za-z]+', core) else 0.0
 
 
-def unshift_line(t: str) -> str:
-    """Chemistry 11 units 4 and 8 draw some glyphs with codes shifted down by 29: '7he' = 'The', 'eleFtrons' =
-    'electrons', 'WKLV' = 'this', '\\x11' = '.', '\\x15' = '2'. Control characters are always shifted ones; a word is
-    decoded when it is not an English word and its decoded form is. Short words ('RI' = 'of') only in a line where
-    most long words were shifted."""
-    t = re.sub(r'[\x00-\x08\x0b-\x1f]', lambda m: chr(ord(m.group(0)) + 29), t)
-    if not re.search(r'[!-\]]', t):
-        return t
-    def dec(w):  # trailing , . ; : stay (they are real punctuation after a shifted word)
-        m = re.fullmatch(r'(.*?)([.,;:]*)', w)
-        return ''.join(chr(ord(c) + 29) if '!' <= c <= ']' else c for c in m.group(1)) + m.group(2)
-    words = t.split(' ')
-    longs = [i for i, w in enumerate(words) if len(w) >= 3]
-    hit = 0
-    for i in longs:
-        w = words[i]
-        d = dec(w)
-        if (re.search(r'[!-\]]', w) and re.search(r'[A-Za-z]', w) and re.fullmatch(r"[A-Za-z]{3,}[.,;:]?", d)
-                and _zipf(w) < 1.0 and _zipf(d) >= 2.5):  # '7.2' stays a number
-            words[i] = d
-            hit += 1
-    out = ' '.join(words)
-    if longs and hit >= max(2, 0.2 * len(longs)):  # a shifted line: also words that look English but decode better
-        def better(w):
-            d = dec(w)
-            if len(w) <= 4 and d.lower().strip('.,;:') in SMALL and _zipf(w) < 3:
-                return d
-            if re.search(r'[!-\]]', w) and re.search(r'[A-Za-z]', w) and re.fullmatch(r"[A-Za-z]{2,}[.,;:]?", d) \
-                    and _zipf(d) >= _zipf(w) + 1.5:
-                return d
-            return w
-        out = ' '.join(better(w) for w in words)
-        out = re.sub(r'([.?!]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), out)  # the font has no capitals
+QUOTES = {'µ': '‘', '¶': '’', '³': '“', '´': '”', '²': '–', 'ð': '×'}  # fully shifted face: quotes, dash, times
+QUOTES_PART = {'²': '–', 'ð': '×', 'Á': 'fl', '·': '’', '¶': '‘'}  # partly shifted face ('Áuorine', '¶Kernel·')
+
+
+def _shift(t: str, full: bool | None = None, glyphs: set[str] | None = None) -> str:
+    """Decode one run of the shifted font: a shifted glyph's code is 29 below the real one ('WKLV' = 'this',
+    '96(35' = 'VSEPR', '1+3' = 'NH3'). In the fully shifted face (Chemistry 11 unit 8) a raw lower-case letter is a
+    capital ('bHU]LOLXV' = 'Berzelius'); in the partly shifted face (unit 4) raw lower-case letters are real.
+    full=None guesses the face from this run alone; glyphs limits which codes are shifted (default: all up to ']')."""
+    if full is None:
+        letters = [c for c in t if c.isalpha()]
+        full = bool(letters) and sum(c.islower() for c in letters) < 0.25 * len(letters)
+    def shifted(c):
+        return c != ' ' and ord(c) <= 93 and (glyphs is None or c in glyphs or ord(c) < 32)
+
+    def word(w):
+        # full face: a raw lower-case letter is a capital at the start of a shifted word ('tKXV' = 'Thus') and in a
+        # word with no shifted letter, which is a formula ('ch3' = 'CH3', '–oh' = '–OH'); elsewhere it is real
+        # ('IRUPXODs' = 'formulas'; 'sp2' hybrid orbitals stay lower case)
+        formula = full and not any(shifted(c) and c.isalpha() for c in w) and re.search('[a-z]', w) \
+            and not re.fullmatch(r'\W*(sp\d?d?\d?|[spdf])\W*', w)  # orbitals stay lower case
+        out = []
+        for i, c in enumerate(w):
+            if shifted(c):
+                out.append(chr(ord(c) + 29))
+            elif full and 'a' <= c <= 'z' and (formula or (i == 0 and any(shifted(x) for x in w[1:]))):
+                out.append(c.upper())
+            else:
+                out.append(QUOTES.get(c, c) if full else QUOTES_PART.get(c, c))
+        return ''.join(out)
+    return ' '.join(word(w) for w in t.split(' '))
+
+
+def _english(w: str) -> bool:
+    core = w.strip(".,;:()'’‘\"-?!")
+    return len(core) >= 3 and _zipf(core) >= 3.0
+
+
+def _evidence(t: str) -> int:
+    """How many more English words a span has decoded than as printed (words of 3+ letters; a control character
+    is always a shifted glyph and counts too)."""
+    raw, dec = t.split(' '), _shift(t).split(' ')
+    if len(raw) != len(dec):
+        return 0
+    n = sum(_english(d) - _english(r) for r, d in zip(raw, dec) if r != d)
+    return n + len(re.findall(r'[\x00-\x08\x0b-\x1f]', t))
+
+
+def decode_spans(spans: list[dict]) -> list[dict]:
+    """Decode the spans of one line that are set in the shifted font. A span is decoded when that turns at least two
+    of its words into English, or one when the line as a whole has at least two such words; a span of only short
+    words ('D', 'RI' = 'a', 'of') follows a clearly shifted line. Real text ('pH', 'Kc', 'Le Chatelier', 'Si',
+    'point D') never gains English words by decoding, so it stays as printed."""
+    ev = [_evidence(s['text']) for s in spans]
+    line = sum(e for e in ev if e > 0)
+    out = []
+    for s, e in zip(spans, ev):
+        t = s['text']
+        short = all(len(w.strip('.,;:')) <= 2 for w in t.split()) and _shift(t).strip().lower().strip('.,;:') in SMALL | {'a'}
+        if e >= 2 or (e >= 1 and line >= 2) or (e == 0 and short and line >= 3):
+            t = _shift(t)
+        out.append({**s, 'text': t})
     return out
+
+
+def unshift_line(t: str) -> str:
+    """One line of text as a single span (for tests and callers without span data)."""
+    return decode_spans([{'text': t, 'bbox': (0, 0, 0, 0)}])[0]['text']
 
 
 def line_text(spans) -> str:
@@ -158,18 +192,110 @@ def clean_title(t: str) -> str:
     return t
 
 
+def font_maps(lines: list[list[dict]]) -> dict[str, tuple[set[str], bool]]:
+    """For every embedded font (by subset name, e.g. 'UTGREE+Bookman-Light') whose glyph codes are shifted: which
+    glyphs are shifted, and whether raw lower-case letters stand for capitals.
+
+    A font is shifted when, across all its spans, decoding turns many more words into English than it spoils (real
+    text loses words: 'pH' -> 'pe', 'Kc' -> 'hc'). Some faces are only partly shifted ('In order' is printed right,
+    'eleFtron' and '96(35' = 'VSEPR' are not), so each glyph is voted on: a glyph inside a word that only reads as
+    English decoded is shifted, one inside a word that only reads as printed is real; unvoted glyphs (formula letters
+    like '&' in '1a&l' = 'NaCl') follow the font. Symbol and maths fonts are never shifted."""
+    score, n, low, letters = Counter(), Counter(), Counter(), Counter()
+    votes: dict[str, Counter] = {}
+    strong: dict[str, Counter] = {}  # strong votes only, for mostly-real fonts
+    for sp in lines:
+        for s in sp:
+            f, t = s['font'], s['text']
+            score[f] += _evidence(t)
+            n[f] += 1
+            low[f] += sum(c.islower() for c in t)
+            letters[f] += sum(c.isalpha() for c in t)
+            v = votes.setdefault(f, Counter())
+            sv = strong.setdefault(f, Counter())
+            for w in t.split():
+                d = _shift(w, False)
+                if d == w:
+                    continue
+                e_raw, e_dec = _english(w), _english(d)
+                # a strong vote: a real word of 4+ letters, partly printed right ('tKeir', '7Kis'); never digits only
+                strong_vote = e_dec and not e_raw and re.search('[a-z]', w) and len(re.sub('[^A-Za-z]', '', d)) >= 4
+                for c in set(w):
+                    if c != ' ' and ord(c) <= 93:
+                        v[c] += (e_dec and not e_raw) - (e_raw and not e_dec)
+                        sv[c] += bool(strong_vote)
+    out = {}
+    for f in n:
+        if re.search(r'Symbol|Math|Euclid', f):
+            continue
+        if n[f] >= 20 and score[f] >= 0.3 * n[f]:
+            glyphs = {chr(i) for i in range(1, 94) if chr(i) != ' ' and votes[f][chr(i)] >= 0}
+            out[f] = (glyphs, low[f] < 0.25 * letters[f])
+        else:  # mostly real text, a few glyphs mis-mapped ('XPEer oI' = 'number of'); decided word by word
+            glyphs = {c for c, k in strong[f].items() if k >= 3}
+            if glyphs:
+                out[f] = (glyphs, None)
+    return out
+
+
+ELEMENTS = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr '
+            'Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pt Au Hg Tl Pb Bi Po U Pu Th R X').split()
+FORMULA = re.compile(r'(?:\d*(?:%s)\d*|[()\[\]+–=≡\-])+' % '|'.join(sorted(ELEMENTS, key=len, reverse=True)))
+
+
+def decode_with(t: str, fmap: tuple[set[str], bool | None] | None) -> str:
+    """Decode one span with its font's map (see font_maps): whole for a shifted font; word by word for a mostly-real
+    font (a word is changed only when it then reads as English and did not before); control characters always."""
+    ctrl = re.sub(r'[\x00-\x08\x0b-\x1f]', lambda m: chr(ord(m.group(0)) + 29), t)
+    if fmap is None:
+        return ctrl
+    glyphs, full = fmap
+    if full is not None:
+        return _shift(t, full, glyphs)
+    words = ctrl.split(' ')
+    for i, w in enumerate(words):
+        if not re.search('[a-z]', w):  # all capitals and digits: a formula or an acronym ('HSO4', 'NCERT')
+            f = re.sub(r'[!-\'*@](?=[a-z])|(?<=[A-Za-z])[!-\'*@]', lambda m: chr(ord(m.group(0)) + 29), w)
+            if f != w and FORMULA.fullmatch(f.strip('.,;:')) and not FORMULA.fullmatch(w.strip('.,;:')):
+                words[i] = f
+            continue
+        if any(c in glyphs for c in w):
+            d = _shift(w, False, glyphs)
+            core = d.strip('.,;:').lower()
+            if (_english(d) and not _english(w)) or (core in SMALL and w.strip('.,;:').lower() not in SMALL):
+                words[i] = d  # 'oI' = 'of'
+                continue
+        d = _shift(w, False)  # a rarer mis-mapped glyph: 'SroSene' = 'propene'
+        if len(re.sub('[^A-Za-z]', '', d)) >= 4 and _zipf(w) < 1.0 and _zipf(d) >= 2.5:
+            words[i] = d
+        else:  # formulas: '%r' = 'Br', '21a' = '2Na' (a symbol, or a digit before a small letter, stands for a capital)
+            f = re.sub(r'[!-\'*@](?=[a-z])|(?<=[A-Za-z])[!-\'*@]|\d(?=[a-z])', lambda m: chr(ord(m.group(0)) + 29), w)
+            if f != w and FORMULA.fullmatch(f.strip('.,;:')) and not FORMULA.fullmatch(w.strip('.,;:')):
+                words[i] = f
+    return ' '.join(words)
+
+
 def read_lines(pdf: str):
-    """Every text line in reading order: (page, text, size, bold, number-of-pages-this-text-appears-on)."""
+    """Every text line in reading order: (page, text, size, bold, number-of-pages-this-text-appears-on).
+    Spans in a shifted font are decoded whole (words, formulas like '1a&l' = 'NaCl', single letters like 'D' = 'a');
+    in any other font only control characters, which are always shifted glyphs ('\\x10' = '-')."""
+    pymupdf.TOOLS.set_subset_fontnames(True)  # tell apart two subsets of the same face, one shifted, one not
     doc = pymupdf.open(pdf)
-    rows = []
+    raw = []
     for pi, page in enumerate(doc):
         for b in page.get_text('dict')['blocks']:
             for l in b.get('lines', []):
                 sp = [s for s in l['spans'] if s['text'].strip()]
-                if not sp:
-                    continue
-                t = unshift_line(line_text(sp))
-                rows.append((pi, t, sp[0]['size'], bool(BOLD.search(sp[0]['font']) or sp[0]['flags'] & 16)))
+                if sp:
+                    raw.append((pi, sp))
+    maps = font_maps([sp for _, sp in raw])
+    rows = []
+    for pi, sp in raw:
+        sp = [{**s, 'text': decode_with(s['text'], maps.get(s['font']))} for s in sp]
+        t = line_text(sp)
+        if any(s['font'] in maps and maps[s['font']][1] for s in sp):  # the fully shifted face has no sentence capitals
+            t = re.sub(r'([.?!]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), t)
+        rows.append((pi, t, sp[0]['size'], bool(BOLD.search(sp[0]['font']) or sp[0]['flags'] & 16)))
     pages = Counter()
     for t in {(p, t) for p, t, size, _ in rows if size <= 9.6}:
         pages[t[1]] += 1
