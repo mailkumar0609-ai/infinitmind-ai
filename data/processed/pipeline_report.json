@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T08:26:16+00:00",
+ "generated_at": "2026-10-25T22:45:42+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -446,7 +446,7 @@
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8479 vs last 8574"
+   "detail": "8479 vs last 8479"
   },
   {
    "name": "physics_links did not collapse",
@@ -456,7 +456,7 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1447 vs last 1456"
+   "detail": "1447 vs last 1447"
   },
   {
    "name": "line accuracy held",
