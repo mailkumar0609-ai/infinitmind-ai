@@ -2,6 +2,35 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Greek letters in Physics/Chemistry NCERT text; consent records; NCERT text switch; MTG book
+**Done**
+- Greek letters: Symbol-font subsets without a Unicode map gave Latin letters for Greek in most Physics and Chemistry
+  chapters ("q" for θ, "DS" for ∆S, "Lm" for Λm, "a-particle" for α-particle, "W" for Ω, "mC" for µC; about 1,400
+  words). `ncert_sections_pc.py` now maps the Symbol font to Unicode, decodes the shifted Symbol subsets of Chemistry
+  11 units 8–9 ("V" = σ, "S" = π, "E" = β, "P" = µ) and their shifted spaces and dashes, and turns Greek capitals
+  that look Latin back into Latin ("∆Η" = ∆H). Every Greek letter count only went up (θ 301 → 422, ∆ 1,016 → 1,245).
+- Unit 8 formulas: the Lassaigne test now reads "Na + C + N + S → NaSCN", "NaSCN + 2Na → NaCN + Na2S" (formulas that
+  mix shifted small letters with raw capitals; a lone S for sulphur). Tests added in `test_pc_text_fixes.py`.
+- Pipeline rerun, all gates ok. Physics line coverage 0.599 → 0.588, Chemistry 0.460 → 0.457 (questions now link to
+  lines that read properly). 15 new cards checked (11 ok, 4 rejected): 608 Physics/Chemistry cards, all checked.
+- Parental consent (migration 0025, applied and locked): each decision stores the notice version, relation (parent
+  or guardian), declared birth year (18+), hashed IP and user agent; `consent_events` is an append-only trail;
+  withdrawing consent erases the student's tracked activity (`erase_student_activity`). Consent form, bilingual
+  confirmation email, privacy page and `COMPLIANCE.md` updated; SQL tests in `supabase/tests/consent_test.sql`.
+- NCERT text switch: `NCERT_TEXT_MODE=extract` shows short excerpts with a link to the official NCERT PDF instead
+  of full text (`src/config/content.ts`, `src/lib/ncertText.ts`), for use if NCERT does not grant permission.
+- MTG book extract: it was never committed (gitignored from the start). It now lives only in the gitignored
+  `data/private/` (or `MTG_BOOK_FILE`); the five offline scripts read it through `scripts/data/private_files.py`
+  and stop with a message when it is missing. Only derived data is committed.
+
+**Next**
+- Deployment (delayed by the founder); the 12 disputed keys (left for later).
+- Founder: NCERT permission request, lawyer review of the consent flow, DigiLocker before DPDP Rule 10 applies.
+
+**Unsure**
+- A few garbled display equations remain in Physics 12 units 7 and 9 (maths fonts drawn as pieces); they were
+  unreadable before as well and carry no cards.
+
 ## 2026-10-25 — Answer keys: blind re-solve of live Physics/Chemistry 1988–2015
 **Done**
 - Blind re-solve by Claude (AI) of the 907 live Physics/Chemistry questions from before 2016 (keys from the ExamGOAL

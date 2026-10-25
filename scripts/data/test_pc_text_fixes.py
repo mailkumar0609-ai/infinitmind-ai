@@ -56,8 +56,24 @@ def test_lab_sections():
     print("ok test_lab_sections")
 
 
+def test_symbol_font():
+    m = ncert_sections_pc if 'ncert_sections_pc' in globals() else __import__('ncert_sections_pc')
+    # plain Symbol subset without a Unicode map; Unicode-mapped look-alike capitals become Latin
+    assert m.symbol_text('DW', False) == '∆Ω' and m.symbol_text('q', False) == 'θ' and m.symbol_text('4pe', False) == '4πε'
+    assert m.symbol_text('∆Η', False) == '∆H' and m.symbol_text('B', False) == 'B' and m.symbol_text('çç', False) == '||'
+    # shifted subset (Chemistry 11 units 8-9): 'V' = sigma, 'S' = pi
+    lines = [[{'font': 'X+Symbol', 'text': 'V'}], [{'font': 'X+Symbol', 'text': 'S'}], [{'font': 'Y+Symbol', 'text': 'DW'}]]
+    fonts = m.symbol_fonts(lines)
+    assert fonts == {'X+Symbol': True, 'Y+Symbol': False}
+    assert m.symbol_text('V', True) + m.symbol_text('S', True) == 'σπ'
+    # fully shifted face: formulas mixing shifted small letters and raw capitals (Lassaigne's test)
+    assert m._shift('nDscn \x0e \x15nD', True) == 'NaSCN + 2Na'
+    assert m._shift('>)H\x0bcn\x0c', True) == '[Fe(CN)' and m._shift('IRUPXODs', True) == 'formulas'
+
+
 if __name__ == "__main__":
     test_lab_sections()
     test_unshift_line()
     test_font_maps()
     test_exemplar_sections()
+    test_symbol_font()

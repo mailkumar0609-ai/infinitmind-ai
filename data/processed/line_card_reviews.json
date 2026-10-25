@@ -33800,6 +33800,81 @@
    "verdict": "reject",
    "for_answer": "melting",
    "note": ""
+  },
+  "che11-ch09-s9.3.4-p2-l4": {
+   "verdict": "ok",
+   "for_answer": "elimination",
+   "note": ""
+  },
+  "phy11-ch13-s13.3-p5-l2": {
+   "verdict": "ok",
+   "for_answer": "radians",
+   "note": ""
+  },
+  "phy11-ch13-s13.3-p5-l5": {
+   "verdict": "reject",
+   "for_answer": "curve",
+   "note": "refers to curves (a), (b) in a figure"
+  },
+  "phy11-ch13-s13.3-p5-l7": {
+   "verdict": "ok",
+   "for_answer": "harmonic",
+   "note": ""
+  },
+  "che12-ch02-s2.4.2-p3-l2": {
+   "verdict": "ok",
+   "for_answer": "electrolytes",
+   "note": ""
+  },
+  "che12-ch03-s3.2.4-p5-l1": {
+   "verdict": "ok",
+   "for_answer": "differential",
+   "note": ""
+  },
+  "che12-ch03-s3.2.4-p5-l2": {
+   "verdict": "ok",
+   "for_answer": "integrated",
+   "note": ""
+  },
+  "che12-ch10-s10.1.5-p2-l8": {
+   "verdict": "ok",
+   "for_answer": "amino",
+   "note": ""
+  },
+  "phy12-ch07-s7.5-p6-l2": {
+   "verdict": "ok",
+   "for_answer": "reactance",
+   "note": ""
+  },
+  "phy12-ch07-s7.5-p6-l4": {
+   "verdict": "reject",
+   "for_answer": "inductor",
+   "note": "figure caption"
+  },
+  "phy12-ch07-s7.5-p6-l5": {
+   "verdict": "reject",
+   "for_answer": "inserted",
+   "note": "answer options of a worked example"
+  },
+  "phy12-ch07-s7.5-p6-l6": {
+   "verdict": "reject",
+   "for_answer": "inserted",
+   "note": "blank repeats the question; weak"
+  },
+  "phy12-ch07-s7.5-p6-l7": {
+   "verdict": "ok",
+   "for_answer": "inductance",
+   "note": ""
+  },
+  "phy12-ch07-s7.5-p6-l8": {
+   "verdict": "ok",
+   "for_answer": "reactance",
+   "note": ""
+  },
+  "phy12-ch07-s7.5-p6-l9": {
+   "verdict": "ok",
+   "for_answer": "inductor",
+   "note": ""
   }
  }
 }

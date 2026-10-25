@@ -20,69 +20,69 @@ study_rank,section_id,chapter_id,section_no,title,words,expected_questions,proba
 19,phy12-ch11-s11.8,phy12-ch11,11.8,Wave Nature of Matter,799,0.775,0.5394,0.97,0.0229,sec-recency-v1,2027
 20,phy12-ch09-s9.6,phy12-ch09,9.6,Refraction Through a Prism,423,0.403,0.3314,0.952,0.0248,sec-recency-v1,2027
 21,phy12-ch12-s12.3,phy12-ch12,12.3,Atomic Spectra,284,0.252,0.223,0.888,0.026,sec-recency-v1,2027
-22,phy12-ch03-s3.8,phy12-ch03,3.8,Temperature Dependence of Resistivity,776,0.688,0.4974,0.887,0.0295,sec-recency-v1,2027
+22,phy12-ch03-s3.8,phy12-ch03,3.8,Temperature Dependence of Resistivity,779,0.688,0.4974,0.883,0.0295,sec-recency-v1,2027
 23,phy12-ch09-s9.5.3,phy12-ch09,9.5.3,Power of a lens,434,0.351,0.2958,0.808,0.0314,sec-recency-v1,2027
-24,phy12-ch09-s9.7.2,phy12-ch09,9.7.2,Telescope,465,0.37,0.3093,0.796,0.0335,sec-recency-v1,2027
+24,phy12-ch09-s9.7.2,phy12-ch09,9.7.2,Telescope,468,0.37,0.3093,0.791,0.0335,sec-recency-v1,2027
 25,phy11-ch06-s6.7,phy11-ch06,6.7,Torque and Angular Momentum,44,0.035,0.0341,0.788,0.0337,sec-recency-v1,2027
 26,phy12-ch08-s8.3.2,phy12-ch08,8.3.2,Nature of electromagnetic waves,1077,0.842,0.5693,0.782,0.0385,sec-recency-v1,2027
-27,phy12-ch11-s11.7,phy12-ch11,11.7,Particle Nature of Light: the Photon,655,0.512,0.4006,0.781,0.0414,sec-recency-v1,2027
-28,phy12-ch03-s3.9,phy12-ch03,3.9,"Electrical Energy, Power",702,0.54,0.4175,0.77,0.0445,sec-recency-v1,2027
+27,phy12-ch03-s3.9,phy12-ch03,3.9,"Electrical Energy, Power",702,0.54,0.4175,0.77,0.0416,sec-recency-v1,2027
+28,phy12-ch11-s11.7,phy12-ch11,11.7,Particle Nature of Light: the Photon,655,0.503,0.3951,0.768,0.0445,sec-recency-v1,2027
 29,phy11-ch06-s6.10,phy11-ch06,6.10,Kinematics of Rotational Motion About a Fixed Axis,777,0.594,0.4477,0.764,0.0479,sec-recency-v1,2027
 30,phy11-ch09-s9.6.4,phy11-ch09,9.6.4,Drops and Bubbles,354,0.267,0.2341,0.753,0.0495,sec-recency-v1,2027
-31,phy11-ch07-s7.4,phy11-ch07,7.4,The Gravitational Constant,639,0.476,0.3789,0.745,0.0523,sec-recency-v1,2027
+31,phy11-ch07-s7.4,phy11-ch07,7.4,The Gravitational Constant,639,0.476,0.3789,0.745,0.0524,sec-recency-v1,2027
 32,phy12-ch09-s9.7,phy12-ch09,9.7,Optical Instruments,83,0.061,0.0591,0.734,0.0527,sec-recency-v1,2027
 33,phy12-ch11-s11.4.3,phy12-ch11,11.4.3,Effect of frequency of incident radiation on stopping potential,599,0.424,0.3453,0.707,0.0554,sec-recency-v1,2027
 34,phy11-ch13-s13.8,phy11-ch13,13.8,The Simple Pendulum,728,0.488,0.3861,0.67,0.0586,sec-recency-v1,2027
 35,phy11-ch12-s12.6.1,phy11-ch12,12.6.1,Monatomic Gases,108,0.072,0.0691,0.663,0.0591,sec-recency-v1,2027
 36,phy12-ch09-s9.5.4,phy12-ch09,9.5.4,Combination of thin lenses in contact,608,0.393,0.3247,0.646,0.0618,sec-recency-v1,2027
 37,phy11-ch03-s3.8,phy11-ch03,3.8,Motion in a Plane with Constant Acceleration,280,0.179,0.1643,0.641,0.063,sec-recency-v1,2027
-38,phy11-ch03-s3.2.2,phy11-ch03,3.2.2,Equality of Vectors,212,0.13,0.1223,0.616,0.0639,sec-recency-v1,2027
-39,phy11-ch08-s8.5.5,phy11-ch08,8.5.5,Elastic Potential Energy in a Stretched Wire,221,0.133,0.1247,0.603,0.0649,sec-recency-v1,2027
-40,phy12-ch01-s1.10,phy12-ch01,1.10,Electric Dipole,181,0.108,0.1027,0.598,0.0657,sec-recency-v1,2027
-41,phy12-ch02-s2.14.2,phy12-ch02,2.14.2,Capacitors in parallel,360,0.208,0.1881,0.579,0.0673,sec-recency-v1,2027
+38,phy11-ch03-s3.2.2,phy11-ch03,3.2.2,Equality of Vectors,212,0.13,0.1223,0.616,0.064,sec-recency-v1,2027
+39,phy11-ch08-s8.5.5,phy11-ch08,8.5.5,Elastic Potential Energy in a Stretched Wire,221,0.133,0.1247,0.603,0.065,sec-recency-v1,2027
+40,phy12-ch01-s1.10,phy12-ch01,1.10,Electric Dipole,181,0.108,0.1027,0.598,0.0658,sec-recency-v1,2027
+41,phy12-ch02-s2.14.2,phy12-ch02,2.14.2,Capacitors in parallel,360,0.208,0.1881,0.579,0.0674,sec-recency-v1,2027
 42,phy11-ch06-s6.9,phy11-ch06,6.9,Moment of Inertia,1092,0.62,0.4622,0.568,0.0722,sec-recency-v1,2027
 43,phy12-ch02-s2.6.1,phy12-ch02,2.6.1,Relation between field and potential,191,0.108,0.1025,0.566,0.073,sec-recency-v1,2027
 44,phy12-ch09-s9.3,phy12-ch09,9.3,Refraction,553,0.308,0.2649,0.557,0.0755,sec-recency-v1,2027
 45,phy12-ch11-s11.2,phy12-ch11,11.2,Electron Emission,320,0.174,0.1597,0.544,0.0769,sec-recency-v1,2027
 46,phy11-ch13-s13.3,phy11-ch13,13.3,Simple Harmonic Motion,762,0.411,0.3369,0.539,0.0803,sec-recency-v1,2027
 47,phy11-ch01-s1.5,phy11-ch01,1.5,Dimensional Formulae and Dimensional Equations,209,0.111,0.1053,0.532,0.0812,sec-recency-v1,2027
-48,phy12-ch03-s3.5.1,phy12-ch03,3.5.1,Mobility,118,0.062,0.0599,0.524,0.0817,sec-recency-v1,2027
-49,phy12-ch07-s7.5,phy12-ch07,7.5,Ac Voltage Applied to a Capacitor,926,0.462,0.3702,0.499,0.0858,sec-recency-v1,2027
+48,phy12-ch03-s3.5.1,phy12-ch03,3.5.1,Mobility,118,0.062,0.0599,0.524,0.0818,sec-recency-v1,2027
+49,phy12-ch07-s7.5,phy12-ch07,7.5,Ac Voltage Applied to a Capacitor,926,0.462,0.3702,0.499,0.0859,sec-recency-v1,2027
 50,phy12-ch04-s4.7,phy12-ch04,4.7,The Solenoid,581,0.271,0.2373,0.466,0.0884,sec-recency-v1,2027
 51,phy12-ch12-s12.5,phy12-ch12,12.5,The Line Spectra of the Hydrogen Atom,325,0.151,0.1403,0.465,0.0899,sec-recency-v1,2027
 52,phy11-ch12-s12.6.2,phy11-ch12,12.6.2,Diatomic Gases,120,0.056,0.0542,0.464,0.0904,sec-recency-v1,2027
-53,phy11-ch11-s11.8.2,phy11-ch11,11.8.2,Isothermal process,235,0.108,0.1021,0.458,0.0914,sec-recency-v1,2027
-54,phy12-ch04-s4.3,phy12-ch04,4.3,Motion in a Magnetic Field,675,0.307,0.2647,0.455,0.0944,sec-recency-v1,2027
+53,phy11-ch11-s11.8.2,phy11-ch11,11.8.2,Isothermal process,235,0.108,0.1021,0.458,0.0915,sec-recency-v1,2027
+54,phy12-ch04-s4.3,phy12-ch04,4.3,Motion in a Magnetic Field,675,0.307,0.2647,0.455,0.0945,sec-recency-v1,2027
 55,phy12-ch03-s3.10,phy12-ch03,3.10,"Cells, Emf, Internal Resistance",1618,0.733,0.5197,0.453,0.1016,sec-recency-v1,2027
-56,phy12-ch14-s14.7,phy12-ch14,14.7,Application of Junction Diode As a Rectifier,973,0.429,0.349,0.441,0.1059,sec-recency-v1,2027
+56,phy12-ch14-s14.7,phy12-ch14,14.7,Application of Junction Diode As a Rectifier,973,0.429,0.349,0.441,0.106,sec-recency-v1,2027
 57,phy12-ch02-s2.12,phy12-ch02,2.12,The Parallel Plate Capacitor,502,0.221,0.1982,0.44,0.1082,sec-recency-v1,2027
 58,phy12-ch07-s7.8,phy12-ch07,7.8,Transformers,759,0.329,0.2804,0.434,0.1115,sec-recency-v1,2027
-59,phy12-ch13-s13.7.1,phy12-ch13,13.7.1,Fission,276,0.119,0.1123,0.432,0.1127,sec-recency-v1,2027
+59,phy12-ch13-s13.7.1,phy12-ch13,13.7.1,Fission,276,0.119,0.1123,0.432,0.1128,sec-recency-v1,2027
 60,phy12-ch02-s2.6,phy12-ch02,2.6,Equipotential Surfaces,343,0.148,0.1373,0.431,0.1143,sec-recency-v1,2027
 61,phy11-ch14-s14.7,phy11-ch14,14.7,Beats,508,0.217,0.1947,0.426,0.1165,sec-recency-v1,2027
 62,phy12-ch01-s1.4,phy12-ch01,1.4,Basic Properties of Electric Charge,73,0.031,0.0306,0.426,0.1169,sec-recency-v1,2027
 63,phy12-ch14-s14.6.2,phy12-ch14,14.6.2,P-N Junction Diode Under Reverse Bias,915,0.386,0.3205,0.422,0.1209,sec-recency-v1,2027
-64,phy12-ch04-s4.5,phy12-ch04,4.5,Magnetic Field on the Axis of a Circular Current Loop,908,0.381,0.317,0.42,0.1249,sec-recency-v1,2027
+64,phy12-ch04-s4.5,phy12-ch04,4.5,Magnetic Field on the Axis of a Circular Current Loop,908,0.381,0.317,0.42,0.125,sec-recency-v1,2027
 65,phy11-ch12-s12.6.4,phy11-ch12,12.6.4,Specific Heat Capacity of Solids,139,0.057,0.0559,0.414,0.1256,sec-recency-v1,2027
 66,phy11-ch07-s7.6,phy11-ch07,7.6,Acceleration Due to Gravity Below and Above the Surface of Earth,947,0.389,0.3225,0.411,0.1298,sec-recency-v1,2027
 67,phy12-ch05-s5.2.2,phy12-ch05,5.2.2,Bar magnet as an equivalent solenoid,337,0.138,0.1285,0.408,0.1313,sec-recency-v1,2027
 68,phy11-ch10-s10.9.4,phy11-ch10,10.9.4,Blackbody Radiation,710,0.288,0.2503,0.406,0.1344,sec-recency-v1,2027
-69,phy12-ch12-s12.6,phy12-ch12,12.6,De Broglie’sexplanation of Bohr’ssecond Postulate of Quantisation,773,0.31,0.2665,0.401,0.1378,sec-recency-v1,2027
+69,phy12-ch12-s12.6,phy12-ch12,12.6,De Broglie’sexplanation of Bohr’ssecond Postulate of Quantisation,773,0.31,0.2665,0.401,0.1379,sec-recency-v1,2027
 70,phy12-ch10-s10.7,phy12-ch10,10.7,Polarisation,1022,0.403,0.3316,0.394,0.1424,sec-recency-v1,2027
 71,phy11-ch09-s9.5.1,phy11-ch09,9.5.1,Stokes’ Law,382,0.15,0.1391,0.392,0.1441,sec-recency-v1,2027
 72,phy11-ch06-s6.12,phy11-ch06,6.12,Angular Momentum in Case of Rotation About a Fixed Axis,882,0.344,0.2914,0.391,0.148,sec-recency-v1,2027
 73,phy11-ch02-s2.2,phy11-ch02,2.2,Instantaneous Velocity and Speed,947,0.361,0.3031,0.381,0.1522,sec-recency-v1,2027
-74,phy12-ch04-s4.10,phy12-ch04,4.10,The Moving Coil Galvanometer,1024,0.383,0.3183,0.374,0.1567,sec-recency-v1,2027
+74,phy12-ch04-s4.10,phy12-ch04,4.10,The Moving Coil Galvanometer,1024,0.383,0.3183,0.374,0.1568,sec-recency-v1,2027
 75,phy12-ch02-s2.13,phy12-ch02,2.13,Effect of Dielectric on Capacitance,584,0.218,0.196,0.374,0.1593,sec-recency-v1,2027
-76,phy11-ch01-s1.3.1,phy11-ch01,1.3.1,Rules for Arithmetic Operations with Significant Figures,411,0.152,0.1409,0.37,0.1611,sec-recency-v1,2027
+76,phy11-ch01-s1.3.1,phy11-ch01,1.3.1,Rules for Arithmetic Operations with Significant Figures,411,0.152,0.1409,0.37,0.1612,sec-recency-v1,2027
 77,phy11-ch05-s5.7,phy11-ch05,5.7,The Concept of Potential Energy,682,0.248,0.2194,0.363,0.1642,sec-recency-v1,2027
 78,phy12-ch06-s6.3,phy12-ch06,6.3,Magnetic Flux,222,0.08,0.0772,0.362,0.1652,sec-recency-v1,2027
 79,phy11-ch09-s9.6.5,phy11-ch09,9.6.5,Capillary Rise,635,0.228,0.2041,0.359,0.168,sec-recency-v1,2027
-80,phy12-ch03-s3.7,phy12-ch03,3.7,Resistivity of Various Materials,152,0.055,0.0531,0.359,0.1686,sec-recency-v1,2027
+80,phy12-ch03-s3.7,phy12-ch03,3.7,Resistivity of Various Materials,152,0.055,0.0531,0.359,0.1687,sec-recency-v1,2027
 81,phy12-ch02-s2.15,phy12-ch02,2.15,Energy Stored in a Capacitor,789,0.281,0.2453,0.357,0.1722,sec-recency-v1,2027
-82,phy12-ch06-s6.7.2,phy12-ch06,6.7.2,Self-inductance,816,0.288,0.2506,0.354,0.1758,sec-recency-v1,2027
-83,phy11-ch11-s11.5,phy11-ch11,11.5,First Law of Thermodynamics,556,0.196,0.1778,0.352,0.1782,sec-recency-v1,2027
-84,phy12-ch03-s3.12,phy12-ch03,3.12,Kirchhoff’srules,1225,0.426,0.3469,0.348,0.1837,sec-recency-v1,2027
+82,phy12-ch06-s6.7.2,phy12-ch06,6.7.2,Self-inductance,815,0.288,0.2506,0.354,0.1758,sec-recency-v1,2027
+83,phy11-ch11-s11.5,phy11-ch11,11.5,First Law of Thermodynamics,556,0.196,0.1778,0.352,0.1783,sec-recency-v1,2027
+84,phy12-ch03-s3.12,phy12-ch03,3.12,Kirchhoff’srules,1224,0.426,0.3469,0.348,0.1837,sec-recency-v1,2027
 85,phy11-ch01-s1.6.2,phy11-ch01,1.6.2,Deducing Relation among the Physical Quantities,347,0.121,0.1137,0.348,0.1852,sec-recency-v1,2027
 86,phy12-ch08-s8.4.7,phy12-ch08,8.4.7,Gamma rays,205,0.07,0.0674,0.34,0.1861,sec-recency-v1,2027
 87,phy11-ch03-s3.10,phy11-ch03,3.10,Uniform Circular Motion,1012,0.343,0.2905,0.339,0.1906,sec-recency-v1,2027
@@ -90,29 +90,29 @@ study_rank,section_id,chapter_id,section_no,title,words,expected_questions,proba
 89,phy11-ch14-s14.6,phy11-ch14,14.6,Reflection of Waves,271,0.091,0.0873,0.337,0.1927,sec-recency-v1,2027
 90,phy11-ch04-s4.10,phy11-ch04,4.10,Circular Motion,983,0.314,0.2698,0.32,0.1971,sec-recency-v1,2027
 91,phy11-ch02-s2.4,phy11-ch02,2.4,Kinematic Equations for Uniformly Accelerated Motion,1926,0.612,0.458,0.318,0.2056,sec-recency-v1,2027
-92,phy11-ch12-s12.3,phy11-ch12,12.3,Behaviour of Gases,1582,0.497,0.3917,0.314,0.2126,sec-recency-v1,2027
+92,phy11-ch12-s12.3,phy11-ch12,12.3,Behaviour of Gases,1582,0.497,0.3917,0.314,0.2127,sec-recency-v1,2027
 93,phy11-ch09-s9.4.1,phy11-ch09,9.4.1,Speed of Efflux: Torricelli’s Law,287,0.087,0.0837,0.304,0.2139,sec-recency-v1,2027
 94,phy11-ch08-s8.5.4,phy11-ch08,8.5.4,Poisson’sratio,146,0.044,0.0435,0.304,0.2146,sec-recency-v1,2027
 95,phy11-ch13-s13.6,phy11-ch13,13.6,Force Law for Simple Harmonic Motion,520,0.157,0.1457,0.303,0.2169,sec-recency-v1,2027
 96,phy11-ch04-s4.9.1,phy11-ch04,4.9.1,Friction,1700,0.492,0.3885,0.289,0.2244,sec-recency-v1,2027
 97,phy12-ch08-s8.4.2,phy12-ch08,8.4.2,Microwaves,111,0.031,0.0309,0.282,0.2249,sec-recency-v1,2027
-98,phy11-ch07-s7.2,phy11-ch07,7.2,Kepler’slaws,841,0.237,0.2111,0.282,0.2286,sec-recency-v1,2027
-99,phy11-ch14-s14.3.3,phy11-ch14,14.3.3,"Period, Angular Frequency and Frequency",612,0.173,0.1585,0.282,0.2314,sec-recency-v1,2027
-100,phy12-ch01-s1.10.2,phy12-ch01,1.10.2,Physical significance of dipoles,648,0.18,0.1647,0.278,0.2342,sec-recency-v1,2027
-101,phy11-ch04-s4.8,phy11-ch04,4.8,Equilibrium of a Particle,468,0.129,0.1213,0.276,0.2363,sec-recency-v1,2027
+98,phy11-ch07-s7.2,phy11-ch07,7.2,Kepler’slaws,841,0.237,0.2111,0.282,0.2287,sec-recency-v1,2027
+99,phy12-ch01-s1.10.2,phy12-ch01,1.10.2,Physical significance of dipoles,648,0.18,0.1647,0.278,0.2315,sec-recency-v1,2027
+100,phy11-ch04-s4.8,phy11-ch04,4.8,Equilibrium of a Particle,468,0.129,0.1213,0.276,0.2336,sec-recency-v1,2027
+101,phy11-ch14-s14.3.3,phy11-ch14,14.3.3,"Period, Angular Frequency and Frequency",612,0.167,0.1542,0.274,0.2363,sec-recency-v1,2027
 102,phy11-ch05-s5.2,phy11-ch05,5.2,Notions of Work and Kinetic Energy: the Work-Energy Theorem,559,0.152,0.1412,0.272,0.2388,sec-recency-v1,2027
 103,phy12-ch13-s13.1,phy12-ch13,13.1,Introduction,187,0.051,0.0494,0.271,0.2396,sec-recency-v1,2027
 104,phy12-ch08-s8.4.6,phy12-ch08,8.4.6,X-rays,90,0.024,0.0241,0.271,0.24,sec-recency-v1,2027
 105,phy11-ch14-s14.6.1,phy11-ch14,14.6.1,Standing Waves and Normal Modes,2155,0.579,0.4397,0.269,0.2496,sec-recency-v1,2027
-106,phy11-ch11-s11.9,phy11-ch11,11.9,Second Law of Thermodynamics,306,0.08,0.0771,0.262,0.2509,sec-recency-v1,2027
+106,phy11-ch11-s11.9,phy11-ch11,11.9,Second Law of Thermodynamics,306,0.08,0.0771,0.262,0.251,sec-recency-v1,2027
 107,phy12-ch01-s1.10.1,phy12-ch01,1.10.1,The field of an electric dipole,671,0.175,0.1603,0.26,0.2539,sec-recency-v1,2027
 108,phy11-ch13-s13.1,phy11-ch13,13.1,Introduction,351,0.089,0.0848,0.252,0.2555,sec-recency-v1,2027
 109,phy11-ch07-s7.8,phy11-ch07,7.8,Escape Speed,753,0.188,0.1716,0.25,0.2588,sec-recency-v1,2027
 110,phy12-ch13-s13.4.2,phy12-ch13,13.4.2,Nuclear binding energy,1117,0.277,0.2416,0.248,0.2638,sec-recency-v1,2027
 111,phy12-ch13-s13.3,phy12-ch13,13.3,Size of the Nucleus,441,0.107,0.1013,0.242,0.2657,sec-recency-v1,2027
-112,phy11-ch05-s5.11.2,phy11-ch05,5.11.2,Collisions in One Dimension,633,0.153,0.1417,0.241,0.2685,sec-recency-v1,2027
+112,phy11-ch05-s5.11.2,phy11-ch05,5.11.2,Collisions in One Dimension,633,0.153,0.1417,0.241,0.2686,sec-recency-v1,2027
 113,phy12-ch13-s13.4.1,phy12-ch13,13.4.1,Mass – Energy,241,0.057,0.0559,0.238,0.2696,sec-recency-v1,2027
-114,phy12-ch06-s6.4,phy12-ch06,6.4,Faraday’slaw of Induction,1170,0.264,0.2318,0.225,0.2748,sec-recency-v1,2027
+114,phy12-ch06-s6.4,phy12-ch06,6.4,Faraday’slaw of Induction,1167,0.264,0.2318,0.226,0.2748,sec-recency-v1,2027
 115,phy11-ch07-s7.5,phy11-ch07,7.5,Acceleration Due to Gravity of the Earth,480,0.107,0.1015,0.223,0.2769,sec-recency-v1,2027
 116,phy11-ch01-s1.3.2,phy11-ch01,1.3.2,Rounding off the Uncertain Digits,460,0.102,0.0969,0.222,0.279,sec-recency-v1,2027
 117,phy12-ch05-s5.5.1,phy12-ch05,5.5.1,Diamagnetism,352,0.076,0.0732,0.216,0.2805,sec-recency-v1,2027
@@ -121,7 +121,7 @@ study_rank,section_id,chapter_id,section_no,title,words,expected_questions,proba
 120,phy11-ch03-s3.9,phy11-ch03,3.9,Projectile Motion,1609,0.324,0.277,0.202,0.2921,sec-recency-v1,2027
 121,phy12-ch13-s13.7,phy12-ch13,13.7,Nuclear Energy,226,0.044,0.0435,0.197,0.2931,sec-recency-v1,2027
 122,phy12-ch10-s10.6,phy12-ch10,10.6,Diffraction,135,0.026,0.0261,0.196,0.2937,sec-recency-v1,2027
-123,phy12-ch06-s6.6,phy12-ch06,6.6,Motional Electromotive Force,1057,0.206,0.1862,0.195,0.2984,sec-recency-v1,2027
+123,phy12-ch06-s6.6,phy12-ch06,6.6,Motional Electromotive Force,1054,0.206,0.1862,0.196,0.2983,sec-recency-v1,2027
 124,phy12-ch04-s4.2.3,phy12-ch04,4.2.3,Magnetic force on a current-carrying conductor,594,0.116,0.1092,0.195,0.301,sec-recency-v1,2027
 125,phy11-ch11-s11.11,phy11-ch11,11.11,Carnot Engine,1417,0.275,0.2406,0.194,0.3073,sec-recency-v1,2027
 126,phy12-ch04-s4.9.1,phy12-ch04,4.9.1,Torque on a rectangular current loop in a uniform,1443,0.276,0.2409,0.191,0.3137,sec-recency-v1,2027
@@ -129,39 +129,39 @@ study_rank,section_id,chapter_id,section_no,title,words,expected_questions,proba
 128,phy12-ch06-s6.7.1,phy12-ch06,6.7.1,Mutual inductance,834,0.156,0.1441,0.187,0.3191,sec-recency-v1,2027
 129,phy12-ch14-s14.2,phy12-ch14,14.2,"Classification of Metals, Conductors and Semiconductors",1270,0.232,0.2072,0.183,0.3247,sec-recency-v1,2027
 130,phy12-ch08-s8.2,phy12-ch08,8.2,Displacement Current,1669,0.303,0.2616,0.182,0.3321,sec-recency-v1,2027
-131,phy11-ch14-s14.4.1,phy11-ch14,14.4.1,Speed of a Transverse Wave on Stretched String,437,0.078,0.0746,0.177,0.3341,sec-recency-v1,2027
+131,phy11-ch14-s14.4.1,phy11-ch14,14.4.1,Speed of a Transverse Wave on Stretched String,437,0.078,0.0746,0.177,0.334,sec-recency-v1,2027
 132,phy12-ch14-s14.5,phy12-ch14,14.5,p-n JUNCTION,59,0.01,0.0102,0.174,0.3343,sec-recency-v1,2027
 133,phy12-ch11-s11.3.2,phy12-ch11,11.3.2,Hallwachs’ and Lenard’s observations,402,0.07,0.0672,0.173,0.3361,sec-recency-v1,2027
 134,phy11-ch14-s14.3.2,phy11-ch14,14.3.2,Wavelength and Angular Wave Number,164,0.028,0.0278,0.172,0.3368,sec-recency-v1,2027
 135,phy12-ch10-s10.6.1,phy12-ch10,10.6.1,The single slit,897,0.151,0.1399,0.168,0.3408,sec-recency-v1,2027
-136,phy11-ch10-s10.9.1,phy11-ch10,10.9.1,Conduction,1363,0.229,0.2046,0.168,0.3469,sec-recency-v1,2027
+136,phy11-ch10-s10.9.1,phy11-ch10,10.9.1,Conduction,1363,0.229,0.2046,0.168,0.3468,sec-recency-v1,2027
 137,phy11-ch06-s6.11,phy11-ch06,6.11,Dynamics of Rotational Motion About a Fixed Axis,1493,0.25,0.2212,0.167,0.3535,sec-recency-v1,2027
 138,phy11-ch13-s13.5,phy11-ch13,13.5,Velocity and Acceleration in Simple Harmonic Motion,528,0.088,0.0842,0.167,0.3558,sec-recency-v1,2027
 139,phy12-ch14-s14.4,phy12-ch14,14.4,Extrinsic Semiconductor,1579,0.26,0.2288,0.165,0.3628,sec-recency-v1,2027
 140,phy11-ch12-s12.6.3,phy11-ch12,12.6.3,Polyatomic Gases,461,0.076,0.073,0.164,0.3649,sec-recency-v1,2027
-141,phy11-ch01-s1.3,phy11-ch01,1.3,Significant Figures,987,0.162,0.1492,0.164,0.3693,sec-recency-v1,2027
-142,phy12-ch02-s2.4,phy12-ch02,2.4,Potential Due to an Electric Dipole,719,0.116,0.1092,0.161,0.3725,sec-recency-v1,2027
+141,phy11-ch01-s1.3,phy11-ch01,1.3,Significant Figures,987,0.162,0.1492,0.164,0.3692,sec-recency-v1,2027
+142,phy12-ch02-s2.4,phy12-ch02,2.4,Potential Due to an Electric Dipole,719,0.116,0.1092,0.161,0.3724,sec-recency-v1,2027
 143,phy11-ch08-s8.5.1,phy11-ch08,8.5.1,Young’s Modulus,939,0.149,0.1388,0.159,0.3766,sec-recency-v1,2027
 144,phy11-ch05-s5.6,phy11-ch05,5.6,The Work-Energy Theorem for a Variable Force,465,0.074,0.0713,0.159,0.3787,sec-recency-v1,2027
-145,phy11-ch04-s4.11,phy11-ch04,4.11,Solving Problems in Mechanics,985,0.152,0.1413,0.155,0.3831,sec-recency-v1,2027
+145,phy11-ch04-s4.11,phy11-ch04,4.11,Solving Problems in Mechanics,985,0.152,0.1413,0.155,0.383,sec-recency-v1,2027
 146,phy12-ch05-s5.2.3,phy12-ch05,5.2.3,The dipole in a uniform magnetic field,581,0.09,0.0859,0.155,0.3856,sec-recency-v1,2027
 147,phy12-ch02-s2.5,phy12-ch02,2.5,Potential Due to a System of Charges,893,0.138,0.1286,0.154,0.3896,sec-recency-v1,2027
-148,phy11-ch02-s2.3,phy11-ch02,2.3,Acceleration,848,0.131,0.1224,0.154,0.3934,sec-recency-v1,2027
+148,phy11-ch02-s2.3,phy11-ch02,2.3,Acceleration,848,0.131,0.1224,0.154,0.3933,sec-recency-v1,2027
 149,phy11-ch03-s3.7.1,phy11-ch03,3.7.1,Position Vector and Displacement,1063,0.162,0.1494,0.152,0.3981,sec-recency-v1,2027
 150,phy11-ch12-s12.7,phy11-ch12,12.7,Mean Free Path,544,0.082,0.079,0.151,0.4005,sec-recency-v1,2027
 151,phy12-ch05-s5.3,phy12-ch05,5.3,Magnetism and Gauss’slaw,1137,0.171,0.1573,0.151,0.4055,sec-recency-v1,2027
 152,phy12-ch05-s5.5.3,phy12-ch05,5.5.3,Ferromagnetism,415,0.062,0.0602,0.15,0.4074,sec-recency-v1,2027
 153,phy11-ch09-s9.4,phy11-ch09,9.4,Bernoulli’sprinciple,769,0.112,0.1061,0.146,0.4108,sec-recency-v1,2027
-154,phy11-ch10-s10.9,phy11-ch10,10.9,Heat Transfer,62,0.009,0.009,0.146,0.4111,sec-recency-v1,2027
-155,phy11-ch10-s10.5,phy11-ch10,10.5,Thermal Expansion,1777,0.259,0.228,0.146,0.419,sec-recency-v1,2027
+154,phy11-ch10-s10.9,phy11-ch10,10.9,Heat Transfer,62,0.009,0.009,0.146,0.411,sec-recency-v1,2027
+155,phy11-ch10-s10.5,phy11-ch10,10.5,Thermal Expansion,1777,0.259,0.228,0.146,0.4189,sec-recency-v1,2027
 156,phy12-ch09-s9.4,phy12-ch09,9.4,Total Internal Reflection,1277,0.185,0.1692,0.145,0.4246,sec-recency-v1,2027
-157,phy12-ch08-s8.3.1,phy12-ch08,8.3.1,Sources of electromagnetic waves,389,0.055,0.0539,0.142,0.4264,sec-recency-v1,2027
-158,phy12-ch04-s4.2.2,phy12-ch04,4.2.2,"Magnetic Field, Lorentz Force",500,0.07,0.0678,0.14,0.4286,sec-recency-v1,2027
+157,phy12-ch08-s8.3.1,phy12-ch08,8.3.1,Sources of electromagnetic waves,389,0.055,0.0539,0.142,0.4263,sec-recency-v1,2027
+158,phy12-ch04-s4.2.2,phy12-ch04,4.2.2,"Magnetic Field, Lorentz Force",500,0.07,0.0678,0.14,0.4285,sec-recency-v1,2027
 159,phy11-ch09-s9.2.2,phy11-ch09,9.2.2,Variation of Pressure with Depth,575,0.081,0.0774,0.14,0.4311,sec-recency-v1,2027
 160,phy12-ch02-s2.9,phy12-ch02,2.9,Electrostatics of Conductors,1425,0.198,0.1797,0.139,0.4374,sec-recency-v1,2027
-161,phy11-ch06-s6.8.2,phy11-ch06,6.8.2,Centre of gravity,1266,0.174,0.1598,0.138,0.4431,sec-recency-v1,2027
-162,phy11-ch06-s6.12.1,phy11-ch06,6.12.1,Conservation of angular momentum,247,0.034,0.0333,0.137,0.4442,sec-recency-v1,2027
-163,phy12-ch06-s6.5,phy12-ch06,6.5,Lenz’slaw and Conservation of Energy,969,0.131,0.1226,0.135,0.4485,sec-recency-v1,2027
+161,phy11-ch06-s6.8.2,phy11-ch06,6.8.2,Centre of gravity,1266,0.174,0.1598,0.138,0.443,sec-recency-v1,2027
+162,phy11-ch06-s6.12.1,phy11-ch06,6.12.1,Conservation of angular momentum,247,0.034,0.0333,0.137,0.4441,sec-recency-v1,2027
+163,phy12-ch06-s6.5,phy12-ch06,6.5,Lenz’slaw and Conservation of Energy,969,0.131,0.1226,0.135,0.4484,sec-recency-v1,2027
 164,phy11-ch12-s12.4.2,phy11-ch12,12.4.2,Kinetic Interpretation of Temperature,1277,0.168,0.155,0.132,0.4541,sec-recency-v1,2027
 165,phy12-ch07-s7.4,phy12-ch07,7.4,Ac Voltage Applied to an Inductor,868,0.114,0.1074,0.131,0.458,sec-recency-v1,2027
 166,phy11-ch10-s10.3,phy11-ch10,10.3,Measurement of Temperature,283,0.035,0.0348,0.125,0.4592,sec-recency-v1,2027
@@ -170,156 +170,156 @@ study_rank,section_id,chapter_id,section_no,title,words,expected_questions,proba
 169,phy12-ch02-s2.2,phy12-ch02,2.2,Electrostatic Potential,426,0.052,0.0505,0.122,0.4711,sec-recency-v1,2027
 170,phy12-ch01-s1.5,phy12-ch01,1.5,Coulomb’slaw,1906,0.231,0.2059,0.121,0.4796,sec-recency-v1,2027
 171,phy12-ch13-s13.2,phy12-ch13,13.2,Atomic Masses and Composition of Nucleus,1160,0.138,0.1292,0.119,0.4847,sec-recency-v1,2027
-172,phy11-ch10-s10.10,phy11-ch10,10.10,Newton’slaw of Cooling,854,0.099,0.0942,0.116,0.4885,sec-recency-v1,2027
-173,phy11-ch10-s10.8.1,phy11-ch10,10.8.1,Latent Heat,953,0.107,0.1017,0.113,0.4927,sec-recency-v1,2027
-174,phy12-ch04-s4.2.1,phy12-ch04,4.2.1,Sources and fields,496,0.055,0.0534,0.111,0.4949,sec-recency-v1,2027
-175,phy11-ch04-s4.5,phy11-ch04,4.5,Newton’ssecond Law of Motion,1748,0.191,0.1737,0.109,0.5027,sec-recency-v1,2027
-176,phy11-ch04-s4.3,phy11-ch04,4.3,The Law of Inertia,446,0.047,0.0461,0.106,0.5047,sec-recency-v1,2027
-177,phy11-ch05-s5.9,phy11-ch05,5.9,The Potential Energy of a Spring,1721,0.179,0.1638,0.104,0.5123,sec-recency-v1,2027
-178,phy11-ch05-s5.11.3,phy11-ch05,5.11.3,Collisions in Two Dimensions,571,0.059,0.0576,0.104,0.5149,sec-recency-v1,2027
-179,phy12-ch02-s2.3,phy12-ch02,2.3,Potential Due to a Point Charge,583,0.06,0.0579,0.102,0.5174,sec-recency-v1,2027
-180,phy11-ch05-s5.5,phy11-ch05,5.5,Work Done by a Variable Force,497,0.051,0.0496,0.102,0.5196,sec-recency-v1,2027
-181,phy12-ch07-s7.2,phy12-ch07,7.2,Ac Voltage Applied to a Resistor,1008,0.103,0.0975,0.102,0.5241,sec-recency-v1,2027
-182,phy11-ch13-s13.4,phy11-ch13,13.4,Simple Harmonic Motion and Uniform Circular Motion,988,0.099,0.0945,0.1,0.5285,sec-recency-v1,2027
-183,phy11-ch06-s6.7.1,phy11-ch06,6.7.1,Moment of force (Torque),671,0.066,0.0635,0.098,0.5315,sec-recency-v1,2027
-184,phy11-ch06-s6.2,phy11-ch06,6.2,Centre of Mass,2029,0.194,0.1762,0.096,0.5405,sec-recency-v1,2027
-185,phy12-ch13-s13.7.2,phy12-ch13,13.7.2,Nuclear fusion – energy generation in stars,699,0.066,0.0639,0.095,0.5436,sec-recency-v1,2027
-186,phy12-ch05-s5.4,phy12-ch05,5.4,Magnetisation and Magnetic Intensity,744,0.069,0.0671,0.093,0.5469,sec-recency-v1,2027
-187,phy11-ch08-s8.2,phy11-ch08,8.2,Stress and Strain,726,0.068,0.0655,0.093,0.5501,sec-recency-v1,2027
-188,phy11-ch11-s11.8.5,phy11-ch11,11.8.5,Isobaric process,69,0.006,0.0064,0.093,0.5504,sec-recency-v1,2027
-189,phy12-ch01-s1.7.2,phy12-ch01,1.7.2,Physical significance of electric field,1136,0.105,0.0993,0.092,0.5555,sec-recency-v1,2027
-190,phy12-ch13-s13.5,phy12-ch13,13.5,Nuclear Force,378,0.034,0.0339,0.091,0.5571,sec-recency-v1,2027
-191,phy12-ch03-s3.4,phy12-ch03,3.4,Ohm’slaw,822,0.075,0.0721,0.091,0.5608,sec-recency-v1,2027
-192,phy12-ch11-s11.5,phy12-ch11,11.5,Photoelectric Effect and Wave Theory,356,0.031,0.0309,0.088,0.5624,sec-recency-v1,2027
-193,phy12-ch12-s12.2.1,phy12-ch12,12.2.1,Alpha-particle trajectory,767,0.067,0.0644,0.087,0.5658,sec-recency-v1,2027
-194,phy12-ch06-s6.7,phy12-ch06,6.7,Inductance,256,0.022,0.022,0.087,0.5669,sec-recency-v1,2027
-195,phy12-ch08-s8.4.5,phy12-ch08,8.4.5,Ultraviolet rays,195,0.017,0.0167,0.087,0.5678,sec-recency-v1,2027
-196,phy12-ch11-s11.1,phy12-ch11,11.1,Introduction,522,0.045,0.0436,0.085,0.5701,sec-recency-v1,2027
-197,phy12-ch11-s11.4,phy12-ch11,11.4,Experimental Study of Photoelectric Effect,364,0.031,0.0305,0.085,0.5717,sec-recency-v1,2027
-198,phy11-ch11-s11.4,phy11-ch11,11.4,"Heat, Internal Energy and Work",971,0.082,0.079,0.085,0.576,sec-recency-v1,2027
-199,phy11-ch06-s6.6.1,phy11-ch06,6.6.1,Angular acceleration,145,0.012,0.0122,0.084,0.5767,sec-recency-v1,2027
-200,phy12-ch07-s7.7,phy12-ch07,7.7,Power in Ac Circuit: the Power Factor,1145,0.096,0.0911,0.083,0.5817,sec-recency-v1,2027
-201,phy12-ch05-s5.5.2,phy12-ch05,5.5.2,Paramagnetism,237,0.02,0.0196,0.083,0.5828,sec-recency-v1,2027
-202,phy12-ch07-s7.6.2,phy12-ch07,7.6.2,Resonance,820,0.068,0.0658,0.083,0.5864,sec-recency-v1,2027
-203,phy12-ch10-s10.4,phy12-ch10,10.4,Coherent and Incoherent Addition of Waves,1381,0.112,0.1064,0.081,0.5926,sec-recency-v1,2027
-204,phy11-ch06-s6.7.2,phy11-ch06,6.7.2,Angular momentum of a particle,1578,0.126,0.1187,0.08,0.5996,sec-recency-v1,2027
-205,phy12-ch04-s4.4,phy12-ch04,4.4,"Magnetic Field Due to a Current Element, Biot-Savart Law",821,0.065,0.0628,0.079,0.6032,sec-recency-v1,2027
-206,phy11-ch09-s9.6.3,phy11-ch09,9.6.3,Angle of Contact,398,0.031,0.0309,0.079,0.605,sec-recency-v1,2027
-207,phy12-ch12-s12.1,phy12-ch12,12.1,Introduction,1640,0.128,0.12,0.078,0.6123,sec-recency-v1,2027
-208,phy11-ch03-s3.6,phy11-ch03,3.6,Vector Addition – Analytical Method,468,0.036,0.0352,0.077,0.6143,sec-recency-v1,2027
-209,phy12-ch01-s1.13,phy12-ch01,1.13,Gauss’slaw,1369,0.105,0.0996,0.077,0.6204,sec-recency-v1,2027
-210,phy12-ch01-s1.14.3,phy12-ch01,1.14.3,Field due to a uniformly charged thin spherical shell,869,0.066,0.0642,0.076,0.6243,sec-recency-v1,2027
-211,phy11-ch03-s3.3,phy11-ch03,3.3,Multiplication of Vectors by Real Numbers,171,0.013,0.0127,0.075,0.625,sec-recency-v1,2027
-212,phy12-ch04-s4.8,phy12-ch04,4.8,"Force Between Two Parallel Currents, the Ampere",898,0.067,0.0647,0.074,0.629,sec-recency-v1,2027
-213,phy12-ch05-s5.1,phy12-ch05,5.1,Introduction,790,0.057,0.0559,0.073,0.6325,sec-recency-v1,2027
-214,phy11-ch10-s10.7,phy11-ch10,10.7,Calorimetry,611,0.043,0.042,0.07,0.6352,sec-recency-v1,2027
-215,phy12-ch14-s14.5.1,phy12-ch14,14.5.1,P-N Junction Formation,657,0.045,0.0441,0.069,0.6381,sec-recency-v1,2027
-216,phy11-ch02-s2.1,phy11-ch02,2.1,Introduction,296,0.02,0.0197,0.067,0.6395,sec-recency-v1,2027
-217,phy12-ch08-s8.4.1,phy12-ch08,8.4.1,Radio waves,108,0.007,0.007,0.065,0.6399,sec-recency-v1,2027
-218,phy11-ch14-s14.4.2,phy11-ch14,14.4.2,Speed of a Longitudinal Wave (Speed of Sound),863,0.056,0.0541,0.064,0.6438,sec-recency-v1,2027
-219,phy11-ch06-s6.6,phy11-ch06,6.6,Angular Velocity and its Relation with Linear Velocity,1100,0.071,0.0684,0.064,0.6486,sec-recency-v1,2027
-220,phy11-ch07-s7.9,phy11-ch07,7.9,Earth Satellites,900,0.058,0.0563,0.064,0.6526,sec-recency-v1,2027
-221,phy11-ch09-s9.2.3,phy11-ch09,9.2.3,Atmospheric Pressure and Gauge Pressure,808,0.051,0.0494,0.063,0.6562,sec-recency-v1,2027
-222,phy12-ch11-s11.6,phy12-ch11,11.6,Einstein’sphotoelectric Equation: Energy Quantum of Radiation,934,0.057,0.0556,0.061,0.6604,sec-recency-v1,2027
-223,phy11-ch03-s3.2,phy11-ch03,3.2,Scalars and Vectors,444,0.027,0.0263,0.06,0.6623,sec-recency-v1,2027
-224,phy12-ch03-s3.5,phy12-ch03,3.5,Drift of Electrons and the Origin,1550,0.092,0.0879,0.059,0.6692,sec-recency-v1,2027
-225,phy11-ch03-s3.4,phy11-ch03,3.4,Addition and Subtraction of Vectors — Graphical Method,993,0.058,0.0568,0.059,0.6736,sec-recency-v1,2027
-226,phy12-ch02-s2.8.2,phy12-ch02,2.8.2,Potential energy of a system of two charges in an,413,0.023,0.0228,0.056,0.6755,sec-recency-v1,2027
-227,phy11-ch01-s1.2,phy11-ch01,1.2,The International System of Units,1031,0.057,0.0559,0.056,0.68,sec-recency-v1,2027
-228,phy12-ch09-s9.2.3,phy12-ch09,9.2.3,The mirror equation,1513,0.083,0.0799,0.055,0.6867,sec-recency-v1,2027
-229,phy12-ch02-s2.10,phy12-ch02,2.10,Dielectrics and Polarisation,954,0.052,0.0506,0.054,0.691,sec-recency-v1,2027
-230,phy11-ch10-s10.6,phy11-ch10,10.6,Specific Heat Capacity,871,0.047,0.0457,0.054,0.6948,sec-recency-v1,2027
-231,phy12-ch01-s1.14.2,phy12-ch01,1.14.2,Field due to a uniformly charged infinite plane sheet,277,0.015,0.0147,0.054,0.6961,sec-recency-v1,2027
-232,phy12-ch09-s9.5.2,phy12-ch09,9.5.2,Refraction by a lens,951,0.05,0.0491,0.053,0.7003,sec-recency-v1,2027
-233,phy11-ch12-s12.4.1,phy11-ch12,12.4.1,Pressure of an Ideal Gas,690,0.036,0.0355,0.052,0.7034,sec-recency-v1,2027
-234,phy12-ch14-s14.3,phy12-ch14,14.3,Intrinsic Semiconductor,850,0.043,0.0424,0.051,0.7071,sec-recency-v1,2027
-235,phy11-ch01-s1.6.1,phy11-ch01,1.6.1,Checking the Dimensional Consistency of Equations,806,0.037,0.0365,0.046,0.7107,sec-recency-v1,2027
-236,phy12-ch03-s3.1,phy12-ch03,3.1,Introduction,110,0.005,0.005,0.046,0.7112,sec-recency-v1,2027
-237,phy12-ch01-s1.8,phy12-ch01,1.8,Electric Field Lines,1152,0.053,0.0513,0.046,0.7163,sec-recency-v1,2027
-238,phy12-ch02-s2.8.3,phy12-ch02,2.8.3,Potential energy of a dipole in an external field,651,0.029,0.0283,0.044,0.7192,sec-recency-v1,2027
-239,phy12-ch06-s6.8,phy12-ch06,6.8,Ac Generator,816,0.035,0.0348,0.043,0.7228,sec-recency-v1,2027
-240,phy11-ch11-s11.6,phy11-ch11,11.6,Specific Heat Capacity,1446,0.062,0.0603,0.043,0.7292,sec-recency-v1,2027
-241,phy12-ch01-s1.7.1,phy12-ch01,1.7.1,Electric field due to a system of charges,303,0.013,0.0127,0.042,0.7306,sec-recency-v1,2027
-242,phy11-ch14-s14.2,phy11-ch14,14.2,Transverse and Longitudinal Waves,878,0.036,0.0355,0.041,0.7345,sec-recency-v1,2027
-243,phy11-ch06-s6.4,phy11-ch06,6.4,Linear Momentum of a System of Particles,897,0.036,0.0357,0.041,0.7385,sec-recency-v1,2027
-244,phy12-ch01-s1.2,phy12-ch01,1.2,Electric Charge,791,0.031,0.0309,0.04,0.742,sec-recency-v1,2027
-245,phy12-ch02-s2.8.1,phy12-ch02,2.8.1,Potential energy of a single charge,529,0.02,0.02,0.038,0.7443,sec-recency-v1,2027
-246,phy11-ch13-s13.7,phy11-ch13,13.7,Energy in Simple Harmonic Motion,845,0.032,0.0314,0.038,0.7481,sec-recency-v1,2027
-247,phy12-ch01-s1.7,phy12-ch01,1.7,Electric Field,892,0.033,0.0327,0.037,0.752,sec-recency-v1,2027
-248,phy12-ch01-s1.4.1,phy12-ch01,1.4.1,Additivity of charges,188,0.006,0.0058,0.031,0.7529,sec-recency-v1,2027
-249,phy12-ch09-s9.2.2,phy12-ch09,9.2.2,Focal length of spherical mirrors,345,0.009,0.009,0.026,0.7544,sec-recency-v1,2027
-250,phy12-ch01-s1.9,phy12-ch01,1.9,Electric Flux,904,0.024,0.0233,0.026,0.7584,sec-recency-v1,2027
-251,phy12-ch09-s9.7.1,phy12-ch09,9.7.1,The microscope,1233,0.031,0.0309,0.025,0.7639,sec-recency-v1,2027
-252,phy11-ch10-s10.8,phy11-ch10,10.8,Change of State,1214,0.029,0.0283,0.024,0.7693,sec-recency-v1,2027
-253,phy11-ch13-s13.2,phy11-ch13,13.2,Periodic and Oscillatory Motions,521,0.012,0.0119,0.023,0.7716,sec-recency-v1,2027
-254,phy12-ch07-s7.3,phy12-ch07,7.3,Representation of Ac Current and Voltage,251,0.005,0.005,0.02,0.7727,sec-recency-v1,2027
-255,phy12-ch01-s1.11,phy12-ch01,1.11,Dipole in a Uniform External Field,472,0.009,0.0094,0.02,0.7748,sec-recency-v1,2027
-256,phy11-ch12-s12.5,phy11-ch12,12.5,Law of Equipartition of Energy,789,0.015,0.0148,0.019,0.7783,sec-recency-v1,2027
-257,phy12-ch02-s2.11,phy12-ch02,2.11,Capacitors and Capacitance,620,0.01,0.0102,0.017,0.781,sec-recency-v1,2027
-258,phy12-ch01-s1.14.1,phy12-ch01,1.14.1,Field due to an infinitely long straight uniformly,572,0.009,0.009,0.016,0.7836,sec-recency-v1,2027
-259,phy12-ch03-s3.2,phy12-ch03,3.2,Electric Current,300,0.004,0.0042,0.014,0.7849,sec-recency-v1,2027
-260,phy11-ch14-s14.1,phy11-ch14,14.1,Introduction,1151,0.015,0.0147,0.013,0.79,sec-recency-v1,2027
-261,phy12-ch05-s5.2.4,phy12-ch05,5.2.4,The electrostatic analog,498,0.006,0.0058,0.012,0.7922,sec-recency-v1,2027
-262,phy12-ch02-s2.7,phy12-ch02,2.7,Potential Energy of a System of Charges,1133,0.013,0.0127,0.011,0.7972,sec-recency-v1,2027
-263,phy12-ch06-s6.2,phy12-ch06,6.2,The Experiments of Faraday and Henry,621,0.007,0.0067,0.011,0.8,sec-recency-v1,2027
-264,phy12-ch13-s13.7.3,phy12-ch13,13.7.3,Controlled thermonuclear fusion,620,0.006,0.0064,0.01,0.8028,sec-recency-v1,2027
-265,phy12-ch10-s10.3.3,phy12-ch10,10.3.3,Reflection of a plane wave by a plane surface,470,0.004,0.0041,0.009,0.8048,sec-recency-v1,2027
-266,phy12-ch12-s12.4,phy12-ch12,12.4,Bohr Model of the Hydrogen Atom,1039,0.009,0.009,0.009,0.8095,sec-recency-v1,2027
-267,phy11-ch09-s9.5,phy11-ch09,9.5,Viscosity,738,0.006,0.0058,0.008,0.8127,sec-recency-v1,2027
-268,phy11-ch13-s13.2.2,phy11-ch13,13.2.2,Displacement,828,0.006,0.0058,0.007,0.8164,sec-recency-v1,2027
-269,phy11-ch14-s14.5,phy11-ch14,14.5,The Principle of Superposition of Waves,701,0.004,0.0043,0.006,0.8195,sec-recency-v1,2027
-270,phy11-ch03-s3.5,phy11-ch03,3.5,Resolution of Vectors,1222,0.004,0.0041,0.003,0.8249,sec-recency-v1,2027
-271,phy11-ch01-s1.1,phy11-ch01,1.1,Introduction,134,0.0,0.0,0.0,0.8255,sec-recency-v1,2027
-272,phy11-ch03-s3.1,phy11-ch03,3.1,Introduction,219,0.0,0.0,0.0,0.8265,sec-recency-v1,2027
-273,phy11-ch03-s3.2.1,phy11-ch03,3.2.1,Position and Displacement Vectors,277,0.0,0.0,0.0,0.8277,sec-recency-v1,2027
-274,phy11-ch04-s4.1,phy11-ch04,4.1,Introduction,380,0.0,0.0,0.0,0.8294,sec-recency-v1,2027
-275,phy11-ch04-s4.2,phy11-ch04,4.2,Aristotle’sfallacy,446,0.0,0.0,0.0,0.8314,sec-recency-v1,2027
-276,phy11-ch04-s4.4,phy11-ch04,4.4,Newton’sfirst Law of Motion,1628,0.0,0.0,0.0,0.8386,sec-recency-v1,2027
-277,phy11-ch04-s4.6,phy11-ch04,4.6,Newton’sthird Law of Motion,1089,0.0,0.0,0.0,0.8435,sec-recency-v1,2027
-278,phy11-ch04-s4.9,phy11-ch04,4.9,Common Forces in Mechanics,504,0.0,0.0,0.0,0.8457,sec-recency-v1,2027
-279,phy11-ch05-s5.1,phy11-ch05,5.1,Introduction,224,0.0,0.0,0.0,0.8467,sec-recency-v1,2027
-280,phy11-ch05-s5.1.1,phy11-ch05,5.1.1,The Scalar Product,977,0.0,0.0,0.0,0.851,sec-recency-v1,2027
-281,phy11-ch05-s5.11.1,phy11-ch05,5.11.1,Elastic and Inelastic Collisions,316,0.0,0.0,0.0,0.8524,sec-recency-v1,2027
-282,phy11-ch05-s5.8,phy11-ch05,5.8,The Conservation of Mechanical Energy,919,0.0,0.0,0.0,0.8565,sec-recency-v1,2027
-283,phy11-ch06-s6.1,phy11-ch06,6.1,Introduction,1609,0.0,0.0,0.0,0.8636,sec-recency-v1,2027
-284,phy11-ch06-s6.5,phy11-ch06,6.5,Vector Product of Two Vectors,1198,0.0,0.0,0.0,0.869,sec-recency-v1,2027
-285,phy11-ch06-s6.8,phy11-ch06,6.8,Equilibrium of a Rigid Body,1239,0.0,0.0,0.0,0.8745,sec-recency-v1,2027
-286,phy11-ch06-s6.8.1,phy11-ch06,6.8.1,Principle of moments,383,0.0,0.0,0.0,0.8762,sec-recency-v1,2027
-287,phy11-ch07-s7.0,phy11-ch07,7.0,Introduction,199,0.0,0.0,0.0,0.877,sec-recency-v1,2027
-288,phy11-ch08-s8.0,phy11-ch08,8.0,Introduction,357,0.0,0.0,0.0,0.8786,sec-recency-v1,2027
-289,phy11-ch08-s8.3,phy11-ch08,8.3,Hooke’slaw,82,0.0,0.0,0.0,0.879,sec-recency-v1,2027
-290,phy11-ch08-s8.4,phy11-ch08,8.4,Stress-Strain Curve,495,0.0,0.0,0.0,0.8812,sec-recency-v1,2027
-291,phy11-ch08-s8.5,phy11-ch08,8.5,Elastic Moduli,45,0.0,0.0,0.0,0.8814,sec-recency-v1,2027
-292,phy11-ch08-s8.5.2,phy11-ch08,8.5.2,Shear Modulus,303,0.0,0.0,0.0,0.8827,sec-recency-v1,2027
-293,phy11-ch08-s8.5.3,phy11-ch08,8.5.3,Bulk Modulus,598,0.0,0.0,0.0,0.8854,sec-recency-v1,2027
-294,phy11-ch08-s8.6,phy11-ch08,8.6,Applications of Elastic Behaviour of Materials,723,0.0,0.0,0.0,0.8886,sec-recency-v1,2027
-295,phy11-ch09-s9.1,phy11-ch09,9.1,Introduction,282,0.0,0.0,0.0,0.8898,sec-recency-v1,2027
-296,phy11-ch09-s9.2,phy11-ch09,9.2,Pressure,775,0.0,0.0,0.0,0.8933,sec-recency-v1,2027
-297,phy11-ch09-s9.2.1,phy11-ch09,9.2.1,Pascal’s Law,394,0.0,0.0,0.0,0.895,sec-recency-v1,2027
-298,phy11-ch09-s9.2.4,phy11-ch09,9.2.4,Hydraulic Machines,735,0.0,0.0,0.0,0.8983,sec-recency-v1,2027
-299,phy11-ch09-s9.3,phy11-ch09,9.3,Streamline Flow,720,0.0,0.0,0.0,0.9015,sec-recency-v1,2027
-300,phy11-ch09-s9.4.2,phy11-ch09,9.4.2,Dynamic Lift,682,0.0,0.0,0.0,0.9045,sec-recency-v1,2027
-301,phy11-ch09-s9.6,phy11-ch09,9.6,Surface Tension,429,0.0,0.0,0.0,0.9064,sec-recency-v1,2027
-302,phy11-ch09-s9.6.1,phy11-ch09,9.6.1,Surface Energy,825,0.0,0.0,0.0,0.9101,sec-recency-v1,2027
-303,phy11-ch10-s10.1,phy11-ch10,10.1,Introduction,148,0.0,0.0,0.0,0.9107,sec-recency-v1,2027
-304,phy11-ch10-s10.2,phy11-ch10,10.2,Temperature and Heat,351,0.0,0.0,0.0,0.9123,sec-recency-v1,2027
-305,phy11-ch10-s10.4,phy11-ch10,10.4,Ideal-Gas Equation and Absolute Temperature,218,0.0,0.0,0.0,0.9133,sec-recency-v1,2027
-306,phy11-ch10-s10.9.2,phy11-ch10,10.9.2,Convection,480,0.0,0.0,0.0,0.9154,sec-recency-v1,2027
-307,phy11-ch10-s10.9.3,phy11-ch10,10.9.3,Radiation,443,0.0,0.0,0.0,0.9174,sec-recency-v1,2027
-308,phy11-ch11-s11.1,phy11-ch11,11.1,Introduction,707,0.0,0.0,0.0,0.9205,sec-recency-v1,2027
-309,phy11-ch11-s11.10,phy11-ch11,11.10,Reversible and Irreversible Processes,583,0.0,0.0,0.0,0.9231,sec-recency-v1,2027
-310,phy11-ch11-s11.2,phy11-ch11,11.2,Thermal Equilibrium,553,0.0,0.0,0.0,0.9255,sec-recency-v1,2027
-311,phy11-ch11-s11.3,phy11-ch11,11.3,Zeroth Law of Thermodynamics,385,0.0,0.0,0.0,0.9272,sec-recency-v1,2027
-312,phy11-ch11-s11.8.1,phy11-ch11,11.8.1,Quasi-static process,603,0.0,0.0,0.0,0.9299,sec-recency-v1,2027
-313,phy11-ch12-s12.1,phy11-ch12,12.1,Introduction,168,0.0,0.0,0.0,0.9307,sec-recency-v1,2027
-314,phy11-ch12-s12.2,phy11-ch12,12.2,Molecular Nature of Matter,1141,0.0,0.0,0.0,0.9357,sec-recency-v1,2027
-315,phy11-ch13-s13.2.1,phy11-ch13,13.2.1,Period and frequency,264,0.0,0.0,0.0,0.9369,sec-recency-v1,2027
-316,phy11-ch14-s14.3,phy11-ch14,14.3,Displacement Relation in a Progressive Wave,575,0.0,0.0,0.0,0.9395,sec-recency-v1,2027
-317,phy11-ch14-s14.3.1,phy11-ch14,14.3.1,Amplitude and Phase,243,0.0,0.0,0.0,0.9405,sec-recency-v1,2027
-318,phy11-ch14-s14.4,phy11-ch14,14.4,The Speed of a Travelling Wave,416,0.0,0.0,0.0,0.9424,sec-recency-v1,2027
-319,phy12-ch01-s1.1,phy12-ch01,1.1,Introduction,162,0.0,0.0,0.0,0.9431,sec-recency-v1,2027
-320,phy12-ch01-s1.12,phy12-ch01,1.12,Continuous Charge Distribution,728,0.0,0.0,0.0,0.9463,sec-recency-v1,2027
-321,phy12-ch01-s1.14,phy12-ch01,1.14,Applications of Gauss’slaw,74,0.0,0.0,0.0,0.9467,sec-recency-v1,2027
+172,phy12-ch01-s1.9,phy12-ch01,1.9,Electric Flux,904,0.106,0.1008,0.117,0.4887,sec-recency-v1,2027
+173,phy11-ch10-s10.10,phy11-ch10,10.10,Newton’slaw of Cooling,854,0.099,0.0942,0.116,0.4925,sec-recency-v1,2027
+174,phy11-ch10-s10.8.1,phy11-ch10,10.8.1,Latent Heat,953,0.107,0.1017,0.113,0.4967,sec-recency-v1,2027
+175,phy12-ch04-s4.2.1,phy12-ch04,4.2.1,Sources and fields,496,0.055,0.0534,0.111,0.4989,sec-recency-v1,2027
+176,phy11-ch04-s4.5,phy11-ch04,4.5,Newton’ssecond Law of Motion,1748,0.191,0.1737,0.109,0.5067,sec-recency-v1,2027
+177,phy11-ch04-s4.3,phy11-ch04,4.3,The Law of Inertia,446,0.047,0.0461,0.106,0.5087,sec-recency-v1,2027
+178,phy11-ch05-s5.9,phy11-ch05,5.9,The Potential Energy of a Spring,1721,0.179,0.1638,0.104,0.5163,sec-recency-v1,2027
+179,phy11-ch05-s5.11.3,phy11-ch05,5.11.3,Collisions in Two Dimensions,571,0.059,0.0576,0.104,0.5188,sec-recency-v1,2027
+180,phy12-ch02-s2.3,phy12-ch02,2.3,Potential Due to a Point Charge,583,0.06,0.0579,0.102,0.5214,sec-recency-v1,2027
+181,phy11-ch05-s5.5,phy11-ch05,5.5,Work Done by a Variable Force,497,0.051,0.0496,0.102,0.5236,sec-recency-v1,2027
+182,phy12-ch07-s7.2,phy12-ch07,7.2,Ac Voltage Applied to a Resistor,1011,0.103,0.0975,0.101,0.5281,sec-recency-v1,2027
+183,phy11-ch13-s13.4,phy11-ch13,13.4,Simple Harmonic Motion and Uniform Circular Motion,988,0.099,0.0945,0.1,0.5325,sec-recency-v1,2027
+184,phy11-ch06-s6.7.1,phy11-ch06,6.7.1,Moment of force (Torque),671,0.066,0.0635,0.098,0.5355,sec-recency-v1,2027
+185,phy11-ch06-s6.2,phy11-ch06,6.2,Centre of Mass,2029,0.194,0.1762,0.096,0.5445,sec-recency-v1,2027
+186,phy12-ch13-s13.7.2,phy12-ch13,13.7.2,Nuclear fusion – energy generation in stars,699,0.066,0.0639,0.095,0.5476,sec-recency-v1,2027
+187,phy12-ch05-s5.4,phy12-ch05,5.4,Magnetisation and Magnetic Intensity,744,0.069,0.0671,0.093,0.5509,sec-recency-v1,2027
+188,phy11-ch08-s8.2,phy11-ch08,8.2,Stress and Strain,726,0.068,0.0655,0.093,0.5541,sec-recency-v1,2027
+189,phy11-ch11-s11.8.5,phy11-ch11,11.8.5,Isobaric process,69,0.006,0.0064,0.093,0.5544,sec-recency-v1,2027
+190,phy12-ch01-s1.7.2,phy12-ch01,1.7.2,Physical significance of electric field,1136,0.105,0.0993,0.092,0.5595,sec-recency-v1,2027
+191,phy12-ch13-s13.5,phy12-ch13,13.5,Nuclear Force,378,0.034,0.0339,0.091,0.5611,sec-recency-v1,2027
+192,phy12-ch03-s3.4,phy12-ch03,3.4,Ohm’slaw,822,0.075,0.0721,0.091,0.5648,sec-recency-v1,2027
+193,phy12-ch11-s11.5,phy12-ch11,11.5,Photoelectric Effect and Wave Theory,356,0.031,0.0309,0.088,0.5664,sec-recency-v1,2027
+194,phy12-ch12-s12.2.1,phy12-ch12,12.2.1,Alpha-particle trajectory,767,0.067,0.0644,0.087,0.5698,sec-recency-v1,2027
+195,phy12-ch06-s6.7,phy12-ch06,6.7,Inductance,256,0.022,0.022,0.087,0.5709,sec-recency-v1,2027
+196,phy12-ch08-s8.4.5,phy12-ch08,8.4.5,Ultraviolet rays,195,0.017,0.0167,0.087,0.5718,sec-recency-v1,2027
+197,phy12-ch11-s11.1,phy12-ch11,11.1,Introduction,522,0.045,0.0436,0.085,0.5741,sec-recency-v1,2027
+198,phy12-ch11-s11.4,phy12-ch11,11.4,Experimental Study of Photoelectric Effect,364,0.031,0.0305,0.085,0.5757,sec-recency-v1,2027
+199,phy11-ch11-s11.4,phy11-ch11,11.4,"Heat, Internal Energy and Work",971,0.082,0.079,0.085,0.58,sec-recency-v1,2027
+200,phy11-ch06-s6.6.1,phy11-ch06,6.6.1,Angular acceleration,145,0.012,0.0122,0.084,0.5807,sec-recency-v1,2027
+201,phy12-ch05-s5.5.2,phy12-ch05,5.5.2,Paramagnetism,237,0.02,0.0196,0.083,0.5817,sec-recency-v1,2027
+202,phy12-ch07-s7.7,phy12-ch07,7.7,Power in Ac Circuit: the Power Factor,1149,0.096,0.0911,0.083,0.5868,sec-recency-v1,2027
+203,phy12-ch07-s7.6.2,phy12-ch07,7.6.2,Resonance,820,0.068,0.0658,0.083,0.5904,sec-recency-v1,2027
+204,phy12-ch10-s10.4,phy12-ch10,10.4,Coherent and Incoherent Addition of Waves,1381,0.112,0.1064,0.081,0.5966,sec-recency-v1,2027
+205,phy11-ch06-s6.7.2,phy11-ch06,6.7.2,Angular momentum of a particle,1578,0.126,0.1187,0.08,0.6036,sec-recency-v1,2027
+206,phy12-ch04-s4.4,phy12-ch04,4.4,"Magnetic Field Due to a Current Element, Biot-Savart Law",821,0.065,0.0628,0.079,0.6072,sec-recency-v1,2027
+207,phy11-ch09-s9.6.3,phy11-ch09,9.6.3,Angle of Contact,398,0.031,0.0309,0.079,0.609,sec-recency-v1,2027
+208,phy12-ch12-s12.1,phy12-ch12,12.1,Introduction,1640,0.128,0.12,0.078,0.6163,sec-recency-v1,2027
+209,phy11-ch03-s3.6,phy11-ch03,3.6,Vector Addition – Analytical Method,468,0.036,0.0352,0.077,0.6183,sec-recency-v1,2027
+210,phy12-ch01-s1.14.3,phy12-ch01,1.14.3,Field due to a uniformly charged thin spherical shell,867,0.066,0.0642,0.077,0.6222,sec-recency-v1,2027
+211,phy11-ch03-s3.3,phy11-ch03,3.3,Multiplication of Vectors by Real Numbers,171,0.013,0.0127,0.075,0.6229,sec-recency-v1,2027
+212,phy12-ch04-s4.8,phy12-ch04,4.8,"Force Between Two Parallel Currents, the Ampere",898,0.067,0.0647,0.074,0.6269,sec-recency-v1,2027
+213,phy12-ch05-s5.1,phy12-ch05,5.1,Introduction,790,0.057,0.0559,0.073,0.6304,sec-recency-v1,2027
+214,phy12-ch11-s11.6,phy12-ch11,11.6,Einstein’sphotoelectric Equation: Energy Quantum of Radiation,934,0.066,0.0641,0.071,0.6346,sec-recency-v1,2027
+215,phy11-ch10-s10.7,phy11-ch10,10.7,Calorimetry,611,0.043,0.042,0.07,0.6373,sec-recency-v1,2027
+216,phy12-ch14-s14.5.1,phy12-ch14,14.5.1,P-N Junction Formation,657,0.045,0.0441,0.069,0.6402,sec-recency-v1,2027
+217,phy11-ch02-s2.1,phy11-ch02,2.1,Introduction,296,0.02,0.0197,0.067,0.6415,sec-recency-v1,2027
+218,phy12-ch08-s8.4.1,phy12-ch08,8.4.1,Radio waves,108,0.007,0.007,0.065,0.642,sec-recency-v1,2027
+219,phy11-ch14-s14.4.2,phy11-ch14,14.4.2,Speed of a Longitudinal Wave (Speed of Sound),863,0.056,0.0541,0.064,0.6458,sec-recency-v1,2027
+220,phy11-ch06-s6.6,phy11-ch06,6.6,Angular Velocity and its Relation with Linear Velocity,1100,0.071,0.0684,0.064,0.6507,sec-recency-v1,2027
+221,phy11-ch07-s7.9,phy11-ch07,7.9,Earth Satellites,900,0.058,0.0563,0.064,0.6547,sec-recency-v1,2027
+222,phy11-ch09-s9.2.3,phy11-ch09,9.2.3,Atmospheric Pressure and Gauge Pressure,808,0.051,0.0494,0.063,0.6583,sec-recency-v1,2027
+223,phy11-ch03-s3.2,phy11-ch03,3.2,Scalars and Vectors,444,0.027,0.0263,0.06,0.6603,sec-recency-v1,2027
+224,phy12-ch03-s3.5,phy12-ch03,3.5,Drift of Electrons and the Origin,1550,0.092,0.0879,0.059,0.6671,sec-recency-v1,2027
+225,phy11-ch03-s3.4,phy11-ch03,3.4,Addition and Subtraction of Vectors — Graphical Method,993,0.058,0.0568,0.059,0.6716,sec-recency-v1,2027
+226,phy12-ch02-s2.8.1,phy12-ch02,2.8.1,Potential energy of a single charge,529,0.031,0.03,0.058,0.6739,sec-recency-v1,2027
+227,phy11-ch01-s1.2,phy11-ch01,1.2,The International System of Units,1031,0.057,0.0559,0.056,0.6785,sec-recency-v1,2027
+228,phy12-ch09-s9.2.3,phy12-ch09,9.2.3,The mirror equation,1513,0.083,0.0799,0.055,0.6852,sec-recency-v1,2027
+229,phy12-ch02-s2.10,phy12-ch02,2.10,Dielectrics and Polarisation,954,0.052,0.0506,0.054,0.6894,sec-recency-v1,2027
+230,phy11-ch10-s10.6,phy11-ch10,10.6,Specific Heat Capacity,871,0.047,0.0457,0.054,0.6933,sec-recency-v1,2027
+231,phy12-ch09-s9.5.2,phy12-ch09,9.5.2,Refraction by a lens,951,0.05,0.0491,0.053,0.6975,sec-recency-v1,2027
+232,phy11-ch12-s12.4.1,phy11-ch12,12.4.1,Pressure of an Ideal Gas,690,0.036,0.0355,0.052,0.7006,sec-recency-v1,2027
+233,phy12-ch14-s14.3,phy12-ch14,14.3,Intrinsic Semiconductor,850,0.043,0.0424,0.051,0.7043,sec-recency-v1,2027
+234,phy12-ch01-s1.8,phy12-ch01,1.8,Electric Field Lines,1152,0.059,0.0569,0.051,0.7095,sec-recency-v1,2027
+235,phy11-ch01-s1.6.1,phy11-ch01,1.6.1,Checking the Dimensional Consistency of Equations,806,0.037,0.0365,0.046,0.713,sec-recency-v1,2027
+236,phy12-ch03-s3.1,phy12-ch03,3.1,Introduction,110,0.005,0.005,0.046,0.7135,sec-recency-v1,2027
+237,phy12-ch02-s2.8.3,phy12-ch02,2.8.3,Potential energy of a dipole in an external field,651,0.029,0.0283,0.044,0.7164,sec-recency-v1,2027
+238,phy12-ch06-s6.8,phy12-ch06,6.8,Ac Generator,816,0.035,0.0348,0.043,0.72,sec-recency-v1,2027
+239,phy11-ch11-s11.6,phy11-ch11,11.6,Specific Heat Capacity,1446,0.062,0.0603,0.043,0.7264,sec-recency-v1,2027
+240,phy11-ch14-s14.2,phy11-ch14,14.2,Transverse and Longitudinal Waves,878,0.036,0.0355,0.041,0.7303,sec-recency-v1,2027
+241,phy11-ch06-s6.4,phy11-ch06,6.4,Linear Momentum of a System of Particles,897,0.036,0.0357,0.041,0.7343,sec-recency-v1,2027
+242,phy12-ch01-s1.2,phy12-ch01,1.2,Electric Charge,791,0.031,0.0309,0.04,0.7378,sec-recency-v1,2027
+243,phy11-ch13-s13.7,phy11-ch13,13.7,Energy in Simple Harmonic Motion,845,0.032,0.0314,0.038,0.7416,sec-recency-v1,2027
+244,phy12-ch01-s1.7,phy12-ch01,1.7,Electric Field,892,0.033,0.0327,0.037,0.7455,sec-recency-v1,2027
+245,phy12-ch01-s1.4.1,phy12-ch01,1.4.1,Additivity of charges,188,0.006,0.0058,0.031,0.7464,sec-recency-v1,2027
+246,phy12-ch02-s2.8.2,phy12-ch02,2.8.2,Potential energy of a system of two charges in an,413,0.013,0.0127,0.031,0.7482,sec-recency-v1,2027
+247,phy12-ch01-s1.13,phy12-ch01,1.13,Gauss’slaw,1369,0.037,0.0364,0.027,0.7543,sec-recency-v1,2027
+248,phy12-ch09-s9.2.2,phy12-ch09,9.2.2,Focal length of spherical mirrors,345,0.009,0.009,0.026,0.7558,sec-recency-v1,2027
+249,phy12-ch09-s9.7.1,phy12-ch09,9.7.1,The microscope,1236,0.031,0.0309,0.025,0.7613,sec-recency-v1,2027
+250,phy11-ch10-s10.8,phy11-ch10,10.8,Change of State,1214,0.029,0.0283,0.024,0.7667,sec-recency-v1,2027
+251,phy12-ch01-s1.7.1,phy12-ch01,1.7.1,Electric field due to a system of charges,303,0.007,0.007,0.023,0.768,sec-recency-v1,2027
+252,phy11-ch13-s13.2,phy11-ch13,13.2,Periodic and Oscillatory Motions,521,0.012,0.0119,0.023,0.7703,sec-recency-v1,2027
+253,phy12-ch07-s7.3,phy12-ch07,7.3,Representation of Ac Current and Voltage,251,0.005,0.005,0.02,0.7715,sec-recency-v1,2027
+254,phy12-ch01-s1.11,phy12-ch01,1.11,Dipole in a Uniform External Field,472,0.009,0.0094,0.02,0.7736,sec-recency-v1,2027
+255,phy11-ch12-s12.5,phy11-ch12,12.5,Law of Equipartition of Energy,789,0.015,0.0148,0.019,0.7771,sec-recency-v1,2027
+256,phy12-ch02-s2.11,phy12-ch02,2.11,Capacitors and Capacitance,620,0.01,0.0102,0.017,0.7798,sec-recency-v1,2027
+257,phy12-ch01-s1.14.1,phy12-ch01,1.14.1,Field due to an infinitely long straight uniformly,572,0.009,0.009,0.016,0.7823,sec-recency-v1,2027
+258,phy12-ch03-s3.2,phy12-ch03,3.2,Electric Current,301,0.004,0.0042,0.014,0.7837,sec-recency-v1,2027
+259,phy11-ch14-s14.1,phy11-ch14,14.1,Introduction,1151,0.015,0.0147,0.013,0.7888,sec-recency-v1,2027
+260,phy12-ch05-s5.2.4,phy12-ch05,5.2.4,The electrostatic analog,498,0.006,0.0058,0.012,0.791,sec-recency-v1,2027
+261,phy12-ch02-s2.7,phy12-ch02,2.7,Potential Energy of a System of Charges,1133,0.013,0.0127,0.011,0.796,sec-recency-v1,2027
+262,phy12-ch06-s6.2,phy12-ch06,6.2,The Experiments of Faraday and Henry,621,0.007,0.0067,0.011,0.7988,sec-recency-v1,2027
+263,phy12-ch13-s13.7.3,phy12-ch13,13.7.3,Controlled thermonuclear fusion,620,0.006,0.0064,0.01,0.8015,sec-recency-v1,2027
+264,phy11-ch14-s14.3,phy11-ch14,14.3,Displacement Relation in a Progressive Wave,575,0.005,0.005,0.009,0.8041,sec-recency-v1,2027
+265,phy12-ch10-s10.3.3,phy12-ch10,10.3.3,Reflection of a plane wave by a plane surface,470,0.004,0.0041,0.009,0.8062,sec-recency-v1,2027
+266,phy12-ch12-s12.4,phy12-ch12,12.4,Bohr Model of the Hydrogen Atom,1039,0.009,0.009,0.009,0.8108,sec-recency-v1,2027
+267,phy11-ch09-s9.5,phy11-ch09,9.5,Viscosity,738,0.006,0.0058,0.008,0.8141,sec-recency-v1,2027
+268,phy11-ch13-s13.2.2,phy11-ch13,13.2.2,Displacement,828,0.006,0.0058,0.007,0.8177,sec-recency-v1,2027
+269,phy11-ch14-s14.5,phy11-ch14,14.5,The Principle of Superposition of Waves,701,0.004,0.0043,0.006,0.8208,sec-recency-v1,2027
+270,phy11-ch03-s3.5,phy11-ch03,3.5,Resolution of Vectors,1222,0.004,0.0041,0.003,0.8263,sec-recency-v1,2027
+271,phy11-ch01-s1.1,phy11-ch01,1.1,Introduction,134,0.0,0.0,0.0,0.8269,sec-recency-v1,2027
+272,phy11-ch03-s3.1,phy11-ch03,3.1,Introduction,219,0.0,0.0,0.0,0.8278,sec-recency-v1,2027
+273,phy11-ch03-s3.2.1,phy11-ch03,3.2.1,Position and Displacement Vectors,277,0.0,0.0,0.0,0.8291,sec-recency-v1,2027
+274,phy11-ch04-s4.1,phy11-ch04,4.1,Introduction,380,0.0,0.0,0.0,0.8307,sec-recency-v1,2027
+275,phy11-ch04-s4.2,phy11-ch04,4.2,Aristotle’sfallacy,446,0.0,0.0,0.0,0.8327,sec-recency-v1,2027
+276,phy11-ch04-s4.4,phy11-ch04,4.4,Newton’sfirst Law of Motion,1628,0.0,0.0,0.0,0.84,sec-recency-v1,2027
+277,phy11-ch04-s4.6,phy11-ch04,4.6,Newton’sthird Law of Motion,1089,0.0,0.0,0.0,0.8448,sec-recency-v1,2027
+278,phy11-ch04-s4.9,phy11-ch04,4.9,Common Forces in Mechanics,504,0.0,0.0,0.0,0.847,sec-recency-v1,2027
+279,phy11-ch05-s5.1,phy11-ch05,5.1,Introduction,224,0.0,0.0,0.0,0.848,sec-recency-v1,2027
+280,phy11-ch05-s5.1.1,phy11-ch05,5.1.1,The Scalar Product,977,0.0,0.0,0.0,0.8524,sec-recency-v1,2027
+281,phy11-ch05-s5.11.1,phy11-ch05,5.11.1,Elastic and Inelastic Collisions,316,0.0,0.0,0.0,0.8538,sec-recency-v1,2027
+282,phy11-ch05-s5.8,phy11-ch05,5.8,The Conservation of Mechanical Energy,919,0.0,0.0,0.0,0.8578,sec-recency-v1,2027
+283,phy11-ch06-s6.1,phy11-ch06,6.1,Introduction,1609,0.0,0.0,0.0,0.865,sec-recency-v1,2027
+284,phy11-ch06-s6.5,phy11-ch06,6.5,Vector Product of Two Vectors,1198,0.0,0.0,0.0,0.8703,sec-recency-v1,2027
+285,phy11-ch06-s6.8,phy11-ch06,6.8,Equilibrium of a Rigid Body,1239,0.0,0.0,0.0,0.8758,sec-recency-v1,2027
+286,phy11-ch06-s6.8.1,phy11-ch06,6.8.1,Principle of moments,383,0.0,0.0,0.0,0.8775,sec-recency-v1,2027
+287,phy11-ch07-s7.0,phy11-ch07,7.0,Introduction,199,0.0,0.0,0.0,0.8784,sec-recency-v1,2027
+288,phy11-ch08-s8.0,phy11-ch08,8.0,Introduction,357,0.0,0.0,0.0,0.88,sec-recency-v1,2027
+289,phy11-ch08-s8.3,phy11-ch08,8.3,Hooke’slaw,82,0.0,0.0,0.0,0.8803,sec-recency-v1,2027
+290,phy11-ch08-s8.4,phy11-ch08,8.4,Stress-Strain Curve,495,0.0,0.0,0.0,0.8825,sec-recency-v1,2027
+291,phy11-ch08-s8.5,phy11-ch08,8.5,Elastic Moduli,45,0.0,0.0,0.0,0.8827,sec-recency-v1,2027
+292,phy11-ch08-s8.5.2,phy11-ch08,8.5.2,Shear Modulus,303,0.0,0.0,0.0,0.8841,sec-recency-v1,2027
+293,phy11-ch08-s8.5.3,phy11-ch08,8.5.3,Bulk Modulus,598,0.0,0.0,0.0,0.8867,sec-recency-v1,2027
+294,phy11-ch08-s8.6,phy11-ch08,8.6,Applications of Elastic Behaviour of Materials,723,0.0,0.0,0.0,0.8899,sec-recency-v1,2027
+295,phy11-ch09-s9.1,phy11-ch09,9.1,Introduction,282,0.0,0.0,0.0,0.8912,sec-recency-v1,2027
+296,phy11-ch09-s9.2,phy11-ch09,9.2,Pressure,775,0.0,0.0,0.0,0.8946,sec-recency-v1,2027
+297,phy11-ch09-s9.2.1,phy11-ch09,9.2.1,Pascal’s Law,394,0.0,0.0,0.0,0.8964,sec-recency-v1,2027
+298,phy11-ch09-s9.2.4,phy11-ch09,9.2.4,Hydraulic Machines,735,0.0,0.0,0.0,0.8996,sec-recency-v1,2027
+299,phy11-ch09-s9.3,phy11-ch09,9.3,Streamline Flow,720,0.0,0.0,0.0,0.9028,sec-recency-v1,2027
+300,phy11-ch09-s9.4.2,phy11-ch09,9.4.2,Dynamic Lift,682,0.0,0.0,0.0,0.9058,sec-recency-v1,2027
+301,phy11-ch09-s9.6,phy11-ch09,9.6,Surface Tension,429,0.0,0.0,0.0,0.9077,sec-recency-v1,2027
+302,phy11-ch09-s9.6.1,phy11-ch09,9.6.1,Surface Energy,825,0.0,0.0,0.0,0.9114,sec-recency-v1,2027
+303,phy11-ch10-s10.1,phy11-ch10,10.1,Introduction,148,0.0,0.0,0.0,0.9121,sec-recency-v1,2027
+304,phy11-ch10-s10.2,phy11-ch10,10.2,Temperature and Heat,351,0.0,0.0,0.0,0.9136,sec-recency-v1,2027
+305,phy11-ch10-s10.4,phy11-ch10,10.4,Ideal-Gas Equation and Absolute Temperature,218,0.0,0.0,0.0,0.9146,sec-recency-v1,2027
+306,phy11-ch10-s10.9.2,phy11-ch10,10.9.2,Convection,480,0.0,0.0,0.0,0.9167,sec-recency-v1,2027
+307,phy11-ch10-s10.9.3,phy11-ch10,10.9.3,Radiation,443,0.0,0.0,0.0,0.9187,sec-recency-v1,2027
+308,phy11-ch11-s11.1,phy11-ch11,11.1,Introduction,707,0.0,0.0,0.0,0.9218,sec-recency-v1,2027
+309,phy11-ch11-s11.10,phy11-ch11,11.10,Reversible and Irreversible Processes,583,0.0,0.0,0.0,0.9244,sec-recency-v1,2027
+310,phy11-ch11-s11.2,phy11-ch11,11.2,Thermal Equilibrium,553,0.0,0.0,0.0,0.9269,sec-recency-v1,2027
+311,phy11-ch11-s11.3,phy11-ch11,11.3,Zeroth Law of Thermodynamics,385,0.0,0.0,0.0,0.9286,sec-recency-v1,2027
+312,phy11-ch11-s11.8.1,phy11-ch11,11.8.1,Quasi-static process,603,0.0,0.0,0.0,0.9312,sec-recency-v1,2027
+313,phy11-ch12-s12.1,phy11-ch12,12.1,Introduction,168,0.0,0.0,0.0,0.932,sec-recency-v1,2027
+314,phy11-ch12-s12.2,phy11-ch12,12.2,Molecular Nature of Matter,1141,0.0,0.0,0.0,0.9371,sec-recency-v1,2027
+315,phy11-ch13-s13.2.1,phy11-ch13,13.2.1,Period and frequency,264,0.0,0.0,0.0,0.9382,sec-recency-v1,2027
+316,phy11-ch14-s14.3.1,phy11-ch14,14.3.1,Amplitude and Phase,243,0.0,0.0,0.0,0.9393,sec-recency-v1,2027
+317,phy11-ch14-s14.4,phy11-ch14,14.4,The Speed of a Travelling Wave,416,0.0,0.0,0.0,0.9412,sec-recency-v1,2027
+318,phy12-ch01-s1.1,phy12-ch01,1.1,Introduction,162,0.0,0.0,0.0,0.9419,sec-recency-v1,2027
+319,phy12-ch01-s1.12,phy12-ch01,1.12,Continuous Charge Distribution,728,0.0,0.0,0.0,0.9451,sec-recency-v1,2027
+320,phy12-ch01-s1.14,phy12-ch01,1.14,Applications of Gauss’slaw,74,0.0,0.0,0.0,0.9454,sec-recency-v1,2027
+321,phy12-ch01-s1.14.2,phy12-ch01,1.14.2,Field due to a uniformly charged infinite plane sheet,277,0.0,0.0,0.0,0.9467,sec-recency-v1,2027
 322,phy12-ch01-s1.3,phy12-ch01,1.3,Conductors and Insulators,221,0.0,0.0,0.0,0.9476,sec-recency-v1,2027
 323,phy12-ch01-s1.4.2,phy12-ch01,1.4.2,Charge is conserved,188,0.0,0.0,0.0,0.9485,sec-recency-v1,2027
 324,phy12-ch01-s1.4.3,phy12-ch01,1.4.3,Quantisation of charge,928,0.0,0.0,0.0,0.9526,sec-recency-v1,2027

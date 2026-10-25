@@ -115,11 +115,18 @@ def _shift(t: str, full: bool | None = None, glyphs: set[str] | None = None) -> 
         # ('IRUPXODs' = 'formulas'; 'sp2' hybrid orbitals stay lower case)
         formula = full and not any(shifted(c) and c.isalpha() for c in w) and re.search('[a-z]', w) \
             and not re.fullmatch(r'\W*(sp\d?d?\d?|[spdf])\W*', w)  # orbitals stay lower case
+        if full and not formula and sum('a' <= c <= 'z' for c in w[1:]) >= 2:
+            # a formula mixing shifted small letters with raw capitals: 'nDscn' = 'NaSCN', ')H(cn)' = 'Fe(CN)'
+            cand = ''.join(chr(ord(c) + 29) if shifted(c) else c.upper() for c in w)
+            core = re.sub(r'^[a-z]', '', cand.strip('.,;:'))  # 'aCN' ends a formula begun in the span before
+            if FORMULA.fullmatch(core) and re.search('[A-Z].*[A-Z]', core):
+                return ''.join(QUOTES.get(c, c) for c in cand)
+        first = next((i for i, c in enumerate(w) if c.isalpha()), -1)  # '\x15nD' = '2Na': the digit comes first
         out = []
         for i, c in enumerate(w):
             if shifted(c):
                 out.append(chr(ord(c) + 29))
-            elif full and 'a' <= c <= 'z' and (formula or (i == 0 and any(shifted(x) for x in w[1:]))):
+            elif full and 'a' <= c <= 'z' and (formula or (i == first and any(shifted(x) and x.isalpha() for x in w[i + 1:]))):
                 out.append(c.upper())
             else:
                 out.append(QUOTES.get(c, c) if full else QUOTES_PART.get(c, c))
@@ -279,6 +286,30 @@ def decode_with(t: str, fmap: tuple[set[str], bool | None] | None) -> str:
     return ' '.join(words)
 
 
+# The Adobe Symbol font draws Greek at Latin codes; a subset without a Unicode map gives 'q' for θ, 'D' for Δ,
+# 'm' for µ. Capitals that look Latin (A, B, E, H, K, M, N, O, T...) stand for the Latin letter ('B' field, 'ΔH').
+SYMBOL = dict(zip('abcdefghijklmnpqrstuvwxyzDFGJLPQSUVWXY', 'αβχδεφγηιϕκλµνπθρστυϖωξψζ∆ΦΓϑΛΠΘΣΥςΩΞΨ'))
+SYMBOL.update({'ç': '|', 'ú': '|', 'º': '≡', 'Ð': '∠', 'Ä': '⊗'})  # bracket pieces (cell notation), C≡N, ∠BCA
+SYMBOL.update(zip('ΑΒΕΗΙΚΜΝΟΡΤΧΖ', 'ABEHIKMNOPTXZ'))  # Unicode-mapped look-alikes: '∆Η' = '∆H'
+
+
+def symbol_fonts(lines: list[list[dict]]) -> dict[str, bool]:
+    """Symbol-font subsets on these lines -> True when the subset is itself shifted by 29 (only capitals, among them
+    'V' or 'E', which plain Symbol uses for ς and Ε: Chemistry 11 units 8-9 'V' = σ, 'S' = π, 'E' = β, 'P' = µ)."""
+    letters: dict[str, set[str]] = {}
+    for sp in lines:
+        for s in sp:
+            if 'Symbol' in s['font']:
+                letters.setdefault(s['font'], set()).update(c for c in s['text'] if 'A' <= c <= 'z' and c.isalpha())
+    return {f: bool(ls) and all(c.isupper() for c in ls) and bool(ls & {'V', 'E'}) for f, ls in letters.items()}
+
+
+def symbol_text(t: str, shifted: bool) -> str:
+    if shifted:
+        t = re.sub('[A-Z\x00-\x08\x0b-\x1f]', lambda m: chr(ord(m.group(0)) + 29), t)  # '\x03' = ' '
+    return ''.join(SYMBOL.get(c, c) for c in t)
+
+
 def read_lines(pdf: str):
     """Every text line in reading order: (page, text, size, bold, number-of-pages-this-text-appears-on).
     Spans in a shifted font are decoded whole (words, formulas like '1a&l' = 'NaCl', single letters like 'D' = 'a');
@@ -293,9 +324,11 @@ def read_lines(pdf: str):
                 if sp:
                     raw.append((pi, sp))
     maps = font_maps([sp for _, sp in raw])
+    sym = symbol_fonts([sp for _, sp in raw])
     rows = []
     for pi, sp in raw:
-        sp = [{**s, 'text': decode_with(s['text'], maps.get(s['font']))} for s in sp]
+        sp = [{**s, 'text': symbol_text(s['text'], sym[s['font']]) if s['font'] in sym
+               else decode_with(s['text'], maps.get(s['font']))} for s in sp]
         t = line_text(sp)
         if any(s['font'] in maps and maps[s['font']][1] for s in sp):  # the fully shifted face has no sentence capitals
             t = re.sub(r'([.?!]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), t)
@@ -368,6 +401,10 @@ def main(src_dir: str, out: str) -> None:
         if c:
             rows += chapter_units(pdf, *c)
     print('decoded shifted-font words', unshift_all(rows))
+    for r in rows:
+        if r['chapter_id'] == 'che11-ch08':  # the fully shifted face
+            # sulphur drawn alone looks like the orbital letter: 'Na2s' = 'Na2S', '2Na + s' = '2Na + S'
+            r['text'] = re.sub(r'(?<=[A-Z][a-z]\d)s\b|(?<=[+,] )s(?= (?:→|\+|and\b|Na))', 'S', r['text'])
     with open(out, 'w', encoding='utf-8') as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
