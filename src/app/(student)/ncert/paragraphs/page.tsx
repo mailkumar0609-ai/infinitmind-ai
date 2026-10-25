@@ -7,6 +7,9 @@ import { hotParagraphs, hotParagraphSummary } from "@/lib/lines/server";
 import { HOT_PARAGRAPH_BACKTEST } from "@/lib/lines";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
+import { ncertTextMode } from "@/config/content";
+import { ncertExcerpt } from "@/lib/ncertText";
+import { NcertSource } from "../NcertSource";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -127,6 +130,7 @@ function Overview({
 
 async function Chapter({ lang, chapter, title }: { lang: Lang; chapter: string; title: string }) {
   const paras = await hotParagraphs(chapter);
+  const mode = ncertTextMode();
   return (
     <section className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline justify-between gap-2">
@@ -136,6 +140,7 @@ async function Chapter({ lang, chapter, title }: { lang: Lang; chapter: string; 
         </Link>
       </p>
       <StatusLegend lang={lang} />
+      <NcertSource chapterId={chapter} lang={lang} />
       {paras.length === 0 ? (
         <p className="text-sm">{t(lang, "hotChapterNone")}</p>
       ) : (
@@ -155,7 +160,7 @@ async function Chapter({ lang, chapter, title }: { lang: Lang; chapter: string; 
               <ul className="flex flex-col gap-1">
                 {p.lines.map((l) => (
                   <li key={l.id} className={`rounded px-2 py-1 leading-relaxed ${STATUS_CLS[l.status]}`}>
-                    {l.text}
+                    {ncertExcerpt(l.text, mode)}
                   </li>
                 ))}
               </ul>

@@ -13,6 +13,9 @@ import {
 import { activeModels } from "@/lib/models";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
+import { ncertTextMode } from "@/config/content";
+import { ncertExcerpt } from "@/lib/ncertText";
+import { NcertSource } from "../NcertSource";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -211,6 +214,7 @@ async function ChapterList({
   title: string;
 }) {
   const lines = await readFirstLines(budget, chapter);
+  const mode = ncertTextMode();
   return (
     <section className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline justify-between gap-2">
@@ -220,6 +224,7 @@ async function ChapterList({
         </Link>
       </p>
       <StatusLegend lang={lang} />
+      <NcertSource chapterId={chapter} lang={lang} />
       {lines.length === 0 ? (
         <p className="text-sm">{t(lang, "readFirstChapterNone")}</p>
       ) : (
@@ -229,7 +234,7 @@ async function ChapterList({
               key={l.id}
               className={`rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800 ${STATUS_CLS[l.status]}`}
             >
-              <p className="leading-relaxed">{l.text}</p>
+              <p className="leading-relaxed">{ncertExcerpt(l.text, mode)}</p>
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 {l.asked > 0
                   ? tf(lang, "readFirstAsked", {

@@ -11,6 +11,9 @@ import { getSupabaseServer } from "@/lib/supabaseServer";
 import { highlight } from "@/lib/report";
 import { t } from "@/lib/i18n";
 import { Shell, Loading, Tile, buttonCls, inputCls } from "@/app/ui";
+import { ncertTextMode } from "@/config/content";
+import { ncertExcerptAround } from "@/lib/ncertText";
+import { NcertSource } from "./NcertSource";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -36,6 +39,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const { profile } = await requireStudent("/ncert");
   const lang = profile.preferredLanguage;
+  const mode = ncertTextMode();
   const q = one(sp.q).trim().slice(0, 300);
   const chapter = isChapterId(one(sp.chapter)) ? one(sp.chapter) : "";
 
@@ -140,7 +144,8 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
             <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
               NCERT · {name.get(h.chapter_id) ?? h.chapter_id} · {h.heading}
             </p>
-            <Passage text={h.content} query={q} />
+            <Passage text={ncertExcerptAround(h.content, q, mode)} query={q} />
+            <NcertSource chapterId={h.chapter_id} lang={lang} />
           </li>
         ))}
       </ol>

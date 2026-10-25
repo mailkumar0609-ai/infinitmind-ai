@@ -7,6 +7,9 @@ import { getSupabaseServer } from "@/lib/supabaseServer";
 import { chapterLines } from "@/lib/lines/server";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
+import { ncertTextMode } from "@/config/content";
+import { ncertExcerpt } from "@/lib/ncertText";
+import { NcertSource } from "../../NcertSource";
 
 type Params = Promise<{ chapterId: string }>;
 
@@ -29,6 +32,11 @@ async function Read({ params }: { params: Params }) {
     chapterLines(chapterId),
   ]);
   if (!chapter) notFound();
+  // Extract mode (copyright switch, src/config/content.ts): only the exam-relevant lines, each a short extract.
+  const mode = ncertTextMode();
+  const shown = sections
+    .map((s) => ({ ...s, lines: mode === "extract" ? s.lines.filter((l) => l.tier === "gold" || l.tier === "high") : s.lines }))
+    .filter((s) => s.lines.length > 0);
   const title = `${chapter.ncert_class}.${chapter.ncert_chapter_no} ${(lang === "hi" && chapter.name_hi) || chapter.name_en}`;
 
   return (
@@ -36,7 +44,8 @@ async function Read({ params }: { params: Params }) {
       <StatusLegend lang={lang}>
         <li>★ = {t(lang, "tier_gold")}</li>
       </StatusLegend>
-      {sections.map((s) => (
+      <NcertSource chapterId={chapterId} lang={lang} />
+      {shown.map((s) => (
         <section key={s.sectionId} className="flex flex-col gap-1">
           <h2 className="font-semibold">{s.heading}</h2>
           <p className="leading-relaxed">
@@ -47,7 +56,7 @@ async function Read({ params }: { params: Params }) {
                 title={l.asked > 0 ? tf(lang, "goldMark", { n: l.asked }) : undefined}
               >
                 {l.tier === "gold" && <span className="text-amber-600">★ </span>}
-                {l.text}{" "}
+                {ncertExcerpt(l.text, mode)}{" "}
               </span>
             ))}
           </p>
