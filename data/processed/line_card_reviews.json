@@ -20879,12 +20879,12 @@
   },
   "che11-ch04-s4.2.1-p1-l4": {
    "verdict": "reject",
-   "for_answer": "repulsion",
+   "for_answer": "repulsive",
    "note": ""
   },
   "che11-ch04-s4.2.1-p1-l5": {
    "verdict": "reject",
-   "for_answer": "geometry",
+   "for_answer": "repulsion",
    "note": ""
   },
   "che11-ch04-s4.3.4-p1-l4": {
@@ -20908,8 +20908,8 @@
    "note": ""
   },
   "che11-ch04-s4.3.6-p2-l1": {
-   "verdict": "reject",
-   "for_answer": "resultant",
+   "verdict": "ok",
+   "for_answer": "polar",
    "note": ""
   },
   "che11-ch04-s4.3.6-p2-l2": {
@@ -20958,20 +20958,20 @@
    "note": ""
   },
   "che11-ch04-s4.4-p3-l4": {
-   "verdict": "ok",
-   "for_answer": "localised",
+   "verdict": "reject",
+   "for_answer": "repulsion",
    "note": ""
   },
   "che11-ch04-s4.4-p3-l5": {
-   "verdict": "fix",
-   "for_answer": "occupy",
-   "answer": "lone",
-   "note": "blank changed from \"occupy\" to a key term"
-  },
-  "che11-ch04-s4.4-p3-l6": {
-   "verdict": "ok",
+   "verdict": "reject",
    "for_answer": "repulsion",
    "note": ""
+  },
+  "che11-ch04-s4.4-p3-l6": {
+   "verdict": "fix",
+   "for_answer": "geometrical",
+   "answer": "VSEPR",
+   "note": "blank changed from \"geometrical\" to a key term"
   },
   "che11-ch04-s4.4-p3-l7": {
    "verdict": "reject",
@@ -21030,12 +21030,12 @@
   },
   "che11-ch04-s4.6.1-p1-l2": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "mixing",
    "note": ""
   },
   "che11-ch04-s4.6.1-p1-l3": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "z-axis",
    "note": ""
   },
   "che11-ch04-s4.6.1-p1-l5": {
@@ -21044,14 +21044,13 @@
    "note": ""
   },
   "che11-ch04-s4.6.1-p1-l6": {
-   "verdict": "fix",
-   "for_answer": "hybridisation",
-   "answer": "diagonal",
-   "note": "blank changed from \"hybridisation\" to a key term"
+   "verdict": "ok",
+   "for_answer": "diagonal",
+   "note": ""
   },
   "che11-ch04-s4.6.1-p1-l7": {
    "verdict": "reject",
-   "for_answer": "overlapping",
+   "for_answer": "z-axis",
    "note": ""
   },
   "che11-ch04-s4.6.1-p3-l1": {
@@ -21066,7 +21065,7 @@
   },
   "che11-ch04-s4.6.1-p3-l4": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "p-orbitals",
    "note": ""
   },
   "che11-ch04-s4.6.1-p3-l6": {
@@ -21076,7 +21075,7 @@
   },
   "che11-ch04-s4.6.2-p1-l1": {
    "verdict": "reject",
-   "for_answer": "Hybridisation",
+   "for_answer": "ethane",
    "note": ""
   },
   "che11-ch04-s4.6.2-p1-l2": {
@@ -21115,8 +21114,8 @@
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l2": {
-   "verdict": "reject",
-   "for_answer": "equatorial",
+   "verdict": "ok",
+   "for_answer": "axial",
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l3": {
@@ -21126,22 +21125,22 @@
   },
   "che11-ch04-s4.6.3-p3-l4": {
    "verdict": "reject",
-   "for_answer": "axial",
+   "for_answer": "sulphur",
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l5": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "singly",
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l6": {
    "verdict": "reject",
-   "for_answer": "singly",
+   "for_answer": "projected",
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l7": {
    "verdict": "reject",
-   "for_answer": "projected",
+   "for_answer": "fluorine",
    "note": ""
   },
   "che11-ch04-s4.6.3-p3-l8": {
@@ -21615,7 +21614,7 @@
   },
   "che11-ch06-s6.9-p2-l6": {
    "verdict": "reject",
-   "for_answer": "salts",
+   "for_answer": "electrolytes",
    "note": ""
   },
   "che11-ch06-s6.10-p2-l1": {
@@ -21962,8 +21961,8 @@
    "note": ""
   },
   "che11-ch07-s7.3-p9-l8": {
-   "verdict": "ok",
-   "for_answer": "Redox",
+   "verdict": "reject",
+   "for_answer": "interacting",
    "note": ""
   },
   "che11-ch07-s7.3-p10-l1": {
@@ -22063,7 +22062,7 @@
   },
   "che11-ch08-s8.2.2-p1-l4": {
    "verdict": "reject",
-   "for_answer": "reagents",
+   "for_answer": "overlap",
    "note": ""
   },
   "che11-ch08-s8.2.2-p1-l5": {
@@ -22082,8 +22081,8 @@
    "note": ""
   },
   "che11-ch08-s8.4.2-p1-l3": {
-   "verdict": "reject",
-   "for_answer": "alkynes",
+   "verdict": "ok",
+   "for_answer": "homologous",
    "note": ""
   },
   "che11-ch08-s8.5.3-p3-l2": {
@@ -22093,7 +22092,7 @@
   },
   "che11-ch08-s8.5.3-p3-l3": {
    "verdict": "reject",
-   "for_answer": "alkane",
+   "for_answer": "functional",
    "note": ""
   },
   "che11-ch08-s8.5.3-p3-l5": {
@@ -22103,12 +22102,12 @@
   },
   "che11-ch08-s8.5.3-p3-l6": {
    "verdict": "reject",
-   "for_answer": "functional",
+   "for_answer": "alkane",
    "note": ""
   },
   "che11-ch08-s8.5.3-p3-l7": {
    "verdict": "reject",
-   "for_answer": "longest",
+   "for_answer": "functional",
    "note": ""
   },
   "che11-ch08-s8.5.3-p5-l1": {
@@ -22118,17 +22117,17 @@
   },
   "che11-ch08-s8.5.3-p5-l2": {
    "verdict": "reject",
-   "for_answer": "functional",
+   "for_answer": "hydrocarbon",
    "note": ""
   },
   "che11-ch08-s8.5.3-p5-l3": {
    "verdict": "reject",
-   "for_answer": "indicated",
+   "for_answer": "functional",
    "note": ""
   },
   "che11-ch08-s8.5.3-p5-l4": {
    "verdict": "reject",
-   "for_answer": "hydrocarbon",
+   "for_answer": "diene",
    "note": ""
   },
   "che11-ch08-s8.5.3-p5-l7": {
@@ -22178,27 +22177,27 @@
   },
   "che11-ch08-s8.7.2-p2-l1": {
    "verdict": "reject",
-   "for_answer": "nucleophile",
+   "for_answer": "deficient",
    "note": ""
   },
   "che11-ch08-s8.7.2-p2-l2": {
-   "verdict": "reject",
-   "for_answer": "electrophile",
+   "verdict": "ok",
+   "for_answer": "nucleophile",
    "note": ""
   },
   "che11-ch08-s8.7.2-p2-l3": {
    "verdict": "ok",
-   "for_answer": "electrophiles",
+   "for_answer": "electrophile",
    "note": ""
   },
   "che11-ch08-s8.7.2-p2-l4": {
-   "verdict": "reject",
-   "for_answer": "electrophiles",
+   "verdict": "ok",
+   "for_answer": "nucleophile",
    "note": ""
   },
   "che11-ch08-s8.7.2-p2-l5": {
-   "verdict": "ok",
-   "for_answer": "electrophile",
+   "verdict": "reject",
+   "for_answer": "electrophiles",
    "note": ""
   },
   "che11-ch08-s8.8.2-p1-l1": {
@@ -22324,17 +22323,17 @@
   },
   "che11-ch08-s8.9.2-p1-l4": {
    "verdict": "reject",
-   "for_answer": "fusion",
+   "for_answer": "sulphide",
    "note": ""
   },
   "che11-ch08-s8.9.2-p1-l5": {
-   "verdict": "reject",
-   "for_answer": "acidified",
+   "verdict": "ok",
+   "for_answer": "fusion",
    "note": ""
   },
   "che11-ch08-s8.9.2-p1-l6": {
-   "verdict": "ok",
-   "for_answer": "chromatography",
+   "verdict": "reject",
+   "for_answer": "acidified",
    "note": ""
   },
   "che11-ch08-s8.10.2-p5-l1": {
@@ -26815,7 +26814,7 @@
   },
   "che12-ch05-s5.5.2-p1-l1": {
    "verdict": "ok",
-   "for_answer": "hybridisation",
+   "for_answer": "planar",
    "note": ""
   },
   "che12-ch05-s5.5.2-p1-l2": {
@@ -26840,7 +26839,7 @@
   },
   "che12-ch05-s5.5.2-p1-l6": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "mathematical",
    "note": ""
   },
   "che12-ch05-s5.5.2-p1-l7": {
@@ -26859,9 +26858,10 @@
    "note": ""
   },
   "che12-ch05-s5.5.2-p2-l3": {
-   "verdict": "reject",
-   "for_answer": "hybridisation",
-   "note": ""
+   "verdict": "fix",
+   "for_answer": "octahedral",
+   "answer": "Hund",
+   "note": "blank changed from \"octahedral\" to a key term"
   },
   "che12-ch05-s5.5.2-p2-l6": {
    "verdict": "reject",
@@ -26875,7 +26875,7 @@
   },
   "che12-ch05-s5.5.2-p3-l2": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "paramagnetic",
    "note": ""
   },
   "che12-ch05-s5.5.2-p3-l6": {
@@ -26980,7 +26980,7 @@
   },
   "che12-ch06-s6.0-p3-l2": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "bonded",
    "note": ""
   },
   "che12-ch06-s6.0-p3-l3": {
@@ -27329,7 +27329,7 @@
   },
   "che12-ch07-s7.0-p3-l4": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "hydroxyl",
    "note": ""
   },
   "che12-ch07-s7.0-p3-l6": {
@@ -27935,9 +27935,10 @@
    "note": ""
   },
   "che12-ch08-s8.4-p4-l6": {
-   "verdict": "reject",
-   "for_answer": "oxidising",
-   "note": ""
+   "verdict": "fix",
+   "for_answer": "ammoniacal",
+   "answer": "Tollens",
+   "note": "blank changed from \"ammoniacal\" to a key term"
   },
   "che12-ch08-s8.4-p4-l7": {
    "verdict": "reject",
@@ -28555,7 +28556,7 @@
   },
   "che12-ch09-s9.6-p14-l2": {
    "verdict": "ok",
-   "for_answer": "salts",
+   "for_answer": "conversion",
    "note": ""
   },
   "che12-ch09-s9.6-p14-l4": {
@@ -29077,7 +29078,7 @@
   },
   "che12-ch10-s10.5.2-p1-l7": {
    "verdict": "reject",
-   "for_answer": "complementary",
+   "for_answer": "chains",
    "note": ""
   },
   "che12-ch10-s10.5.2-p4-l1": {
@@ -32809,7 +32810,7 @@
   },
   "che11-x11-s11.2-p2-l6": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "boron",
    "note": ""
   },
   "che11-x11-s11.2-p2-l7": {
@@ -33107,7 +33108,7 @@
   },
   "che12-x07-s7.3-p4-l1": {
    "verdict": "reject",
-   "for_answer": "hybridisation",
+   "for_answer": "Column",
    "note": ""
   },
   "che12-x07-s7.3-p4-l3": {
@@ -33214,6 +33215,590 @@
   "che12-x07-s7.5-p4-l2": {
    "verdict": "ok",
    "for_answer": "phosphorus",
+   "note": ""
+  },
+  "che11-ch01-s1.10.2-p5-l3": {
+   "verdict": "reject",
+   "for_answer": "reagent",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l2": {
+   "verdict": "reject",
+   "for_answer": "fluorine",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l3": {
+   "verdict": "ok",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "fluorine",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l5": {
+   "verdict": "reject",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l6": {
+   "verdict": "reject",
+   "for_answer": "loses",
+   "note": ""
+  },
+  "che11-ch03-s3.7.2-p2-l7": {
+   "verdict": "reject",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch04-s4.2.1-p1-l6": {
+   "verdict": "reject",
+   "for_answer": "geometry",
+   "note": ""
+  },
+  "che11-ch04-s4.3.4-p1-l5": {
+   "verdict": "ok",
+   "for_answer": "Isoelectronic",
+   "note": ""
+  },
+  "che11-ch04-s4.3.6-p1-l4": {
+   "verdict": "ok",
+   "for_answer": "attracted",
+   "note": ""
+  },
+  "che11-ch04-s4.3.6-p1-l8": {
+   "verdict": "ok",
+   "for_answer": "electronegativity",
+   "note": ""
+  },
+  "che11-ch04-s4.3.6-p3-l3": {
+   "verdict": "reject",
+   "for_answer": "crossed",
+   "note": ""
+  },
+  "che11-ch04-s4.3.6-p3-l4": {
+   "verdict": "reject",
+   "for_answer": "polyatomic",
+   "note": ""
+  },
+  "che11-ch04-s4.4-p3-l2": {
+   "verdict": "ok",
+   "for_answer": "localised",
+   "note": ""
+  },
+  "che11-ch04-s4.4-p3-l3": {
+   "verdict": "reject",
+   "for_answer": "occupy",
+   "note": ""
+  },
+  "che11-ch04-s4.4-p7-l3": {
+   "verdict": "reject",
+   "for_answer": "acquired",
+   "note": ""
+  },
+  "che11-ch04-s4.6.3-p2-l4": {
+   "verdict": "ok",
+   "for_answer": "equatorial",
+   "note": ""
+  },
+  "che11-ch04-s4.7-p2-l4": {
+   "verdict": "ok",
+   "for_answer": "aufbau",
+   "note": ""
+  },
+  "che11-ch04-s4.8-p2-l1": {
+   "verdict": "reject",
+   "for_answer": "helium",
+   "note": ""
+  },
+  "che11-ch04-s4.8-p2-l7": {
+   "verdict": "reject",
+   "for_answer": "antibonding",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l1": {
+   "verdict": "ok",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l2": {
+   "verdict": "reject",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l3": {
+   "verdict": "reject",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l4": {
+   "verdict": "reject",
+   "for_answer": "weaker",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l5": {
+   "verdict": "reject",
+   "for_answer": "fluorine",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l6": {
+   "verdict": "ok",
+   "for_answer": "dotted",
+   "note": ""
+  },
+  "che11-ch04-s4.9-p1-l7": {
+   "verdict": "ok",
+   "for_answer": "electronegative",
+   "note": ""
+  },
+  "che11-ch05-s5.5-p6-l1": {
+   "verdict": "ok",
+   "for_answer": "atomization",
+   "note": ""
+  },
+  "che11-ch05-s5.5-p6-l3": {
+   "verdict": "reject",
+   "for_answer": "dihydrogen",
+   "note": ""
+  },
+  "che11-ch06-s6.11.9-p2-l2": {
+   "verdict": "reject",
+   "for_answer": "COONa",
+   "note": ""
+  },
+  "che11-ch06-s6.11.9-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "alkaline",
+   "note": ""
+  },
+  "che11-ch06-s6.11.9-p2-l6": {
+   "verdict": "ok",
+   "for_answer": "dissociates",
+   "note": ""
+  },
+  "che11-ch08-s8.2.2-p1-l3": {
+   "verdict": "reject",
+   "for_answer": "mutually",
+   "note": ""
+  },
+  "che11-ch08-s8.2.2-p1-l6": {
+   "verdict": "reject",
+   "for_answer": "reagents",
+   "note": ""
+  },
+  "che11-ch08-s8.2.2-p1-l7": {
+   "verdict": "reject",
+   "for_answer": "reactive",
+   "note": ""
+  },
+  "che11-ch08-s8.4.2-p1-l4": {
+   "verdict": "reject",
+   "for_answer": "alkynes",
+   "note": ""
+  },
+  "che11-ch08-s8.4.2-p1-l5": {
+   "verdict": "reject",
+   "for_answer": "identical",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l1": {
+   "verdict": "reject",
+   "for_answer": "substituents",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l2": {
+   "verdict": "reject",
+   "for_answer": "methyloctane",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l4": {
+   "verdict": "reject",
+   "for_answer": "branched",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l5": {
+   "verdict": "reject",
+   "for_answer": "alkane",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l6": {
+   "verdict": "reject",
+   "for_answer": "longest",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l7": {
+   "verdict": "reject",
+   "for_answer": "carbons",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l8": {
+   "verdict": "reject",
+   "for_answer": "carbons",
+   "note": ""
+  },
+  "che11-ch08-s8.5.2-p4-l9": {
+   "verdict": "reject",
+   "for_answer": "alkane",
+   "note": ""
+  },
+  "che11-ch08-s8.5.3-p3-l4": {
+   "verdict": "reject",
+   "for_answer": "alkane",
+   "note": ""
+  },
+  "che11-ch08-s8.5.3-p3-l8": {
+   "verdict": "reject",
+   "for_answer": "longest",
+   "note": ""
+  },
+  "che11-ch08-s8.5.3-p5-l5": {
+   "verdict": "reject",
+   "for_answer": "hydrocarbon",
+   "note": ""
+  },
+  "che11-ch08-s8.5.3-p5-l8": {
+   "verdict": "reject",
+   "for_answer": "functional",
+   "note": ""
+  },
+  "che11-ch08-s8.5.4-p2-l2": {
+   "verdict": "reject",
+   "for_answer": "substituent",
+   "note": ""
+  },
+  "che11-ch08-s8.5.4-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "isomerism",
+   "note": ""
+  },
+  "che11-ch08-s8.5.4-p2-l5": {
+   "verdict": "reject",
+   "for_answer": "Isomerism",
+   "note": ""
+  },
+  "che11-ch08-s8.6.2-p1-l1": {
+   "verdict": "ok",
+   "for_answer": "stereoisomers",
+   "note": ""
+  },
+  "che11-ch08-s8.6.2-p1-l2": {
+   "verdict": "reject",
+   "for_answer": "isomerism",
+   "note": ""
+  },
+  "che11-ch08-s8.7.2-p2-l6": {
+   "verdict": "reject",
+   "for_answer": "electrophiles",
+   "note": ""
+  },
+  "che11-ch08-s8.7.2-p2-l7": {
+   "verdict": "reject",
+   "for_answer": "electrophile",
+   "note": ""
+  },
+  "che11-ch08-s8.8.1-p1-l2": {
+   "verdict": "ok",
+   "for_answer": "sublimation",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l1": {
+   "verdict": "ok",
+   "for_answer": "distillation",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l2": {
+   "verdict": "reject",
+   "for_answer": "volatile",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l3": {
+   "verdict": "reject",
+   "for_answer": "separated",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l4": {
+   "verdict": "reject",
+   "for_answer": "distillation",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l6": {
+   "verdict": "reject",
+   "for_answer": "insoluble",
+   "note": ""
+  },
+  "che11-ch08-s8.8.3-p5-l7": {
+   "verdict": "reject",
+   "for_answer": "separated",
+   "note": ""
+  },
+  "che11-ch08-s8.9.2-p1-l7": {
+   "verdict": "reject",
+   "for_answer": "chromatography",
+   "note": ""
+  },
+  "che11-ch08-s8.9.2-p4-l3": {
+   "verdict": "reject",
+   "for_answer": "Nascn",
+   "note": ""
+  },
+  "che11-ch08-s8.9.2-p4-l4": {
+   "verdict": "reject",
+   "for_answer": "bromine",
+   "note": ""
+  },
+  "che11-ch08-s8.9.2-p4-l6": {
+   "verdict": "fix",
+   "for_answer": "sulphide",
+   "answer": "Lassaigne",
+   "note": "blank changed from \"sulphide\" to a key term"
+  },
+  "che11-ch08-s8.10.2-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "composition",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l1": {
+   "verdict": "reject",
+   "for_answer": "oxide",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l2": {
+   "verdict": "reject",
+   "for_answer": "hydroxide",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l3": {
+   "verdict": "fix",
+   "for_answer": "sulphuric",
+   "answer": "Kjeldahl",
+   "note": "blank changed from \"sulphuric\" to a key term"
+  },
+  "che11-ch08-s8.10.2-p3-l5": {
+   "verdict": "reject",
+   "for_answer": "hydroxide",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l6": {
+   "verdict": "reject",
+   "for_answer": "sulphuric",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l7": {
+   "verdict": "reject",
+   "for_answer": "sulphuric",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l8": {
+   "verdict": "reject",
+   "for_answer": "sulphuric",
+   "note": ""
+  },
+  "che11-ch08-s8.10.2-p3-l9": {
+   "verdict": "reject",
+   "for_answer": "reacted",
+   "note": ""
+  },
+  "che11-ch08-s8.10.4-p2-l1": {
+   "verdict": "reject",
+   "for_answer": "halide",
+   "note": ""
+  },
+  "che11-ch08-s8.10.4-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "definite",
+   "note": ""
+  },
+  "che11-ch08-s8.10.4-p2-l5": {
+   "verdict": "reject",
+   "for_answer": "gaseous",
+   "note": ""
+  },
+  "che11-ch08-s8.10.4-p2-l6": {
+   "verdict": "reject",
+   "for_answer": "iodine",
+   "note": ""
+  },
+  "che11-ch09-s9.3.5-p4-l2": {
+   "verdict": "reject",
+   "for_answer": "possesses",
+   "note": ""
+  },
+  "che11-ch09-s9.3.5-p5-l4": {
+   "verdict": "ok",
+   "for_answer": "peroxide",
+   "note": ""
+  },
+  "che11-ch09-s9.3.5-p5-l6": {
+   "verdict": "reject",
+   "for_answer": "bromopropane",
+   "note": ""
+  },
+  "che11-ch09-s9.3.5-p5-l8": {
+   "verdict": "reject",
+   "for_answer": "iodine",
+   "note": ""
+  },
+  "phy11-ch05-s5.7-p4-l4": {
+   "verdict": "reject",
+   "for_answer": "depend",
+   "note": ""
+  },
+  "phy11-ch12-s12.3-p5-l1": {
+   "verdict": "ok",
+   "for_answer": "Boyle",
+   "note": ""
+  },
+  "phy11-ch12-s12.3-p5-l3": {
+   "verdict": "reject",
+   "for_answer": "pressures",
+   "note": ""
+  },
+  "che12-ch05-s5.5.1-p1-l1": {
+   "verdict": "reject",
+   "for_answer": "bipyramidal",
+   "note": ""
+  },
+  "che12-ch05-s5.5.1-p1-l2": {
+   "verdict": "reject",
+   "for_answer": "geometry",
+   "note": ""
+  },
+  "che12-ch05-s5.5.1-p1-l3": {
+   "verdict": "ok",
+   "for_answer": "diamagnetic",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l2": {
+   "verdict": "ok",
+   "for_answer": "crystal",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l4": {
+   "verdict": "reject",
+   "for_answer": "distances",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l5": {
+   "verdict": "reject",
+   "for_answer": "configurations",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l6": {
+   "verdict": "ok",
+   "for_answer": "octahedral",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l7": {
+   "verdict": "ok",
+   "for_answer": "tetrahedral",
+   "note": ""
+  },
+  "che12-ch05-s5.5.5-p2-l8": {
+   "verdict": "ok",
+   "for_answer": "colourless",
+   "note": ""
+  },
+  "che12-ch10-s10.5.2-p1-l8": {
+   "verdict": "ok",
+   "for_answer": "complementary",
+   "note": ""
+  },
+  "phy12-ch08-s8.4.5-p1-l10": {
+   "verdict": "reject",
+   "for_answer": "radiations",
+   "note": ""
+  },
+  "phy12-ch08-s8.4.5-p1-l12": {
+   "verdict": "ok",
+   "for_answer": "chlorofluorocarbons",
+   "note": ""
+  },
+  "che12-x17-s17.2-p1-l3": {
+   "verdict": "ok",
+   "for_answer": "oxidising",
+   "note": ""
+  },
+  "che12-x17-s17.2-p1-l8": {
+   "verdict": "ok",
+   "for_answer": "oxalic",
+   "note": ""
+  },
+  "che12-x17-s17.4-p1-l1": {
+   "verdict": "ok",
+   "for_answer": "sulphate",
+   "note": ""
+  },
+  "che12-x17-s17.4-p1-l2": {
+   "verdict": "fix",
+   "for_answer": "sulphates",
+   "answer": "equimolar",
+   "note": "blank changed from \"sulphates\" to a key term"
+  },
+  "che12-x17-s17.4-p1-l6": {
+   "verdict": "reject",
+   "for_answer": "sulphate",
+   "note": ""
+  },
+  "che12-x17-s17.4-p1-l7": {
+   "verdict": "ok",
+   "for_answer": "crystallisation",
+   "note": ""
+  },
+  "che12-x17-s17.4-p1-l8": {
+   "verdict": "reject",
+   "for_answer": "Crystals",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l1": {
+   "verdict": "ok",
+   "for_answer": "acetanilide",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l2": {
+   "verdict": "ok",
+   "for_answer": "Acetylation",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l4": {
+   "verdict": "reject",
+   "for_answer": "Acetylation",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l5": {
+   "verdict": "fix",
+   "for_answer": "condenser",
+   "answer": "refluxed",
+   "note": "blank changed from \"condenser\" to a key term"
+  },
+  "che12-x17-s17.6-p1-l6": {
+   "verdict": "reject",
+   "for_answer": "acetanilide",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l7": {
+   "verdict": "reject",
+   "for_answer": "pyridine",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l8": {
+   "verdict": "reject",
+   "for_answer": "litmus",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l9": {
+   "verdict": "reject",
+   "for_answer": "hydrolysed",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l10": {
+   "verdict": "reject",
+   "for_answer": "aniline",
+   "note": ""
+  },
+  "che12-x17-s17.6-p1-l11": {
+   "verdict": "reject",
+   "for_answer": "melting",
    "note": ""
   }
  }

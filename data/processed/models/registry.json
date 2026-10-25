@@ -122,10 +122,10 @@
   "version": "para-hot-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "in_list": 0.7288,
-   "within_25": 0.4521,
-   "within_50": 0.7288,
-   "listed_share_of_ncert": 47.352
+   "in_list": 0.7237,
+   "within_25": 0.45,
+   "within_50": 0.7237,
+   "listed_share_of_ncert": 47.094
   }
  }
 }

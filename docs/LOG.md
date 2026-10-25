@@ -2,6 +2,28 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-25 — Damaged Physics/Chemistry NCERT text repaired
+**Done**
+- The old decoder (`ncert_sections_pc.py`) changed real text as well as the shifted glyphs: "pH" became "pe", "Kc"
+  "hc", "Le Chatelier" "ie Chatelier", "Si" "pi", "kJ" "kg", "Gay-Lussac" "day-Lussac", "i.e." "iKe.", and so on
+  (about 3,300 wrong words). Now fonts are told apart by their embedded subset name, and only fonts whose glyphs are
+  shifted are decoded: whole for the shifted faces (Chemistry 11 units 4 and 8), word by word for mostly-real fonts
+  with a few mis-mapped glyphs (units 7 and 9). Formulas are repaired too ("1a&l" = NaCl, "&+4" = CH4, "%r" = Br,
+  "96(35" = VSEPR), and real formulas are never decoded ("NaOH" no longer turns into "kale"). Tests added.
+- Pipeline rerun (all gates ok). 30 old lines are gone and about 290 lines are new or readable now; 149 questions
+  link to a different line, mostly in Chemistry 11 units 4, 6 and 8 (spot-checked: the new links are as good or
+  better, e.g. pH questions now land on pH lines).
+- 162 cards made from the repaired lines were checked (40 ok, 7 better blank, 115 rejected): Physics/Chemistry now
+  has 594 cards, all checked.
+
+**Next**
+- A few unit 8 lines still read oddly (lower-case sodium formulas in the Lassaigne test, "S bonds" for π bonds).
+
+**Unsure**
+- Blind backtest, Chemistry line forecast: 49% → 46% of 2022–26 questions inside the read-first list (Physics
+  61% → 60%). The forecast did not get worse; the questions now link to lines that were unreadable before, so this
+  is the more honest figure.
+
 ## 2026-10-25 — Physics/Chemistry practice cards checked and loaded
 **Done**
 - Checked all 2,604 Physics/Chemistry fill-in-the-blank card drafts (Claude review, `claude-review-2026-10`): 428 kept
