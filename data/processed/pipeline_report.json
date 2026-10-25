@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-25T03:23:50+00:00",
+ "generated_at": "2026-10-25T03:29:53+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -14,8 +14,8 @@
   "exemplar": 382,
   "physics_lines": 10039,
   "physics_links": 1693,
-  "chemistry_lines": 8395,
-  "chemistry_links": 1454
+  "chemistry_lines": 8300,
+  "chemistry_links": 1445
  },
  "models": {
   "line": {
@@ -48,10 +48,10 @@
     "coverage": 0.4205,
     "section_baseline": 0.3041,
     "challenger": 0.4205,
-    "champion": 0.4054,
+    "champion": 0.4205,
     "setter": 0.3752
    },
-   "promoted": true
+   "promoted": false
   },
   "section": {
    "version": "sec-recency-v1",
@@ -260,7 +260,7 @@
     0.25,
     0.1
    ],
-   "rows": 8395,
+   "rows": 8300,
    "file": "data/processed/line_forecast_chemistry.jsonl",
    "val_years": [
     2017,
@@ -277,11 +277,11 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.4906,
-    "section_baseline": 0.3154,
-    "challenger": 0.4906,
-    "champion": 0.4906,
-    "setter": 0.4446
+    "coverage": 0.4919,
+    "section_baseline": 0.3161,
+    "challenger": 0.4782,
+    "champion": 0.4919,
+    "setter": 0.4854
    },
    "promoted": false
   },
@@ -308,7 +308,7 @@
   "chemistry_paragraph": {
    "version": "para-hot-v1-chemistry",
    "target_year": 2027,
-   "rows": 678,
+   "rows": 671,
    "file": "data/processed/paragraph_plan_chemistry.jsonl",
    "test_years": [
     2022,
@@ -318,16 +318,16 @@
     2026
    ],
    "metrics": {
-    "in_list": 0.7102,
-    "within_25": 0.4469,
-    "within_50": 0.7102,
-    "listed_share_of_ncert": 47.098
+    "in_list": 0.7147,
+    "within_25": 0.4488,
+    "within_50": 0.7147,
+    "listed_share_of_ncert": 47.278
    },
    "by_year": [
     {
      "year": 2022,
      "questions": 32,
-     "listed_share_of_ncert": 45.45,
+     "listed_share_of_ncert": 45.64,
      "in_list": 0.5625,
      "within_25": 0.34375,
      "within_50": 0.5625
@@ -335,34 +335,34 @@
     {
      "year": 2023,
      "questions": 31,
-     "listed_share_of_ncert": 46.56,
+     "listed_share_of_ncert": 46.77,
      "in_list": 0.7741935483870968,
      "within_25": 0.5483870967741935,
      "within_50": 0.7741935483870968
     },
     {
      "year": 2024,
-     "questions": 44,
-     "listed_share_of_ncert": 47.04,
-     "in_list": 0.7272727272727273,
-     "within_25": 0.4772727272727273,
-     "within_50": 0.7272727272727273
+     "questions": 42,
+     "listed_share_of_ncert": 47.25,
+     "in_list": 0.7380952380952381,
+     "within_25": 0.47619047619047616,
+     "within_50": 0.7380952380952381
     },
     {
      "year": 2025,
      "questions": 35,
-     "listed_share_of_ncert": 47.9,
+     "listed_share_of_ncert": 48.04,
      "in_list": 0.7428571428571429,
      "within_25": 0.4,
      "within_50": 0.7428571428571429
     },
     {
      "year": 2026,
-     "questions": 86,
-     "listed_share_of_ncert": 48.54,
-     "in_list": 0.7441860465116279,
-     "within_25": 0.46511627906976744,
-     "within_50": 0.7441860465116279
+     "questions": 82,
+     "listed_share_of_ncert": 48.69,
+     "in_list": 0.7560975609756098,
+     "within_25": 0.47560975609756095,
+     "within_50": 0.7560975609756098
     }
    ]
   }
@@ -401,17 +401,17 @@
   {
    "name": "chemistry_line ranking beats section ranking",
    "ok": true,
-   "detail": "0.4906 vs 0.3154"
+   "detail": "0.4919 vs 0.3161"
   },
   {
    "name": "one chemistry_reading-order row per NCERT line",
    "ok": true,
-   "detail": "8395 / 8395"
+   "detail": "8300 / 8300"
   },
   {
    "name": "chemistry_hot paragraphs hold most questions",
    "ok": true,
-   "detail": "0.7102 of questions in 678 paragraphs"
+   "detail": "0.7147 of questions in 671 paragraphs"
   },
   {
    "name": "forecasts are for the next exam",
@@ -446,7 +446,7 @@
   {
    "name": "chemistry_lines did not collapse",
    "ok": true,
-   "detail": "8395 vs last 8300"
+   "detail": "8300 vs last 8395"
   },
   {
    "name": "physics_links did not collapse",
@@ -456,12 +456,12 @@
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1454 vs last 1445"
+   "detail": "1445 vs last 1454"
   },
   {
    "name": "line accuracy held",
    "ok": true,
-   "detail": "0.4205 vs last 0.4118"
+   "detail": "0.4205 vs last 0.4205"
   },
   {
    "name": "section accuracy held",
@@ -501,7 +501,7 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4906 vs last 0.4919"
+   "detail": "0.4919 vs last 0.4906"
   },
   {
    "name": "chemistry_section accuracy held",
