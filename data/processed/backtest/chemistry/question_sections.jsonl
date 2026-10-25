@@ -164,7 +164,7 @@
 {"id": "2010_AIPMT_prelims_X_q91", "year": 2010, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.5", "score": 0.063}
 {"id": "2010_AIPMT_prelims_X_q93", "year": 2010, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4.4", "score": 0.051}
 {"id": "2010_AIPMT_prelims_X_q94", "year": 2010, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.178}
-{"id": "2010_AIPMT_prelims_X_q95", "year": 2010, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.044}
+{"id": "2010_AIPMT_prelims_X_q95", "year": 2010, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.045}
 {"id": "2010_AIPMT_prelims_X_q96", "year": 2010, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.047}
 {"id": "2010_AIPMT_prelims_X_q98", "year": 2010, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-classification-nature", "section_id": "che12-ch06-s6.3", "score": 0.032}
 {"id": "2010_AIPMT_prelims_X_q99", "year": 2010, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.2", "score": 0.1}
@@ -205,7 +205,7 @@
 {"id": "2011_AIPMT_prelims_X_q85", "year": 2011, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-molecular-orbital-theory", "section_id": "che11-ch04-s4.7.5", "score": 0.124}
 {"id": "2011_AIPMT_prelims_X_q86", "year": 2011, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-le-chatelier", "section_id": "che11-ch06-s6.8.4", "score": 0.088}
 {"id": "2011_AIPMT_prelims_X_q87", "year": 2011, "chapter_id": "che12-x15", "concept_id": "che12-x15-polymers", "section_id": null, "score": 0.0}
-{"id": "2011_AIPMT_prelims_X_q90", "year": 2011, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-purification-analysis", "section_id": "che11-ch08-s8.10.2", "score": 0.264}
+{"id": "2011_AIPMT_prelims_X_q90", "year": 2011, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-purification-analysis", "section_id": "che11-ch08-s8.10.2", "score": 0.265}
 {"id": "2011_AIPMT_prelims_X_q92", "year": 2011, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.062}
 {"id": "2011_AIPMT_prelims_X_q93", "year": 2011, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-structure-representation", "section_id": "che11-ch08-s8.3", "score": 0.073}
 {"id": "2011_AIPMT_prelims_X_q94", "year": 2011, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-alkenes", "section_id": "che11-ch09-s9.3.2", "score": 0.127}
@@ -221,7 +221,7 @@
 {"id": "2012_AIPMT_prelims_B_q5", "year": 2012, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.061}
 {"id": "2012_AIPMT_prelims_B_q6", "year": 2012, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4.4", "score": 0.065}
 {"id": "2012_AIPMT_prelims_B_q7", "year": 2012, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.073}
-{"id": "2012_AIPMT_prelims_B_q8", "year": 2012, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-conductance", "section_id": "che12-ch02-s2.4.2", "score": 0.141}
+{"id": "2012_AIPMT_prelims_B_q8", "year": 2012, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-conductance", "section_id": "che12-ch02-s2.4.2", "score": 0.145}
 {"id": "2012_AIPMT_prelims_B_q9", "year": 2012, "chapter_id": "che12-x06", "concept_id": "che12-x06-metallurgy", "section_id": null, "score": 0.0}
 {"id": "2012_AIPMT_prelims_B_q10", "year": 2012, "chapter_id": "che12-x05", "concept_id": "che12-x05-surface-chemistry", "section_id": null, "score": 0.0}
 {"id": "2012_AIPMT_prelims_B_q11", "year": 2012, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-transition-elements-properties", "section_id": "che12-ch04-s4.3.10", "score": 0.059}
@@ -380,12 +380,12 @@
 {"id": "2015_AIPMT_main_A_q31", "year": 2015, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-werner-nomenclature", "section_id": "che12-ch05-s5.3.1", "score": 0.145}
 {"id": "2015_AIPMT_main_A_q34", "year": 2015, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-reactions-mechanism", "section_id": "che12-ch06-s6.7.1", "score": 0.097}
 {"id": "2015_AIPMT_main_A_q35", "year": 2015, "chapter_id": "che12-ch03", "concept_id": "che12-ch03-rate-law-order", "section_id": "che12-ch03-s3.2.3", "score": 0.149}
-{"id": "2015_AIPMT_main_A_q36", "year": 2015, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.7", "score": 0.065}
+{"id": "2015_AIPMT_main_A_q36", "year": 2015, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.072}
 {"id": "2015_AIPMT_main_A_q37", "year": 2015, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-isomerism-coordination", "section_id": "che12-ch05-s5.4.1", "score": 0.093}
 {"id": "2015_AIPMT_main_A_q38", "year": 2015, "chapter_id": "che12-x07", "concept_id": "che12-x07-group-17", "section_id": null, "score": 0.0}
 {"id": "2015_AIPMT_main_A_q39", "year": 2015, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.026}
 {"id": "2015_AIPMT_main_A_q40", "year": 2015, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.6.1", "score": 0.208}
-{"id": "2015_AIPMT_main_A_q42", "year": 2015, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.126}
+{"id": "2015_AIPMT_main_A_q42", "year": 2015, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.127}
 {"id": "2015_AIPMT_main_A_q43", "year": 2015, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-preparation", "section_id": "che12-ch06-s6.5", "score": 0.068}
 {"id": "2015_AIPMT_main_A_q44", "year": 2015, "chapter_id": "che11-ch02", "concept_id": "che11-ch02-quantum-numbers-configuration", "section_id": "che11-ch02-s2.6.4", "score": 0.136}
 {"id": "2015_AIPMT_main_A_q45", "year": 2015, "chapter_id": "che12-x06", "concept_id": "che12-x06-metallurgy", "section_id": null, "score": 0.0}
@@ -500,7 +500,7 @@
 {"id": "2018_NEET_main_AA_q71", "year": 2018, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-carbonyls-applications", "section_id": "che12-ch05-s5.7", "score": 0.056}
 {"id": "2018_NEET_main_AA_q72", "year": 2018, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-isomerism-coordination", "section_id": "che12-ch05-s5.4.1", "score": 0.158}
 {"id": "2018_NEET_main_AA_q73", "year": 2018, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-bonding-cft", "section_id": "che12-ch05-s5.5.1", "score": 0.186}
-{"id": "2018_NEET_main_AA_q74", "year": 2018, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.7", "score": 0.121}
+{"id": "2018_NEET_main_AA_q74", "year": 2018, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.7", "score": 0.113}
 {"id": "2018_NEET_main_AA_q75", "year": 2018, "chapter_id": "che12-x05", "concept_id": "che12-x05-surface-chemistry", "section_id": null, "score": 0.0}
 {"id": "2018_NEET_main_AA_q76", "year": 2018, "chapter_id": "che11-x05", "concept_id": "che11-x05-gases-liquids", "section_id": null, "score": 0.0}
 {"id": "2018_NEET_main_AA_q77", "year": 2018, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.1", "score": 0.118}
@@ -529,7 +529,7 @@
 {"id": "2019_NEET_main_P1_q59", "year": 2019, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-molecular-orbital-theory", "section_id": "che11-ch04-s4.7", "score": 0.191}
 {"id": "2019_NEET_main_P1_q60", "year": 2019, "chapter_id": "che11-ch03", "concept_id": "che11-ch03-periodic-trends", "section_id": "che11-ch03-s3.7.2", "score": 0.058}
 {"id": "2019_NEET_main_P1_q61", "year": 2019, "chapter_id": "che12-x15", "concept_id": "che12-x15-polymers", "section_id": null, "score": 0.0}
-{"id": "2019_NEET_main_P1_q62", "year": 2019, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.197}
+{"id": "2019_NEET_main_P1_q62", "year": 2019, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.198}
 {"id": "2019_NEET_main_P1_q63", "year": 2019, "chapter_id": "che12-ch03", "concept_id": "che12-ch03-integrated-rate-half-life", "section_id": "che12-ch03-s3.3.3", "score": 0.29}
 {"id": "2019_NEET_main_P1_q64", "year": 2019, "chapter_id": "che12-ch10", "concept_id": "che12-ch10-proteins-enzymes", "section_id": "che12-ch10-s10.2", "score": 0.182}
 {"id": "2019_NEET_main_P1_q65", "year": 2019, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.5", "score": 0.051}
@@ -544,7 +544,7 @@
 {"id": "2019_NEET_main_P1_q74", "year": 2019, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-alkenes", "section_id": "che11-ch09-s9.3.2", "score": 0.112}
 {"id": "2019_NEET_main_P1_q75", "year": 2019, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-bonding-cft", "section_id": "che12-ch05-s5.5.4", "score": 0.093}
 {"id": "2019_NEET_main_P1_q76", "year": 2019, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-vbt-hybridisation", "section_id": "che11-ch04-s4.6.3", "score": 0.179}
-{"id": "2019_NEET_main_P1_q77", "year": 2019, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-buffers", "section_id": "che11-ch06-s6.12", "score": 0.052}
+{"id": "2019_NEET_main_P1_q77", "year": 2019, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-buffers", "section_id": "che11-ch06-s6.12", "score": 0.053}
 {"id": "2019_NEET_main_P1_q79", "year": 2019, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-vsepr", "section_id": "che11-ch04-s4.4", "score": 0.042}
 {"id": "2019_NEET_main_P1_q80", "year": 2019, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-important-compounds", "section_id": "che12-ch04-s4.4.1", "score": 0.12}
 {"id": "2019_NEET_main_P1_q81", "year": 2019, "chapter_id": "che11-x11", "concept_id": "che11-x11-group-14", "section_id": null, "score": 0.0}
@@ -558,7 +558,7 @@
 {"id": "2019_NEET_main_P1_q89", "year": 2019, "chapter_id": "che12-x06", "concept_id": "che12-x06-metallurgy", "section_id": null, "score": 0.0}
 {"id": "2019_NEET_main_P1_q90", "year": 2019, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.158}
 {"id": "2020_NEET_main_E1_q91", "year": 2020, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-molecular-orbital-theory", "section_id": "che11-ch04-s4.8", "score": 0.078}
-{"id": "2020_NEET_main_E1_q92", "year": 2020, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.258}
+{"id": "2020_NEET_main_E1_q92", "year": 2020, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.276}
 {"id": "2020_NEET_main_E1_q93", "year": 2020, "chapter_id": "che11-x11", "concept_id": "che11-x11-group-14", "section_id": null, "score": 0.0}
 {"id": "2020_NEET_main_E1_q94", "year": 2020, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.6.3", "score": 0.229}
 {"id": "2020_NEET_main_E1_q96", "year": 2020, "chapter_id": "che11-ch03", "concept_id": "che11-ch03-periodic-table", "section_id": "che11-ch03-s3.4", "score": 0.163}
@@ -634,9 +634,9 @@
 {"id": "2021_NEET_main_M1_q87", "year": 2021, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-diazonium-salts", "section_id": "che12-ch09-s9.7", "score": 0.059}
 {"id": "2021_NEET_main_M1_q88", "year": 2021, "chapter_id": "che11-ch02", "concept_id": "che11-ch02-atomic-models", "section_id": "che11-ch02-s2.1.4", "score": 0.004}
 {"id": "2021_NEET_main_M1_q89", "year": 2021, "chapter_id": "che12-ch03", "concept_id": "che12-ch03-arrhenius-catalysis", "section_id": "che12-ch03-s3.4", "score": 0.099}
-{"id": "2021_NEET_main_M1_q90", "year": 2021, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.143}
+{"id": "2021_NEET_main_M1_q90", "year": 2021, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.102}
 {"id": "2021_NEET_main_M1_q91", "year": 2021, "chapter_id": "che12-x07", "concept_id": "che12-x07-group-17", "section_id": null, "score": 0.0}
-{"id": "2021_NEET_main_M1_q93", "year": 2021, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-raoult-ideal-solutions", "section_id": "che12-ch01-s1.4.1", "score": 0.176}
+{"id": "2021_NEET_main_M1_q93", "year": 2021, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-raoult-ideal-solutions", "section_id": "che12-ch01-s1.4.1", "score": 0.175}
 {"id": "2021_NEET_main_M1_q94", "year": 2021, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-conductance", "section_id": "che12-ch02-s2.4.2", "score": 0.175}
 {"id": "2021_NEET_main_M1_q95", "year": 2021, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.3", "score": 0.09}
 {"id": "2021_NEET_main_M1_q96", "year": 2021, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.3", "score": 0.11}
@@ -762,7 +762,7 @@
 {"id": "2024_NEET_main_Q1_q85", "year": 2024, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.03}
 {"id": "2024_NEET_main_Q1_q86", "year": 2024, "chapter_id": "che12-x07", "concept_id": "che12-x07-group-15", "section_id": null, "score": 0.0}
 {"id": "2024_NEET_main_Q1_q87", "year": 2024, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-reactions-mechanism", "section_id": "che12-ch06-s6.7.1", "score": 0.05}
-{"id": "2024_NEET_main_Q1_q88", "year": 2024, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.052}
+{"id": "2024_NEET_main_Q1_q88", "year": 2024, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.049}
 {"id": "2024_NEET_main_Q1_q89", "year": 2024, "chapter_id": "che12-x17", "concept_id": "che12-x17-practical-chemistry", "section_id": null, "score": 0.0}
 {"id": "2024_NEET_main_Q1_q90", "year": 2024, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.3", "score": 0.163}
 {"id": "2024_NEET_main_Q1_q91", "year": 2024, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.093}
@@ -896,7 +896,7 @@
 {"id": "1990_AIPMT_prelims_EG_q97", "year": 1990, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.104}
 {"id": "1990_AIPMT_prelims_EG_q98", "year": 1990, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-purification-analysis", "section_id": "che11-ch08-s8.10.2", "score": 0.169}
 {"id": "1990_AIPMT_prelims_EG_q99", "year": 1990, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-classification-nomenclature", "section_id": "che11-ch08-s8.4", "score": 0.166}
-{"id": "1990_AIPMT_prelims_EG_q100", "year": 1990, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.078}
+{"id": "1990_AIPMT_prelims_EG_q100", "year": 1990, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.079}
 {"id": "1990_AIPMT_prelims_EG_q101", "year": 1990, "chapter_id": "che12-x07", "concept_id": "che12-x07-group-15", "section_id": null, "score": 0.0}
 {"id": "1991_AIPMT_prelims_EG_q88", "year": 1991, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.06}
 {"id": "1991_AIPMT_prelims_EG_q89", "year": 1991, "chapter_id": "che11-ch02", "concept_id": "che11-ch02-quantum-numbers-configuration", "section_id": "che11-ch02-s2.6.4", "score": 0.252}
@@ -941,7 +941,7 @@
 {"id": "1992_AIPMT_prelims_EG_q98", "year": 1992, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-classification-nomenclature", "section_id": "che11-ch08-s8.5.3", "score": 0.069}
 {"id": "1992_AIPMT_prelims_EG_q99", "year": 1992, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.3", "score": 0.128}
 {"id": "1992_AIPMT_prelims_EG_q100", "year": 1992, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-classification-structure", "section_id": "che12-ch07-s7.1.1", "score": 0.132}
-{"id": "1992_AIPMT_prelims_EG_q101", "year": 1992, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4", "score": 0.067}
+{"id": "1992_AIPMT_prelims_EG_q101", "year": 1992, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4", "score": 0.068}
 {"id": "1992_AIPMT_prelims_EG_q102", "year": 1992, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4.3", "score": 0.15}
 {"id": "1992_AIPMT_prelims_EG_q103", "year": 1992, "chapter_id": "che12-ch07", "concept_id": "che12-ch07-alcohols-phenols", "section_id": "che12-ch07-s7.4.4", "score": 0.063}
 {"id": "1992_AIPMT_prelims_EG_q104", "year": 1992, "chapter_id": "che12-x07", "concept_id": "che12-x07-group-15", "section_id": null, "score": 0.0}
@@ -995,7 +995,7 @@
 {"id": "1993_AIPMT_prelims_EG_q132", "year": 1993, "chapter_id": "che12-x01", "concept_id": "che12-x01-solid-state", "section_id": null, "score": 0.0}
 {"id": "1993_AIPMT_prelims_EG_q133", "year": 1993, "chapter_id": "che11-ch03", "concept_id": "che11-ch03-periodic-trends", "section_id": "che11-ch03-s3.7.1", "score": 0.035}
 {"id": "1993_AIPMT_prelims_EG_q134", "year": 1993, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-lewis-ionic-bond", "section_id": "che11-ch04-s4.2.1", "score": 0.077}
-{"id": "1993_AIPMT_prelims_EG_q135", "year": 1993, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.3", "score": 0.058}
+{"id": "1993_AIPMT_prelims_EG_q135", "year": 1993, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.3", "score": 0.055}
 {"id": "1993_AIPMT_prelims_EG_q136", "year": 1993, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.046}
 {"id": "1993_AIPMT_prelims_EG_q137", "year": 1993, "chapter_id": "che12-ch10", "concept_id": "che12-ch10-proteins-enzymes", "section_id": "che12-ch10-s10.2.4", "score": 0.058}
 {"id": "1993_AIPMT_prelims_EG_q138", "year": 1993, "chapter_id": "che11-x11", "concept_id": "che11-x11-group-14", "section_id": null, "score": 0.0}
@@ -1031,7 +1031,7 @@
 {"id": "1994_AIPMT_prelims_EG_q108", "year": 1994, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.6.1", "score": 0.122}
 {"id": "1994_AIPMT_prelims_EG_q109", "year": 1994, "chapter_id": "che12-ch10", "concept_id": "che12-ch10-carbohydrates", "section_id": "che12-ch10-s10.0", "score": 0.04}
 {"id": "1994_AIPMT_prelims_EG_q110", "year": 1994, "chapter_id": "che12-x15", "concept_id": "che12-x15-polymers", "section_id": null, "score": 0.0}
-{"id": "1994_AIPMT_prelims_EG_q111", "year": 1994, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.078}
+{"id": "1994_AIPMT_prelims_EG_q111", "year": 1994, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.079}
 {"id": "1994_AIPMT_prelims_EG_q112", "year": 1994, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-colligative-properties", "section_id": "che12-ch01-s1.6.5", "score": 0.118}
 {"id": "1994_AIPMT_prelims_EG_q113", "year": 1994, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-abnormal-molar-mass", "section_id": "che12-ch01-s1.7", "score": 0.113}
 {"id": "1994_AIPMT_prelims_EG_q114", "year": 1994, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-galvanic-cells", "section_id": "che12-ch02-s2.2.1", "score": 0.083}
@@ -1069,7 +1069,7 @@
 {"id": "1995_AIPMT_prelims_EG_q95", "year": 1995, "chapter_id": "che11-ch07", "concept_id": "che11-ch07-redox-oxidation-number", "section_id": "che11-ch07-s7.2", "score": 0.128}
 {"id": "1995_AIPMT_prelims_EG_q96", "year": 1995, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.117}
 {"id": "1995_AIPMT_prelims_EG_q97", "year": 1995, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-isomerism", "section_id": "che11-ch08-s8.6.1", "score": 0.008}
-{"id": "1995_AIPMT_prelims_EG_q98", "year": 1995, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-preparation", "section_id": "che12-ch08-s8.2.2", "score": 0.142}
+{"id": "1995_AIPMT_prelims_EG_q98", "year": 1995, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-preparation", "section_id": "che12-ch08-s8.2.2", "score": 0.144}
 {"id": "1995_AIPMT_prelims_EG_q100", "year": 1995, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9", "score": 0.052}
 {"id": "1995_AIPMT_prelims_EG_q101", "year": 1995, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.061}
 {"id": "1995_AIPMT_prelims_EG_q102", "year": 1995, "chapter_id": "che12-ch10", "concept_id": "che12-ch10-proteins-enzymes", "section_id": "che12-ch10-s10.2.3", "score": 0.29}
@@ -1098,7 +1098,7 @@
 {"id": "1996_AIPMT_prelims_EG_q85", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.3", "score": 0.16}
 {"id": "1996_AIPMT_prelims_EG_q86", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.1", "score": 0.139}
 {"id": "1996_AIPMT_prelims_EG_q87", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.3", "score": 0.089}
-{"id": "1996_AIPMT_prelims_EG_q88", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.061}
+{"id": "1996_AIPMT_prelims_EG_q88", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.3", "score": 0.067}
 {"id": "1996_AIPMT_prelims_EG_q89", "year": 1996, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.10.3", "score": 0.142}
 {"id": "1996_AIPMT_prelims_EG_q90", "year": 1996, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-isomerism", "section_id": "che11-ch08-s8.6", "score": 0.066}
 {"id": "1996_AIPMT_prelims_EG_q91", "year": 1996, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-classification-nomenclature", "section_id": "che11-ch08-s8.5.4", "score": 0.035}
@@ -1145,7 +1145,7 @@
 {"id": "1997_AIPMT_prelims_EG_q94", "year": 1997, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-alkanes", "section_id": "che11-ch09-s9.2.4", "score": 0.169}
 {"id": "1997_AIPMT_prelims_EG_q95", "year": 1997, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-reactions-mechanism", "section_id": "che12-ch06-s6.7.1", "score": 0.089}
 {"id": "1997_AIPMT_prelims_EG_q96", "year": 1997, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.6", "score": 0.261}
-{"id": "1997_AIPMT_prelims_EG_q97", "year": 1997, "chapter_id": "che11-ch07", "concept_id": "che11-ch07-redox-oxidation-number", "section_id": "che11-ch07-s7.1", "score": 0.12}
+{"id": "1997_AIPMT_prelims_EG_q97", "year": 1997, "chapter_id": "che11-ch07", "concept_id": "che11-ch07-redox-oxidation-number", "section_id": "che11-ch07-s7.1", "score": 0.121}
 {"id": "1997_AIPMT_prelims_EG_q98", "year": 1997, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-preparation", "section_id": "che12-ch08-s8.1.2", "score": 0.12}
 {"id": "1997_AIPMT_prelims_EG_q99", "year": 1997, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carbonyl-reactions", "section_id": "che12-ch08-s8.4", "score": 0.027}
 {"id": "1997_AIPMT_prelims_EG_q100", "year": 1997, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-properties", "section_id": "che12-ch09-s9.6", "score": 0.076}
@@ -1163,7 +1163,7 @@
 {"id": "1997_AIPMT_prelims_EG_q113", "year": 1997, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-transition-elements-properties", "section_id": "che12-ch04-s4.2", "score": 0.136}
 {"id": "1997_AIPMT_prelims_EG_q114", "year": 1997, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-transition-elements-properties", "section_id": "che12-ch04-s4.3.4", "score": 0.092}
 {"id": "1997_AIPMT_prelims_EG_q115", "year": 1997, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-lanthanoids-actinoids", "section_id": "che12-ch04-s4.5.3", "score": 0.078}
-{"id": "1997_AIPMT_prelims_EG_q116", "year": 1997, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-important-compounds", "section_id": "che12-ch04-s4.4.1", "score": 0.033}
+{"id": "1997_AIPMT_prelims_EG_q116", "year": 1997, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-important-compounds", "section_id": "che12-ch04-s4.4.1", "score": 0.034}
 {"id": "1997_AIPMT_prelims_EG_q117", "year": 1997, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-werner-nomenclature", "section_id": "che12-ch05-s5.3", "score": 0.038}
 {"id": "1997_AIPMT_prelims_EG_q118", "year": 1997, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-isomerism-coordination", "section_id": "che12-ch05-s5.4.1", "score": 0.175}
 {"id": "1998_AIPMT_prelims_EG_q96", "year": 1998, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-matter-measurement", "section_id": "che11-ch01-s1.4.1", "score": 0.108}
@@ -1258,12 +1258,12 @@
 {"id": "2000_AIPMT_prelims_EG_q99", "year": 2000, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-molecular-orbital-theory", "section_id": "che11-ch04-s4.8", "score": 0.006}
 {"id": "2000_AIPMT_prelims_EG_q100", "year": 2000, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-nernst-gibbs", "section_id": "che12-ch02-s2.3", "score": 0.061}
 {"id": "2000_AIPMT_prelims_EG_q101", "year": 2000, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.7", "score": 0.044}
-{"id": "2000_AIPMT_prelims_EG_q102", "year": 2000, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.083}
+{"id": "2000_AIPMT_prelims_EG_q102", "year": 2000, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.082}
 {"id": "2000_AIPMT_prelims_EG_q103", "year": 2000, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.024}
 {"id": "2000_AIPMT_prelims_EG_q104", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.6", "score": 0.119}
 {"id": "2000_AIPMT_prelims_EG_q105", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.3", "score": 0.101}
 {"id": "2000_AIPMT_prelims_EG_q106", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.10.2", "score": 0.178}
-{"id": "2000_AIPMT_prelims_EG_q107", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.102}
+{"id": "2000_AIPMT_prelims_EG_q107", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.115}
 {"id": "2000_AIPMT_prelims_EG_q108", "year": 2000, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.4.1", "score": 0.136}
 {"id": "2000_AIPMT_prelims_EG_q109", "year": 2000, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.5", "score": 0.06}
 {"id": "2000_AIPMT_prelims_EG_q110", "year": 2000, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.5", "score": 0.057}
@@ -1363,7 +1363,7 @@
 {"id": "2002_AIPMT_prelims_EG_q120", "year": 2002, "chapter_id": "che12-ch10", "concept_id": "che12-ch10-proteins-enzymes", "section_id": "che12-ch10-s10.2.2", "score": 0.158}
 {"id": "2002_AIPMT_prelims_EG_q121", "year": 2002, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-raoult-ideal-solutions", "section_id": "che12-ch01-s1.4.3", "score": 0.164}
 {"id": "2002_AIPMT_prelims_EG_q122", "year": 2002, "chapter_id": "che12-ch01", "concept_id": "che12-ch01-colligative-properties", "section_id": "che12-ch01-s1.6", "score": 0.136}
-{"id": "2002_AIPMT_prelims_EG_q123", "year": 2002, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.07}
+{"id": "2002_AIPMT_prelims_EG_q123", "year": 2002, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.128}
 {"id": "2002_AIPMT_prelims_EG_q124", "year": 2002, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-electrolysis", "section_id": "che12-ch02-s2.5.1", "score": 0.115}
 {"id": "2002_AIPMT_prelims_EG_q125", "year": 2002, "chapter_id": "che12-ch03", "concept_id": "che12-ch03-integrated-rate-half-life", "section_id": "che12-ch03-s3.3.1", "score": 0.179}
 {"id": "2002_AIPMT_prelims_EG_q126", "year": 2002, "chapter_id": "che11-x11", "concept_id": "che11-x11-group-14", "section_id": null, "score": 0.0}
@@ -1431,7 +1431,7 @@
 {"id": "2004_AIPMT_prelims_EG_q100", "year": 2004, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.127}
 {"id": "2004_AIPMT_prelims_EG_q101", "year": 2004, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.2.1", "score": 0.124}
 {"id": "2004_AIPMT_prelims_EG_q102", "year": 2004, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-solubility-product", "section_id": "che11-ch06-s6.13.2", "score": 0.183}
-{"id": "2004_AIPMT_prelims_EG_q103", "year": 2004, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.137}
+{"id": "2004_AIPMT_prelims_EG_q103", "year": 2004, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.2", "score": 0.135}
 {"id": "2004_AIPMT_prelims_EG_q104", "year": 2004, "chapter_id": "che12-ch08", "concept_id": "che12-ch08-carboxylic-acids", "section_id": "che12-ch08-s8.9.3", "score": 0.115}
 {"id": "2004_AIPMT_prelims_EG_q105", "year": 2004, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-isomerism", "section_id": "che11-ch08-s8.6.1", "score": 0.139}
 {"id": "2004_AIPMT_prelims_EG_q106", "year": 2004, "chapter_id": "che11-ch09", "concept_id": "che11-ch09-aromatic-hydrocarbons", "section_id": "che11-ch09-s9.5.5", "score": 0.048}
@@ -1513,7 +1513,7 @@
 {"id": "2006_AIPMT_prelims_EG_q98", "year": 2006, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.1.2", "score": 0.042}
 {"id": "2006_AIPMT_prelims_EG_q99", "year": 2006, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.144}
 {"id": "2006_AIPMT_prelims_EG_q100", "year": 2006, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-equilibrium-constant", "section_id": "che11-ch06-s6.3", "score": 0.121}
-{"id": "2006_AIPMT_prelims_EG_q101", "year": 2006, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-buffers", "section_id": "che11-ch06-s6.12", "score": 0.078}
+{"id": "2006_AIPMT_prelims_EG_q101", "year": 2006, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-buffers", "section_id": "che11-ch06-s6.12", "score": 0.079}
 {"id": "2006_AIPMT_prelims_EG_q102", "year": 2006, "chapter_id": "che11-ch06", "concept_id": "che11-ch06-acids-bases-ph", "section_id": "che11-ch06-s6.11.4", "score": 0.179}
 {"id": "2006_AIPMT_prelims_EG_q103", "year": 2006, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-classification-nomenclature", "section_id": "che11-ch08-s8.5.4", "score": 0.072}
 {"id": "2006_AIPMT_prelims_EG_q104", "year": 2006, "chapter_id": "che12-ch06", "concept_id": "che12-ch06-reactions-mechanism", "section_id": "che12-ch06-s6.7.1", "score": 0.053}
@@ -1548,7 +1548,7 @@
 {"id": "2006_AIPMT_prelims_EG_q133", "year": 2006, "chapter_id": "che11-x11", "concept_id": "che11-x11-group-13", "section_id": null, "score": 0.0}
 {"id": "2006_AIPMT_prelims_EG_q134", "year": 2006, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-enthalpy-changes", "section_id": "che11-ch05-s5.5", "score": 0.132}
 {"id": "2006_AIPMT_prelims_EG_q135", "year": 2006, "chapter_id": "che11-ch04", "concept_id": "che11-ch04-molecular-orbital-theory", "section_id": "che11-ch04-s4.8", "score": 0.098}
-{"id": "2026_NEET_main_EG_q91", "year": 2026, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.118}
+{"id": "2026_NEET_main_EG_q91", "year": 2026, "chapter_id": "che12-ch09", "concept_id": "che12-ch09-amine-preparation", "section_id": "che12-ch09-s9.4", "score": 0.119}
 {"id": "2026_NEET_main_EG_q92", "year": 2026, "chapter_id": "che12-ch04", "concept_id": "che12-ch04-transition-elements-properties", "section_id": "che12-ch04-s4.3.4", "score": 0.091}
 {"id": "2026_NEET_main_EG_q93", "year": 2026, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-spontaneity-gibbs", "section_id": "che11-ch05-s5.6", "score": 0.102}
 {"id": "2026_NEET_main_EG_q94", "year": 2026, "chapter_id": "che11-ch02", "concept_id": "che11-ch02-quantum-numbers-configuration", "section_id": "che11-ch02-s2.6.1", "score": 0.071}
@@ -1573,7 +1573,7 @@
 {"id": "2026_NEET_main_EG_q113", "year": 2026, "chapter_id": "che12-ch05", "concept_id": "che12-ch05-bonding-cft", "section_id": "che12-ch05-s5.5.1", "score": 0.11}
 {"id": "2026_NEET_main_EG_q114", "year": 2026, "chapter_id": "che12-x17", "concept_id": "che12-x17-practical-chemistry", "section_id": null, "score": 0.0}
 {"id": "2026_NEET_main_EG_q115", "year": 2026, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-purification-analysis", "section_id": "che11-ch08-s8.8.4", "score": 0.191}
-{"id": "2026_NEET_main_EG_q116", "year": 2026, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.084}
+{"id": "2026_NEET_main_EG_q116", "year": 2026, "chapter_id": "che11-ch01", "concept_id": "che11-ch01-stoichiometry", "section_id": "che11-ch01-s1.10.2", "score": 0.092}
 {"id": "2026_NEET_main_EG_q117", "year": 2026, "chapter_id": "che11-ch08", "concept_id": "che11-ch08-purification-analysis", "section_id": "che11-ch08-s8.9.2", "score": 0.138}
 {"id": "2026_NEET_main_EG_q118", "year": 2026, "chapter_id": "che12-ch02", "concept_id": "che12-ch02-electrolysis", "section_id": "che12-ch02-s2.5", "score": 0.297}
 {"id": "2026_NEET_main_EG_q119", "year": 2026, "chapter_id": "che11-ch05", "concept_id": "che11-ch05-first-law-enthalpy", "section_id": "che11-ch05-s5.1.4", "score": 0.111}

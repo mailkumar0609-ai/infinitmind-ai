@@ -100,14 +100,14 @@
    "section_baseline": 0.3102,
    "challenger": 0.4412,
    "champion": 0.4611,
-   "setter": 0.4434
+   "setter": 0.4488
   }
  },
  "chemistry_section": {
   "version": "sec-recency-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.3683
+   "coverage": 0.3676
   }
  },
  "chemistry_concept": {
