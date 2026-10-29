@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-10-29T18:38:56+00:00",
+ "generated_at": "2026-10-29T19:11:16+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 23,
+   "files": 24,
    "failed": []
   }
  },
@@ -11,7 +11,7 @@
   "links": 1514,
   "lines": 6892,
   "cards": 1758,
-  "exemplar": 382,
+  "exemplar": 578,
   "physics_lines": 10047,
   "physics_links": 1694,
   "chemistry_lines": 8479,
@@ -436,7 +436,7 @@
   {
    "name": "exemplar did not collapse",
    "ok": true,
-   "detail": "382 vs last 382"
+   "detail": "578 vs last 382"
   },
   {
    "name": "physics_lines did not collapse",
