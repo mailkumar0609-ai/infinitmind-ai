@@ -66,6 +66,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
   return (
     <Shell nav title={t(lang, "ncertSearchTitle")} lang={lang} wide>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Tile href="/ask" label={t(lang, "askTitle")} value={t(lang, "askHubValue")} tone="good" />
         <Tile
           href="/ncert/first"
           label={t(lang, "readFirstTitle")}

@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { embedTexts } from "@/lib/llm";
+import { SEMANTIC_MIN_SIM } from "@/config/content";
 
 /** One NCERT passage (ncert_chunks row) found for a query. */
 export interface Passage {
@@ -53,6 +54,7 @@ export async function searchPassages(
     p_embedding: vec ? JSON.stringify(vec[0]) : null,
     p_chapter: opts.chapter ?? null,
     p_limit: limit,
+    p_min_sim: SEMANTIC_MIN_SIM,
   });
   if (!hybrid.error) return ((hybrid.data ?? []) as Row[]).map(toPassage);
   const kw = await db.rpc("search_ncert", { p_query: q, p_chapter: opts.chapter ?? null, p_limit: limit });

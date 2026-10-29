@@ -7,6 +7,7 @@ import { DashboardTiles } from "@/app/DashboardTiles";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/(student)/tests/actions";
+import { AgentBox } from "@/app/(student)/ask/AgentBox";
 
 export default function TodayPage() {
   return (
@@ -100,6 +101,16 @@ async function Today() {
           ))}
         </div>
       </section>
+
+      {consent.tracking && (
+        <section className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <h2 className="text-lg font-semibold">{t(lang, "agentTitle")}</h2>
+          <AgentBox lang={lang} />
+          <Link href="/ask" className={linkCls}>
+            {t(lang, "askTitle")} →
+          </Link>
+        </section>
+      )}
     </Shell>
   );
 }

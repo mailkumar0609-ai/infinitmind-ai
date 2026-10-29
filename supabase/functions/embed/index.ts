@@ -1,14 +1,17 @@
 // Edge Function `embed`: text → 384-number vectors with Supabase's built-in gte-small model (no outside API key).
 //
 // POST {"texts": ["…", …]}           query embeddings (≤ 4 texts, ≤ 2,000 characters each). Service role only:
-//                                    the Next.js server calls it (src/lib/llm.ts → embedTexts); browsers never do.
+//                                    the Next.js server calls it (src/lib/llm.ts → embedTexts); browsers never do. The
+//                                    database may too, with the Vault backfill secret (search calibration).
 // POST {"mode":"backfill","limit":n,"part":k,"parts":m}  embed up to n (≤ 6) NCERT passages of slice k of m that have
 //                                    no (or an outdated) embedding. Called by pg_cron (migrations 0026, 0027) with the Vault secret in the x-backfill-secret header.
 // Deployed with verify_jwt on, so every call needs a valid project JWT; the checks below decide what it may do.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-// deno-lint-ignore no-explicit-any
-declare const Supabase: any; // provided by the Supabase Edge Runtime
+// provided by the Supabase Edge Runtime
+declare const Supabase: {
+  ai: { Session: new (model: string) => { run(input: string, opts: { mean_pool: boolean; normalize: boolean }): Promise<unknown> } };
+};
 const session = new Supabase.ai.Session("gte-small");
 const MAX_CHARS = 2000;
 
@@ -66,7 +69,11 @@ Deno.serve(async (req) => {
   }
 
   const token = bearer(req);
-  if (!(token && (token === serviceKey || roleOf(token) === "service_role"))) return json({ error: "forbidden" }, 403);
+  const service = Boolean(token) && (token === serviceKey || roleOf(token) === "service_role");
+  // the database itself (holder of the Vault backfill secret) may also embed queries, e.g. to calibrate search
+  const secret = req.headers.get("x-backfill-secret");
+  const dbOk = !service && secret ? (await db.rpc("embed_backfill_secret_ok", { p: secret })).data === true : false;
+  if (!service && !dbOk) return json({ error: "forbidden" }, 403);
   const texts = Array.isArray(body.texts) ? body.texts.filter((t): t is string => typeof t === "string" && t.trim() !== "").slice(0, 4) : [];
   if (texts.length === 0) return json({ error: "texts required" }, 400);
   const embeddings: number[][] = [];

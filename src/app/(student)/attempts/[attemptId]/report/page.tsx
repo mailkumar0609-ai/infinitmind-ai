@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import { ReportProblem } from "@/app/(student)/report/ReportProblem";
+import { ExplainButton } from "@/app/(student)/ask/ExplainButton";
+import { ncertTextMode, type NcertTextMode } from "@/config/content";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
@@ -26,6 +28,7 @@ async function Report({ params }: { params: Params }) {
   const { attemptId } = await params;
   const { user, profile } = await requireStudent(`/attempts/${attemptId}/report`);
   if (!/^[0-9a-f-]{36}$/i.test(attemptId)) notFound();
+  const ncertMode = ncertTextMode();
   const lang = profile.preferredLanguage;
   const out = await getReport(attemptId, user.id, lang);
   if (out.kind === "missing") notFound();
@@ -150,11 +153,13 @@ async function Report({ params }: { params: Params }) {
       {/* question review */}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t(lang, "reviewTitle")}</h2>
-        <ReviewGroup lang={lang} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
-        <ReviewGroup lang={lang} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
-        <ReviewGroup lang={lang} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
         <ReviewGroup
           lang={lang}
+          attemptId={attemptId}
+          mode={ncertMode}
           label="reviewOther"
           items={d.questions.filter((q) => q.outcome === "bonus" || q.outcome === "ungraded" || q.outcome === "excluded")}
         />
@@ -221,22 +226,22 @@ function TallyTable(props: { lang: Lang; rows: { key: string; name: string; tall
   );
 }
 
-function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean }) {
-  const { lang, label, items, open } = props;
+function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean; attemptId: string; mode: NcertTextMode }) {
+  const { lang, label, items, open, attemptId, mode } = props;
   if (items.length === 0) return null;
   return (
     <details open={open} className="rounded-md border border-zinc-200 dark:border-zinc-800">
       <summary className="cursor-pointer px-3 py-2 font-medium">{tf(lang, label, { n: items.length })}</summary>
       <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {items.map((q) => (
-          <ReviewItem key={q.questionId} q={q} lang={lang} />
+          <ReviewItem key={q.questionId} q={q} lang={lang} attemptId={attemptId} mode={mode} />
         ))}
       </ol>
     </details>
   );
 }
 
-function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
+function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode }) {
   return (
     <li className="flex flex-col gap-2 px-3 py-4 text-sm">
       <div className="flex gap-2">
@@ -294,6 +299,11 @@ function ReviewItem({ q, lang }: { q: ReviewQuestion; lang: Lang }) {
         <p className="ml-6 text-xs text-zinc-500">
           NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}
         </p>
+      )}
+      {(q.outcome === "wrong" || q.outcome === "unattempted") && (
+        <div className="ml-6 flex flex-col">
+          <ExplainButton attemptId={attemptId} questionId={q.questionId} lang={lang} mode={mode} />
+        </div>
       )}
       <div className="ml-6">
         <ReportProblem kind="question" itemId={q.questionId} lang={lang} />

@@ -1,0 +1,294 @@
+import "server-only";
+import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
+import { AI_DAILY_LIMITS, type AiKind } from "@/config/content";
+import { CHAPTER_TEST_SIZES, getBuilderChapters } from "@/lib/tests/builder";
+import { MINUTES_PER_QUESTION } from "@/config/neetPattern";
+import type { Lang } from "@/lib/i18n";
+import { searchPassages } from "./retrieve";
+import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
+import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
+import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
+import { planStudy, type StudyPlan } from "@/lib/agents/planner";
+
+/**
+ * Server side of the AI helpers. Callers (server actions) have already checked the student is signed in and may be
+ * tracked (parental consent for under-18s). Here: the AI must be configured, the student must be under today's
+ * limit, the monthly AI budget must not be spent, and every database read is scoped to that student.
+ */
+
+export type AiStatus = "ok" | "off" | "limit" | "busy" | "invalid";
+
+async function takeQuota(studentId: string, kind: AiKind): Promise<boolean> {
+  const { data, error } = await getSupabaseAdminServer().rpc("bump_ai_usage", {
+    p_student: studentId,
+    p_kind: kind,
+    p_limit: AI_DAILY_LIMITS[kind],
+  });
+  return !error && typeof data === "number" && data > 0;
+}
+
+/** The check model (LLM_CHECK_MODEL, defaults to LLM_MODEL), budgeted. */
+function checkerLLM(): LLMProvider {
+  const model = process.env.LLM_CHECK_MODEL || undefined;
+  const inner = getLLM();
+  return budgetedLLM("explain-check", getSupabaseAdminServer(), {
+    complete: (req) => inner.complete(model ? { ...req, model } : req),
+  });
+}
+
+async function chapterNames(ids: string[], lang: Lang): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { data } = await getSupabaseAdminServer().from("chapters").select("id, name_en, name_hi").in("id", [...new Set(ids)]);
+  return new Map((data ?? []).map((c) => [c.id as string, ((lang === "hi" && c.name_hi) || c.name_en) as string]));
+}
+
+export interface ShownSource extends Source {
+  chapterName: string;
+}
+
+const withNames = async (sources: Source[], lang: Lang): Promise<ShownSource[]> => {
+  const names = await chapterNames(sources.map((s) => s.chapterId), lang);
+  return sources.map((s) => ({ ...s, chapterName: names.get(s.chapterId) ?? s.chapterId }));
+};
+
+// ── 1. Doubt tutor ──────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface RelatedQuestion {
+  id: string;
+  year: number | null;
+  stem: string;
+}
+
+export interface TutorView {
+  status: AiStatus;
+  outcome?: Grounded;
+  sources?: ShownSource[];
+  related?: RelatedQuestion[];
+}
+
+async function relatedQuestions(chunkIds: string[]): Promise<RelatedQuestion[]> {
+  if (chunkIds.length === 0) return [];
+  const db = getSupabaseAdminServer();
+  const { data: links } = await db
+    .from("question_chunks")
+    .select("question_id, score")
+    .in("chunk_id", chunkIds)
+    .order("score", { ascending: false })
+    .limit(30);
+  const ids = [...new Set((links ?? []).map((l) => l.question_id as string))].slice(0, 15);
+  if (ids.length === 0) return [];
+  const { data: qs } = await db
+    .from("questions")
+    .select("id, stem_en, papers(year)")
+    .in("id", ids)
+    .eq("status", "approved")
+    .limit(15);
+  const byId = new Map((qs ?? []).map((q) => [q.id as string, q]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((q): q is NonNullable<typeof q> => Boolean(q))
+    .slice(0, 3)
+    .map((q) => ({
+      id: q.id as string,
+      year: ((q.papers as unknown as { year: number } | null)?.year ?? null) as number | null,
+      stem: String(q.stem_en ?? "").replace(/\s+/g, " ").slice(0, 220),
+    }));
+}
+
+export async function askTutor(studentId: string, raw: string, lang: Lang): Promise<TutorView> {
+  const question = cleanQuestion(raw);
+  if (!question) return { status: "invalid" };
+  if (!llmConfigured()) return { status: "off" };
+  if (!(await takeQuota(studentId, "tutor"))) return { status: "limit" };
+  const db = getSupabaseAdminServer();
+  try {
+    const r = await answerDoubt(question, lang, {
+      llm: budgetedLLM("tutor", db),
+      retrieve: async (keyword, meaning) => {
+        const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
+        return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
+      },
+    });
+    const sources = await withNames(r.sources, lang);
+    const cited = r.outcome.kind === "answer" ? r.outcome.cited : [];
+    const related = await relatedQuestions(sources.filter((s) => cited.includes(s.n)).map((s) => s.chunkId));
+    return { status: "ok", outcome: r.outcome, sources, related };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+// ── 2. NCERT-grounded explanation of a question in the student's own attempt ───────────────────────────────────────
+
+export interface ExplanationView {
+  status: AiStatus | "none";
+  id?: string;
+  body?: string;
+  sources?: ShownSource[];
+}
+
+interface StoredSource {
+  n: number;
+  chunkId: string;
+  chapterId: string;
+  heading: string | null;
+}
+
+async function sourcesForQuestion(questionId: string, stem: string): Promise<Source[]> {
+  const db = getSupabaseAdminServer();
+  const { data: links } = await db
+    .from("question_lines")
+    .select("score, ncert_lines(chunk_id)")
+    .eq("question_id", questionId)
+    .order("score", { ascending: false })
+    .limit(12);
+  const chunkIds = [
+    ...new Set(
+      (links ?? [])
+        .map((l) => (l.ncert_lines as unknown as { chunk_id: string } | null)?.chunk_id)
+        .filter((c): c is string => Boolean(c)),
+    ),
+  ].slice(0, EXPLAIN_SOURCES);
+  let rows: { id: string; chapter_id: string; heading: string | null; content: string }[] = [];
+  if (chunkIds.length > 0) {
+    const { data } = await db.from("ncert_chunks").select("id, chapter_id, heading, content").in("id", chunkIds);
+    const byId = new Map((data ?? []).map((c) => [c.id as string, c]));
+    rows = chunkIds.map((id) => byId.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c)) as typeof rows;
+  } else {
+    rows = (await searchPassages(db, stem, { limit: EXPLAIN_SOURCES })).map((p) => ({
+      id: p.id,
+      chapter_id: p.chapterId,
+      heading: p.heading,
+      content: p.content,
+    }));
+  }
+  return numberSources(
+    rows.map((c) => ({ chunkId: c.id, chapterId: c.chapter_id, heading: c.heading, text: c.content })),
+    EXPLAIN_SOURCES,
+  );
+}
+
+async function sourcesWithText(stored: StoredSource[], lang: Lang): Promise<ShownSource[]> {
+  const ids = stored.map((s) => s.chunkId);
+  const { data } = ids.length ? await getSupabaseAdminServer().from("ncert_chunks").select("id, content").in("id", ids) : { data: [] };
+  const text = new Map((data ?? []).map((c) => [c.id as string, c.content as string]));
+  return withNames(stored.map((s) => ({ ...s, text: text.get(s.chunkId) ?? "" })), lang);
+}
+
+export async function explainForStudent(studentId: string, attemptId: string, questionId: string, lang: Lang): Promise<ExplanationView> {
+  const db = getSupabaseAdminServer();
+  // the question must be in a submitted attempt of this student
+  const { data: attempt } = await db
+    .from("attempts")
+    .select("id, test_id, submitted_at")
+    .eq("id", attemptId)
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (!attempt?.submitted_at) return { status: "invalid" };
+  const { data: inTest } = await db
+    .from("test_questions")
+    .select("question_id")
+    .eq("test_id", attempt.test_id)
+    .eq("question_id", questionId)
+    .maybeSingle();
+  if (!inTest) return { status: "invalid" };
+  const { data: q } = await db
+    .from("questions")
+    .select("id, stem_en, answer, key_status, status, question_options(label, text_en)")
+    .eq("id", questionId)
+    .maybeSingle();
+  if (!q || !q.answer || q.key_status === "disputed" || !/^[A-D]$/.test(String(q.answer))) return { status: "none" };
+
+  const { data: cached } = await db
+    .from("question_explanations")
+    .select("id, answer, body, sources, withdrawn_at")
+    .eq("question_id", questionId)
+    .eq("lang", lang)
+    .maybeSingle();
+  if (cached && !cached.withdrawn_at && cached.answer === q.answer) {
+    return { status: "ok", id: cached.id as string, body: cached.body as string, sources: await sourcesWithText(cached.sources as StoredSource[], lang) };
+  }
+  if (cached?.withdrawn_at) return { status: "none" }; // reported twice: not regenerated automatically
+  if (!llmConfigured()) return { status: "off" };
+
+  const sources = await sourcesForQuestion(questionId, String(q.stem_en ?? ""));
+  if (sources.length === 0) return { status: "none" };
+  if (!(await takeQuota(studentId, "explain"))) return { status: "limit" };
+  const options = Object.fromEntries(
+    ((q.question_options ?? []) as { label: string; text_en: string | null }[]).map((o) => [o.label, o.text_en ?? ""]),
+  );
+  try {
+    const r = await explainQuestion({ stem: String(q.stem_en ?? ""), options, answer: String(q.answer) }, sources, lang, {
+      llm: budgetedLLM("explain", db),
+      checker: checkerLLM(),
+    });
+    if (r.outcome.kind !== "answer" || !r.checked) return { status: "none" };
+    const cited = new Set(r.outcome.cited);
+    const stored: StoredSource[] = sources
+      .filter((s) => cited.has(s.n))
+      .map((s) => ({ n: s.n, chunkId: s.chunkId, chapterId: s.chapterId, heading: s.heading }));
+    const { data: saved } = await db
+      .from("question_explanations")
+      .upsert(
+        {
+          question_id: questionId,
+          lang,
+          answer: q.answer,
+          body: r.outcome.text,
+          sources: stored,
+          model: r.model ?? null,
+          checked_by: process.env.LLM_CHECK_MODEL || process.env.LLM_MODEL || null,
+          reports: 0,
+          withdrawn_at: null,
+        },
+        { onConflict: "question_id,lang" },
+      )
+      .select("id")
+      .single();
+    return { status: "ok", id: saved?.id as string | undefined, body: r.outcome.text, sources: await withNames(sources.filter((s) => cited.has(s.n)), lang) };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+export async function reportExplanation(studentId: string, explanationId: string, note: string): Promise<boolean> {
+  const { error } = await getSupabaseAdminServer().rpc("report_explanation", {
+    p_explanation: explanationId,
+    p_student: studentId,
+    p_note: note.slice(0, 300),
+  });
+  return !error;
+}
+
+// ── 4. Conversational study agent ─────────────────────────────────────────────────────────────────────────────────
+
+export interface PlanView {
+  status: AiStatus;
+  plan?: StudyPlan;
+  chapterNames?: string[];
+}
+
+export async function planForStudent(studentId: string, raw: string, lang: Lang): Promise<PlanView> {
+  const request = raw.replace(/\s+/g, " ").trim();
+  if (request.length < 4 || request.length > 400) return { status: "invalid" };
+  if (!llmConfigured()) return { status: "off" };
+  if (!(await takeQuota(studentId, "agent"))) return { status: "limit" };
+  const chapters = (await getBuilderChapters(lang)).filter((c) => c.available > 0);
+  try {
+    const plan = await planStudy(
+      request,
+      chapters.map((c) => ({ id: c.id, name: c.name, subject: c.subject })),
+      lang,
+      { llm: budgetedLLM("agent", getSupabaseAdminServer()), sizes: CHAPTER_TEST_SIZES, minutesPerQuestion: MINUTES_PER_QUESTION },
+    );
+    const name = new Map(chapters.map((c) => [c.id, c.name]));
+    return { status: "ok", plan, chapterNames: plan.chapterIds.map((id) => name.get(id) ?? id) };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
