@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/sora/latin-400.css";
+import "@fontsource/sora/latin-700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

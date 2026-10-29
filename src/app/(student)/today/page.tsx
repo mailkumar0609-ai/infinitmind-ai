@@ -52,14 +52,14 @@ async function Today() {
           </Link>
         </p>
       ) : (
-        <section className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-800 dark:text-brand-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
-          {m.focus.length > 0 && <p className="text-lg font-semibold">{m.focus.map((f) => f.name).join(" · ")}</p>}
+        <section className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <p className="self-start rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
+          {m.focus.length > 0 && <p className="text-lg font-semibold leading-snug text-brand-950 md:text-xl dark:text-white">{m.focus.map((f) => f.name).join(" · ")}</p>}
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "missionQuestions", { q: m.questions, t: m.minutes })}</p>
 
           <div>
-            <p className="text-sm font-medium">{t(lang, "whyThis")}</p>
-            <ul className="list-disc pl-5 text-sm">
+            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t(lang, "whyThis")}</p>
+            <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
               {m.reasons.map((r, i) => (
                 <li key={i}>{tf(lang, r.key as MsgKey, r.vars ?? {})}</li>
               ))}
@@ -83,7 +83,7 @@ async function Today() {
             m.testId && (
               <form action={startTest}>
                 <input type="hidden" name="testId" value={m.testId} />
-                <button type="submit" className={buttonCls}>
+                <button type="submit" className={`${buttonCls} min-h-11`}>
                   {t(lang, "missionStart")}
                 </button>
               </form>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
-import { LogoMark } from "./Logo";
+import { Logo, LogoMark } from "./Logo";
 
 /** What a visitor gets, in plain words (each line is a real feature of the app today). */
 const FEATURES: { title: string; hi: string; text: string; icon: React.ReactNode }[] = [
@@ -38,17 +38,14 @@ export default function Home() {
     <main className="flex flex-1 flex-col bg-white dark:bg-zinc-950">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-5 pb-16 pt-8 md:gap-16 md:px-8 md:pt-12">
         <header className="flex items-center justify-between">
-          <span className="flex items-center gap-2.5 text-lg font-bold text-brand-950 dark:text-white">
-            <LogoMark className="h-7 w-14" />
-            InfiniteMind AI
-          </span>
+          <Logo size="md" />
           <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/60">
             {t("en", "signIn")}
           </Link>
         </header>
 
         <section className="flex flex-col items-center gap-6 text-center">
-          <LogoMark className="h-24 w-48 md:h-32 md:w-64" />
+          <LogoMark className="h-28 w-56 md:h-36 md:w-72" />
           <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">Learn without limits</p>
           <h1 className="max-w-3xl text-[2rem] font-bold leading-[1.15] tracking-tight text-brand-950 md:text-5xl dark:text-white">
             Your AI study partner for NEET

@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Full logo everywhere; signed-in pages polished
+- Founder: use the full logo (with the mind's nodes). `Logo.tsx`: `LogoMark` (full; `simple` for tiny sizes) and
+  `Logo` (mark + "InfiniteMind" bold ink + "AI" blue in Sora, self-hosted via @fontsource/sora, SIL OFL). Used in the
+  side menu, phone top bar, page headers and the welcome page; app icons regenerated with the full mark.
+- Signed-in pages: on laptops the content now starts next to the menu (no wide empty gap), wider (max-w-4xl);
+  bigger page titles in Deep ink; Today's mission is a white card with a "Review day"-style pill, clearer reasons and a
+  larger Start button; tiles softer and roomier; buttons rounded. Checked on a local preview at 1366 px and 390 px.
+
 ## 2026-10-30 — New welcome page
 - Founder: the logo was hard to see and the page looked plain. `src/app/page.tsx` redone: white page, logo in the
   header and large in the centre, "Learn without limits", headline, one sign-in button, four real features (English +
