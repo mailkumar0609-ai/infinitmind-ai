@@ -63,6 +63,7 @@ jobs:
         run: |
           npm run db:load-physics-chemistry
           npm run db:load-ncert
+          npm run db:load-openstax
           npm run db:load-forecasts
       - name: Commit rebuilt data
         if: ${{ always() }}

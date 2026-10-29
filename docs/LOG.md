@@ -2,6 +2,26 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — OpenStax depth passages ("Go deeper" on every NCERT chapter)
+**Done**
+- Founder decision 2026-10-29: use OpenStax with the credit "Download for free at https://openstax.org" (rule 6
+  updated; the GitHub sources are CC BY-NC-SA 4.0, founder informed).
+- `scripts/data/openstax.py`: College Physics 2e, Chemistry 2e, Biology 2e from github.com/openstax (cache in
+  data/raw/openstax/, not committed); exercises, summaries and glossaries left out; formulas kept as text. Each book
+  section is mapped to an NCERT chapter by TF-IDF against NCERT passages (mean of the 3 closest; accepted at ≥ 0.10,
+  or ≥ 0.06 and 1.2× the next chapter). 3,986 of 6,262 passages kept, 73 chapters. Test added.
+- Migration 0029 `depth_passages` (applied, locked); `npm run db:load-openstax` (also in the weekly pipeline).
+- NCERT chapter reader: "Go deeper (beyond NCERT)" fold-out, each section with its credit line; note that NEET
+  follows NCERT where the two differ.
+- The uploaded NCERT Physics/Chemistry zips are the textbooks we already had (47 chapter PDFs identical), not Exemplar.
+
+**Next**
+- Lesson mode uses these passages for depth (needs the Anthropic key). Exemplar Physics/Chemistry PDFs still needed.
+
+**Unsure**
+- Mapping is word-based: a few sections can sit in a neighbouring chapter (e.g. gases vs kinetic theory are split
+  between Physics and Chemistry books). Unclear matches are dropped rather than guessed.
+
 ## 2026-10-29 — Meaning search, doubt tutor, grounded explanations, study agent
 **Done**
 - All 3,797 NCERT passages have embeddings (gte-small, 384-dim, edge function `embed`, pg_cron backfill; migrations

@@ -35,7 +35,9 @@ product and `docs/LOG.md` for what was done last, before starting any task.
 6. **No scraped or copyrighted content.** Only official NTA/CBSE papers, NCERT text, and original questions.
    Never copy coaching-institute solutions or modules.
    Founder decision 2026-10-29: for depth beyond NCERT (lessons, worked examples, NEET-level numericals) the app may
-   also use NCERT Exemplar (all subjects) and the openly licensed OpenStax books (CC BY 4.0, credited on every use).
+   also use NCERT Exemplar (all subjects) and the OpenStax books (College Physics 2e, Chemistry 2e, Biology 2e;
+   their sources are CC BY-NC-SA 4.0), credited on every use with "Download for free at https://openstax.org"
+   (`scripts/data/openstax.py`, table `depth_passages`).
    Nothing else; never coaching material.
 7. **All LLM calls go through `src/lib/llm.ts`** so the provider can be swapped in one place.
 8. **Minors' data:** collect the minimum; parental consent before tracking under-18s (DPDP Act).

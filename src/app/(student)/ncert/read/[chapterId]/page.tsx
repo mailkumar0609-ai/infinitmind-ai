@@ -10,6 +10,41 @@ import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { ncertExcerpt } from "@/lib/ncertText";
 import { NcertSource } from "../../NcertSource";
+import type { Lang } from "@/lib/i18n";
+
+type DepthRow = { id: string; book: string; section: string; content: string; url: string; credit: string };
+
+/** OpenStax passages mapped to this chapter (CLAUDE.md rule 6): grouped by book section, each with its credit line. */
+function Depth({ passages, lang }: { passages: DepthRow[]; lang: Lang }) {
+  const groups: { section: string; rows: DepthRow[] }[] = [];
+  for (const p of passages) {
+    const last = groups.at(-1);
+    if (last && last.section === p.section) last.rows.push(p);
+    else groups.push({ section: p.section, rows: [p] });
+  }
+  return (
+    <details className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+      <summary className="cursor-pointer font-semibold">{t(lang, "depthTitle")}</summary>
+      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "depthHelp")}</p>
+      {groups.map((g) => (
+        <section key={g.rows[0].id} className="mt-3 flex flex-col gap-1" lang="en">
+          <h3 className="font-medium">{g.section}</h3>
+          {g.rows.map((r) => (
+            <p key={r.id} className="whitespace-pre-line text-sm leading-relaxed">
+              {r.content}
+            </p>
+          ))}
+          <p className="text-xs text-zinc-500">
+            {g.rows[0].credit.replace(/https:\/\/openstax\.org$/, "")}
+            <a href="https://openstax.org" className={linkCls} target="_blank" rel="noopener noreferrer">
+              https://openstax.org
+            </a>
+          </p>
+        </section>
+      ))}
+    </details>
+  );
+}
 
 type Params = Promise<{ chapterId: string }>;
 
@@ -27,9 +62,10 @@ async function Read({ params }: { params: Params }) {
   const { profile } = await requireStudent(`/ncert/read/${chapterId}`);
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();
-  const [{ data: chapter }, sections] = await Promise.all([
+  const [{ data: chapter }, sections, { data: depth }] = await Promise.all([
     supabase.from("chapters").select("name_en, name_hi, ncert_class, ncert_chapter_no").eq("id", chapterId).maybeSingle(),
     chapterLines(chapterId),
+    supabase.from("depth_passages").select("id, book, section, content, url, credit").eq("chapter_id", chapterId).order("seq").limit(60),
   ]);
   if (!chapter) notFound();
   // Extract mode (copyright switch, src/config/content.ts): only the exam-relevant lines, each a short extract.
@@ -62,6 +98,7 @@ async function Read({ params }: { params: Params }) {
           </p>
         </section>
       ))}
+      {depth && depth.length > 0 && <Depth passages={depth} lang={lang} />}
       <p className="flex gap-4">
         <Link href="/coverage" className={linkCls}>
           {t(lang, "coverageLink")}
