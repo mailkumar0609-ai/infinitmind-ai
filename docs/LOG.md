@@ -2,6 +2,27 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — Study tracks: a full course to NEET for Class 11, Class 12 and droppers
+**Done**
+- Track rules in `src/config/tracks.ts` (rule 3): Class 11 learns 11 then 12, 60% learning, 2 h/day, mock every 28
+  days, 90 days final revision; Class 12 learns 12 then revises 11, 40%, 3 h, mock every 14 days, 75 days; dropper
+  goes through everything again most-asked first, 20%, 6 h, weekly mock, 60 days. NEET date = first Sunday of May
+  (approximate until NTA announces it).
+- `src/lib/agents/course.ts`: deterministic planner. Each subject group runs in parallel; chapters share the learning
+  window by NEET weight (past questions, 2021+ counted 3×, from `neet_profiles.json`), at least 2 days each.
+  School tracks start on 1 April (school order); a dropper's course starts when they join (not before mid-June).
+  8 tests; checked on the real 97 chapters (e.g. Class 12 today: Physics on semiconductors until 16 Nov).
+- `/plan` page: "Your course to NEET {year}" above the 7-day plan: track, days left, daily learning/practice split,
+  this period's chapter per subject (read + practice links), next mock, the whole course in a fold-out. EN + HI.
+  Students without a stage are pointed to their profile. No database change (stage and target year already exist).
+
+**Next**
+- Lesson mode on top of the course (needs the Anthropic key). Optional: let students set their own daily hours.
+
+**Unsure**
+- A Class 11/12 student who joins mid-year sees the chapter school would be on; earlier chapters are assumed taught
+  at school and come back in revision.
+
 ## 2026-10-29 — Strict quality bar for generated questions; NEET-level profile of every chapter
 **Done**
 - Founder decision 2026-10-29 (CLAUDE.md rule 4): `src/lib/agents/strictGate.ts` adds three checks to the existing

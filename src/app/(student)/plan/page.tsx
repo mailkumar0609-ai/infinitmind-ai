@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getPlan } from "@/lib/tests/plan";
+import { getCourse } from "@/lib/course/server";
+import type { CoursePlan } from "@/lib/agents/course";
+import type { Lang } from "@/lib/i18n";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
@@ -17,13 +20,14 @@ export default function PlanPage() {
 }
 
 async function Plan() {
-  const { profile } = await requireStudent("/plan");
+  const { user, profile } = await requireStudent("/plan");
   const lang = profile.preferredLanguage;
-  const plan = await getPlan(lang);
+  const [plan, course] = await Promise.all([getPlan(lang), getCourse(user.id, profile, lang)]);
   const pct = (x: number) => Math.round(x * 100);
 
   return (
     <Shell nav title={t(lang, "planTitle")} lang={lang} wide>
+      <Course course={course} lang={lang} />
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "planHelp")}</p>
       {!plan.hasHistory && <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">{t(lang, "noStrengthYet")}</p>}
 
@@ -92,5 +96,94 @@ async function Plan() {
         </section>
       )}
     </Shell>
+  );
+}
+
+/** Readable date, e.g. "2 May 2027". */
+function day(iso: string, lang: Lang) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** The long view: the whole course for the student's track (Class 11 / Class 12 / dropper), and where they are today. */
+function Course({ course, lang }: { course: CoursePlan | null; lang: Lang }) {
+  if (!course) {
+    return (
+      <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">
+        {t(lang, "courseNoStage")}{" "}
+        <Link href="/profile" className={linkCls}>
+          {t(lang, "courseSetStage")}
+        </Link>
+      </p>
+    );
+  }
+  const kind = (k: "learn" | "revise") => t(lang, k === "learn" ? "courseLearn" : "courseRevise");
+  const year = course.examDate.slice(0, 4);
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+      <h2 className="text-lg font-semibold">{tf(lang, "courseTitle", { y: year })}</h2>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, `courseTrack_${course.stage}`)}</p>
+      {course.phase === "over" ? (
+        <p className="text-sm">{t(lang, "courseOver")}</p>
+      ) : (
+        <>
+          <p className="text-sm">
+            {tf(lang, "courseDaysLeft", { d: course.daysLeft, date: day(course.examDate, lang) })}{" "}
+            {tf(lang, "courseDaily", { l: course.daily.learnMinutes, p: course.daily.practiceMinutes, q: course.daily.questions })}
+          </p>
+          {course.phase === "revision" && <p className="text-sm">{tf(lang, "courseRevision", { n: course.mockEveryDays })}</p>}
+          {course.compressed && course.phase === "learn" && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, "courseCompressed")}</p>}
+          {course.phase === "learn" && (
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {course.now.map((n) =>
+                n.current ? (
+                  <li key={n.group} className="flex flex-col gap-1 text-sm">
+                    <p className="text-xs text-zinc-500">{t(lang, n.group)}</p>
+                    <p className="font-medium">{n.current.name}</p>
+                    <p className="text-xs text-zinc-500">{tf(lang, "courseNow", { kind: kind(n.current.kind), end: day(n.current.end, lang) })}</p>
+                    <p className="flex flex-wrap gap-3">
+                      <Link href={`/ncert/read/${n.current.chapterId}`} className={linkCls}>
+                        {t(lang, "planRead")}
+                      </Link>
+                      <Link href={`/tests/new?chapter=${n.current.chapterId}`} className={linkCls}>
+                        {t(lang, "planPractice")}
+                      </Link>
+                    </p>
+                    {n.next && <p className="text-xs text-zinc-500">{tf(lang, "courseNext", { name: n.next.name })}</p>}
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          )}
+          {course.nextMock && (
+            <p className="text-sm">
+              {tf(lang, "courseNextMock", { date: day(course.nextMock, lang) })}{" "}
+              <Link href="/tests/new" className={linkCls}>
+                {t(lang, "planBuildMock")}
+              </Link>
+            </p>
+          )}
+        </>
+      )}
+      {course.slots.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer">{t(lang, "courseAll")}</summary>
+          <div className="mt-2 grid gap-4 sm:grid-cols-3">
+            {course.now.map((n) => (
+              <ol key={n.group} className="flex flex-col gap-1">
+                <li className="font-medium">{t(lang, n.group)}</li>
+                {course.slots
+                  .filter((s) => s.group === n.group)
+                  .map((s) => (
+                    <li key={s.chapterId} className={s.chapterId === n.current?.chapterId ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}>
+                      {day(s.start, lang)}: {s.name} ({kind(s.kind)})
+                    </li>
+                  ))}
+              </ol>
+            ))}
+          </div>
+          <p className="mt-2">{tf(lang, "courseRevisionFrom", { date: day(course.revisionStart, lang) })}</p>
+        </details>
+      )}
+    </section>
   );
 }
