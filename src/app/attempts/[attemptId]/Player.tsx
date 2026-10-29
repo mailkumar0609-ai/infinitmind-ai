@@ -190,7 +190,7 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
               key={s.subject}
               type="button"
               onClick={() => goTo(s.indexes[0])}
-              className={`rounded-md px-3 py-1 text-sm font-medium ${current.subject === s.subject ? "bg-emerald-700 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
+              className={`rounded-md px-3 py-1 text-sm font-medium ${current.subject === s.subject ? "bg-brand-700 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
             >
               {subjectName(s.subject)} ({s.indexes.length})
             </button>
@@ -227,7 +227,7 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
                 return (
                   <label
                     key={o.label}
-                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${on ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40" : "border-zinc-300 dark:border-zinc-700"}`}
+                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${on ? "border-brand-600 bg-brand-50 dark:bg-brand-950/40" : "border-zinc-300 dark:border-zinc-700"}`}
                   >
                     <input
                       type="radio"

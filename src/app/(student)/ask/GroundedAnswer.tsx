@@ -29,7 +29,7 @@ export function GroundedAnswer(props: { lang: Lang; text?: string; sources: Show
         <p className="whitespace-pre-line leading-relaxed">
           {citationParts(text).map((p, i) =>
             typeof p === "number" ? (
-              <a key={i} href={`#${idPrefix}-${p}`} className="mx-0.5 align-super text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <a key={i} href={`#${idPrefix}-${p}`} className="mx-0.5 align-super text-xs font-semibold text-brand-700 dark:text-brand-400">
                 [{p}]
               </a>
             ) : (
@@ -44,8 +44,8 @@ export function GroundedAnswer(props: { lang: Lang; text?: string; sources: Show
           <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "askSources")}</p>
           <ol className="flex flex-col gap-2">
             {sources.map((s) => (
-              <li key={s.n} id={`${idPrefix}-${s.n}`} className="rounded-md bg-emerald-50 p-2 text-sm dark:bg-emerald-950/30">
-                <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
+              <li key={s.n} id={`${idPrefix}-${s.n}`} className="rounded-md bg-brand-50 p-2 text-sm dark:bg-brand-950/30">
+                <p className="text-xs font-medium text-brand-800 dark:text-brand-300">
                   [{s.n}] {s.chapterName}
                   {s.heading ? ` · ${s.heading}` : ""}
                 </p>

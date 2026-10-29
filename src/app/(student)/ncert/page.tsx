@@ -137,7 +137,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
             key={h.id}
             className="flex flex-col gap-1 rounded-md border border-zinc-200 p-3 dark:border-zinc-800"
           >
-            <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            <p className="text-xs font-medium text-brand-800 dark:text-brand-300">
               NCERT · {name.get(h.chapter_id) ?? h.chapter_id} · {h.heading}
             </p>
             <Passage text={ncertExcerptAround(h.content, q, mode)} query={q} />

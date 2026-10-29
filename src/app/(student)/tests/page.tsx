@@ -25,7 +25,7 @@ async function Tests() {
     <Shell nav title={t(lang, "testsTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "testsHelp")}</p>
       {consent.tracking ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900 dark:bg-emerald-950/20">
+        <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-brand-900 dark:bg-brand-950/20">
           <p className="text-sm">{t(lang, "practiceBuildHelp")}</p>
           <Link href="/tests/new" className={`${buttonCls} shrink-0 self-start sm:self-auto`}>
             {t(lang, "practiceBuild")}

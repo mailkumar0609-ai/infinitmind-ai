@@ -74,7 +74,7 @@ function BudgetSwitch({
             key={b}
             href={href(b, chapter)}
             aria-current={b === budget ? "page" : undefined}
-            className={`px-3 py-1.5 tabular-nums ${b === budget ? "bg-emerald-700 text-white dark:bg-emerald-600" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+            className={`px-3 py-1.5 tabular-nums ${b === budget ? "bg-brand-700 text-white dark:bg-brand-600" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
           >
             {tf(lang, "readFirstBudget", { b })}
           </Link>
@@ -156,7 +156,7 @@ function Overview(props: {
   const fading = summary.reduce((a, c) => a + c.fading, 0);
   return (
     <>
-      <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+      <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
         <p className="flex items-baseline gap-2">
           <span className="text-3xl font-semibold tabular-nums">
             {mastered}/{total}

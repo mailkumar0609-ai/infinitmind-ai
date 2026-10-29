@@ -29,7 +29,7 @@ export function AgentBox({ lang }: { lang: Lang }) {
       {state && state.status !== "ok" && <AiStatusText lang={lang} status={state.status} kind="agent" />}
 
       {plan && (
-        <section aria-live="polite" className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm dark:border-emerald-900 dark:bg-emerald-950/20">
+        <section aria-live="polite" className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-3 text-sm dark:border-brand-900 dark:bg-brand-950/20">
           {plan.action === "unclear" && <p>{t(lang, "agentUnclear")}</p>}
           {plan.reply && <p className="font-medium">{plan.reply}</p>}
           {(plan.action === "practice" || plan.action === "revise") && (view?.chapterNames ?? []).length > 0 && (

@@ -1,8 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f8f7;
+  --background: #f5f7fb;
   --foreground: #171717;
+}
+
+/* Brand blue (logo "Signal blue" #3A5BFF = brand-600; "Deep ink" #0E1440 = brand-950). Green stays for correct/done. */
+@theme {
+  --color-brand-50: #eef1ff;
+  --color-brand-100: #dfe5ff;
+  --color-brand-200: #c3cdff;
+  --color-brand-300: #9daeff;
+  --color-brand-400: #7d93ff;
+  --color-brand-500: #5571ff;
+  --color-brand-600: #3a5bff;
+  --color-brand-700: #2b47e0;
+  --color-brand-800: #2238b4;
+  --color-brand-900: #1e2f8a;
+  --color-brand-950: #0e1440;
 }
 
 @theme inline {
@@ -27,7 +42,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #059669;
+  outline: 2px solid #3a5bff;
   outline-offset: 2px;
 }
 

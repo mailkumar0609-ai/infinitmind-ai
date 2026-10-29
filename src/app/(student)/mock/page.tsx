@@ -27,7 +27,7 @@ async function Mock() {
   return (
     <Shell nav title={t(lang, "mockTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "mockHelp")}</p>
-      <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+      <section className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
         <p className="font-semibold">{v.title}</p>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">90 · 90 min · +4 / −1 · {tf(lang, "mockCloses", { d: closes })}</p>
         {v.rank && (
@@ -72,7 +72,7 @@ async function Mock() {
                 <span className="w-20 tabular-nums">
                   {h.from}–{h.to}
                 </span>
-                <span className="h-3 rounded bg-emerald-600" style={{ width: `${(h.students / maxCount) * 70}%` }} />
+                <span className="h-3 rounded bg-brand-600" style={{ width: `${(h.students / maxCount) * 70}%` }} />
                 <span className="tabular-nums text-zinc-500">{tf(lang, "mockStudents", { n: h.students })}</span>
               </li>
             ))}

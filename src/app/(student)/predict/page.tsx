@@ -30,7 +30,7 @@ async function Predict() {
           {tf(lang, "predictNotEnough", { n: p.needed })}
         </p>
       ) : (
-        <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+        <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
           <p className="text-3xl font-semibold tabular-nums">
             {p.low} – {p.high}
             <span className="text-base font-normal text-zinc-500">
@@ -52,7 +52,7 @@ async function Predict() {
             aria-hidden
           >
             <div
-              className="absolute h-2 rounded bg-emerald-600"
+              className="absolute h-2 rounded bg-brand-600"
               style={{
                 left: `${(Math.max(0, p.low!) / p.maxScore) * 100}%`,
                 width: `${((p.high! - Math.max(0, p.low!)) / p.maxScore) * 100}%`,

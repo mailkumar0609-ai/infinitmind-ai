@@ -287,8 +287,8 @@ function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lan
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
       {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}
       {q.passages.map((p, i) => (
-        <details key={p.id} open={i === 0 && q.outcome !== "correct"} className="ml-6 rounded-md bg-emerald-50 p-2 dark:bg-emerald-950/30">
-          <summary className="cursor-pointer text-xs font-medium text-emerald-800 dark:text-emerald-300">
+        <details key={p.id} open={i === 0 && q.outcome !== "correct"} className="ml-6 rounded-md bg-brand-50 p-2 dark:bg-brand-950/30">
+          <summary className="cursor-pointer text-xs font-medium text-brand-800 dark:text-brand-300">
             {t(lang, "ncertRead")} · {q.chapterName ? `${q.chapterName} · ` : ""}
             {p.heading}
           </summary>

@@ -30,7 +30,7 @@ export function ExplainButton({ attemptId, questionId, lang, mode }: { attemptId
   if (view.status !== "ok") return <AiStatusText lang={lang} status={view.status} kind="explain" />;
   const v = view as ExplanationView;
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-emerald-200 p-3 text-sm dark:border-emerald-900">
+    <div className="flex flex-col gap-2 rounded-md border border-brand-200 p-3 text-sm dark:border-brand-900">
       <GroundedAnswer lang={lang} mode={mode} idPrefix={`ex-${questionId}`} text={v.body} sources={v.sources ?? []} />
       {v.id &&
         (reported ? (

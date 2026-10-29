@@ -92,7 +92,7 @@ function Overview({
   const fading = summary.reduce((a, c) => a + c.fading, 0);
   return (
     <>
-      <section className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+      <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
         <p className="flex items-baseline gap-2">
           <span className="text-3xl font-semibold tabular-nums">
             {mastered}/{total}

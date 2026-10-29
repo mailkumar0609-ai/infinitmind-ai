@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Brand colours and the white-background logo everywhere; Ask in the tab bar
+**Done**
+- Founder: the white-background logo everywhere. Favicon, iPhone icon and installable-app icons are now the mark on
+  white; app theme colour white.
+- Brand palette `brand-50…950` in `globals.css` (Signal blue #3A5BFF, Deep ink #0E1440); buttons, links, focus
+  rings, selected tabs/options, highlight boxes, the menu and citations use it. Green kept only where it means
+  correct / done / mastered / saved (answer marking, NTA "answered" colour, mastery bars, success messages).
+- Phone tab bar: Today · Practice (tests, mocks) · **Ask** (AI tutor) · Progress · NCERT. Logo in every page header.
+
+**Next**
+- Capacitor Android/iOS apps (needs the store accounts); AI key from the founder.
+
 ## 2026-10-30 — Logo in the app; installable app (PWA)
 **Done**
 - New logo (original drawing: infinity loop, blue learning loop + mint "mind" loop of nodes, the student at the

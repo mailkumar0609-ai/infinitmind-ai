@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "InfiniteMind", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#0E1440" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

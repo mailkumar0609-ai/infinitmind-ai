@@ -52,8 +52,8 @@ async function Today() {
           </Link>
         </p>
       ) : (
-        <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
+        <section className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-800 dark:text-brand-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
           {m.focus.length > 0 && <p className="text-lg font-semibold">{m.focus.map((f) => f.name).join(" · ")}</p>}
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "missionQuestions", { q: m.questions, t: m.minutes })}</p>
 

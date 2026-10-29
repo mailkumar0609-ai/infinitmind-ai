@@ -32,7 +32,7 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
       <p className="text-sm">
         {t(lang, "codeSentTo")} <strong>{state.email}</strong>
       </p>
-      <p className="rounded-md bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">{t(lang, "orClickLink")}</p>
+      <p className="rounded-md bg-brand-50 p-3 text-sm dark:bg-brand-950/40">{t(lang, "orClickLink")}</p>
       <details open={state.error !== null} className="text-sm">
         <summary className="cursor-pointer text-zinc-600 dark:text-zinc-400">{t(lang, "haveCode")}</summary>
         <form action={action} className="mt-3 flex flex-col gap-3">

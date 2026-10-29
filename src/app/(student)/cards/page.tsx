@@ -30,7 +30,7 @@ function PackSwitch({ lang, pack }: { lang: Lang; pack: Pack }) {
           key={id}
           href={href}
           aria-current={id === pack ? "page" : undefined}
-          className={`px-3 py-1.5 ${id === pack ? "bg-emerald-700 text-white dark:bg-emerald-600" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+          className={`px-3 py-1.5 ${id === pack ? "bg-brand-700 text-white dark:bg-brand-600" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
         >
           {label}
         </Link>

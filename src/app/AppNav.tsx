@@ -23,14 +23,14 @@ const ITEMS: { href: string; label: MsgKey; match: string[]; icon: React.ReactNo
   {
     href: "/tests",
     label: "navPractice",
-    match: ["/tests", "/attempts"],
+    match: ["/tests", "/attempts", "/mock"],
     icon: <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" />,
   },
   {
-    href: "/mock",
-    label: "navMock",
-    match: ["/mock"],
-    icon: <path d="M8 21h8m-4-4v4m-5-17h10v5a5 5 0 0 1-10 0V4Zm10 1h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />,
+    href: "/ask",
+    label: "navAsk",
+    match: ["/ask"],
+    icon: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Zm-11-2.2a2.2 2.2 0 1 1 3.1 2c-.7.3-1.1.9-1.1 1.6v.3m0 2.6v.1" />,
   },
   {
     href: "/progress",
@@ -91,7 +91,7 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
     <>
       {/* thin progress bar while a tapped page loads */}
       <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden ${pendingHref ? "opacity-100" : "opacity-0"} transition-opacity`}>
-        <div className="nav-progress h-full w-1/3 bg-emerald-600" />
+        <div className="nav-progress h-full w-1/3 bg-brand-600" />
       </div>
 
       {/* phones: top bar with the app name and profile */}
@@ -106,7 +106,7 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
           aria-label={lang ? t(lang, "navProfile") : undefined}
           aria-current={profileOn ? "page" : undefined}
           className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-            profileOn ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+            profileOn ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
           }`}
         >
           <Icon className="h-5 w-5">{PROFILE_ICON}</Icon>
@@ -128,10 +128,10 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
                   onClick={onTap(it.href)}
                   aria-current={on ? "page" : undefined}
                   className={`flex select-none flex-col items-center gap-1 pb-2 pt-1.5 text-[11px] font-medium transition-colors active:scale-95 ${
-                    on ? "text-emerald-700 dark:text-emerald-400" : "text-zinc-500 dark:text-zinc-400"
+                    on ? "text-brand-700 dark:text-brand-400" : "text-zinc-500 dark:text-zinc-400"
                   }`}
                 >
-                  <span className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-emerald-100 dark:bg-emerald-950/70" : ""}`}>
+                  <span className={`flex h-7 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-brand-100 dark:bg-brand-950/70" : ""}`}>
                     <Icon className="h-5 w-5">{it.icon}</Icon>
                   </span>
                   <Label lang={lang} k={it.label} />
@@ -173,7 +173,7 @@ function SideLink(props: { href: string; on: boolean; onClick: (e: React.MouseEv
       onClick={props.onClick}
       aria-current={props.on ? "page" : undefined}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-        props.on ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        props.on ? "bg-brand-50 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
       }`}
     >
       <Icon>{props.icon}</Icon>

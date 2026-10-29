@@ -48,7 +48,7 @@ export function CardDeck({ cards, dueTotal, lang }: { cards: DueCard[]; dueTotal
         {parts.map((p, k) => (
           <span key={k}>
             {p}
-            {k < parts.length - 1 && <span className="mx-1 inline-block min-w-16 border-b-2 border-emerald-600 text-center font-semibold">{result ? result.expected : "?"}</span>}
+            {k < parts.length - 1 && <span className="mx-1 inline-block min-w-16 border-b-2 border-brand-600 text-center font-semibold">{result ? result.expected : "?"}</span>}
           </span>
         ))}
       </p>
