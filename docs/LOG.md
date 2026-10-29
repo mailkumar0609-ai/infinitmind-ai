@@ -2,6 +2,11 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — New welcome page
+- Founder: the logo was hard to see and the page looked plain. `src/app/page.tsx` redone: white page, logo in the
+  header and large in the centre, "Learn without limits", headline, one sign-in button, four real features (English +
+  Hindi line each), footer with Privacy. Checked at phone and laptop width (local build).
+
 ## 2026-10-30 — Brand colours and the white-background logo everywhere; Ask in the tab bar
 **Done**
 - Founder: the white-background logo everywhere. Favicon, iPhone icon and installable-app icons are now the mark on

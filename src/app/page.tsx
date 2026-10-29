@@ -3,27 +3,90 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
-import { buttonCls } from "@/app/ui";
 import { LogoMark } from "./Logo";
+
+/** What a visitor gets, in plain words (each line is a real feature of the app today). */
+const FEATURES: { title: string; hi: string; text: string; icon: React.ReactNode }[] = [
+  {
+    title: "Real NEET papers, 1988–2026",
+    hi: "असली NEET प्रश्नपत्र",
+    text: "Physics, Chemistry, Botany and Zoology, marked the NTA way: +4 right, −1 wrong.",
+    icon: <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" />,
+  },
+  {
+    title: "Every doubt answered from NCERT",
+    hi: "हर डाउट का जवाब",
+    text: "Ask in English or Hindi. The answer shows the NCERT lines it comes from.",
+    icon: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Zm-11-2.2a2.2 2.2 0 1 1 3.1 2c-.7.3-1.1.9-1.1 1.6v.3m0 2.6v.1" />,
+  },
+  {
+    title: "A plan to exam day",
+    hi: "परीक्षा तक की योजना",
+    text: "For Class 11, Class 12 or a drop year: what to study this week, and when to take a mock.",
+    icon: <path d="M8 3v3m8-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4 9 2 2 4-4" />,
+  },
+  {
+    title: "Weekly all-India mock with rank",
+    hi: "हर हफ़्ते ऑल-इंडिया मॉक",
+    text: "A full 180-question paper every week, and the high-probability topics to revise first.",
+    icon: <path d="M4 20V10m6 10V4m6 16v-7m4 7H3" />,
+  },
+];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-24">
-      <p className="flex items-center gap-3 text-base font-bold text-[#0E1440] dark:text-white">
-        <LogoMark className="h-8 w-16" />
-        InfiniteMind AI
-        <span className="text-sm font-medium text-zinc-500">NEET beta</span>
-      </p>
-      <h1 className="text-3xl font-semibold leading-tight">
-        Study the NCERT sections that matter most, and know exactly what to fix next.
-      </h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        High-probability topics from 39 years of NEET papers, NTA-style marking (+4 / −1), and feedback linked to
-        NCERT. In English and Hindi.
-      </p>
-      <Suspense fallback={<div className="h-10" />}>
-        <Account />
-      </Suspense>
+    <main className="flex flex-1 flex-col bg-white dark:bg-zinc-950">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-5 pb-16 pt-8 md:gap-16 md:px-8 md:pt-12">
+        <header className="flex items-center justify-between">
+          <span className="flex items-center gap-2.5 text-lg font-bold text-brand-950 dark:text-white">
+            <LogoMark className="h-7 w-14" />
+            InfiniteMind AI
+          </span>
+          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/60">
+            {t("en", "signIn")}
+          </Link>
+        </header>
+
+        <section className="flex flex-col items-center gap-6 text-center">
+          <LogoMark className="h-24 w-48 md:h-32 md:w-64" />
+          <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">Learn without limits</p>
+          <h1 className="max-w-3xl text-[2rem] font-bold leading-[1.15] tracking-tight text-brand-950 md:text-5xl dark:text-white">
+            Your AI study partner for NEET
+          </h1>
+          <p className="max-w-xl text-base leading-relaxed text-zinc-600 md:text-lg dark:text-zinc-400">
+            Practise real past papers, get every doubt answered from NCERT, and follow a plan made for your class, all in
+            English and Hindi.
+          </p>
+          <Suspense fallback={<div className="h-12" />}>
+            <Account />
+          </Suspense>
+          <p className="text-sm text-zinc-500">Free to start · Sign in with your email, no password</p>
+        </section>
+
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="flex gap-4 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {f.icon}
+                </svg>
+              </span>
+              <span className="flex flex-col gap-1">
+                <span className="font-semibold text-brand-950 dark:text-white">{f.title}</span>
+                <span className="text-sm text-zinc-500">{f.hi}</span>
+                <span className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{f.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-800">
+          <span>© InfiniteMind AI</span>
+          <Link href="/privacy" className="hover:text-brand-700 dark:hover:text-brand-300">
+            Privacy
+          </Link>
+        </footer>
+      </div>
     </main>
   );
 }
@@ -33,11 +96,12 @@ async function Account() {
   const user = configured ? await getSessionUser() : null;
   if (!user) {
     return (
-      <div>
-        <Link href="/login" className={`${buttonCls} inline-block`}>
-          {t("en", "signIn")} · {t("hi", "signIn")}
-        </Link>
-      </div>
+      <Link
+        href="/login"
+        className="inline-flex min-h-12 items-center rounded-full bg-brand-600 px-7 text-base font-semibold text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400"
+      >
+        {t("en", "signIn")} · {t("hi", "signIn")}
+      </Link>
     );
   }
   const profile = await getProfile();
