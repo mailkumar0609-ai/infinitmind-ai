@@ -65,11 +65,20 @@ def build(rows: list[dict], reviews: dict, lines: list[dict], chunks: dict[str, 
     return out
 
 
+# Physics/Chemistry chapters that are NEET syllabus though not in today's NCERT book (exemplar_pc.NEET_X)
+NEET_X = {"che11-x11", "che12-x07"}
+
+
 def main() -> int:
     rows = load_jsonl(P / "exemplar_questions.jsonl")
     reviews = json.loads((P / "exemplar_reviews.json").read_text(encoding="utf-8"))
     raw = load_jsonl(P / "ncert_chunks.jsonl")
     bank = build(rows, reviews, build_lines(raw), {c["id"]: c["content"] for c in raw})
+    # Physics + Chemistry (scripts/data/exemplar_pc.py): only questions whose text came out exactly (no formulas)
+    pc_path = P / "exemplar_questions_pc.jsonl"
+    if pc_path.exists():
+        raw_pc = load_jsonl(P / "ncert_chunks_pc.jsonl")
+        bank += build(load_jsonl(pc_path), reviews, load_jsonl(P / "ncert_lines_pc.jsonl"), {c["id"]: c["content"] for c in raw_pc})
     with OUT.open("w", encoding="utf-8") as f:
         for b in bank:
             f.write(json.dumps(b, ensure_ascii=False) + "\n")

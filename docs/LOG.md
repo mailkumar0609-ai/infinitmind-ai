@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — NCERT Exemplar Physics and Chemistry: 196 more practice questions
+**Done**
+- Downloaded the official Exemplar PDFs (68 files, ncert.nic.in; the site sends an incomplete certificate chain, so
+  Let's Encrypt's YE1 intermediate was added to a local bundle, verification stays on) into data/raw/exemplar/.
+- `scripts/data/exemplar_pc.py`: single-correct MCQs only (MCQ I / Type-I; Type-II has several answers), answers only
+  from NCERT's answer pages, old Exemplar chapters mapped to today's ids (removed chapters out; p-Block x11/x07 kept).
+  Lines are read with their fonts: any superscript/subscript, symbol font or broken formula → left out (368), as are
+  figures, unparsed options and missing answers. 764 parsed, 590 in syllabus, 196 usable (Physics 78, Chemistry 118);
+  8 spot-checked against the answer key by hand-reasoning, all right. Tests added.
+- `exemplar_bank.py` now adds them (linked to NCERT lines, 578 in the bank); runs after the P/C lines in the pipeline.
+  Loaded by `npm run db:load-ncert` as before.
+
+**Next**
+- The 368 formula questions could go live after the two-AI-check workflow (rule 1 style) if wanted.
+
+**Unsure**
+- No AI review of Physics/Chemistry Exemplar against today's NCERT (Biology had one); student reports withdraw.
+
 ## 2026-10-29 — OpenStax depth passages ("Go deeper" on every NCERT chapter)
 **Done**
 - Founder decision 2026-10-29: use OpenStax with the credit "Download for free at https://openstax.org" (rule 6

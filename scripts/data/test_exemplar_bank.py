@@ -48,7 +48,8 @@ def test_bank_file_is_consistent():
     bank = [json.loads(x) for x in bank_path.open(encoding="utf-8") if x.strip()]
     dropped = json.loads((P / "exemplar_reviews.json").read_text(encoding="utf-8"))["dropped"]
     assert len({b["id"] for b in bank}) == len(bank)
-    assert all(b["answer"] in "ABCD" and "-x" not in b["chapter_id"] and b["id"] not in dropped for b in bank)
+    from exemplar_bank import NEET_X
+    assert all(b["answer"] in "ABCD" and ("-x" not in b["chapter_id"] or b["chapter_id"] in NEET_X) and b["id"] not in dropped for b in bank)
     assert all(set(b["options"]) == set("ABCD") for b in bank)
     print("ok test_bank_file_is_consistent")
 

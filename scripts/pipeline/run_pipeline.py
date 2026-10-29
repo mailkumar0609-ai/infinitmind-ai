@@ -250,10 +250,10 @@ def main(argv) -> int:
         line_links.main()
         line_links_multi.main()
         ncert_lines.main()
-        exemplar_bank.main()
         tag_pc.main()
         exemplar_sections_pc.main()
         ncert_pc_lines.main()
+        exemplar_bank.main()  # after the Physics/Chemistry lines, which its P/C questions link to
         pc_lines = [json.loads(x)["chapter_id"][:3] for x in open(P / "ncert_lines_pc.jsonl")]
         pc_links = [json.loads(x)["line_id"][:3] for x in open(P / "question_lines_pc.jsonl")]
         counts = {

@@ -31,6 +31,7 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    imports in rule 1) or auto-withdrawn.
    NCERT Exemplar questions (`source = 'exemplar'`, official NCERT answers) go live from the checked bank
    (`scripts/data/exemplar_bank.py`) and can be withdrawn by student reports; they are practice only, never forecast input.
+   Physics/Chemistry Exemplar (`scripts/data/exemplar_pc.py`): only single-correct MCQs whose text has no formula layout.
 5. **Never guess an answer key.** No matching official key → `answer = null`, `needs_review = true`.
 6. **No scraped or copyrighted content.** Only official NTA/CBSE papers, NCERT text, and original questions.
    Never copy coaching-institute solutions or modules.
