@@ -7,10 +7,14 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
 
 ## 0. Before you start
 
-- All work is merged into `main` on GitHub (pull request "S8–S15").
-- The database already has every migration (0001–0008). Check in Supabase → Database → Migrations.
-- `supabase/data/key_status.sql` has been run once in the SQL Editor (disputed answer keys).
-- `npm run db:load-ncert` has been run once (NCERT passages).
+State checked 2026-10-29 (nothing to do here):
+- All work is on `main`; CI (tests, typecheck, build, migration lock) passes on every push.
+- The database has every migration 0001–0025 (0001, 0003, 0005 were run in the SQL Editor, so Supabase's migration
+  list starts at 0002; their tables exist).
+- Content is loaded by the GitHub "Data pipeline" workflow on every data push: 3,220 live Physics/Chemistry and
+  ~2,030 Biology past-paper questions, 382 Exemplar questions, NCERT lines, cards and forecasts.
+- Security advisors: only expected notices (server-only tables without policies, `vector` in `public`, four
+  functions students may call that return only their own data or anonymous counts).
 
 ## 1. Vercel project
 
@@ -38,6 +42,11 @@ your own domain. Everything below is done in web dashboards; nothing needs a ter
    | `ANTHROPIC_API_KEY` | from console.anthropic.com | secret; set a monthly spend limit there |
    | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
    | `CRON_SECRET` | any long random string (e.g. from a password generator) | **secret**; lets the 6 am Study Agent run |
+   | `NCERT_TEXT_MODE` | `extract` until NCERT gives permission, then `full` | short NCERT extracts + link to the official PDF (docs/COMPLIANCE.md) |
+   | `CONTENT_QUESTIONS_PER_RUN` | `0` until you have checked a few generated questions, then `6` | daily AI-written questions |
+   | `LLM_MONTHLY_TOKEN_BUDGET` | `3000000` | cap on AI use by the automatic jobs |
+
+   Plan: Vercel **Hobby** (free) is for non-commercial use; move to **Pro** before you charge students.
 
 5. **Deploy**. The first build takes a few minutes. Open the `*.vercel.app` link it gives you.
 
