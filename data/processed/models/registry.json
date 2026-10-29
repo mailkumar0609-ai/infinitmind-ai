@@ -53,18 +53,18 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.6127,
-   "section_baseline": 0.4518,
-   "challenger": 0.5733,
-   "champion": 0.577,
-   "setter": 0.6127
+   "coverage": 0.5917,
+   "section_baseline": 0.4513,
+   "challenger": 0.5663,
+   "champion": 0.5738,
+   "setter": 0.5917
   }
  },
  "physics_section": {
   "version": "sec-recency-v1-physics",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.556
+   "coverage": 0.5636
   }
  },
  "physics_concept": {
@@ -79,10 +79,10 @@
   "version": "para-hot-v1-physics",
   "target_year": 2027,
   "metrics": {
-   "in_list": 0.7621,
-   "within_25": 0.5921,
-   "within_50": 0.7621,
-   "listed_share_of_ncert": 44.422
+   "in_list": 0.7476,
+   "within_25": 0.5747,
+   "within_50": 0.7476,
+   "listed_share_of_ncert": 44.326
   }
  },
  "chemistry_line": {
@@ -96,18 +96,18 @@
    0.1
   ],
   "metrics": {
-   "coverage": 0.4526,
-   "section_baseline": 0.3217,
-   "challenger": 0.4362,
-   "champion": 0.4526,
-   "setter": 0.4238
+   "coverage": 0.4861,
+   "section_baseline": 0.3484,
+   "challenger": 0.4635,
+   "champion": 0.4861,
+   "setter": 0.4425
   }
  },
  "chemistry_section": {
   "version": "sec-recency-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "coverage": 0.3818
+   "coverage": 0.38
   }
  },
  "chemistry_concept": {
@@ -122,10 +122,10 @@
   "version": "para-hot-v1-chemistry",
   "target_year": 2027,
   "metrics": {
-   "in_list": 0.7114,
-   "within_25": 0.4622,
-   "within_50": 0.7114,
-   "listed_share_of_ncert": 47.152
+   "in_list": 0.7218,
+   "within_25": 0.4855,
+   "within_50": 0.7218,
+   "listed_share_of_ncert": 47.278
   }
  }
 }
