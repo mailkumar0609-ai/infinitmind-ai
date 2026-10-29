@@ -2,6 +2,17 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — Deployed (infinitmindai.co.in); first home page of the day made faster
+**Done**
+- Live on Vercel at https://infinitmindai.co.in (www is the main address today); `/api/health` all true. GoDaddy DNS
+  points to Vercel; app and sign-in emails sent from admin@infinitmindai.co.in (GoDaddy SMTP).
+- First visit of the day sat on the loading screen (the page builds the day's mission, then the dashboard; the log
+  showed 200 OK, no error). Paged reads now fetch 4 pages at once (`src/lib/db/pageAll.ts`, shared by the mission
+  builder, cards and the test builder) and the reading-rank lookup runs its ~15 chunks in parallel. Test added.
+
+**Next**
+- Founder: change CRON_SECRET (it was in a screenshot); phone test incl. an under-18 sign-up and parent email.
+
 ## 2026-10-29 — Physics/Chemistry past papers: 1,998 hidden questions checked twice against the page image
 **Done**
 - Founder decision 2026-10-25 (CLAUDE.md rule 1): a flagged question may go live after two separate AI checks against

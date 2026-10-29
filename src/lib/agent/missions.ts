@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "@/lib/db/pageAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, type SubjectId } from "@/config/neetPattern";
@@ -27,18 +28,8 @@ import { activeModels, modelVersions } from "@/lib/models";
 
 /** Older Biology concept models, used only when the active Biology model has no rows yet. */
 const FORECAST_MODELS = ["s7-recency-v3", "s7-recency-v2", "s7-recency-v1"];
-const PAGE = 1000;
 const HISTORY_DAYS = 21;
 
-async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await q(from, from + PAGE - 1);
-    if (error) throw new Error("database read failed");
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < PAGE) return out;
-  }
-}
 
 export async function logEvent(db: SupabaseClient, studentId: string | null, agent: string, action: string, detail: object = {}) {
   await db.from("agent_events").insert({ student_id: studentId, agent, action, detail });

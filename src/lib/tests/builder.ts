@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "@/lib/db/pageAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
@@ -22,17 +23,6 @@ export interface ChapterOption {
   available: number;
 }
 
-const PAGE = 1000; // PostgREST returns at most 1,000 rows per request
-
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1);
-    if (error) throw new Error("Could not load questions for the test builder");
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE) return rows;
-  }
-}
 
 interface ChapterRow {
   id: string;
@@ -57,7 +47,7 @@ async function loadChapters(admin: SupabaseClient): Promise<ChapterRow[]> {
 
 async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null): Promise<PoolQuestion[]> {
   const orderOf = new Map(chapters.map((c, i) => [c.id, i]));
-  const rows = await fetchAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
+  const rows = await pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
     admin
       .from("questions")
       .select("id, q_no, subject_id, chapter_id")
@@ -71,7 +61,7 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
   );
   const seen = new Set<string>();
   if (studentId) {
-    const answered = await fetchAll<{ question_id: string }>((from, to) =>
+    const answered = await pageAll<{ question_id: string }>((from, to) =>
       admin
         .from("responses")
         .select("question_id, attempts!inner(student_id)")

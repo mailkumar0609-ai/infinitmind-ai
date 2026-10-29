@@ -1,4 +1,5 @@
 import "server-only";
+import { pageAll } from "@/lib/db/pageAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
@@ -26,17 +27,6 @@ import type { MarkingResult } from "@/lib/types";
 
 /** Line-level mastery on the server. Writes use the service role, always scoped to one student. */
 
-const PAGE = 1000;
-/** All rows of a query, 1,000 at a time. Embedded joins come back loosely typed, so rows are cast to T. */
-async function pageAll<T>(q: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await q(from, from + PAGE - 1);
-    if (error) throw new Error("database read failed");
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < PAGE) return out;
-  }
-}
 
 const toState = stateFromRow;
 const toRow = (studentId: string, lineId: string, s: LineState) => ({
@@ -216,15 +206,15 @@ async function readingRanks(db: SupabaseClient, lineIds: string[]): Promise<Map<
   const models = await activeModels(db);
   const versions = modelVersions(models, "line"); // line ids are unique across subjects
   const ids = [...new Set(lineIds)];
-  for (let i = 0; i < ids.length; i += 150) {
-    const { data } = await db
-      .from("line_forecasts")
-      .select("line_id, rank")
-      .in("model_version", versions)
-      .eq("target_year", models.line.targetYear)
-      .in("line_id", ids.slice(i, i + 150));
-    for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
-  }
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 150) chunks.push(ids.slice(i, i + 150));
+  // in parallel: about 15 chunks for the full card deck, which one after another made the home page slow
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      db.from("line_forecasts").select("line_id, rank").in("model_version", versions).eq("target_year", models.line.targetYear).in("line_id", chunk),
+    ),
+  );
+  for (const { data } of results) for (const r of data ?? []) rank.set(r.line_id as string, r.rank as number);
   return rank;
 }
 
