@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-10-29T12:26:43+00:00",
+ "generated_at": "2026-10-29T15:59:28+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 21,
+   "files": 22,
    "failed": []
   }
  },
@@ -245,7 +245,7 @@
      "questions": 87,
      "listed_share_of_ncert": 45.61,
      "in_list": 0.7586206896551724,
-     "within_25": 0.5977011494252874,
+     "within_25": 0.5862068965517241,
      "within_50": 0.7586206896551724
     }
    ]
@@ -451,12 +451,12 @@
   {
    "name": "physics_links did not collapse",
    "ok": true,
-   "detail": "1694 vs last 1693"
+   "detail": "1694 vs last 1694"
   },
   {
    "name": "chemistry_links did not collapse",
    "ok": true,
-   "detail": "1453 vs last 1447"
+   "detail": "1453 vs last 1453"
   },
   {
    "name": "line accuracy held",
@@ -481,12 +481,12 @@
   {
    "name": "physics_line accuracy held",
    "ok": true,
-   "detail": "0.5917 vs last 0.5879"
+   "detail": "0.5917 vs last 0.5917"
   },
   {
    "name": "physics_section accuracy held",
    "ok": true,
-   "detail": "0.5636 vs last 0.56"
+   "detail": "0.5636 vs last 0.5636"
   },
   {
    "name": "physics_concept calibration held",
@@ -501,12 +501,12 @@
   {
    "name": "chemistry_line accuracy held",
    "ok": true,
-   "detail": "0.4861 vs last 0.4569"
+   "detail": "0.4861 vs last 0.4861"
   },
   {
    "name": "chemistry_section accuracy held",
    "ok": true,
-   "detail": "0.38 vs last 0.3676"
+   "detail": "0.38 vs last 0.38"
   },
   {
    "name": "chemistry_concept calibration held",
