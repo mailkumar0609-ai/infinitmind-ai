@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — Meaning search, doubt tutor, grounded explanations, study agent
+**Done**
+- All 3,797 NCERT passages have embeddings (gte-small, 384-dim, edge function `embed`, pg_cron backfill; migrations
+  0026–0027). `search_ncert_hybrid` fuses keyword and meaning search.
+- Calibrated on real queries: relevant passages score 0.90–0.94 (photoelectric threshold, ethyne hybridisation);
+  unrelated ones top out at 0.78–0.83 (cricket, fridge compressor), loosely related biology queries 0.81–0.85.
+  `SEMANTIC_MIN_SIM = 0.85` kept: meaning hits only when clearly relevant, keyword search covers the rest. No migration.
+- `/ask` doubt tutor, "Explain" on report cards (checked by a second model, cached, withdrawn at 2 reports) and the
+  study agent on Today (migration 0028: daily limits 20/30/10, explanation cache and reports). Answers come only from
+  numbered NCERT sources; citations checked in code.
+
+**Next (founder)**
+- In Vercel: `ANTHROPIC_API_KEY` (with credits), `LLM_MODEL`, optional `LLM_CHECK_MODEL`. Until then these show
+  "AI help is off" and nothing else changes.
+
+**Unsure**
+- Biology meaning scores are flatter than Physics/Chemistry; revisit the cut-off once students' real doubts are logged.
+
 ## 2026-10-29 — Study tracks: a full course to NEET for Class 11, Class 12 and droppers
 **Done**
 - Track rules in `src/config/tracks.ts` (rule 3): Class 11 learns 11 then 12, 60% learning, 2 h/day, mock every 28
