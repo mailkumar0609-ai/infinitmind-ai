@@ -12,7 +12,8 @@ import {
 } from "@/lib/agents/generator";
 import { activeModels, modelVersions } from "@/lib/models";
 import { budgetedLLM } from "@/lib/llmBudget";
-import { GATE_VERSION, questionDecision, verifyQuestions, type Verdict } from "@/lib/agents/qualityGate";
+import { questionDecision, verifyQuestions, type Verdict } from "@/lib/agents/qualityGate";
+import { checkLevel, numericProblem, STRICT_GATE_VERSION, strictDecision, type ExampleQuestion, type LevelVerdict } from "@/lib/agents/strictGate";
 import type { OptionLabel } from "@/lib/types";
 
 /**
@@ -173,11 +174,28 @@ export async function generateDrafts(
     // No verdict → the gate keeps the draft back.
   }
 
+  // Strict bar (founder decision 2026-10-29): compare with 3 real past NEET questions on this chapter.
+  let levels: (LevelVerdict | null)[] = result.drafts.map(() => null);
+  try {
+    const examples = await realExamples(db, p.chapter_id);
+    const l = await checkLevel(result.drafts, examples, budgetedLLM("check-level", db));
+    levels = l.verdicts;
+    result.inputTokens += l.inputTokens;
+    result.outputTokens += l.outputTokens;
+  } catch {
+    // No verdict → the strict gate keeps the draft back.
+  }
+
   let created = 0;
   let autoApproved = 0;
   const perDraft = result.drafts.length || 1;
   for (const [i, d] of result.drafts.entries()) {
-    const gate = questionDecision({ answer: d.answer, warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i] });
+    const gate = strictDecision({
+      base: questionDecision({ answer: d.answer, warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i] }),
+      numeric: numericProblem(d),
+      level: levels[i],
+      ncertLinked: Boolean(p.id),
+    });
     const now = new Date().toISOString();
     const { data: q, error } = await db
       .from("questions")
@@ -190,7 +208,7 @@ export async function generateDrafts(
         difficulty: d.difficulty,
         answer: d.answer,
         answer_source: gate.approve
-          ? "Written from NCERT; key confirmed by a blind solver and a strict checker (automatic)"
+          ? "Written from NCERT; key confirmed by a blind solver, a strict checker, a code recomputation (numericals) and a NEET-level comparison (automatic)"
           : "Written from NCERT by the generator; key not confirmed by the automatic checks",
         explanation_en: d.explanation,
         ncert_ref: `NCERT ${chapterName}, ${p.heading}`,
@@ -213,8 +231,8 @@ export async function generateDrafts(
         model: result.model,
         prompt_version: PROMPT_VERSION,
         evidence: d.evidence,
-        checks: { warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i], gate: GATE_VERSION, gateReasons: gate.reasons },
-        ...(gate.approve ? { reviewed_at: now, review_decision: "approved", review_note: `automatic (${GATE_VERSION})` } : {}),
+        checks: { warnings: d.warnings, solverAnswer: d.solverAnswer, verdict: verdicts[i], level: levels[i], calc: d.calc, gate: STRICT_GATE_VERSION, gateReasons: gate.reasons },
+        ...(gate.approve ? { reviewed_at: now, review_decision: "approved", review_note: `automatic (${STRICT_GATE_VERSION})` } : {}),
         input_tokens: Math.round(result.inputTokens / perDraft),
         output_tokens: Math.round(result.outputTokens / perDraft),
         created_by: adminId,
@@ -334,4 +352,25 @@ export async function reviewDraft(
     .update({ reviewed_by: adminId, reviewed_at: new Date().toISOString(), review_decision: decision, review_note: note.slice(0, 500) || null })
     .eq("question_id", questionId);
   return true;
+}
+
+/** Three real past NEET questions on a chapter for the NEET-level comparison: recent years first, live ones only. */
+async function realExamples(db: SupabaseClient, chapterId: string): Promise<ExampleQuestion[]> {
+  const { data } = await db
+    .from("questions")
+    .select("stem_en, papers(year), question_options(label, text_en)")
+    .eq("source", "pyq")
+    .eq("status", "approved")
+    .eq("chapter_id", chapterId)
+    .eq("has_diagram", false)
+    .limit(60);
+  const rows = (data ?? [])
+    .map((q) => ({
+      year: ((q.papers as unknown as { year: number } | null)?.year ?? null) as number | null,
+      stem: String(q.stem_en ?? ""),
+      options: Object.fromEntries(((q.question_options ?? []) as { label: string; text_en: string | null }[]).map((o) => [o.label, o.text_en ?? ""])),
+    }))
+    .filter((q) => q.stem.length > 20 && Object.keys(q.options).length === 4)
+    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  return rows.slice(0, 3);
 }

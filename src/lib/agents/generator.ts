@@ -84,6 +84,8 @@ export interface DraftQuestion {
   answer: OptionLabel;
   evidence: string;
   explanation: string;
+  /** numerical questions: an arithmetic expression for the keyed value, recomputed by strictGate.ts */
+  calc: string | null;
   style: QuestionStyle;
   difficulty: number;
   warnings: string[];
@@ -153,6 +155,7 @@ const draftSchema = z.object({
   answer: z.enum(["A", "B", "C", "D"]),
   evidence: z.string().trim().min(20).max(1200),
   explanation: z.string().trim().min(10).max(1200),
+  calc: z.string().trim().max(200).optional().nullable(),
 });
 type RawDraft = z.infer<typeof draftSchema>;
 
@@ -216,7 +219,9 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
         "\n</style_examples>"
       : "",
     "",
-    'JSON shape: {"questions":[{"stem":"…","options":{"A":"…","B":"…","C":"…","D":"…"},"answer":"A","evidence":"…","explanation":"…"}]}',
+    "- Numerical question (every option a number): add \"calc\", one arithmetic expression for the correct option's value " +
+      "(numbers, + - * / ^, parentheses, sqrt, ln, log10, exp, sin/cos/tan in degrees, pi); code recomputes it. Omit calc otherwise.",
+    'JSON shape: {"questions":[{"stem":"…","options":{"A":"…","B":"…","C":"…","D":"…"},"answer":"A","evidence":"…","explanation":"…","calc":"… (numerical only)"}]}',
   ]
     .filter((x) => x !== "")
     .join("\n");
@@ -296,6 +301,7 @@ export async function generateQuestions(req: GenerateRequest, llm: LLMProvider =
       answer: d.answer,
       evidence: d.evidence,
       explanation: d.explanation,
+      calc: d.calc ?? null,
       style: req.style,
       difficulty: DIFFICULTY_VALUE[req.difficulty],
       warnings,

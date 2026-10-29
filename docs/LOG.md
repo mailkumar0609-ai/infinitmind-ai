@@ -2,6 +2,26 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — Strict quality bar for generated questions; NEET-level profile of every chapter
+**Done**
+- Founder decision 2026-10-29 (CLAUDE.md rule 4): `src/lib/agents/strictGate.ts` adds three checks to the existing
+  gate. (1) Numerical answers are recomputed by code: the writer gives `calc`, a safe parser (no eval) evaluates it,
+  the keyed option must match within 2% and no other option may. (2) NEET-level comparison: a reviewer model sees
+  the drafts beside 3 recent real past questions from the same chapter; no verdict or "easier/off-pattern" → stays
+  draft. (3) Must be linked to an NCERT passage. Wired into `src/lib/admin/generation.ts`; `checks` records
+  `gate-v2-strict`. 7 tests.
+- `scripts/data/neet_profiles.py` → `data/processed/neet_profiles.json`: 97 chapters, 5,335 past questions; per chapter
+  the count, recent (2021+) count, style mix (recent ×3), numerical share, years asked, 5 recent example ids. For the
+  lesson writer and generator. Test added.
+
+**Next**
+- Study tracks (Class 11 / Class 12 / dropper) in config + course planner; depth sources (Exemplar P/C, OpenStax).
+- Lesson mode needs the Anthropic key and credits (founder).
+
+**Unsure**
+- Option-number reading handles common forms (4.2 × 10⁻³, 2.5e3, 3/4); unusual formats make the check fail closed
+  (stays draft), never pass wrongly.
+
 ## 2026-10-29 — Deployed (infinitmindai.co.in); first home page of the day made faster
 **Done**
 - Live on Vercel at https://infinitmindai.co.in (www is the main address today); `/api/health` all true. GoDaddy DNS
