@@ -22,7 +22,7 @@ const admins = () =>
 export async function alertAdmins(subject: string, text: string): Promise<void> {
   for (const to of admins()) {
     try {
-      await sendEmail({ to, subject: `[InfinitMind AI] ${subject}`, text });
+      await sendEmail({ to, subject: `[InfiniteMind AI] ${subject}`, text });
     } catch (e) {
       console.error("[alert] email failed", e instanceof Error ? e.message : e);
     }
@@ -127,7 +127,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
   if ((reports.count ?? 0) >= 10) needsYou.push(`${reports.count} student reports are open (mostly handled automatically; see /admin/quality).`);
 
   const lines = [
-    `InfinitMind AI — weekly report (${now.toISOString().slice(0, 10)})`,
+    `InfiniteMind AI — weekly report (${now.toISOString().slice(0, 10)})`,
     "",
     "NEEDS YOU",
     ...(needsYou.length ? needsYou.map((n) => `- ${n}`) : ["- Nothing. Everything ran by itself."]),

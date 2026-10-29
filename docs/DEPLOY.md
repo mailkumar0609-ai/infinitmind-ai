@@ -1,4 +1,4 @@
-# Deploying InfinitMind AI (S15)
+# Deploying InfiniteMind AI (S15)
 
 After deploying, follow `docs/AUTOMATION.md` once (GitHub secrets, alerts) so everything runs by itself.
 
@@ -35,7 +35,7 @@ State checked 2026-10-29 (nothing to do here):
    | `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `465` | only with `smtp` |
    | `SMTP_USER` / `SMTP_PASS` | your Gmail / its 16-letter app password | only with `smtp`; secret |
    | `RESEND_API_KEY` | from resend.com | secret |
-   | `EMAIL_FROM` | `InfinitMind AI <your Gmail>` (pilot) or `<no-reply@your-domain>` | Resend: verified domain |
+   | `EMAIL_FROM` | `InfiniteMind AI <your Gmail>` (pilot) or `<no-reply@your-domain>` | Resend: verified domain |
    | `NEXT_PUBLIC_GRIEVANCE_EMAIL` | your grievance contact | shown on the privacy page (DPDP Act) |
    | `ADMIN_EMAILS` | `mail.kumar0609@gmail.com` | who can open /admin |
    | `LLM_PROVIDER` | `anthropic` | |
@@ -78,9 +78,9 @@ Gmail SMTP is fine for testing but not for real students (daily cap, spam filter
 4. **Put the sign-in code in the email** (needed even with Gmail SMTP). Supabase → Authentication → Emails →
    **Templates → Magic Link**. Supabase's default email has only a link. On phones the link often opens inside the
    Gmail app's own browser, and the sign-in then fails because it started in Chrome. The 6-digit code works anywhere.
-   Subject: `Your InfinitMind AI sign-in code`. Body:
+   Subject: `Your InfiniteMind AI sign-in code`. Body:
    ```html
-   <h2>Sign in to InfinitMind AI</h2>
+   <h2>Sign in to InfiniteMind AI</h2>
    <p>Your sign-in code: <strong>{{ .Token }}</strong></p>
    <p>Or tap this link on the same phone or computer where you asked for it: <a href="{{ .ConfirmationURL }}">Sign in</a></p>
    <p>The code and link work once and expire soon. If you did not ask for this, ignore this email.</p>

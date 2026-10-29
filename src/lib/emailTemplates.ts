@@ -23,7 +23,7 @@ export function consentConfirmEmail(opts: { to: string; studentName: string | nu
   return {
     to: opts.to,
     subject: opts.lang === "hi" ? `${who("hi")} के लिए आपकी सहमति दर्ज हो गई` : `Your consent for ${who("en")} is recorded`,
-    text: `${block(opts.lang)}\n\n— — —\n\n${block(other)}\n\nInfinitMind AI`,
+    text: `${block(opts.lang)}\n\n— — —\n\n${block(other)}\n\nInfiniteMind AI`,
   };
 }
 
@@ -45,7 +45,7 @@ export function consentEmail(opts: { to: string; studentName: string | null; lin
     ].join("\n");
   return {
     to: opts.to,
-    subject: opts.lang === "hi" ? `${who} के InfinitMind AI अकाउंट के लिए आपकी सहमति` : `Your consent for ${who}'s InfinitMind AI account`,
-    text: `${block(opts.lang)}\n\n— — —\n\n${block(other)}\n\nInfinitMind AI`,
+    subject: opts.lang === "hi" ? `${who} के InfiniteMind AI अकाउंट के लिए आपकी सहमति` : `Your consent for ${who}'s InfiniteMind AI account`,
+    text: `${block(opts.lang)}\n\n— — —\n\n${block(other)}\n\nInfiniteMind AI`,
   };
 }

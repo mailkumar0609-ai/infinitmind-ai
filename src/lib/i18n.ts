@@ -8,7 +8,7 @@ export function toLang(v: unknown): Lang {
 }
 
 const en = {
-  appName: "InfinitMind AI",
+  appName: "InfiniteMind AI",
   switchLang: "हिन्दी में देखें",
   signIn: "Sign in",
   signOut: "Sign out",
@@ -73,7 +73,7 @@ const en = {
   openProfile: "Your profile",
   // parent page
   parentTitle: "Consent for your child's account",
-  parentIntro: "has created an InfinitMind AI account to practise for NEET and gave your email as their parent or guardian.",
+  parentIntro: "has created an InfiniteMind AI account to practise for NEET and gave your email as their parent or guardian.",
   parentWhatWeStore:
     "If you agree, we store: their email, first name, language, class, target NEET year, their test answers and scores, and progress by topic. We use it only to mark tests and suggest what to study. We do not sell data or show ads, and we do not track them across other websites.",
   parentRights: "You can withdraw consent at any time from this page; that also deletes the saved tests and progress. You can ask us to delete the account.",
@@ -95,7 +95,7 @@ const en = {
   errParentRelation: "Please choose parent or legal guardian.",
   errParentAge: "Please enter your year of birth (four digits). A parent or guardian must be 18 or older.",
   parentConfirmTitle: "Consent recorded",
-  parentConfirmBody: "you have agreed that InfinitMind AI may save this student's tests and progress.",
+  parentConfirmBody: "you have agreed that InfiniteMind AI may save this student's tests and progress.",
   parentConfirmWithdraw: "To withdraw consent at any time (this also deletes the saved tests and progress), open:",
   tryLater: "This page is temporarily unavailable. Please try again in a few minutes.",
   // tests & player
@@ -451,7 +451,7 @@ const en = {
 export type MsgKey = keyof typeof en;
 
 const hi: Record<MsgKey, string> = {
-  appName: "InfinitMind AI",
+  appName: "InfiniteMind AI",
   switchLang: "View in English",
   signIn: "साइन इन करें",
   signOut: "साइन आउट",
@@ -515,7 +515,7 @@ const hi: Record<MsgKey, string> = {
   homeSignedIn: "साइन इन किया हुआ",
   openProfile: "आपकी प्रोफ़ाइल",
   parentTitle: "आपके बच्चे के अकाउंट के लिए सहमति",
-  parentIntro: "ने NEET की तैयारी के लिए InfinitMind AI पर अकाउंट बनाया है और माता-पिता या अभिभावक के रूप में आपका ईमेल दिया है।",
+  parentIntro: "ने NEET की तैयारी के लिए InfiniteMind AI पर अकाउंट बनाया है और माता-पिता या अभिभावक के रूप में आपका ईमेल दिया है।",
   parentWhatWeStore:
     "आपकी सहमति मिलने पर हम ये जानकारी रखते हैं: उनका ईमेल, पहला नाम, भाषा, कक्षा, लक्ष्य NEET वर्ष, टेस्ट के उत्तर और अंक, और विषयवार प्रगति। इसका उपयोग सिर्फ़ टेस्ट जाँचने और पढ़ाई के सुझाव देने के लिए होता है। हम डेटा नहीं बेचते, विज्ञापन नहीं दिखाते और दूसरी वेबसाइटों पर उन्हें ट्रैक नहीं करते।",
   parentRights: "आप कभी भी इसी पेज से सहमति वापस ले सकते हैं; इससे सेव किए गए टेस्ट और प्रगति भी डिलीट हो जाते हैं। आप अकाउंट डिलीट करने के लिए भी कह सकते हैं।",
@@ -537,7 +537,7 @@ const hi: Record<MsgKey, string> = {
   errParentRelation: "कृपया माता-पिता या कानूनी अभिभावक चुनें।",
   errParentAge: "कृपया अपना जन्म वर्ष (चार अंक) लिखें। माता-पिता या अभिभावक की उम्र 18 वर्ष या अधिक होनी चाहिए।",
   parentConfirmTitle: "सहमति दर्ज हो गई",
-  parentConfirmBody: "आपने सहमति दी है कि InfinitMind AI इस विद्यार्थी के टेस्ट और प्रगति सेव कर सकता है।",
+  parentConfirmBody: "आपने सहमति दी है कि InfiniteMind AI इस विद्यार्थी के टेस्ट और प्रगति सेव कर सकता है।",
   parentConfirmWithdraw: "कभी भी सहमति वापस लेने के लिए (इससे सेव किए गए टेस्ट और प्रगति भी डिलीट हो जाते हैं) यह खोलें:",
   tryLater: "यह पेज अभी उपलब्ध नहीं है। कृपया कुछ मिनट बाद फिर कोशिश करें।",
   testsTitle: "अभ्यास टेस्ट",

@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Name corrected: InfiniteMind AI
+**Done**
+- Founder: the name is **InfiniteMind AI** (InfinitMind was a spelling mistake). Changed in the app (page titles,
+  menu, emails, Hindi and English text), package name `infinitemind-ai`, docs and the pipeline's commit name.
+- Left as they are (they are real addresses): the domain infinitmindai.co.in and admin@infinitmindai.co.in, the
+  GitHub repo `mailkumar0609-ai/infinitmind-ai`, the Vercel project, and migration 0001's comment (locked).
+
+**Next (founder)**
+- If wanted: buy infinitemindai.co.in (or similar) and point it at Vercel; rename the GitHub repo and Vercel project.
+
 ## 2026-10-30 — Cheaper model for light AI jobs; students choose their daily study hours
 **Done**
 - `fastModel()` / `withModel()` in `src/lib/llm.ts`: explanation checks, the tutor's search-query rewrite and the study
@@ -1227,7 +1237,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   checked against NTA/CBSE final keys, or moved back to `draft`.
 - `diagram_path` files live in `public/diagrams/` for now; the schema comment says Supabase Storage.
 
-## 2026-10-20 — Renamed project to InfinitMind AI (infinitmind-ai)
+## 2026-10-20 — Renamed project to InfiniteMind AI (infinitmind-ai)
 
 ## 2026-10-20 — S1 Project skeleton
 **Done**

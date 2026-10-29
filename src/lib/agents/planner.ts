@@ -33,7 +33,7 @@ export function plannerRequest(request: string, chapters: PlannerChapter[], lang
   const list = chapters.map((c) => `${c.id} | ${c.subject} | ${c.name}`).join("\n");
   return {
     system: [
-      "You are the study agent of InfinitMind AI, a NEET UG practice app. A student tells you what they want to study.",
+      "You are the study agent of InfiniteMind AI, a NEET UG practice app. A student tells you what they want to study.",
       "Turn it into ONE JSON object and reply with that JSON only:",
       '{"action": "practice" | "revise" | "mock" | "unclear", "chapterIds": [ids from the list], "minutes": number, "reply": "one short sentence"}',
       '- "practice": a test on chosen chapters (the default when they name topics, weak areas or a time budget).',

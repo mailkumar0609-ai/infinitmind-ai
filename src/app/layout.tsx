@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "InfinitMind AI",
+  title: "InfiniteMind AI",
   description: "Forecast-driven NEET practice with instant NTA-style marking and personal feedback.",
 };
 

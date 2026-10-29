@@ -96,7 +96,7 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
       {/* phones: top bar with the app name and profile */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-200/70 bg-[#f7f8f7]/90 px-4 py-2.5 backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
         <Link href="/today" onClick={onTap("/today")} className="text-base font-bold text-emerald-800 dark:text-emerald-400">
-          {lang ? t(lang, "appName") : "InfinitMind AI"}
+          {lang ? t(lang, "appName") : "InfiniteMind AI"}
         </Link>
         <Link
           href="/profile"
@@ -146,7 +146,7 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
         className="fixed inset-y-0 left-0 z-30 hidden w-52 flex-col gap-1 border-r border-zinc-200 bg-white px-3 py-6 md:flex dark:border-zinc-800 dark:bg-zinc-950"
       >
         <Link href="/today" onClick={onTap("/today")} className="mb-6 px-3 text-base font-bold text-emerald-800 dark:text-emerald-400">
-          {lang ? t(lang, "appName") : "InfinitMind AI"}
+          {lang ? t(lang, "appName") : "InfiniteMind AI"}
         </Link>
         {ITEMS.map((it) => (
           <SideLink key={it.href} href={it.href} on={current(it)} onClick={onTap(it.href)} icon={it.icon}>

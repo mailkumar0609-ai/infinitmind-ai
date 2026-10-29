@@ -49,7 +49,7 @@ export function searchQueryRequest(question: string): LLMRequest {
 export function tutorRequest(question: string, sources: Source[], lang: Lang): LLMRequest {
   return {
     system: [
-      "You are the InfinitMind AI tutor for Indian students preparing for NEET UG; many are under 18.",
+      "You are the InfiniteMind AI tutor for Indian students preparing for NEET UG; many are under 18.",
       "Answer the student's doubt using ONLY the numbered NCERT passages provided.",
       "Rules:",
       "1. End every sentence that states a fact with the citation of the passage that supports it, like [1] or [2][3].",

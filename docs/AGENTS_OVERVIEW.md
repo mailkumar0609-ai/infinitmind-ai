@@ -1,4 +1,4 @@
-# InfinitMind AI — the agents
+# InfiniteMind AI — the agents
 
 The product is a loop of agents. Each owns one job, writes its result to the database, and the next agent reads it.
 Marks and answer keys are never decided by an LLM (CLAUDE.md rules 2 and 5).

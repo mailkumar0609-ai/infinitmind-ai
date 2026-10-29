@@ -46,7 +46,7 @@ describe("emails", () => {
   const summary = weeklySummary([], [], []);
   it("write the parent report in the student's language, with an unsubscribe link", () => {
     const en = parentWeeklyEmail({ to: "p@x.in", lang: "en", studentName: "Asha", summary, unsubscribeUrl: "U", grievanceEmail: "g@x.in" });
-    expect(en.subject).toBe("Asha's progress this week — InfinitMind AI");
+    expect(en.subject).toBe("Asha's progress this week — InfiniteMind AI");
     expect(en.text).toContain("Stop the weekly email: U");
     expect(en.text).toContain("No tests this week");
     const hi = parentWeeklyEmail({ to: "p@x.in", lang: "hi", studentName: null, summary, unsubscribeUrl: "U", grievanceEmail: null });

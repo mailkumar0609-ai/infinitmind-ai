@@ -1,6 +1,6 @@
 # What runs by itself
 
-InfinitMind AI is built to run without anyone watching it. This page lists every automatic job, the checks that keep
+InfiniteMind AI is built to run without anyone watching it. This page lists every automatic job, the checks that keep
 it error-free, and the few things that still need a person.
 
 ## The jobs
