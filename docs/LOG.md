@@ -2,6 +2,17 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Logo in the app; installable app (PWA)
+**Done**
+- New logo (original drawing: infinity loop, blue learning loop + mint "mind" loop of nodes, the student at the
+  centre; Sora font, SIL OFL; tagline "Learn without limits"). `src/app/Logo.tsx` in the top bar, side menu and home
+  page; `src/app/icon.svg` (favicon), `apple-icon.png`, `public/icons/` (192, 512, maskable 512).
+- `src/app/manifest.ts`: "Add to home screen" opens InfiniteMind full screen at /today (Android and iPhone);
+  theme colour #0E1440. Proxy skips the manifest and icons.
+
+**Next**
+- Phone-first design pass in the new colours (buttons are still green), then the Capacitor Android/iOS apps.
+
 ## 2026-10-30 — Name corrected: InfiniteMind AI
 **Done**
 - Founder: the name is **InfiniteMind AI** (InfinitMind was a spelling mistake). Changed in the app (page titles,

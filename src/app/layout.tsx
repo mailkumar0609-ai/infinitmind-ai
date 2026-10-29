@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "InfiniteMind AI",
-  description: "Forecast-driven NEET practice with instant NTA-style marking and personal feedback.",
+  description: "Learn without limits: NEET practice with NTA-style marking, doubts answered from NCERT, and your plan to exam day.",
+  appleWebApp: { capable: true, title: "InfiniteMind", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#0E1440" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

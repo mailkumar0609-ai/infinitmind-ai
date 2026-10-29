@@ -4,12 +4,15 @@ import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
 import { buttonCls } from "@/app/ui";
+import { LogoMark } from "./Logo";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-24">
-      <p className="text-sm font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-        InfiniteMind AI · NEET beta
+      <p className="flex items-center gap-3 text-base font-bold text-[#0E1440] dark:text-white">
+        <LogoMark className="h-8 w-16" />
+        InfiniteMind AI
+        <span className="text-sm font-medium text-zinc-500">NEET beta</span>
       </p>
       <h1 className="text-3xl font-semibold leading-tight">
         Study the NCERT sections that matter most, and know exactly what to fix next.

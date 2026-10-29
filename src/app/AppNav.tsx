@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LogoMark } from "./Logo";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { t, type Lang, type MsgKey } from "@/lib/i18n";
@@ -95,7 +96,8 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
 
       {/* phones: top bar with the app name and profile */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-200/70 bg-[#f7f8f7]/90 px-4 py-2.5 backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
-        <Link href="/today" onClick={onTap("/today")} className="text-base font-bold text-emerald-800 dark:text-emerald-400">
+        <Link href="/today" onClick={onTap("/today")} className="flex items-center gap-2 text-base font-bold text-[#0E1440] dark:text-white">
+          <LogoMark className="h-5 w-10" />
           {lang ? t(lang, "appName") : "InfiniteMind AI"}
         </Link>
         <Link
@@ -145,7 +147,8 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
         aria-label={navLabel}
         className="fixed inset-y-0 left-0 z-30 hidden w-52 flex-col gap-1 border-r border-zinc-200 bg-white px-3 py-6 md:flex dark:border-zinc-800 dark:bg-zinc-950"
       >
-        <Link href="/today" onClick={onTap("/today")} className="mb-6 px-3 text-base font-bold text-emerald-800 dark:text-emerald-400">
+        <Link href="/today" onClick={onTap("/today")} className="mb-6 flex items-center gap-2 px-3 text-base font-bold text-[#0E1440] dark:text-white">
+          <LogoMark className="h-5 w-10" />
           {lang ? t(lang, "appName") : "InfiniteMind AI"}
         </Link>
         {ITEMS.map((it) => (
