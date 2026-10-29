@@ -22,6 +22,8 @@ export interface RetrievedPassage {
 
 export interface TutorDeps {
   llm: LLMProvider;
+  /** Model for the short search-query rewrite (a cheaper one is fine); defaults to `llm`. */
+  queryLlm?: LLMProvider;
   /** keyword query (the student's words and the English query), English meaning query → passages, best first */
   retrieve: (keywordQuery: string, meaningQuery: string) => Promise<RetrievedPassage[]>;
 }
@@ -70,7 +72,7 @@ export function cleanQuestion(raw: string): string | null {
 }
 
 export async function answerDoubt(question: string, lang: Lang, deps: TutorDeps): Promise<TutorResult> {
-  const rewrite = (await deps.llm.complete(searchQueryRequest(question))).text.replace(/\s+/g, " ").trim().slice(0, 200);
+  const rewrite = (await (deps.queryLlm ?? deps.llm).complete(searchQueryRequest(question))).text.replace(/\s+/g, " ").trim().slice(0, 200);
   if (rewrite.toUpperCase().startsWith(OFF_TOPIC)) return { outcome: { kind: "off_topic" }, sources: [] };
   const english = rewrite.replace(/[^\p{L}\p{N} \-+()/.,]/gu, "").trim();
   const passages = await deps.retrieve(`${question} ${english}`.trim(), english || question);

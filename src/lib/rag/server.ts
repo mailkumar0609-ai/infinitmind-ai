@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { fastModel, getLLM, llmConfigured, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
 import { AI_DAILY_LIMITS, type AiKind } from "@/config/content";
 import { CHAPTER_TEST_SIZES, getBuilderChapters } from "@/lib/tests/builder";
@@ -29,13 +29,9 @@ async function takeQuota(studentId: string, kind: AiKind): Promise<boolean> {
   return !error && typeof data === "number" && data > 0;
 }
 
-/** The check model (LLM_CHECK_MODEL, defaults to LLM_MODEL), budgeted. */
-function checkerLLM(): LLMProvider {
-  const model = process.env.LLM_CHECK_MODEL || undefined;
-  const inner = getLLM();
-  return budgetedLLM("explain-check", getSupabaseAdminServer(), {
-    complete: (req) => inner.complete(model ? { ...req, model } : req),
-  });
+/** The cheaper model for light jobs (fastModel: LLM_FAST_MODEL / LLM_CHECK_MODEL, else LLM_MODEL), budgeted. */
+function fastLLM(purpose: string): LLMProvider {
+  return budgetedLLM(purpose, getSupabaseAdminServer(), withModel(getLLM(), fastModel()));
 }
 
 async function chapterNames(ids: string[], lang: Lang): Promise<Map<string, string>> {
@@ -106,6 +102,7 @@ export async function askTutor(studentId: string, raw: string, lang: Lang): Prom
   try {
     const r = await answerDoubt(question, lang, {
       llm: budgetedLLM("tutor", db),
+      queryLlm: fastLLM("tutor-query"),
       retrieve: async (keyword, meaning) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
         return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
@@ -223,7 +220,7 @@ export async function explainForStudent(studentId: string, attemptId: string, qu
   try {
     const r = await explainQuestion({ stem: String(q.stem_en ?? ""), options, answer: String(q.answer) }, sources, lang, {
       llm: budgetedLLM("explain", db),
-      checker: checkerLLM(),
+      checker: fastLLM("explain-check"),
     });
     if (r.outcome.kind !== "answer" || !r.checked) return { status: "none" };
     const cited = new Set(r.outcome.cited);
@@ -240,7 +237,7 @@ export async function explainForStudent(studentId: string, attemptId: string, qu
           body: r.outcome.text,
           sources: stored,
           model: r.model ?? null,
-          checked_by: process.env.LLM_CHECK_MODEL || process.env.LLM_MODEL || null,
+          checked_by: fastModel() || process.env.LLM_MODEL || null,
           reports: 0,
           withdrawn_at: null,
         },
@@ -283,7 +280,7 @@ export async function planForStudent(studentId: string, raw: string, lang: Lang)
       request,
       chapters.map((c) => ({ id: c.id, name: c.name, subject: c.subject })),
       lang,
-      { llm: budgetedLLM("agent", getSupabaseAdminServer()), sizes: CHAPTER_TEST_SIZES, minutesPerQuestion: MINUTES_PER_QUESTION },
+      { llm: fastLLM("agent"), sizes: CHAPTER_TEST_SIZES, minutesPerQuestion: MINUTES_PER_QUESTION },
     );
     const name = new Map(chapters.map((c) => [c.id, c.name]));
     return { status: "ok", plan, chapterNames: plan.chapterIds.map((id) => name.get(id) ?? id) };

@@ -38,5 +38,5 @@ export async function getCourse(userId: string, profile: StudentProfile, lang: L
     chapterNo: Number(c.ncert_chapter_no),
     weight: chapterWeight(c.id),
   }));
-  return planCourse({ stage: profile.studyStage, examYear, start: courseStart(profile.studyStage, examYear, joined), today, chapters: list });
+  return planCourse({ stage: profile.studyStage, examYear, start: courseStart(profile.studyStage, examYear, joined), today, chapters: list, dailyHours: profile.dailyStudyHours ?? undefined });
 }

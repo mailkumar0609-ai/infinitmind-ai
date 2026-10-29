@@ -33,6 +33,17 @@ export const TRACKS: Record<StudyStage, TrackRules> = {
   dropper: { order: "weight", learnShare: 0.2, dailyHours: 6, mockEveryDays: 7, finalMockEveryDays: 2, revisionDays: 60, repeatFactor: 0.6 },
 };
 
+/** Daily study hours a student can choose on /plan (migration 0030; null = the track's dailyHours). */
+export const STUDY_HOUR_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+
+/** The hours form field: "" = the track's default (null), one of STUDY_HOUR_OPTIONS, or undefined when invalid. */
+export function parseStudyHours(v: unknown): number | null | undefined {
+  const s = String(v ?? "");
+  if (s === "") return null;
+  const n = Number(s);
+  return (STUDY_HOUR_OPTIONS as readonly number[]).includes(n) ? n : undefined;
+}
+
 /** Minutes of practice per question including checking the solution (practice questions a day = practice minutes / this). */
 export const PRACTICE_MINUTES_PER_QUESTION = 2;
 /** Learning share in the final revision phase (mostly mocks and practice for every track). */

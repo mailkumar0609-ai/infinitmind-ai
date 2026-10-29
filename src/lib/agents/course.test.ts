@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examDate, examYearFor } from "@/config/tracks";
+import { examDate, examYearFor, parseStudyHours } from "@/config/tracks";
 import { courseStart, orderChapters, planCourse, splitDays, type CourseChapter } from "./course";
 
 const ch = (id: string, group: CourseChapter["group"], ncertClass: number, chapterNo: number, weight: number): CourseChapter => ({ id, name: id, group, ncertClass, chapterNo, weight });
@@ -81,5 +81,13 @@ describe("planCourse", () => {
     const p = planCourse({ stage: "dropper", examYear: 2027, start: "2027-03-01", today: "2027-03-01", chapters });
     expect(p.compressed).toBe(true);
     expect(p.slots.filter((s) => s.group === "physics").length).toBeLessThan(4); // the rest waits for revision
+  });
+});
+
+describe("study hours field", () => {
+  it("accepts the default or a listed hour only", () => {
+    expect(parseStudyHours("")).toBeNull();
+    expect(parseStudyHours("4")).toBe(4);
+    for (const bad of ["0", "11", "2.5", "x"]) expect(parseStudyHours(bad)).toBeUndefined();
   });
 });

@@ -80,6 +80,20 @@ export function getLLM(): LLMProvider {
 }
 
 /**
+ * The cheaper model for light jobs: second checks of explanations, the tutor's search-query rewrite and the study
+ * planner. LLM_FAST_MODEL, else LLM_CHECK_MODEL, else LLM_MODEL. Answers students read and the strict question gate
+ * keep the main model (LLM_MODEL).
+ */
+export function fastModel(): string | undefined {
+  return process.env.LLM_FAST_MODEL || process.env.LLM_CHECK_MODEL || undefined;
+}
+
+/** `inner` with every call sent to `model` (when given). */
+export function withModel(inner: LLMProvider, model: string | undefined): LLMProvider {
+  return model ? { complete: (req) => inner.complete({ ...req, model: req.model ?? model }) } : inner;
+}
+
+/**
  * Text embeddings for meaning-based NCERT search (384 numbers per text, Supabase's built-in gte-small model, served
  * by the Edge Function `embed`; supabase/functions/embed). English only: Hindi text is translated first by the caller.
  * Returns null when the service is not configured or does not answer within `timeoutMs`; callers then fall back to

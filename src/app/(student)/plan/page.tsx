@@ -5,8 +5,10 @@ import { getPlan } from "@/lib/tests/plan";
 import { getCourse } from "@/lib/course/server";
 import type { CoursePlan } from "@/lib/agents/course";
 import type { Lang } from "@/lib/i18n";
+import { STUDY_HOUR_OPTIONS, TRACKS } from "@/config/tracks";
+import { setStudyHours } from "./actions";
 import { t, tf } from "@/lib/i18n";
-import { Shell, Loading, linkCls } from "@/app/ui";
+import { Shell, Loading, linkCls, buttonCls, inputCls } from "@/app/ui";
 
 /** Probability above which a concept is labelled a high-probability topic (CLAUDE.md rule 9 wording). */
 const HIGH = 0.7;
@@ -27,7 +29,7 @@ async function Plan() {
 
   return (
     <Shell nav title={t(lang, "planTitle")} lang={lang} wide>
-      <Course course={course} lang={lang} />
+      <Course course={course} lang={lang} hours={profile.dailyStudyHours} />
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "planHelp")}</p>
       {!plan.hasHistory && <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">{t(lang, "noStrengthYet")}</p>}
 
@@ -105,7 +107,7 @@ function day(iso: string, lang: Lang) {
 }
 
 /** The long view: the whole course for the student's track (Class 11 / Class 12 / dropper), and where they are today. */
-function Course({ course, lang }: { course: CoursePlan | null; lang: Lang }) {
+function Course({ course, lang, hours }: { course: CoursePlan | null; lang: Lang; hours: number | null }) {
   if (!course) {
     return (
       <p className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">
@@ -130,6 +132,20 @@ function Course({ course, lang }: { course: CoursePlan | null; lang: Lang }) {
             {tf(lang, "courseDaysLeft", { d: course.daysLeft, date: day(course.examDate, lang) })}{" "}
             {tf(lang, "courseDaily", { l: course.daily.learnMinutes, p: course.daily.practiceMinutes, q: course.daily.questions })}
           </p>
+          <form action={setStudyHours} className="flex flex-wrap items-center gap-2 text-sm">
+            <label htmlFor="hours">{t(lang, "courseHours")}</label>
+            <select id="hours" name="hours" defaultValue={hours ?? ""} className={`${inputCls} w-auto`}>
+              <option value="">{tf(lang, "courseHoursDefault", { h: TRACKS[course.stage].dailyHours })}</option>
+              {STUDY_HOUR_OPTIONS.map((h) => (
+                <option key={h} value={h}>
+                  {h}
+                </option>
+              ))}
+            </select>
+            <button type="submit" className={buttonCls}>
+              {t(lang, "courseHoursSave")}
+            </button>
+          </form>
           {course.phase === "revision" && <p className="text-sm">{tf(lang, "courseRevision", { n: course.mockEveryDays })}</p>}
           {course.compressed && course.phase === "learn" && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, "courseCompressed")}</p>}
           {course.phase === "learn" && (

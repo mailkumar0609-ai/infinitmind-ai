@@ -41,6 +41,7 @@ State checked 2026-10-29 (nothing to do here):
    | `LLM_PROVIDER` | `anthropic` | |
    | `ANTHROPIC_API_KEY` | from console.anthropic.com | secret; set a monthly spend limit there |
    | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
+   | `LLM_FAST_MODEL` | e.g. `claude-haiku-5-5` | optional: cheaper model for explanation checks, the tutor's search rewrite and the study helper (falls back to `LLM_CHECK_MODEL`, then `LLM_MODEL`) |
    | `CRON_SECRET` | any long random string (e.g. from a password generator) | **secret**; lets the 6 am Study Agent run |
    | `NCERT_TEXT_MODE` | `extract` until NCERT gives permission, then `full` | short NCERT extracts + link to the official PDF (docs/COMPLIANCE.md) |
    | `CONTENT_QUESTIONS_PER_RUN` | `0` until you have checked a few generated questions, then `6` | daily AI-written questions |

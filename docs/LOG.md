@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Cheaper model for light AI jobs; students choose their daily study hours
+**Done**
+- `fastModel()` / `withModel()` in `src/lib/llm.ts`: explanation checks, the tutor's search-query rewrite and the study
+  helper use `LLM_FAST_MODEL` (else `LLM_CHECK_MODEL`, else `LLM_MODEL`). Doubt answers, explanations and the strict
+  question gate stay on `LLM_MODEL`. About 20–25% less AI cost per student with Sonnet + Haiku. 3 tests.
+- Migration 0030 `profiles.daily_study_hours` (1–12, null = track default; applied, locked). `/plan` has a
+  "Study hours a day" picker; the course's daily learning/practice split follows it. Test for the field.
+- Exemplar Physics/Chemistry confirmed live after the pipeline run: Physics 78, Chemistry 118 approved.
+
+**Next (founder)**
+- Vercel: `ANTHROPIC_API_KEY`, `LLM_MODEL=claude-sonnet-5-5`, `LLM_FAST_MODEL=claude-haiku-5-5` (or
+  `LLM_CHECK_MODEL`); redeploy. Change `CRON_SECRET`.
+
 ## 2026-10-30 — NCERT Exemplar Physics and Chemistry: 196 more practice questions
 **Done**
 - Downloaded the official Exemplar PDFs (68 files, ncert.nic.in; the site sends an incomplete certificate chain, so
