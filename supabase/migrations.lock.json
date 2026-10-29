@@ -23,5 +23,8 @@
  "0022_full_neet.sql": "9e4d5b4ed5790fab73d29b27f9334406caf3953038cf1f4e28e1cd7977a1a1bb",
  "0023_paragraph_plan.sql": "e0155edeb0f5a42e41c1310d81b8136fa55ec5d00d02562cac5fe30e80e0c6d7",
  "0024_app_errors.sql": "f3f59ba10096dbba1ed6442b8f318f266f0da6dc842a93863fcaf1234f6275bd",
- "0025_consent_records.sql": "ad14a1c17eef32f370be4098cfdec3c31ca58f8647df1b57d92fe05f5775bc2e"
+ "0025_consent_records.sql": "ad14a1c17eef32f370be4098cfdec3c31ca58f8647df1b57d92fe05f5775bc2e",
+ "0026_semantic_search.sql": "dd927e612e07a1f6462829846585f3b5b080660b8417b78c1d6ed9b4e2e42a61",
+ "0027_embed_parallel.sql": "30428c1e39ad210df9fd55f846aefbc0a4f043c343fc88aba1c0939e0c8c7bc3",
+ "0028_ai_tutor.sql": "b7c5c015d9371241ced9238223c259eb6ec82ccf88d7b02c87d85c763144218f"
 }

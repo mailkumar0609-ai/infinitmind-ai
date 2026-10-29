@@ -14,6 +14,7 @@ import { Shell, Loading, Tile, buttonCls, inputCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { ncertExcerptAround } from "@/lib/ncertText";
 import { NcertSource } from "./NcertSource";
+import { searchPassages } from "@/lib/rag/retrieve";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -52,13 +53,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
       .in("subject_id", SUBJECTS)
       .order("ncert_class")
       .order("ncert_chapter_no"),
-    q
-      ? supabase.rpc("search_ncert", {
-          p_query: q,
-          p_chapter: chapter || null,
-          p_limit: 8,
-        })
-      : Promise.resolve({ data: null }),
+    q ? searchPassages(supabase, q, { chapter: chapter || null, limit: 8 }) : Promise.resolve([]),
   ]);
   const name = new Map(
     (chapters ?? []).map((c) => [
@@ -66,7 +61,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
       ((lang === "hi" && c.name_hi) || c.name_en) as string,
     ]),
   );
-  const hits = (search.data ?? []) as Hit[];
+  const hits: Hit[] = search.map((p) => ({ id: p.id, chapter_id: p.chapterId, heading: p.heading, content: p.content }));
 
   return (
     <Shell nav title={t(lang, "ncertSearchTitle")} lang={lang} wide>

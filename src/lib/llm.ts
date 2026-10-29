@@ -78,3 +78,37 @@ export function getLLM(): LLMProvider {
   }
   throw new Error(`Unknown LLM_PROVIDER "${provider}"`);
 }
+
+/**
+ * Text embeddings for meaning-based NCERT search (384 numbers per text, Supabase's built-in gte-small model, served
+ * by the Edge Function `embed`; supabase/functions/embed). English only: Hindi text is translated first by the caller.
+ * Returns null when the service is not configured or does not answer within `timeoutMs`; callers then fall back to
+ * keyword search, so search never breaks because of embeddings.
+ */
+export async function embedTexts(texts: string[], timeoutMs = 8000): Promise<number[][] | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const clean = texts.map((t) => t.trim()).filter(Boolean).slice(0, 4);
+  if (!url || !key || clean.length === 0) return null;
+  try {
+    const res = await fetch(`${url}/functions/v1/embed`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({ texts: clean }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { embeddings?: unknown };
+    const out = data.embeddings;
+    if (!Array.isArray(out) || out.length !== clean.length) return null;
+    return out.every((v) => Array.isArray(v) && v.length === 384 && v.every((x) => typeof x === "number")) ? (out as number[][]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True when an LLM provider is configured (the doubt tutor, explanations and the study agent need one). */
+export function llmConfigured(): boolean {
+  return (process.env.LLM_PROVIDER ?? "anthropic") === "anthropic" && Boolean(process.env.ANTHROPIC_API_KEY && process.env.LLM_MODEL);
+}
