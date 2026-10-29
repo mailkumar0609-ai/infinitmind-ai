@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-29 — Physics/Chemistry past papers: 1,998 hidden questions checked twice against the page image
+**Done**
+- Founder decision 2026-10-25 (CLAUDE.md rule 1): a flagged question may go live after two separate AI checks against
+  the page image. 2,077 drafts with an answer were flagged (typed formulas 1988–2006 and 2026, damaged text
+  2007–2025, missing figures).
+- Check 1: for the ExamGOAL papers the earlier typing from the page image (or the PDF text layer); for 2007–2025 a
+  rewrite from a tight crop of the question (`crop_q.py` method, scans re-rendered). Check 2: a separate helper
+  compared the text with the crop and had to agree; disagreements went back for a re-fix and a new check.
+- Every check unit had 2 planted errors (a changed digit or swapped options); 13 units that missed one had all their
+  results thrown away and redone (planted-error test compromised for 2 early units that read the list; kept, as they
+  also found real errors).
+- Result: 1,998 questions pass (`pc_text_checks.jsonl`, applied by `apply_pc_checks.py`); 231 carry their figure
+  (`public/diagrams/<id>.png`, the question crop). Still draft: 29 unfixable (crop cut off, option missing in the
+  print), 28 figure questions without a clean crop (solution text or clipped figure), 22 unresolved, 17 with no answer.
+- Loader: a figure question is clean once its figure is stored; subject always follows the paper's section.
+- Token saving: lighter model for helpers, question crops instead of full pages, several questions per image.
+
+**Next**
+- Founder: try a few 2026 and 2024 Physics/Chemistry questions in the app (figures especially).
+- The ~80 left: crops by hand or the clean question PDFs.
+
+**Unsure**
+- AI checks, not a human proofread; option order and digits were tested with planted errors, figures less so.
+- Some checkers accepted charges clipped at the crop's top edge (2009 batch) as matching.
+
 ## 2026-10-25 — Greek letters in Physics/Chemistry NCERT text; consent records; NCERT text switch; MTG book
 **Done**
 - Greek letters: Symbol-font subsets without a Unicode map gave Latin letters for Greek in most Physics and Chemistry
