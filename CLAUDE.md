@@ -15,6 +15,10 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    that have an answer. Questions with damaged formulas, formulas typed from the page image (not yet checked against
    the paper), a missing figure or no answer stay draft. Founder decision 2026-10-24: NTA has not published a 2026
    key, so the key printed in the ExamGOAL PDFs is accepted as final for NEET 2026 and the 2026 re-exam.
+   Founder decision 2026-10-25: a flagged question may go live after **two separate AI checks** against the page
+   image (one rewrites the text and crops the figure, a second one compares it with the image again and must agree;
+   `data/processed/pc_text_checks.jsonl`, applied by `scripts/data/apply_pc_checks.py`, figures in `public/diagrams/`).
+   Answer flags (no answer, several answers) still keep it draft; the answer key is never changed by these checks.
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
 3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
 4. **Students only see `approved` questions and cards.** Generated content is saved as `draft` and approved

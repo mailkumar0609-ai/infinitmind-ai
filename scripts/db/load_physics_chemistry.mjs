@@ -5,8 +5,9 @@
 // Reads the Supabase URL + service-role key from the environment or .env.local.
 //
 // CLAUDE.md rule 1 (founder decision 2026-10-24, full NEET): every question is inserted as 'draft'. Then the clean
-// ones go live: an answer, and no flag in review_reason apart from the ExamGOAL numbering note (no damaged formula,
-// no missing figure, no formula typed from the page image that is still to be checked). A live question whose file
+// ones go live: an answer, and no flag in review_reason apart from the ExamGOAL numbering note and the note that the
+// text was checked twice against the page image (scripts/data/apply_pc_checks.py, founder decision 2026-10-25): no
+// damaged formula, no missing figure (a stored figure is fine), no typed formula still to be checked. A live question whose file
 // row is no longer clean (a later check flagged it) goes back to draft. Questions withdrawn by hand
 // (withdrawn_at set) are never re-approved. The NEET 2026 key is the ExamGOAL key (founder decision 2026-10-24).
 // Topic tags and NCERT links are loaded by npm run db:load-ncert (run it after this). Safe to re-run.
@@ -88,6 +89,7 @@ const toQuestion = (r) => ({
   answer: r.answer,
   answer_source: r.answer_source,
   has_diagram: r.has_diagram,
+  diagram_path: r.diagram_path ?? null,
   needs_review: r.needs_review,
   review_reason: r.review_reason,
   extraction_confidence: r.extraction_confidence,
@@ -104,8 +106,9 @@ const flagsOf = (r) =>
   (r.review_reason ?? "")
     .split(";")
     .map((x) => x.trim())
-    .filter((x) => x && !x.startsWith("numbered as in the ExamGOAL"));
-const isClean = (r) => Boolean(r.answer) && !r.has_diagram && flagsOf(r).length === 0;
+    .filter((x) => x && !x.startsWith("numbered as in the ExamGOAL") && !x.startsWith("text checked twice against the page image"));
+// A figure question is clean once its figure is stored (diagram_path, an image under public/).
+const isClean = (r) => Boolean(r.answer) && (!r.has_diagram || Boolean(r.diagram_path)) && flagsOf(r).length === 0;
 const clean = rows.filter(isClean).map((r) => r.id);
 const flagged = rows.filter((r) => !isClean(r)).map((r) => r.id);
 let approvedNow = 0;
