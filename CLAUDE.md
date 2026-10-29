@@ -25,13 +25,18 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    **automatically** only when every quality check passes (`src/lib/agents/qualityGate.ts`: hard checks, a blind
    solver that agrees with the key, a strict checker); every automatic approval is marked `auto_approved`. Items are
    withdrawn automatically after 2 student reports or bad answer statistics (`src/lib/agent/content.ts`).
-   Founder decision 2026-10-22 (no human reviewer). Past-paper questions are never auto-approved (except the clean
+   Founder decision 2026-10-22 (no human reviewer). Founder decision 2026-10-29, strict bar for new questions and
+   lessons: blind solve agrees with the key, numerical answers recomputed by code, a NEET-level comparison with 3 real
+   past questions on the same topic (rejected if easier or off-pattern), and a link to an NCERT line. Past-paper questions are never auto-approved (except the clean
    imports in rule 1) or auto-withdrawn.
    NCERT Exemplar questions (`source = 'exemplar'`, official NCERT answers) go live from the checked bank
    (`scripts/data/exemplar_bank.py`) and can be withdrawn by student reports; they are practice only, never forecast input.
 5. **Never guess an answer key.** No matching official key → `answer = null`, `needs_review = true`.
 6. **No scraped or copyrighted content.** Only official NTA/CBSE papers, NCERT text, and original questions.
    Never copy coaching-institute solutions or modules.
+   Founder decision 2026-10-29: for depth beyond NCERT (lessons, worked examples, NEET-level numericals) the app may
+   also use NCERT Exemplar (all subjects) and the openly licensed OpenStax books (CC BY 4.0, credited on every use).
+   Nothing else; never coaching material.
 7. **All LLM calls go through `src/lib/llm.ts`** so the provider can be swapped in one place.
 8. **Minors' data:** collect the minimum; parental consent before tracking under-18s (DPDP Act).
 9. **Forecast language:** "high-probability topics", never "questions that will come".
