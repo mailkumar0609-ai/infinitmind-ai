@@ -6,7 +6,9 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 **Done**
 - Founder could not find Profile in the app: on phones it was only a small round icon at the top right. Now a pill
   with the icon and "Profile" / "प्रोफ़ाइल"; the top bar also keeps clear of the status bar (safe-area inset).
-  Plans are reached from Profile → "See plans and today's usage", or from any AI limit message.
+  Profile now has a "Subscription" row: plan name, status ("Free trial · 6 days left", "Active until …", "Free plan ·
+  Upgrade any time") and a "Manage →" button to the plans page ("Subscription & usage"). Limit messages say "Upgrade
+  your plan"; the Today trial note says "View plans". Shared text in `src/lib/planText.ts`.
 
 ## 2026-10-31 — Fix: Google sign-in in the Android app did not finish
 **Found**

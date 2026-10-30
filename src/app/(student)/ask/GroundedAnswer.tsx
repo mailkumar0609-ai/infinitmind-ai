@@ -20,7 +20,7 @@ export function AiStatusText({ lang, status }: { lang: Lang; status: string; kin
         <>
           {" "}
           <Link href="/plans" className={linkCls}>
-            {t(lang, "seePlans")}
+            {t(lang, "upgradePlan")}
           </Link>
         </>
       )}

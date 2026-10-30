@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { getSupabaseServer } from "@/lib/supabaseServer";
+import { getPlanState } from "@/lib/planServer";
+import { planName, planStatusText } from "@/lib/planText";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { ChangePasswordForm } from "@/app/setup-login/CredForms";
 import { targetYearOptions } from "@/lib/validation/profile";
 import type { ConsentView } from "@/lib/consent";
-import { Shell, Loading, linkCls, secondaryButtonCls } from "@/app/ui";
+import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
 import { signOut } from "@/app/login/actions";
 import { DeleteAccountForm, EditProfileForm, ResendConsentForm } from "./ProfileForms";
 import { setMissionReminders } from "./actions";
@@ -31,6 +34,7 @@ const CONSENT_TEXT: Record<ConsentView, MsgKey> = {
 async function Profile() {
   const { user, profile } = await requireStudent("/profile");
   const lang = profile.preferredLanguage;
+  const plan = await getPlanState(await getSupabaseServer(), user.id);
   const consent = await getConsentState(profile);
   const canResend = profile.isMinor === true && consent.view !== "granted";
 
@@ -58,10 +62,19 @@ async function Profile() {
         />
       </section>
 
-      <section className="flex flex-col gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "plansTitle")}</h2>
-        <Link href="/plans" className={linkCls}>
-          {t(lang, "seePlans")}
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "subscriptionTitle")}</h2>
+        <Link
+          href="/plans"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_3px_rgba(14,20,64,0.06)] transition-colors hover:border-brand-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-brand-700"
+        >
+          <span className="flex flex-col gap-0.5">
+            <span className="font-semibold text-brand-950 dark:text-white">{planName(lang, plan.plan)}</span>
+            <span className="text-sm text-zinc-600 dark:text-zinc-400">{planStatusText(lang, plan)}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+            {t(lang, "managePlan")} →
+          </span>
         </Link>
       </section>
 

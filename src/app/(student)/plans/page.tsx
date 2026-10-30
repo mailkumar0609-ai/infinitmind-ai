@@ -2,18 +2,18 @@ import { Suspense } from "react";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getPlanState, getUsage } from "@/lib/planServer";
-import { AI_KINDS, daysLeft, suggestPlan } from "@/lib/plans";
+import { AI_KINDS, suggestPlan } from "@/lib/plans";
+import { planName, planStatusText } from "@/lib/planText";
 import { PLANS, PLAN_IDS, PLAN_RANK, REFUND_DAYS, SUPPORT_EMAIL } from "@/config/plans";
 import { examYearFor } from "@/config/tracks";
 import { razorpayConfigured } from "@/lib/razorpay";
 import { BuyButtons } from "./BuyButtons";
 import type { AiKind } from "@/config/content";
-import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
+import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading } from "@/app/ui";
 
 const card = "flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:bg-zinc-900";
 const USAGE_LABEL: Record<AiKind, MsgKey> = { tutor: "usageTutor", explain: "usageExplain", agent: "usageAgent" };
-const planName = (lang: Lang, id: string) => t(lang, `planName_${id}` as MsgKey);
 const inr = (n: number) => n.toLocaleString("en-IN");
 
 export default function PlansPage() {
@@ -35,14 +35,7 @@ async function Plans() {
   const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
   // A lower plan cannot be bought while a higher paid plan runs (src/lib/payments.ts).
   const canBuy = (id: "plus" | "pro") => payable && !(state.source === "paid" && PLAN_RANK[state.plan] > PLAN_RANK[id]);
-  const status =
-    state.source === "trial" && state.until
-      ? tf(lang, "planTrial", { n: daysLeft(state.until, now) })
-      : state.source === "paid" && state.until
-        ? tf(lang, "planPaidUntil", {
-            d: state.until.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }),
-          })
-        : "";
+  const status = planStatusText(lang, state, now);
 
   return (
     <Shell nav title={t(lang, "plansTitle")} lang={lang}>
