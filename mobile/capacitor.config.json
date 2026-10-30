@@ -1,0 +1,13 @@
+{
+  "appId": "com.infinitemindai.app",
+  "appName": "InfiniteMind AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.infinitmindai.co.in/today",
+    "allowNavigation": ["infinitmindai.co.in", "www.infinitmindai.co.in", "*.supabase.co"]
+  },
+  "android": { "backgroundColor": "#FFFFFF" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#FFFFFF", "showSpinner": false }
+  }
+}

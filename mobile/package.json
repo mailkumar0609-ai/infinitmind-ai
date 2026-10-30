@@ -1,0 +1,17 @@
+{
+  "name": "infinitemind-mobile",
+  "private": true,
+  "description": "InfiniteMind AI Android/iOS app shell (Capacitor): opens the live app with native icon and splash.",
+  "scripts": {
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

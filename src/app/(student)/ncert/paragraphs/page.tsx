@@ -92,7 +92,7 @@ function Overview({
   const fading = summary.reduce((a, c) => a + c.fading, 0);
   return (
     <>
-      <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
+      <section className="flex flex-col gap-2 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
         <p className="flex items-baseline gap-2">
           <span className="text-3xl font-semibold tabular-nums">
             {mastered}/{total}
@@ -105,7 +105,7 @@ function Overview({
         const rows = summary.filter((c) => groupOfChapter(c.chapterId) === g);
         return rows.length === 0 ? null : (
           <section key={g} className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">{t(lang, g)}</h2>
+            <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, g)}</h2>
             <ul className="flex flex-col gap-3">
               {rows.map((c) => (
                 <li key={c.chapterId} className="text-sm">
@@ -146,7 +146,7 @@ async function Chapter({ lang, chapter, title }: { lang: Lang; chapter: string; 
       ) : (
         <ol className="flex flex-col gap-4">
           {paras.map((p) => (
-            <li key={p.chunkId} className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <li key={p.chunkId} className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-4">
               <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                 <span>{tf(lang, "hotAsked", { n: p.asked, y: p.lastAsked ?? "" })}</span>
                 {p.hasCards ? (

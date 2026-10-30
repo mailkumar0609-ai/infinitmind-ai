@@ -30,7 +30,7 @@ async function Predict() {
           {tf(lang, "predictNotEnough", { n: p.needed })}
         </p>
       ) : (
-        <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
+        <section className="flex flex-col gap-2 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
           <p className="text-3xl font-semibold tabular-nums">
             {p.low} – {p.high}
             <span className="text-base font-normal text-zinc-500">
@@ -69,7 +69,7 @@ async function Predict() {
         </section>
       )}
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">
           {t(lang, "predictPartsTitle")}
         </h2>
         <ul className="flex flex-col gap-1 text-sm">
@@ -92,7 +92,7 @@ async function Predict() {
       </section>
       {p.gains.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "predictGains")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "predictGains")}</h2>
           <ul className="list-disc pl-5 text-sm">
             {p.gains.map((g) => (
               <li key={g.chapterId}>

@@ -104,7 +104,7 @@ async function Today() {
 
       {consent.tracking && (
         <section className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold">{t(lang, "agentTitle")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
           <AgentBox lang={lang} />
           <Link href="/ask" className={linkCls}>
             {t(lang, "askTitle")} →

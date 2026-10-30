@@ -44,7 +44,7 @@ export function CardDeck({ cards, dueTotal, lang }: { cards: DueCard[]; dueTotal
         {tf(lang, "cardsProgress", { i: i + 1, n: cards.length, d: Math.max(0, dueTotal - i) })}
         {card.tier === "gold" && <span className="ml-2 text-amber-600">★ {t(lang, "tier_gold")}</span>}
       </p>
-      <p className="rounded-lg border border-zinc-200 p-4 text-lg leading-relaxed dark:border-zinc-800">
+      <p className="rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5 text-lg leading-relaxed">
         {parts.map((p, k) => (
           <span key={k}>
             {p}

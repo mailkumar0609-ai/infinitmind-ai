@@ -25,7 +25,7 @@ async function Tests() {
     <Shell nav title={t(lang, "testsTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "testsHelp")}</p>
       {consent.tracking ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-brand-900 dark:bg-brand-950/20">
+        <div className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-900 dark:bg-brand-950/30">
           <p className="text-sm">{t(lang, "practiceBuildHelp")}</p>
           <Link href="/tests/new" className={`${buttonCls} shrink-0 self-start sm:self-auto`}>
             {t(lang, "practiceBuild")}
@@ -42,13 +42,13 @@ async function Tests() {
 
       {mine.length > 0 && (
         <section className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{t(lang, "yourTests")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "yourTests")}</h2>
           <TestList items={mine} lang={lang} canStart={consent.tracking} />
         </section>
       )}
 
       <section className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{t(lang, "pastPapers")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "pastPapers")}</h2>
         {papers.length === 0 && <p className="text-sm">{t(lang, "noTests")}</p>}
         <TestList items={papers} lang={lang} canStart={consent.tracking} />
       </section>

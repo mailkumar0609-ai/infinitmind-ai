@@ -35,7 +35,7 @@ async function Plan() {
 
       <ol className="flex flex-col gap-3">
         {plan.days.map((d) => (
-          <li key={d.day} className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+          <li key={d.day} className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-4">
             <p className="text-sm font-semibold">{tf(lang, "planDay", { n: d.day })}</p>
             {d.kind === "mock" ? (
               <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -78,7 +78,7 @@ async function Plan() {
 
       {plan.weakest.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "strengthTitle")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "strengthTitle")}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "strengthHelp")}</p>
           <ul className="flex flex-col gap-2">
             {plan.weakest.map((w) => (
@@ -121,8 +121,8 @@ function Course({ course, lang, hours }: { course: CoursePlan | null; lang: Lang
   const kind = (k: "learn" | "revise") => t(lang, k === "learn" ? "courseLearn" : "courseRevise");
   const year = course.examDate.slice(0, 4);
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <h2 className="text-lg font-semibold">{tf(lang, "courseTitle", { y: year })}</h2>
+    <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5">
+      <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{tf(lang, "courseTitle", { y: year })}</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, `courseTrack_${course.stage}`)}</p>
       {course.phase === "over" ? (
         <p className="text-sm">{t(lang, "courseOver")}</p>

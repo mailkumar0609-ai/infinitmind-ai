@@ -44,7 +44,7 @@ async function Report({ params }: { params: Params }) {
       <p className="font-medium">{d.title}</p>
 
       {/* headline */}
-      <section className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+      <section className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5">
         <p className="flex items-baseline gap-2">
           <span className="text-sm text-zinc-500">{t(lang, "scoreLabel")}</span>
           <span className="text-4xl font-semibold tabular-nums">{r.total.score}</span>
@@ -68,7 +68,7 @@ async function Report({ params }: { params: Params }) {
 
       {d.coach && d.coach.summary.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "coachTitle")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "coachTitle")}</h2>
           <ul className="flex flex-col gap-2">
             {d.coach.summary.map((s) => (
               <li key={s.type} className="rounded-md border border-zinc-200 p-3 text-sm dark:border-zinc-800">
@@ -88,7 +88,7 @@ async function Report({ params }: { params: Params }) {
 
       {/* by subject */}
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t(lang, "bySubjectTitle")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bySubjectTitle")}</h2>
         <TallyTable
           lang={lang}
           rows={(Object.entries(r.bySubject) as [SubjectId, Tally][]).map(([s, tally]) => ({ key: s, name: subj(s), tally }))}
@@ -98,7 +98,7 @@ async function Report({ params }: { params: Params }) {
       {/* NCERT sections to revise */}
       {d.revise.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "reviseTitle")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "reviseTitle")}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "reviseHelp")}</p>
           <ol className="flex flex-col gap-2">
             {d.revise.map((s) => (
@@ -118,7 +118,7 @@ async function Report({ params }: { params: Params }) {
       {/* chapters */}
       {d.chapters.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "chaptersTitle")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "chaptersTitle")}</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-zinc-500">
@@ -152,7 +152,7 @@ async function Report({ params }: { params: Params }) {
 
       {/* question review */}
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t(lang, "reviewTitle")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "reviewTitle")}</h2>
         <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
         <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
         <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />

@@ -23,7 +23,7 @@ function Depth({ passages, lang }: { passages: DepthRow[]; lang: Lang }) {
     else groups.push({ section: p.section, rows: [p] });
   }
   return (
-    <details className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+    <details className="rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-4">
       <summary className="cursor-pointer font-semibold">{t(lang, "depthTitle")}</summary>
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "depthHelp")}</p>
       {groups.map((g) => (

@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — All student pages in the new look; Android test app
+**Done**
+- Cards across the student pages (Practice, Progress, NCERT, Ask, Plan, Mock, Coverage, Predict, report, cards…):
+  white rounded cards with a soft shadow; highlight boxes in soft brand blue; section titles in Deep ink.
+- `mobile/`: Capacitor 7 shell (app id `com.infinitemindai.app`, permanent once on Google Play) that opens the live app
+  at /today, with the full-logo icon (adaptive, white) and a white splash; offline message page.
+- `.github/workflows/android.yml` builds a debug-signed test APK on GitHub (artifact "InfiniteMind-AI-android-test",
+  kept 30 days) on every change under `mobile/` or by hand.
+
+**Next**
+- Founder: install the APK on an Android phone and test. Play Store: account ($25), then a signed release bundle.
+
 ## 2026-10-30 — Full logo everywhere; signed-in pages polished
 - Founder: use the full logo (with the mind's nodes). `Logo.tsx`: `LogoMark` (full; `simple` for tiny sizes) and
   `Logo` (mark + "InfiniteMind" bold ink + "AI" blue in Sora, self-hosted via @fontsource/sora, SIL OFL). Used in the

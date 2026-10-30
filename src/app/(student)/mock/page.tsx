@@ -27,7 +27,7 @@ async function Mock() {
   return (
     <Shell nav title={t(lang, "mockTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "mockHelp")}</p>
-      <section className="flex flex-col gap-3 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
+      <section className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
         <p className="font-semibold">{v.title}</p>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">90 · 90 min · +4 / −1 · {tf(lang, "mockCloses", { d: closes })}</p>
         {v.rank && (
@@ -65,7 +65,7 @@ async function Mock() {
 
       {v.histogram.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "mockDistribution")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "mockDistribution")}</h2>
           <ul className="flex flex-col gap-1 text-xs">
             {v.histogram.map((h) => (
               <li key={h.from} className="flex items-center gap-2">
@@ -82,7 +82,7 @@ async function Mock() {
 
       {v.past.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t(lang, "mockPast")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "mockPast")}</h2>
           <ul className="flex flex-col divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
             {v.past.map((p) => (
               <li key={p.title} className="flex justify-between gap-2 py-2">

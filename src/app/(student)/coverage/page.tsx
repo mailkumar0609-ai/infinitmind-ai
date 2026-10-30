@@ -65,7 +65,7 @@ async function Coverage() {
         {t(lang, "coverageHelp")}
       </p>
 
-      <section className="flex flex-col gap-2 rounded-lg border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900 dark:bg-brand-950/20">
+      <section className="flex flex-col gap-2 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
         <p className="flex items-baseline gap-2">
           <span className="text-4xl font-semibold tabular-nums">
             {pct(hy)}%
@@ -79,7 +79,7 @@ async function Coverage() {
       </section>
 
       {firstTotal > 0 && (
-        <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <section className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5">
           <p className="flex items-baseline gap-2">
             <span className="text-2xl font-semibold tabular-nums">
               {firstMastered}/{firstTotal}
@@ -119,7 +119,7 @@ async function Coverage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t(lang, "coverageChapters")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "coverageChapters")}</h2>
         {GROUPS.map((g) => (
           <div key={g} className="flex flex-col gap-2">
             <h3 className="font-semibold">{t(lang, g)}</h3>

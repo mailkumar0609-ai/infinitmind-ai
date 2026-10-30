@@ -54,7 +54,7 @@ async function Profile() {
       </section>
 
       <section className="flex flex-col gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold">{t(lang, "remindersTitle")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "remindersTitle")}</h2>
         <p className="text-sm">{t(lang, profile.missionReminders ? "remindersOn" : "remindersOff")}</p>
         <form action={setMissionReminders}>
           <input type="hidden" name="on" value={profile.missionReminders ? "0" : "1"} />
@@ -65,7 +65,7 @@ async function Profile() {
       </section>
 
       <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold">{t(lang, "consentTitle")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "consentTitle")}</h2>
         <p className="text-sm">
           {t(lang, CONSENT_TEXT[consent.view])}
           {consent.view === "waiting" && consent.parentEmail ? ` ${consent.parentEmail}.` : ""}
@@ -82,7 +82,7 @@ async function Profile() {
       </section>
 
       <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold">{t(lang, "deleteTitle")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "deleteTitle")}</h2>
         <DeleteAccountForm lang={lang} />
       </section>
     </Shell>

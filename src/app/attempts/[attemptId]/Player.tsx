@@ -304,7 +304,7 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
       {confirm && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4">
           <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-5 dark:bg-zinc-900">
-            <h2 className="text-lg font-semibold">{t(lang, "submitConfirmTitle")}</h2>
+            <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "submitConfirmTitle")}</h2>
             <ul className="text-sm">
               <li>{t(lang, "palAnswered")}: {counts.answered + counts["answered-marked"]}</li>
               <li>{t(lang, "palMarked")}: {counts.marked}</li>

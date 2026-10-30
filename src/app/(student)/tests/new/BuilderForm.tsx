@@ -50,10 +50,10 @@ export function BuilderForm(props: {
 
       <form
         action={action}
-        className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+        className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5"
       >
         <input type="hidden" name="kind" value="mock" />
-        <h2 className="text-lg font-semibold">{t(lang, "buildMock")}</h2>
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "buildMock")}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {t(lang, "buildMockHelp")}
         </p>
@@ -90,11 +90,11 @@ export function BuilderForm(props: {
 
       <form
         action={action}
-        className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+        className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5"
       >
         <input type="hidden" name="kind" value="chapter" />
         <div>
-          <h2 className="text-lg font-semibold">{t(lang, "buildChapter")}</h2>
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "buildChapter")}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             {t(lang, "buildChapterHelp")}
           </p>

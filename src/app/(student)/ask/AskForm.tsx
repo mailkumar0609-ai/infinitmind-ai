@@ -32,7 +32,7 @@ export function AskForm({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
       {state && state.status !== "ok" && <AiStatusText lang={lang} status={state.status} kind="tutor" />}
 
       {view && view.outcome && (
-        <section aria-live="polite" className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <section aria-live="polite" className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5">
           {view.outcome.kind === "off_topic" && <p className="text-sm">{t(lang, "askOffTopic")}</p>}
           {view.outcome.kind === "not_found" && <p className="text-sm">{t(lang, "askNotFound")}</p>}
           {view.outcome.kind !== "off_topic" && (
