@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Plans in the app (Free / Plus / Pro) + 7-day trial + usage card
+**Done**
+- `src/config/plans.ts`: daily AI limits per plan from the pricing doc (Free 2/2/0, Plus 10/10/3, Pro 20/20/10 for
+  doubts / explanations / study helper), prices for display, 7-day Plus trial. Replaces the single `AI_DAILY_LIMITS`.
+- Migration 0032 (applied, locked): `profiles.plan`, `plan_until`, `trial_ends_at` (default now + 7 days; existing
+  students got 7 days from today). Students cannot write these columns. Also grants insert on `username`: onboarding
+  failed for students who chose a username on the sign-up form (bug from 2026-10-30, fixed).
+- `src/lib/plans.ts` (+ tests): effective plan (paid → trial → Free), days left, India date, usage summary, plan
+  suggestion. `src/lib/planServer.ts` reads plan and usage.
+- AI helpers use the student's plan: Free answers doubts with the fast model; explanations stay on the main model (shared
+  cache); study helper on Free shows "part of Plus and Pro". Limit messages link to `/plans`.
+- New page `/plans`: current plan, trial days left, today's usage bars, "which plan fits you" after 3 active days, the
+  three plans with prices. Link from Profile; Today shows a note when the trial has 2 days or less.
+**Next**
+- Payments (Razorpay test mode) set `plan` and `plan_until`; top-ups; refunds.
+**Unsure**
+- Limits are the pricing-doc numbers; adjust in config after 2–4 weeks of real use.
+
 ## 2026-10-31 — Direct APK link for testers
 **Done**
 - The Android workflow also publishes the APK to the GitHub release `android-test` (prerelease), so the phone can download it with a plain link:

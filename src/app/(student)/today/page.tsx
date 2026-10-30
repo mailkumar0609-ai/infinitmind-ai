@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { getSupabaseServer } from "@/lib/supabaseServer";
+import { getPlanState } from "@/lib/planServer";
+import { daysLeft } from "@/lib/plans";
+import { TRIAL_WARN_DAYS } from "@/config/plans";
 import { getToday } from "@/lib/agent/today";
 import { getDashboardStats } from "@/lib/agent/dashboard";
 import { DashboardTiles } from "@/app/DashboardTiles";
@@ -32,10 +36,22 @@ async function Today() {
   const v = await getToday(user.id, consent.tracking);
   const m = v.mission;
   const stats = consent.tracking ? await getDashboardStats(user.id, true) : null;
+  const now = new Date();
+  const plan = await getPlanState(await getSupabaseServer(), user.id, now);
+  const trialLeft = plan.source === "trial" && plan.until ? daysLeft(plan.until, now) : null;
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "todayHelp")}</p>
+
+      {trialLeft !== null && trialLeft <= TRIAL_WARN_DAYS && (
+        <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm dark:border-brand-800 dark:bg-brand-950/40">
+          {tf(lang, "trialEnding", { n: trialLeft })}{" "}
+          <Link href="/plans" className={linkCls}>
+            {t(lang, "seePlans")}
+          </Link>
+        </p>
+      )}
 
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">

@@ -26,13 +26,8 @@ export const NCERT_BOOK_CODES: Record<string, string> = {
   bio11: "kebo", bio12: "lebo", phy11: "keph", phy12: "leph", che11: "kech", che12: "lech",
 };
 
-/**
- * AI helpers (doubt tutor, NCERT explanations, study agent): daily limits per student, India date. They keep the
- * monthly AI budget (LLM_MONTHLY_TOKEN_BUDGET) fair across students. An explanation served from the shared cache
- * does not count; only newly written ones do.
- */
-export const AI_DAILY_LIMITS = { tutor: 20, explain: 30, agent: 10 } as const;
-export type AiKind = keyof typeof AI_DAILY_LIMITS;
+/** AI helpers with a daily limit per student (doubt tutor, NCERT explanations, study agent). Limits per plan: src/config/plans.ts. */
+export type AiKind = "tutor" | "explain" | "agent";
 
 /**
  * Meaning search: a passage found only by meaning (no keyword match) is kept when its similarity to the query is at

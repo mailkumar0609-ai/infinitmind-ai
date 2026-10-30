@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { ChangePasswordForm } from "@/app/setup-login/CredForms";
 import { targetYearOptions } from "@/lib/validation/profile";
 import type { ConsentView } from "@/lib/consent";
-import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
+import { Shell, Loading, linkCls, secondaryButtonCls } from "@/app/ui";
 import { signOut } from "@/app/login/actions";
 import { DeleteAccountForm, EditProfileForm, ResendConsentForm } from "./ProfileForms";
 import { setMissionReminders } from "./actions";
@@ -55,6 +56,13 @@ async function Profile() {
           studyStage={profile.studyStage}
           targetYear={profile.targetYear}
         />
+      </section>
+
+      <section className="flex flex-col gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "plansTitle")}</h2>
+        <Link href="/plans" className={linkCls}>
+          {t(lang, "seePlans")}
+        </Link>
       </section>
 
       <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">

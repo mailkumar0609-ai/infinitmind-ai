@@ -2,7 +2,9 @@ import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { fastModel, getLLM, llmConfigured, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
-import { AI_DAILY_LIMITS, type AiKind } from "@/config/content";
+import type { AiKind } from "@/config/content";
+import { PLANS, type PlanId } from "@/config/plans";
+import { getPlanState } from "@/lib/planServer";
 import { CHAPTER_TEST_SIZES, getBuilderChapters } from "@/lib/tests/builder";
 import { MINUTES_PER_QUESTION } from "@/config/neetPattern";
 import type { Lang } from "@/lib/i18n";
@@ -18,15 +20,16 @@ import { planStudy, type StudyPlan } from "@/lib/agents/planner";
  * limit, the monthly AI budget must not be spent, and every database read is scoped to that student.
  */
 
-export type AiStatus = "ok" | "off" | "limit" | "busy" | "invalid";
+export type AiStatus = "ok" | "off" | "limit" | "plan" | "busy" | "invalid";
 
-async function takeQuota(studentId: string, kind: AiKind): Promise<boolean> {
-  const { data, error } = await getSupabaseAdminServer().rpc("bump_ai_usage", {
-    p_student: studentId,
-    p_kind: kind,
-    p_limit: AI_DAILY_LIMITS[kind],
-  });
-  return !error && typeof data === "number" && data > 0;
+/** One use of today's allowance for the student's plan (src/config/plans.ts). "plan": the plan does not include it. */
+async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" }> {
+  const db = getSupabaseAdminServer();
+  const { plan } = await getPlanState(db, studentId);
+  const limit = PLANS[plan].limits[kind];
+  if (limit <= 0) return { ok: false, status: "plan" };
+  const { data, error } = await db.rpc("bump_ai_usage", { p_student: studentId, p_kind: kind, p_limit: limit });
+  return !error && typeof data === "number" && data > 0 ? { ok: true, plan } : { ok: false, status: "limit" };
 }
 
 /** The cheaper model for light jobs (fastModel: LLM_FAST_MODEL / LLM_CHECK_MODEL, else LLM_MODEL), budgeted. */
@@ -97,11 +100,12 @@ export async function askTutor(studentId: string, raw: string, lang: Lang): Prom
   const question = cleanQuestion(raw);
   if (!question) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
-  if (!(await takeQuota(studentId, "tutor"))) return { status: "limit" };
+  const quota = await takeQuota(studentId, "tutor");
+  if (!quota.ok) return { status: quota.status };
   const db = getSupabaseAdminServer();
   try {
     const r = await answerDoubt(question, lang, {
-      llm: budgetedLLM("tutor", db),
+      llm: PLANS[quota.plan].fastTutor ? fastLLM("tutor") : budgetedLLM("tutor", db),
       queryLlm: fastLLM("tutor-query"),
       retrieve: async (keyword, meaning) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
@@ -213,7 +217,8 @@ export async function explainForStudent(studentId: string, attemptId: string, qu
 
   const sources = await sourcesForQuestion(questionId, String(q.stem_en ?? ""));
   if (sources.length === 0) return { status: "none" };
-  if (!(await takeQuota(studentId, "explain"))) return { status: "limit" };
+  const quota = await takeQuota(studentId, "explain");
+  if (!quota.ok) return { status: quota.status };
   const options = Object.fromEntries(
     ((q.question_options ?? []) as { label: string; text_en: string | null }[]).map((o) => [o.label, o.text_en ?? ""]),
   );
@@ -273,7 +278,8 @@ export async function planForStudent(studentId: string, raw: string, lang: Lang)
   const request = raw.replace(/\s+/g, " ").trim();
   if (request.length < 4 || request.length > 400) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
-  if (!(await takeQuota(studentId, "agent"))) return { status: "limit" };
+  const quota = await takeQuota(studentId, "agent");
+  if (!quota.ok) return { status: quota.status };
   const chapters = (await getBuilderChapters(lang)).filter((c) => c.available > 0);
   try {
     const plan = await planStudy(

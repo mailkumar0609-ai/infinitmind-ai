@@ -5,17 +5,25 @@ import { citationParts } from "@/lib/agents/grounded";
 import type { ShownSource } from "@/lib/rag/server";
 import type { NcertTextMode } from "@/config/content";
 import { ncertExcerpt } from "@/lib/ncertText";
-import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
+import { t, type Lang, type MsgKey } from "@/lib/i18n";
 import { linkCls } from "@/app/ui";
-import { AI_DAILY_LIMITS, type AiKind } from "@/config/content";
+import type { AiKind } from "@/config/content";
 
 /** Message for a non-answer status of an AI helper. */
-export function AiStatusText({ lang, status, kind }: { lang: Lang; status: string; kind: AiKind }) {
+export function AiStatusText({ lang, status }: { lang: Lang; status: string; kind: AiKind }) {
   const key: MsgKey =
-    status === "limit" ? "aiLimit" : status === "off" ? "aiOff" : status === "busy" ? "aiBusy" : status === "invalid" ? "aiInvalid" : status === "consent" ? "aiConsent" : "aiError";
+    status === "limit" ? "aiLimit" : status === "plan" ? "aiPlanOnly" : status === "off" ? "aiOff" : status === "busy" ? "aiBusy" : status === "invalid" ? "aiInvalid" : status === "consent" ? "aiConsent" : "aiError";
   return (
     <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
-      {key === "aiLimit" ? tf(lang, key, { n: AI_DAILY_LIMITS[kind] }) : t(lang, key)}
+      {t(lang, key)}
+      {(status === "limit" || status === "plan") && (
+        <>
+          {" "}
+          <Link href="/plans" className={linkCls}>
+            {t(lang, "seePlans")}
+          </Link>
+        </>
+      )}
     </p>
   );
 }
