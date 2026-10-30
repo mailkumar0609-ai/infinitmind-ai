@@ -21,6 +21,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   launched the app (`getLaunchUrl`) on every page, so the handler re-sent an old code → `/login?error=link` → again, in
   a loop. Each return link is now used once (remembered in localStorage; no storage → never redirect). Reproduced and
   checked with a stub Capacitor bridge in Playwright against the live site and a local build.
+- Second follow-up: still "Something went wrong" on the phone (the root-layout fallback, global-error). Cause: on the real
+  Android bridge `App.addListener` returns the handle directly, not a promise, so `.then` threw inside the root layout.
+  Now wrapped in `Promise.resolve` + try/catch (also `getLaunchUrl`, `Browser.close`); tested with direct, promise and
+  throwing stub bridges: no error page. Lesson: stubs must cover both bridge shapes.
 
 ## 2026-10-31 — Payments (Razorpay, test mode first)
 **Done**

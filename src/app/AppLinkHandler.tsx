@@ -35,14 +35,23 @@ export function AppLinkHandler() {
       if (!path || handled || alreadyUsed(link!)) return;
       handled = true;
       markUsed(link!);
-      void p.Browser?.close().catch(() => {});
+      Promise.resolve()
+        .then(() => p.Browser?.close())
+        .catch(() => {});
       window.location.replace(path);
     };
     let remove: (() => void) | undefined;
-    p.App.addListener("appUrlOpen", ({ url }) => go(url)).then((h) => (remove = () => void h.remove()));
-    p.App.getLaunchUrl()
-      .then((r) => go(r?.url))
-      .catch(() => {});
+    // Never let this break the app: the native bridge may return a handle directly or a promise.
+    try {
+      Promise.resolve(p.App.addListener("appUrlOpen", ({ url }) => go(url)))
+        .then((h) => (remove = () => void Promise.resolve(h?.remove?.()).catch(() => {})))
+        .catch(() => {});
+      Promise.resolve(p.App.getLaunchUrl())
+        .then((r) => go(r?.url))
+        .catch(() => {});
+    } catch {
+      /* no sign-in return handling on this device; the rest of the app still works */
+    }
     return () => remove?.();
   }, []);
   return null;

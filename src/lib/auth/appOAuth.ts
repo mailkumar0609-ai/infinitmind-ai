@@ -12,8 +12,8 @@ export { APP_CALLBACK, confirmPathFor } from "@/lib/auth/appLink";
 type CapPlugins = {
   Browser?: { open(o: { url: string }): Promise<void>; close(): Promise<void> };
   App?: {
-    addListener(e: "appUrlOpen", cb: (d: { url: string }) => void): Promise<{ remove(): Promise<void> }>;
-    getLaunchUrl(): Promise<{ url?: string } | undefined>;
+    addListener(e: "appUrlOpen", cb: (d: { url: string }) => void): Promise<{ remove(): Promise<void> }> | { remove(): Promise<void> | void };
+    getLaunchUrl(): Promise<{ url?: string } | undefined> | { url?: string } | undefined;
   };
 };
 
