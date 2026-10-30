@@ -17,6 +17,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 - No new APK needed (web change; the app loads the live site).
 **Unsure**
 - Needs a phone test after deploy: Google sign-in in the app should land on Today (or onboarding for a new account).
+- Follow-up fix (same day): the app opened on "Something went wrong". Cause: Android keeps returning the link that
+  launched the app (`getLaunchUrl`) on every page, so the handler re-sent an old code → `/login?error=link` → again, in
+  a loop. Each return link is now used once (remembered in localStorage; no storage → never redirect). Reproduced and
+  checked with a stub Capacitor bridge in Playwright against the live site and a local build.
 
 ## 2026-10-31 — Payments (Razorpay, test mode first)
 **Done**
