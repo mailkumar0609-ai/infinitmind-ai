@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Real sign-up page
+**Done**
+- "Sign up" is now its own page (`/signup`): email, username, password, confirm password, then "Create account".
+  It creates the account with a password (`supabase.auth.signUp`) and emails a link to `/auth/confirm`, then `/onboarding`.
+  The username is kept in the account's metadata and saved to the profile when onboarding is finished, so the
+  student does not get the separate username step again. Sign-in page keeps username/email + password, with "New here?
+  Create an account" and "Forgot your password? Sign in with an email code".
+- Shared `confirmUrl` moved to `src/lib/auth/confirmUrl.ts`.
+**Next**
+- Live test on the phone: sign up, open the email link (in the app and in a browser), finish onboarding, check the
+  username on the profile page.
+**Unsure**
+- The username is not checked for duplicates at sign-up; if another student takes it before onboarding, onboarding
+  shows an error (the student then needs another username). Add a check if this happens.
+- Relies on the Supabase "Confirm signup" email template containing the link (`{{ .ConfirmationURL }}` or token hash).
+
 ## 2026-10-30 — Simpler sign-in page
 **Done**
 - Login page redesigned: the InfiniteMind AI logo (stacked, centred) sits at the top, then "Sign in", the username/email

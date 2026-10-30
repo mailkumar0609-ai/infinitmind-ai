@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
 import { t, type Lang } from "@/lib/i18n";
@@ -52,6 +53,9 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
             {t(lang, "useCodeInstead")}
           </button>
         </form>
+        <Link href={`/signup?lang=${lang}&next=${encodeURIComponent(next)}`} className={`${linkCls} block text-center text-sm`}>
+          {t(lang, "newHere")}
+        </Link>
       </div>
     );
   }

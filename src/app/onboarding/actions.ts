@@ -5,6 +5,7 @@ import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getSessionUser } from "@/lib/auth/dal";
 import { requestParentalConsent } from "@/lib/auth/consentRequests";
 import { parseOnboarding } from "@/lib/validation/profile";
+import { parseUsername } from "@/lib/validation/credentials";
 import type { MsgKey } from "@/lib/i18n";
 
 export interface OnboardingState {
@@ -21,7 +22,11 @@ export async function saveOnboarding(_prev: OnboardingState, fd: FormData): Prom
 
   // Insert as the student (RLS + column grants: they cannot set consent fields, and only once).
   const supabase = await getSupabaseServer();
+  // Username chosen on the sign-up form (kept in the account until now); the password is already set.
+  const { data: auth } = await supabase.auth.getUser();
+  const pending = parseUsername(auth.user?.user_metadata?.username);
   const { error } = await supabase.from("profiles").insert({
+    ...(pending.ok ? { username: pending.username } : {}),
     id: user.id,
     display_name: d.displayName,
     preferred_language: d.preferredLanguage,

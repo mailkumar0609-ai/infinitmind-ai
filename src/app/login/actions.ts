@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { confirmUrl } from "@/lib/auth/confirmUrl";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { parseEmail, parseOtp, safeNextPath } from "@/lib/validation/profile";
 import { loginIdentity } from "@/lib/validation/credentials";
@@ -12,15 +12,6 @@ export interface LoginState {
   step: "password" | "email" | "code";
   email: string;
   error: MsgKey | null;
-}
-
-async function confirmUrl(next: string): Promise<string> {
-  const base = process.env.APP_URL?.replace(/\/$/, "");
-  if (base) return `${base}/auth/confirm?next=${encodeURIComponent(next)}`;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
 
 /**
