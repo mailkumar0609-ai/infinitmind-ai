@@ -27,14 +27,15 @@ export function LogoMark({ className = "h-6 w-12", simple = false }: { className
 }
 
 /** Logo + name, as on the logo sheet. `size` sets the mark height; the name scales with it. */
-export function Logo({ size = "md", className = "" }: { size?: "sm" | "md" | "lg"; className?: string }) {
+export function Logo({ size = "md", stacked = false, className = "" }: { size?: "sm" | "md" | "lg" | "xl"; stacked?: boolean; className?: string }) {
   const s = {
     sm: { mark: "h-6 w-12", text: "text-[15px]", gap: "gap-2" },
     md: { mark: "h-8 w-16", text: "text-lg", gap: "gap-2.5" },
     lg: { mark: "h-10 w-20", text: "text-2xl", gap: "gap-3" },
+    xl: { mark: "h-20 w-40", text: "text-3xl", gap: "gap-4" },
   }[size];
   return (
-    <span className={`flex items-center ${s.gap} ${className}`}>
+    <span className={`flex ${stacked ? "flex-col" : "items-center"} ${s.gap} ${className}`}>
       <LogoMark className={s.mark} />
       <span className={`whitespace-nowrap font-[Sora,system-ui,sans-serif] ${s.text} tracking-tight`}>
         <span className="font-bold text-[#0E1440] dark:text-white">InfiniteMind</span>{" "}

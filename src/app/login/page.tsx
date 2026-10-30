@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/dal";
 import { t, toLang } from "@/lib/i18n";
 import { safeNextPath } from "@/lib/validation/profile";
-import { Shell, Loading } from "@/app/ui";
+import { Loading } from "@/app/ui";
+import { Logo } from "@/app/Logo";
 import { LoginForm } from "./LoginForm";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -23,14 +25,22 @@ async function Login({ searchParams }: { searchParams: SP }) {
   if (await getSessionUser()) redirect(next);
   const other = lang === "hi" ? "en" : "hi";
   return (
-    <Shell title={t(lang, "loginTitle")} lang={lang} langHref={`/login?lang=${other}&next=${encodeURIComponent(next)}`}>
-      <p className="text-zinc-600 dark:text-zinc-400">{t(lang, "loginHelp")}</p>
-      {sp.error === "link" && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {t(lang, "errLink")}
-        </p>
-      )}
-      <LoginForm lang={lang} next={next} />
-    </Shell>
+    <main className="page-in mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-10 px-6 py-12">
+      <Link href="/" aria-label={t(lang, "appName")}>
+        <Logo size="xl" stacked />
+      </Link>
+      <div className="flex w-full flex-col gap-6">
+        <h1 className="text-center text-xl font-bold tracking-tight text-brand-950 dark:text-white">{t(lang, "signIn")}</h1>
+        {sp.error === "link" && (
+          <p role="alert" className="text-center text-sm text-red-700 dark:text-red-400">
+            {t(lang, "errLink")}
+          </p>
+        )}
+        <LoginForm lang={lang} next={next} />
+      </div>
+      <Link href={`/login?lang=${other}&next=${encodeURIComponent(next)}`} className="text-sm text-zinc-500 hover:text-brand-700 dark:hover:text-brand-300">
+        {t(lang, "switchLang")}
+      </Link>
+    </main>
   );
 }

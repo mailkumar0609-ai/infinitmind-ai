@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Simpler sign-in page
+**Done**
+- Login page redesigned: the InfiniteMind AI logo (stacked, centred) sits at the top, then "Sign in", the username/email
+  and password fields, one full-width button, and "New here? Sign up with email" (6-digit code flow, unchanged).
+  Hindi toggle moved below the form. `Logo` gained `size="xl"` and a `stacked` prop.
+**Next**
+- Founder checks the page on phone (Android app and browser) and sends a screenshot.
+**Unsure**
+- Nothing new in the backend; no migration.
+
 ## 2026-10-30 — Sign in with username and password
 **Done**
 - Founder request. Sign-in page: "Username or email" + password (default). New accounts and "forgot password" still

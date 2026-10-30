@@ -12,8 +12,8 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
 
   if (state.step === "password") {
     return (
-      <div className="flex flex-col gap-4">
-        <form action={action} className="flex flex-col gap-3">
+      <div className="flex w-full flex-col gap-5">
+        <form action={action} className="flex flex-col gap-4">
           <input type="hidden" name="intent" value="password" />
           <input type="hidden" name="next" value={next} />
           <label className="flex flex-col gap-1 text-sm font-medium">
@@ -41,12 +41,12 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
           <button
             type="submit"
             disabled={pending}
-            className={`${buttonCls} min-h-11`}
+            className={`${buttonCls} min-h-11 w-full`}
           >
             {t(lang, "signIn")}
           </button>
         </form>
-        <form action={action}>
+        <form action={action} className="text-center">
           <input type="hidden" name="intent" value="useCode" />
           <button type="submit" className={linkCls}>
             {t(lang, "useCodeInstead")}
@@ -58,8 +58,8 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
 
   if (state.step === "email") {
     return (
-      <div className="flex flex-col gap-4">
-        <form action={action} className="flex flex-col gap-3">
+      <div className="flex w-full flex-col gap-5">
+        <form action={action} className="flex flex-col gap-4">
           <input type="hidden" name="intent" value="send" />
           <input type="hidden" name="next" value={next} />
           <label className="flex flex-col gap-1 text-sm font-medium">
@@ -78,12 +78,12 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
           <button
             type="submit"
             disabled={pending}
-            className={`${buttonCls} min-h-11`}
+            className={`${buttonCls} min-h-11 w-full`}
           >
             {t(lang, "sendCode")}
           </button>
         </form>
-        <form action={action}>
+        <form action={action} className="text-center">
           <input type="hidden" name="intent" value="usePassword" />
           <button type="submit" className={linkCls}>
             {t(lang, "usePasswordInstead")}
@@ -120,12 +120,12 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
             />
           </label>
           <ErrorText lang={lang} error={state.error} />
-          <button type="submit" disabled={pending} className={buttonCls}>
+          <button type="submit" disabled={pending} className={`${buttonCls} min-h-11 w-full`}>
             {t(lang, "verify")}
           </button>
         </form>
       </details>
-      <form action={action}>
+      <form action={action} className="text-center">
         <input type="hidden" name="intent" value="restart" />
         <button type="submit" className={linkCls}>
           {t(lang, "useDifferentEmail")}
