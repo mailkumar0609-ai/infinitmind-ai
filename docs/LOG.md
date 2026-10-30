@@ -2,6 +2,29 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Payments (Razorpay, test mode first)
+**Done**
+- Plans page: Plus and Pro each have "₹… till NEET {year}" and "₹… for 30 days" (one-time, no auto-renewal). Buttons show
+  only when `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set; otherwise "Payments open soon".
+- Flow: server action creates a Razorpay order at the config price (`src/lib/payments.ts` `orderTerms`: month = 30 days
+  added to the same running paid plan; till NEET = day after the exam; no lower plan while a higher paid one runs) →
+  Razorpay Checkout in the browser → signature checked on the server → `confirm_payment` turns the plan on.
+  Webhook `POST /api/razorpay` (signature checked) does the same on `payment.captured`, and ends the plan on a full
+  `refund.processed` (falls back to another running paid payment, else Free).
+- Migration 0033 (applied, locked; tested locally): `payments` table (students read their own, server writes; kept with
+  student_id null when an account is deleted, for tax), `confirm_payment`, `refund_payment` (service role only).
+- CSP allows Razorpay only (script checkout.razorpay.com, frames api/checkout.razorpay.com, connect/img *.razorpay.com).
+- Tests: prices, dates, lower-plan refusal, both signatures.
+**Founder action**
+- Razorpay account → Test mode → API Keys: put `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` in Vercel; Webhooks: URL
+  `https://infinitmindai.co.in/api/razorpay`, events payment.captured + refund.processed, secret →
+  `RAZORPAY_WEBHOOK_SECRET`. Redeploy, pay with a test card/UPI, check the plan turns on.
+- Live mode needs Razorpay KYC (PAN, bank account, website with terms, privacy, refund and contact pages).
+**Unsure**
+- UPI apps may not open from inside the Android app (web view); cards and net banking work. Check on the phone.
+- Not built yet: instalments, Autopay, top-ups, GST invoice, upgrade pro-rata (an upgrade starts a fresh period),
+  parent pay link.
+
 ## 2026-10-31 — Plans in the app (Free / Plus / Pro) + 7-day trial + usage card
 **Done**
 - `src/config/plans.ts`: daily AI limits per plan from the pricing doc (Free 2/2/0, Plus 10/10/3, Pro 20/20/10 for

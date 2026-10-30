@@ -3,7 +3,10 @@ import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getPlanState, getUsage } from "@/lib/planServer";
 import { AI_KINDS, daysLeft, suggestPlan } from "@/lib/plans";
-import { PLANS, PLAN_IDS } from "@/config/plans";
+import { PLANS, PLAN_IDS, PLAN_RANK, REFUND_DAYS, SUPPORT_EMAIL } from "@/config/plans";
+import { examYearFor } from "@/config/tracks";
+import { razorpayConfigured } from "@/lib/razorpay";
+import { BuyButtons } from "./BuyButtons";
 import type { AiKind } from "@/config/content";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading } from "@/app/ui";
@@ -28,6 +31,10 @@ async function Plans() {
   const now = new Date();
   const [state, usage] = await Promise.all([getPlanState(db, user.id, now), getUsage(db, user.id, now)]);
   const spec = PLANS[state.plan];
+  const payable = razorpayConfigured();
+  const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
+  // A lower plan cannot be bought while a higher paid plan runs (src/lib/payments.ts).
+  const canBuy = (id: "plus" | "pro") => payable && !(state.source === "paid" && PLAN_RANK[state.plan] > PLAN_RANK[id]);
   const status =
     state.source === "trial" && state.until
       ? tf(lang, "planTrial", { n: daysLeft(state.until, now) })
@@ -106,12 +113,24 @@ async function Plans() {
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
                   {tf(lang, "planPerDay", { t: p.limits.tutor, e: p.limits.explain, a: p.limits.agent })}
                 </p>
+                {id !== "free" && canBuy(id) && (
+                  <BuyButtons
+                    lang={lang}
+                    plan={id}
+                    neetLabel={tf(lang, "buyNeet", { y: inr(p.tillNeetInr ?? 0), year: examYear })}
+                    monthLabel={tf(lang, "buyMonth", { m: inr(p.monthlyInr) })}
+                  />
+                )}
               </li>
             );
           })}
         </ul>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "planFreeNote")}</p>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "paymentsSoon")}</p>
+        {payable ? (
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "payTerms", { d: REFUND_DAYS, email: SUPPORT_EMAIL })}</p>
+        ) : (
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "paymentsSoon")}</p>
+        )}
       </section>
     </Shell>
   );

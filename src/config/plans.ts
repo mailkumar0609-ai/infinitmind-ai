@@ -27,3 +27,14 @@ export const TRIAL_PLAN: PlanId = "plus";
 export const TRIAL_DAYS = 7;
 /** Show "your trial ends soon" on Today from this many days before the end. */
 export const TRIAL_WARN_DAYS = 2;
+
+/** What can be bought: a 30-day pass (one-time, no auto-renewal) or the plan until the student's NEET. */
+export type PlanPeriod = "month" | "neet";
+export const PAID_PLANS = ["plus", "pro"] as const;
+export type PaidPlan = (typeof PAID_PLANS)[number];
+export const MONTH_DAYS = 30;
+/** Ordering for "you already have a higher plan". */
+export const PLAN_RANK: Record<PlanId, number> = { free: 0, plus: 1, pro: 2 };
+/** Refund window and contact shown next to the buy buttons (pricing doc: 7-day refund, no questions). */
+export const REFUND_DAYS = 7;
+export const SUPPORT_EMAIL = "admin@infinitmindai.co.in";
