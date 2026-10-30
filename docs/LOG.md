@@ -9,6 +9,9 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   Profile now has a "Subscription" row: plan name, status ("Free trial · 6 days left", "Active until …", "Free plan ·
   Upgrade any time") and a "Manage →" button to the plans page ("Subscription & usage"). Limit messages say "Upgrade
   your plan"; the Today trial note says "View plans". Shared text in `src/lib/planText.ts`.
+- Profile page redesigned ("Profile & settings"): header card (initial, name, @username, email, plan pill), then cards
+  for Personal details, Subscription, Password & security, Notifications, Parental consent (under-18s only; adults no
+  longer see "not needed"), a full-width Sign out, and a red Delete account card.
 
 ## 2026-10-31 — Fix: Google sign-in in the Android app did not finish
 **Found**
