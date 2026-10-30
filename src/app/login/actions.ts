@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { parseEmail, parseOtp, safeNextPath } from "@/lib/validation/profile";
+import { loginIdentity } from "@/lib/validation/credentials";
+import { clearLoginFailures, emailForUsername, isLocked, recordLoginFailure } from "@/lib/auth/passwordLogin";
 import type { MsgKey } from "@/lib/i18n";
 
 export interface LoginState {
-  step: "email" | "code";
+  step: "password" | "email" | "code";
   email: string;
   error: MsgKey | null;
 }
@@ -23,6 +25,8 @@ async function confirmUrl(next: string): Promise<string> {
 
 /**
  * One action for the whole sign-in form, by `intent`:
+ *   password → username or email + password (the usual way; 5 wrong tries lock it for 15 minutes)
+ *   useCode / usePassword → switch between password and email-code sign-in (code = new account or forgot password)
  *   send    → email → Supabase sends a sign-in link (and a number code, if the email template includes one)
  *   verify  → code → session cookie → /onboarding the first time, else the page they wanted
  *   restart → back to the email step
@@ -30,7 +34,26 @@ async function confirmUrl(next: string): Promise<string> {
 export async function login(prev: LoginState, fd: FormData): Promise<LoginState> {
   const intent = fd.get("intent");
   const next = safeNextPath(fd.get("next"));
-  if (intent === "restart") return { step: "email", email: "", error: null };
+  if (intent === "restart" || intent === "useCode") return { step: "email", email: "", error: null };
+  if (intent === "usePassword") return { step: "password", email: "", error: null };
+
+  if (intent === "password") {
+    const id = loginIdentity(fd.get("who"));
+    const password = String(fd.get("password") ?? "");
+    if (!id || !password) return { step: "password", email: "", error: "errLoginWrong" };
+    if (await isLocked(id.value)) return { step: "password", email: "", error: "errLoginLocked" };
+    const email = id.kind === "email" ? id.value : await emailForUsername(id.value);
+    const supabase = await getSupabaseServer();
+    const { data, error } = email ? await supabase.auth.signInWithPassword({ email, password }) : { data: null, error: true };
+    if (error || !data?.user) {
+      if (typeof error === "object" && error && "status" in error && error.status === 429) return { step: "password", email: "", error: "errRateLimit" };
+      await recordLoginFailure(id.value);
+      return { step: "password", email: "", error: "errLoginWrong" };
+    }
+    await clearLoginFailures(id.value);
+    const { data: profile } = await supabase.from("profiles").select("onboarded_at").eq("id", data.user.id).maybeSingle();
+    redirect(profile?.onboarded_at ? next : "/onboarding");
+  }
 
   if (intent === "send") {
     const parsed = parseEmail(fd.get("email"));

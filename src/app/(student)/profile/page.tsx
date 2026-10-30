@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
-import { t, type MsgKey } from "@/lib/i18n";
+import { t, tf, type MsgKey } from "@/lib/i18n";
+import { ChangePasswordForm } from "@/app/setup-login/CredForms";
 import { targetYearOptions } from "@/lib/validation/profile";
 import type { ConsentView } from "@/lib/consent";
 import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
@@ -34,7 +35,10 @@ async function Profile() {
 
   return (
     <Shell nav title={t(lang, "profileTitle")} lang={lang}>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{user.email}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        {profile.username && <>{tf(lang, "usernameShown", { u: profile.username })} · </>}
+        {user.email}
+      </p>
 
       {!consent.tracking && (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
@@ -51,6 +55,11 @@ async function Profile() {
           studyStage={profile.studyStage}
           targetYear={profile.targetYear}
         />
+      </section>
+
+      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "changePasswordTitle")}</h2>
+        <ChangePasswordForm lang={lang} />
       </section>
 
       <section className="flex flex-col gap-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">

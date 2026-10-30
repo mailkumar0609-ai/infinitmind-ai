@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Sign in with username and password
+**Done**
+- Founder request. Sign-in page: "Username or email" + password (default). New accounts and "forgot password" still
+  use the 6-digit email code (it verifies the email, which parental consent and recovery need).
+- After the first code sign-in and onboarding, `/setup-login` asks once for a username (3–20: a–z, 0–9, _ .) and a
+  password (8–72, a letter and a number). Existing accounts are sent there on their next visit (`requireStudent`).
+  Profile shows the username and has "Change password".
+- Migration 0031 (applied, locked): `profiles.username` (unique, checked), `login_failures` (5 wrong tries → locked
+  15 min; service role only), `email_for_login()` (service role only: username → email, never sent to the browser).
+  `src/lib/validation/credentials.ts` + tests.
+
+**Next (founder, important)**
+- Supabase → Authentication → Rate limits: password sign-ins all come from the Vercel server, so raise "sign-ups and
+  sign-ins" (default about 30 per 5 minutes) to a few hundred, or students get "too many requests" at busy times.
+
+**Unsure**
+- A student who signs in with the email code (forgot password) can then set a new password in Profile.
+
 ## 2026-10-30 — All student pages in the new look; Android test app
 **Done**
 - Cards across the student pages (Practice, Progress, NCERT, Ask, Plan, Mock, Coverage, Predict, report, cards…):
