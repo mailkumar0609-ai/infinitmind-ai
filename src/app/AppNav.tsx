@@ -95,7 +95,7 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
       </div>
 
       {/* phones: top bar with the app name and profile */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-200/70 bg-[#f7f8f7]/90 px-4 py-2.5 backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-200/70 bg-[#f7f8f7]/90 px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
         <Link href="/today" onClick={onTap("/today")} className="flex items-center">
           <Logo size="sm" />
         </Link>
@@ -104,11 +104,12 @@ function NavBody({ lang, path }: { lang: Lang | null; path: string }) {
           onClick={onTap("/profile")}
           aria-label={lang ? t(lang, "navProfile") : undefined}
           aria-current={profileOn ? "page" : undefined}
-          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+          className={`flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors ${
             profileOn ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950/50 dark:text-brand-300" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
           }`}
         >
           <Icon className="h-5 w-5">{PROFILE_ICON}</Icon>
+          <Label lang={lang} k="navProfile" />
         </Link>
       </header>
 

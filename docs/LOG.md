@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Phone top bar: labelled Profile button
+**Done**
+- Founder could not find Profile in the app: on phones it was only a small round icon at the top right. Now a pill
+  with the icon and "Profile" / "प्रोफ़ाइल"; the top bar also keeps clear of the status bar (safe-area inset).
+  Plans are reached from Profile → "See plans and today's usage", or from any AI limit message.
+
 ## 2026-10-31 — Fix: Google sign-in in the Android app did not finish
 **Found**
 - Auth logs + `auth.flow_state`: Google sign-ins from the app succeeded at Supabase and a code was issued for
