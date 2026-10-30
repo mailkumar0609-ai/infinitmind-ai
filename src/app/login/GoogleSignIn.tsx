@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { startGoogle } from "@/lib/auth/google";
-import { isNativeApp, listenForAppLink, startNativeGoogle } from "@/lib/auth/appOAuth";
+import { isNativeApp, startNativeGoogle } from "@/lib/auth/appOAuth";
 import { t, type Lang } from "@/lib/i18n";
 
 const buttonCls =
@@ -15,12 +15,7 @@ export function GoogleSignIn({ lang, next }: { lang: Lang; next: string }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const native = isNativeApp();
-    setMode(native ? "app" : "web");
-    if (!native) return;
-    let cleanup: (() => void) | undefined;
-    listenForAppLink(() => setFailed(true)).then((c) => (cleanup = c));
-    return () => cleanup?.();
+    setMode(isNativeApp() ? "app" : "web");
   }, []);
 
   if (!mode) return null;

@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Fix: Google sign-in in the Android app did not finish
+**Found**
+- Auth logs + `auth.flow_state`: Google sign-ins from the app succeeded at Supabase and a code was issued for
+  `com.infinitemindai.app://auth/callback`, but the code was never exchanged. The app only listened for the return link
+  while the sign-in page was open, and kept the PKCE verifier in the page's localStorage; if Android reloaded the app on
+  return, the link was lost.
+- Email-code sign-in still fails for everyone: SMTP `535 admin@infinitmindai.co.in has been restricted` (founder action).
+**Done**
+- The app now asks the server for the Google URL (`googleUrlForApp`, server action): the PKCE verifier is a cookie in the
+  app's web view. `AppLinkHandler` (root layout, every page) catches the return link from `appUrlOpen` or the launch URL
+  after a restart and opens `/auth/confirm?code=…`, where the server finishes the sign-in like on the web.
+- Removed `/auth/adopt` and the in-page token exchange. `src/lib/auth/appLink.ts` (+ tests) parses the return link.
+- No new APK needed (web change; the app loads the live site).
+**Unsure**
+- Needs a phone test after deploy: Google sign-in in the app should land on Today (or onboarding for a new account).
+
 ## 2026-10-31 — Payments (Razorpay, test mode first)
 **Done**
 - Plans page: Plus and Pro each have "₹… till NEET {year}" and "₹… for 30 days" (one-time, no auto-renewal). Buttons show

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/sora/latin-400.css";
 import "@fontsource/sora/latin-700.css";
 import "./globals.css";
+import { AppLinkHandler } from "./AppLinkHandler";
 
 export const metadata: Metadata = {
   title: "InfiniteMind AI",
@@ -14,7 +15,10 @@ export const viewport: Viewport = { themeColor: "#FFFFFF" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AppLinkHandler />
+        {children}
+      </body>
     </html>
   );
 }
