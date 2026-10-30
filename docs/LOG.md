@@ -2,6 +2,17 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Sign-up emails blocked by the mail provider
+**Done**
+- Supabase auth logs (project kqwmjzcjmvsanguwwgef): every sign-up and sign-in code email fails with
+  `535 User admin@infinitmindai.co.in has been restricted` (custom SMTP account restricted by the provider). No email is sent to anyone.
+- Sign-up now says "This email already has an account. Sign in instead." when Supabase reports an existing account (it sends no email in that case; before, the page wrongly said "Check your email").
+- Invalid email from Supabase shows the email error.
+**Founder action (blocks all emails)**
+- Fix the restricted sender at the mail provider, or switch Supabase → Authentication → SMTP Settings to another provider (for example Resend or Brevo) and send a test. Then sign up with a new address and check the email arrives.
+**Unsure**
+- The confirmation email template must contain the link ({{ .ConfirmationURL }} or {{ .TokenHash }}); check it after the SMTP fix.
+
 ## 2026-10-30 — Real sign-up page
 **Done**
 - "Sign up" is now its own page (`/signup`): email, username, password, confirm password, then "Create account".

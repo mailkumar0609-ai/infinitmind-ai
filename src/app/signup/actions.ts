@@ -31,11 +31,16 @@ export async function signup(_prev: SignupState, fd: FormData): Promise<SignupSt
     options: { data: { username: username.username }, emailRedirectTo: await confirmUrl("/onboarding") },
   });
   if (error) {
+    if (error.code === "email_address_invalid") return { error: "errEmail", sentTo: null };
     if (error.status === 429 || error.code === "over_email_send_rate_limit") return { error: "errRateLimit", sentTo: null };
     if (error.code === "weak_password") return { error: "errPasswordWeak", sentTo: null };
     return { error: "errSend", sentTo: null };
   }
   // Email confirmation switched off in Supabase: the account is already signed in.
   if (data.session) redirect("/onboarding");
+  // Supabase returns a user with no identities when this email already has an account (no email is sent).
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { error: "errAlreadyRegistered", sentTo: null };
+  }
   return { error: null, sentTo: email.email };
 }

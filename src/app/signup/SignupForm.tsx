@@ -43,6 +43,11 @@ export function SignupForm({ lang }: { lang: Lang }) {
           <input name="confirm" type="password" required autoComplete="new-password" className={inputCls} />
         </label>
         <ErrorText lang={lang} error={state.error} />
+        {state.error === "errAlreadyRegistered" && (
+          <Link href={`/login?lang=${lang}`} className={`${linkCls} text-center text-sm`}>
+            {t(lang, "alreadyHave")}
+          </Link>
+        )}
         <button type="submit" disabled={pending} className={`${buttonCls} min-h-11 w-full`}>
           {t(lang, "createAccount")}
         </button>
