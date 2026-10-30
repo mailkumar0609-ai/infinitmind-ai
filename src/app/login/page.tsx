@@ -7,6 +7,7 @@ import { safeNextPath } from "@/lib/validation/profile";
 import { Loading } from "@/app/ui";
 import { Logo } from "@/app/Logo";
 import { LoginForm } from "./LoginForm";
+import { GoogleSignIn } from "./GoogleSignIn";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -36,6 +37,7 @@ async function Login({ searchParams }: { searchParams: SP }) {
             {t(lang, "errLink")}
           </p>
         )}
+        <GoogleSignIn lang={lang} next={next} />
         <LoginForm lang={lang} next={next} />
       </div>
       <Link href={`/login?lang=${other}&next=${encodeURIComponent(next)}`} className="text-sm text-zinc-500 hover:text-brand-700 dark:hover:text-brand-300">

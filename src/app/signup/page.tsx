@@ -6,6 +6,7 @@ import { t, toLang } from "@/lib/i18n";
 import { Loading } from "@/app/ui";
 import { Logo } from "@/app/Logo";
 import { SignupForm } from "./SignupForm";
+import { GoogleSignIn } from "@/app/login/GoogleSignIn";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -29,6 +30,7 @@ async function Signup({ searchParams }: { searchParams: SP }) {
       </Link>
       <div className="flex w-full flex-col gap-6">
         <h1 className="text-center text-xl font-bold tracking-tight text-brand-950 dark:text-white">{t(lang, "createAccount")}</h1>
+        <GoogleSignIn lang={lang} next="/onboarding" />
         <SignupForm lang={lang} />
       </div>
       <Link href={`/signup?lang=${other}`} className="text-sm text-zinc-500 hover:text-brand-700 dark:hover:text-brand-300">

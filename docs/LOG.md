@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-30 — Continue with Google
+**Done**
+- "Continue with Google" button on the sign-in and sign-up pages (`src/lib/auth/google.ts`, `src/app/login/GoogleSignIn.tsx`).
+  Supabase OAuth (PKCE) returns through `/auth/confirm`, then to `/today` (sign-in) or `/onboarding` (sign-up).
+- Hidden inside the Android app (`window.Capacitor.isNativePlatform()`): Google blocks sign-in in embedded web views.
+  Next step for the app: Chrome Custom Tabs via `@capacitor/browser` with an app deep link back.
+**Founder action**
+- Google Cloud Console → OAuth client (type Web application). Authorised redirect URI:
+  `https://kqwmjzcjmvsanguwwgef.supabase.co/auth/v1/callback`. Consent screen name "InfiniteMind AI", privacy URL.
+- Supabase → Authentication → Providers → Google: enable, paste client ID and secret.
+- Supabase → Authentication → URL Configuration: Site URL `https://infinitmindai.co.in`; add redirect
+  `https://infinitmindai.co.in/auth/confirm`.
+**Unsure**
+- Not yet tested live: the button shows an error until the founder action is done.
+
 ## 2026-10-30 — Sign-up emails blocked by the mail provider
 **Done**
 - Supabase auth logs (project kqwmjzcjmvsanguwwgef): every sign-up and sign-in code email fails with
