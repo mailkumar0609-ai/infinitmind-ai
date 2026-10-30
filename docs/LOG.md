@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Direct APK link for testers
+**Done**
+- The Android workflow also publishes the APK to the GitHub release `android-test` (prerelease), so the phone can download it with a plain link:
+  `https://github.com/mailkumar0609-ai/infinitmind-ai/releases/download/android-test/InfiniteMind-AI-test.apk`
+  (works without a GitHub login only if the repository is public).
+**Unsure**
+- Run the Android workflow once after this change to create the release.
+
 ## 2026-10-31 — Google sign-in in the Android app
 **Done**
 - Web: unchanged (server starts Google sign-in).
