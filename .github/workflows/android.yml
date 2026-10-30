@@ -24,6 +24,7 @@ jobs:
           java-version: 21
       - run: npm install --no-audit --no-fund
       - run: npx cap add android
+      - run: python3 scripts/add_deeplink.py
       - run: npm run assets
       - run: npx cap sync android
       - run: ./gradlew assembleDebug --no-daemon

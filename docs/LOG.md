@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Google sign-in in the Android app
+**Done**
+- Web: unchanged (server starts Google sign-in).
+- Android: the button opens Google in Chrome Custom Tabs (`@capacitor/browser`). Google returns to
+  `com.infinitemindai.app://auth/callback`; the app exchanges the code (PKCE, verifier kept in the app's localStorage),
+  sends the tokens to `POST /auth/adopt` (sets the website login cookies), then goes to `/today`.
+- `mobile/scripts/add_deeplink.py` adds the intent filter to the generated Android manifest (run in `android.yml`).
+- `@capacitor/app` and `@capacitor/browser` added to `mobile/package.json`.
+**Founder action**
+- Supabase → Authentication → URL Configuration → Redirect URLs: add `com.infinitemindai.app://auth/callback`.
+- Google sign-in setup as in the previous entry.
+- Rebuild the Android APK (GitHub Android workflow) and install it.
+**Unsure**
+- Not tested on a device yet. The deep link needs the rebuilt APK (intent filter). iOS needs a URL scheme in Info.plist later.
+
 ## 2026-10-30 — Continue with Google
 **Done**
 - "Continue with Google" button on the sign-in and sign-up pages (`src/lib/auth/google.ts`, `src/app/login/GoogleSignIn.tsx`).
