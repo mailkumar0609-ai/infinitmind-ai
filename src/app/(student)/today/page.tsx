@@ -114,6 +114,19 @@ async function Today() {
 
       {stats && stats.prediction === null && <DiagnosticCard lang={lang} />}
 
+      {consent.tracking && (
+        <section className="flex flex-col gap-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-5 shadow-[0_2px_8px_rgba(14,20,64,0.10)] dark:border-brand-700 dark:bg-brand-950/40">
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
+          <AgentBox lang={lang} />
+          <Link
+            href="/ask"
+            className="self-start rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400"
+          >
+            {t(lang, "askTitle")} →
+          </Link>
+        </section>
+      )}
+
       <QuickActions lang={lang} />
 
       {stats && <MarksToGain lang={lang} gains={stats.gains} />}
@@ -128,15 +141,6 @@ async function Today() {
         </div>
       </section>
 
-      {consent.tracking && (
-        <section className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
-          <AgentBox lang={lang} />
-          <Link href="/ask" className={linkCls}>
-            {t(lang, "askTitle")} →
-          </Link>
-        </section>
-      )}
     </Shell>
   );
 }

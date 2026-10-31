@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Today: study agent and "Ask a doubt" brought up and highlighted
+**Done**
+- The study agent ("Tell your study agent", with the example "I have 1 hour and I'm weak in optics") moved from the
+  bottom of Today to just under the countdown and diagnostic card, in a highlighted card with a clear "Ask a doubt →"
+  button. Still shown only to students who allowed tracking.
+**Unsure**
+- Not yet seen on a phone with a real account.
+
 ## 2026-10-31 — Profile: study tools and daily mission email brought forward
 **Done**
 - Profile now opens with "Your study tools": three highlighted tiles (Colleges for your rank, Exam calendar and
