@@ -6,7 +6,7 @@ import { planAction, type Guarded } from "./actions";
 import { buildTest, type BuildState } from "@/app/(student)/tests/actions";
 import type { PlanView } from "@/lib/rag/server";
 import { t, tf, type Lang } from "@/lib/i18n";
-import { buttonCls, ErrorText, inputCls, linkCls, secondaryButtonCls } from "@/app/ui";
+import { buttonCls, ErrorText, inputCls, linkCls } from "@/app/ui";
 import { AiStatusText } from "./GroundedAnswer";
 import { MINUTES_PER_QUESTION } from "@/config/neetPattern";
 
@@ -19,9 +19,9 @@ export function AgentBox({ lang }: { lang: Lang }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "agentHelp")}</p>
-      <form action={action} className="flex flex-col gap-2 sm:flex-row">
-        <input name="request" required minLength={4} maxLength={400} className={`${inputCls} flex-1`} aria-label={t(lang, "agentTitle")} />
-        <button type="submit" disabled={pending} className={secondaryButtonCls}>
+      <form action={action} className="flex items-stretch gap-2">
+        <input name="request" required minLength={4} maxLength={400} className={`${inputCls} min-w-0 flex-1`} aria-label={t(lang, "agentTitle")} />
+        <button type="submit" disabled={pending} className={`${buttonCls} shrink-0 whitespace-nowrap`}>
           {pending ? t(lang, "agentThinking") : t(lang, "agentButton")}
         </button>
       </form>

@@ -62,23 +62,26 @@ async function Profile() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "studyToolsTitle")}</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {[
             { href: "/colleges", title: "collegesTitle", help: "collegesHelp" },
             { href: "/calendar", title: "calTitle", help: "wellHelp" },
             { href: "/notebook", title: "notebookTitle", help: "notebookHelp" },
           ].map((tool) => (
-            <li key={tool.href}>
+            <li key={tool.href} className="min-w-0">
               <Link
                 href={tool.href}
-                className="flex h-full flex-col gap-2 rounded-2xl border-2 border-brand-300 bg-white p-4 shadow-[0_2px_8px_rgba(14,20,64,0.10)] transition-colors hover:border-brand-600 dark:border-brand-700 dark:bg-zinc-900 dark:hover:border-brand-400"
+                className="group flex h-full flex-col gap-2 rounded-2xl border border-brand-200 bg-white p-3 shadow-[0_2px_8px_rgba(14,20,64,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_6px_16px_rgba(14,20,64,0.12)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-brand-800 dark:bg-zinc-900 dark:hover:border-brand-400 sm:p-4"
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-brand-950 dark:text-white">{t(lang, tool.title as MsgKey)}</span>
-                  <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{t(lang, "newBadge")}</span>
+                <span className="flex flex-col items-start gap-1.5">
+                  <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white sm:text-xs">{t(lang, "newBadge")}</span>
+                  <span className="text-sm font-semibold leading-tight text-brand-950 sm:text-base dark:text-white">{t(lang, tool.title as MsgKey)}</span>
                 </span>
-                <span className="text-sm leading-snug text-zinc-600 dark:text-zinc-400">{t(lang, tool.help as MsgKey)}</span>
-                <span className="mt-auto text-sm font-semibold text-brand-700 dark:text-brand-300">{t(lang, "openTool")} →</span>
+                <span className="hidden text-sm leading-snug text-zinc-600 sm:block dark:text-zinc-400">{t(lang, tool.help as MsgKey)}</span>
+                <span className="mt-auto flex items-center justify-between gap-1 pt-1 text-xs font-semibold text-brand-700 sm:text-sm dark:text-brand-300">
+                  <span>{t(lang, "openTool")}</span>
+                  <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">→</span>
+                </span>
               </Link>
             </li>
           ))}

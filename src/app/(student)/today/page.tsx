@@ -119,10 +119,7 @@ async function Today() {
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-5 shadow-[0_2px_8px_rgba(14,20,64,0.10)] dark:border-brand-700 dark:bg-brand-950/40">
           <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
           <AgentBox lang={lang} />
-          <Link
-            href="/ask"
-            className="self-start rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400"
-          >
+          <Link href="/ask" className={`${secondaryButtonCls} self-start`}>
             {t(lang, "askTitle")} →
           </Link>
         </section>

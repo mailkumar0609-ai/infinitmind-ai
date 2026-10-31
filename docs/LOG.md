@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — Polish: study agent input and button, profile tools in one row
+
+- Study agent (Ask page and Today): input and "Plan it" sit on one row at every width; the button uses the primary style. The "Ask a doubt" link on Today uses the shared secondary button style.
+- Profile: the three study tools (colleges, calendar, notebook) are one horizontal row on phones too. Phones show the title, the New badge and "Open"; the description shows from the small breakpoint up. Hover and press motion respect reduced-motion.
+- Checked: typecheck, 200 tests, build.
+- Next: check the new layout on a phone (320 px and 390 px widths) and in dark mode.
+- Unsure: three tiles at 320 px may wrap the longest title to three lines.
+
 ## 2026-10-31 — Accountability: "Share your week" on Today; doubt-solving status checked
 **Found**
 - The AI tutor (doubts, explanations, study agent) returns "off" for every student while `ANTHROPIC_API_KEY` and
