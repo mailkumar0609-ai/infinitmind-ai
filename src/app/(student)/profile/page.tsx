@@ -96,6 +96,16 @@ async function Profile() {
         <ChangePasswordForm lang={lang} />
       </Card>
 
+      <Link href="/calendar" className={`${card} transition-colors hover:border-brand-300 dark:hover:border-brand-700`}>
+        <span className="font-semibold text-brand-950 dark:text-white">{t(lang, "calTitle")}</span>
+        <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "wellHelp")}</span>
+      </Link>
+
+      <Link href="/notebook" className={`${card} transition-colors hover:border-brand-300 dark:hover:border-brand-700`}>
+        <span className="font-semibold text-brand-950 dark:text-white">{t(lang, "notebookTitle")}</span>
+        <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "notebookHelp")}</span>
+      </Link>
+
       <Card title={t(lang, "notificationsTitle")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex flex-col gap-0.5">

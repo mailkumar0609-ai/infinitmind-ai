@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Mistake notebook and exam calendar with wellbeing corner
+**Done**
+- Mistake notebook (`/notebook`, linked from Profile): every wrong answer in the student's submitted tests, newest first
+  (last 100), with the question, their answer, the correct answer and a link to that test's report. Reads only the
+  student's own attempts (RLS). `src/lib/notebook.ts`.
+- Exam calendar (`/calendar`, linked from Profile): registration, admit card, exam and result months for the target
+  NEET year with days left, computed from `examDate` in `src/config/tracks.ts`. Says clearly these are the usual
+  months and to check nta.ac.in for the official dates.
+- Wellbeing corner on the same page: sleep, breaks, a mock is not a verdict, and Tele-MANAS 14416 for help. General
+  guidance only.
+**Next**
+- Not started: "Asked in NEET" highlights in the NCERT reader, tagging past questions by format and trap, Play Store
+  release build (needs your Google Play account and signing key).
+**Unsure**
+- Exam months and the Tele-MANAS number are from general knowledge, not re-checked against NTA or the Tele-MANAS site.
+
 ## 2026-10-31 — OMR practice sheet and public chapter pages
 **Done**
 - OMR mode in the test player is now like the real exam: the question booklet in one scroll and a separate OMR answer
