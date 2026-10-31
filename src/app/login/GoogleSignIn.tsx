@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { startGoogle } from "@/lib/auth/google";
 import { isNativeApp, startNativeGoogle } from "@/lib/auth/appOAuth";
 import { t, type Lang } from "@/lib/i18n";
@@ -10,13 +10,14 @@ const buttonCls =
 
 /** Continue with Google. On the web the server starts it; in the Android app it opens a Custom Tab. */
 export function GoogleSignIn({ lang, next }: { lang: Lang; next: string }) {
-  const [mode, setMode] = useState<"web" | "app" | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setMode(isNativeApp() ? "app" : "web");
-  }, []);
+  // Read the platform from the browser without an effect: null on the server and first paint, then the real value.
+  const mode = useSyncExternalStore<"web" | "app" | null>(
+    () => () => {},
+    () => (isNativeApp() ? "app" : "web"),
+    () => null,
+  );
 
   if (!mode) return null;
 

@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — CI fix: lint error on the sign-in page
+
+- CI failed on bbdd352: `react-hooks/set-state-in-effect` in src/app/login/GoogleSignIn.tsx. The platform check now uses useSyncExternalStore (null on the server and first paint, then web or app), so no effect calls setState.
+- Checked: lint, typecheck, 200 tests.
+- Next: confirm the CI run is green after push.
+
 ## 2026-11-01 — Profile study tools: cleaner tiles
 
 - Colleges, calendar and notebook tiles now have an icon badge, the title, a one-line description from the small breakpoint up, and a filled "Open" pill. The New badge sits in the top-right corner.
