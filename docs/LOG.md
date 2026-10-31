@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Today: first screen after sign-in made personal and motivating
+**Done**
+- Founder: the app should make a student feel "I can crack this" when it opens. Today now starts with a dark brand
+  card: greeting by name and time of day, a big countdown ("183 days to NEET 2027", exam date from config), the
+  predicted NEET score range (or how many questions until it is ready), and "your AI study partner has already planned
+  today for you".
+- Then "Your AI study partner": three one-tap tiles (Ask any doubt · Real NEET questions 1988–2026 · Read NCERT
+  smartly), and "Where your next marks are": top 3 chapters with the most marks to gain (from the score predictor).
+- Page title "Today" (was "Today's mission"). Components in `src/app/(student)/today/Hero.tsx`. Checked with a
+  screenshot at phone width using sample data.
+**Unsure**
+- Real look depends on each student's data; new students see the countdown and "solve N more questions" line.
+
 ## 2026-10-31 — Phone top bar: labelled Profile button
 **Done**
 - Founder could not find Profile in the app: on phones it was only a small round icon at the top right. Now a pill

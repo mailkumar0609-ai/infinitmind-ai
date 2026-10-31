@@ -12,6 +12,8 @@ import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/(student)/tests/actions";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
+import { examDate, examYearFor } from "@/config/tracks";
+import { MarksToGain, QuickActions, TodayHero } from "./Hero";
 
 export default function TodayPage() {
   return (
@@ -39,10 +41,12 @@ async function Today() {
   const now = new Date();
   const plan = await getPlanState(await getSupabaseServer(), user.id, now);
   const trialLeft = plan.source === "trial" && plan.until ? daysLeft(plan.until, now) : null;
+  const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
+  const daysToExam = daysLeft(examDate(examYear), now);
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "todayHelp")}</p>
+      <TodayHero lang={lang} name={profile.displayName ?? ""} daysToExam={daysToExam} examYear={examYear} stats={stats} now={now} />
 
       {trialLeft !== null && trialLeft <= TRIAL_WARN_DAYS && (
         <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm dark:border-brand-800 dark:bg-brand-950/40">
@@ -107,6 +111,10 @@ async function Today() {
           )}
         </section>
       )}
+
+      <QuickActions lang={lang} />
+
+      {stats && <MarksToGain lang={lang} gains={stats.gains} />}
 
       <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
 
