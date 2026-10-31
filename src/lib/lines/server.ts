@@ -1,5 +1,6 @@
 import "server-only";
 import { pageAll } from "@/lib/db/pageAll";
+import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
@@ -132,12 +133,20 @@ type CardRow = {
   ncert_lines: { tier: Tier; chapter_id: string; asked: number; chunk_id: string } | null;
 };
 
+/** Approved review cards: shared by every student, so cached (a withdrawn card leaves within a minute or so). */
+async function approvedCardRows(): Promise<CardRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = getSupabaseAdminServer();
+  return pageAll<CardRow>((f, t) =>
+    db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id, asked, chunk_id)").eq("status", "approved").order("id").range(f, t),
+  );
+}
+
 async function approvedCardsAndMastery(studentId: string) {
   const db = getSupabaseAdminServer();
   const [cards, mastery] = await Promise.all([
-    pageAll<CardRow>((f, t) =>
-      db.from("line_cards").select("id, line_id, prompt, ncert_lines(tier, chapter_id, asked, chunk_id)").eq("status", "approved").order("id").range(f, t),
-    ),
+    approvedCardRows(),
     pageAll<MasteryRow>((f, t) =>
       db
         .from("line_mastery")
@@ -300,11 +309,16 @@ export interface ReadingSection {
 }
 
 /** A chapter's lines grouped by section, each with the signed-in student's status (reads AS the student). */
-export async function chapterLines(chapterId: string): Promise<ReadingSection[]> {
-  const supabase = await getSupabaseServer();
-  const [lines, chunks, mastery] = await Promise.all([
-    pageAll<{ id: string; chunk_id: string; section_id: string; seq: number; text: string; tier: Tier; asked: number }>((f, t) =>
-      supabase
+type LineText = { id: string; chunk_id: string; section_id: string; seq: number; text: string; tier: Tier; asked: number };
+
+/** NCERT text of one chapter: the same for every student, so cached. Only the student's marks are read live. */
+async function chapterText(chapterId: string): Promise<{ lines: LineText[]; chunks: { id: string; heading: string; section_id: string; seq: number }[] }> {
+  "use cache";
+  cacheLife("hours");
+  const db = getSupabaseAdminServer();
+  const [lines, chunks] = await Promise.all([
+    pageAll<LineText>((f, t) =>
+      db
         .from("ncert_lines")
         .select("id, chunk_id, section_id, seq, text, tier, asked")
         .eq("chapter_id", chapterId)
@@ -312,16 +326,24 @@ export async function chapterLines(chapterId: string): Promise<ReadingSection[]>
         .order("seq")
         .range(f, t),
     ),
-    supabase.from("ncert_chunks").select("id, heading, section_id, seq").eq("chapter_id", chapterId),
-    pageAll<MasteryRow & { ncert_lines: { chapter_id: string } | null }>((f, t) =>
-      supabase
-        .from("line_mastery")
-        .select(`${MASTERY_COLUMNS}, ncert_lines!inner(chapter_id)`)
-        .eq("ncert_lines.chapter_id", chapterId)
-        .order("line_id")
-        .range(f, t),
-    ),
+    db.from("ncert_chunks").select("id, heading, section_id, seq").eq("chapter_id", chapterId),
   ]);
+  return { lines, chunks: (chunks.data ?? []) as { id: string; heading: string; section_id: string; seq: number }[] };
+}
+
+export async function chapterLines(chapterId: string): Promise<ReadingSection[]> {
+  const supabase = await getSupabaseServer();
+  const text = await chapterText(chapterId);
+  const lines = text.lines;
+  const chunks = { data: text.chunks };
+  const mastery = await pageAll<MasteryRow & { ncert_lines: { chapter_id: string } | null }>((f, t) =>
+    supabase
+      .from("line_mastery")
+      .select(`${MASTERY_COLUMNS}, ncert_lines!inner(chapter_id)`)
+      .eq("ncert_lines.chapter_id", chapterId)
+      .order("line_id")
+      .range(f, t),
+  );
   const now = new Date();
   const states = new Map(mastery.map((r) => [r.line_id, toState(r)]));
   const chunkOrder = new Map((chunks.data ?? []).map((c) => [c.id as string, c]));

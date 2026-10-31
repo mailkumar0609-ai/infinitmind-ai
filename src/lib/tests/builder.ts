@@ -1,5 +1,6 @@
 import "server-only";
 import { pageAll } from "@/lib/db/pageAll";
+import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { CHAPTER_TEST_PATTERN, DIAGNOSTIC_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
@@ -33,7 +34,11 @@ interface ChapterRow {
   name_hi: string | null;
 }
 
-async function loadChapters(admin: SupabaseClient): Promise<ChapterRow[]> {
+/** Syllabus chapters are the same for every student: cached (see migration-free catalogue cache, cacheLife). */
+async function cachedChapters(): Promise<ChapterRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  const admin = getSupabaseAdminServer();
   const { data, error } = await admin
     .from("chapters")
     .select("id, subject_id, ncert_class, ncert_chapter_no, name_en, name_hi")
@@ -45,9 +50,16 @@ async function loadChapters(admin: SupabaseClient): Promise<ChapterRow[]> {
   return (data ?? []) as ChapterRow[];
 }
 
-async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null): Promise<PoolQuestion[]> {
-  const orderOf = new Map(chapters.map((c, i) => [c.id, i]));
-  const rows = await pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
+async function loadChapters(_admin: SupabaseClient): Promise<ChapterRow[]> {
+  return cachedChapters();
+}
+
+ /** Approved, usable past-paper and generated questions: shared by every student, cached (cacheLife "minutes"). */
+async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }[]> {
+  "use cache";
+  cacheLife("minutes");
+  const admin = getSupabaseAdminServer();
+  return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
     admin
       .from("questions")
       .select("id, q_no, subject_id, chapter_id")
@@ -59,6 +71,11 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
       .order("id")
       .range(from, to),
   );
+}
+
+async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null): Promise<PoolQuestion[]> {
+  const orderOf = new Map(chapters.map((c, i) => [c.id, i]));
+  const rows = await cachedApprovedQuestions();
   const seen = new Set<string>();
   if (studentId) {
     const answered = await pageAll<{ question_id: string }>((from, to) =>

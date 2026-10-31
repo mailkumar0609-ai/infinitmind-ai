@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { activeModels, modelsFor } from "@/lib/models";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
@@ -141,23 +142,38 @@ export async function getMockView(): Promise<MockView> {
   };
 }
 
+/**
+ * Forecasts, concepts and chapters are the same for every student (the models are rebuilt weekly): cached for
+ * minutes, so a Today load reads only the student's own results.
+ */
+async function predictionCatalogue(targetYear: number, versions: string[]) {
+  "use cache";
+  cacheLife("minutes");
+  const db = getSupabaseAdminServer();
+  const [{ data: forecasts }, { data: concepts }, { data: chapters }] = await Promise.all([
+    db
+      .from("forecasts")
+      .select("model_version, concept_id, expected_questions")
+      .eq("target_year", targetYear)
+      .in("model_version", versions)
+      .limit(5000),
+    db.from("concepts").select("id, chapter_id").eq("in_current_syllabus", true),
+    db.from("chapters").select("id, name_en, subject_id, in_current_syllabus"),
+  ]);
+  return { forecasts: forecasts ?? [], concepts: concepts ?? [], chapters: chapters ?? [] };
+}
+
 /** The signed-in student's predicted NEET score, in total and per subject (reads AS the student). */
 export async function getPrediction(): Promise<PaperPrediction & { chapterNames: Map<string, string> }> {
   const supabase = await getSupabaseServer();
   const models = modelsFor(await activeModels(supabase), "concept");
   const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
   const versions = [...new Set([...models.map((m) => m.model), ...OLD_BIOLOGY_MODELS])];
-  const [{ data: attempts }, { data: forecasts }, { data: concepts }, { data: chapters }] = await Promise.all([
+  const [{ data: attempts }, catalogue] = await Promise.all([
     supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since),
-    supabase
-      .from("forecasts")
-      .select("model_version, concept_id, expected_questions")
-      .eq("target_year", models[0].targetYear)
-      .in("model_version", versions)
-      .limit(5000),
-    supabase.from("concepts").select("id, chapter_id").eq("in_current_syllabus", true),
-    supabase.from("chapters").select("id, name_en, subject_id, in_current_syllabus"),
+    predictionCatalogue(models[0].targetYear, versions),
   ]);
+  const { forecasts, concepts, chapters } = catalogue;
   const has = (m: string) => (forecasts ?? []).some((f) => f.model_version === m);
   const live = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
   const groupOfChapter = new Map((chapters ?? []).map((c) => [c.id as string, groupOf(c.subject_id)]));

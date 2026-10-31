@@ -2,6 +2,25 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Speed: shared catalogue cached; only each student's own data read live
+**Found (code review; no live timings here)**
+- Every Today and test-builder load re-read the whole shared catalogue: all approved review cards, all approved
+  questions for the builder, the syllabus and forecast tables for the score prediction, and every NCERT line of the
+  chapter being read. These are the same for every student, so they were read thousands of rows at a time, per request.
+**Done**
+- Cached the shared reads with Next's `use cache` (`cacheLife` "minutes" for cards, questions, syllabus and forecasts;
+  "hours" for NCERT chapter text): `approvedCardRows` and `chapterText` (`src/lib/lines/server.ts`),
+  `cachedApprovedQuestions` and `cachedChapters` (`src/lib/tests/builder.ts`), `predictionCatalogue`
+  (`src/lib/agent/weeklyMock.ts`). Student data (mastery, attempts, tests, answers) is still read live, per student.
+- Access stays as before: cached reads use the server's admin client and return only what the page already showed.
+**Unsure**
+- Speed was not measured here (no live database keys). Check after the deploy: Vercel function timings and Supabase
+  query logs for `/today` and `/tests/new`.
+- A withdrawn card or question can still show for up to about a minute after withdrawal.
+**Next (if still slow)**
+- The score prediction reads each student's last 60 days of test results (the full result JSON). Storing the prediction
+  inputs per attempt would make it much lighter.
+
 ## 2026-10-31 — Sign-in logo centred; buttons and fields feel smoother
 **Done**
 - Stacked logo (sign-in page): mark and "InfiniteMind AI" name are centred on one axis.
