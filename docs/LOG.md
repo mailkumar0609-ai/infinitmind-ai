@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Colleges for your rank (official MCC Round 1, 2026)
+**Done**
+- Source: MCC "Final Allotment Result for Round 1 of UG Counselling 2026" PDF, linked from mcc.nic.in, 29,946 allotted
+  candidates. Closing rank = the highest rank allotted in that round per college, course, quota and candidate category.
+  `scripts/extract/mcc_closing.py` builds `data/processed/mcc_round1_2026.json` (3,662 rows, 662 colleges). The parser
+  stops on any row it cannot read instead of skipping it.
+- `/colleges` (linked from Profile): the student enters their NTA rank, category and course, and sees the colleges that
+  rank reached in Round 1, tightest first, with the quota and closing rank. Lookup in `src/lib/admissions/reachable.ts`
+  (tested); data read on the server only. No database change.
+- No marks-to-rank: NTA publishes no official rank table, so the student enters their rank (per the founder's Option A).
+**Next**
+- Round 2 and later rounds when MCC publishes them: re-run the script and commit the new JSON.
+- PwD categories are not in the picker yet (they are in the data).
+**Unsure**
+- Some quota names are split at the wrong space in the PDF (e.g. "Aligarh Muslim" / "Employees State"); the seat and
+  closing rank are still right. "Non-Resident Indian" appears under two quota codes.
+- Round 1 only: a rank that reached a college may not be allotted it after choices, vacancies or upgrades.
+
 ## 2026-10-31 — Trap tags on past questions; "Asked in NEET" in the NCERT reader
 **Done**
 - Migration 0034 `question_tags` (students read tags of approved questions only). Tags: `negative` (NOT / except /

@@ -1,0 +1,93 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireStudent } from "@/lib/auth/dal";
+import { t, tf } from "@/lib/i18n";
+import { CATEGORY_OPTIONS, COURSE_OPTIONS, parseRank, type Category, type Course } from "@/lib/admissions/reachable";
+import { collegesFor, MCC_ROUND1 } from "@/lib/admissions/mccRound1";
+import { Shell, Loading, buttonCls, inputCls, linkCls } from "@/app/ui";
+
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export default function CollegesPage({ searchParams }: { searchParams: SP }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Colleges searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const LIMIT = 100;
+
+async function Colleges({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const { profile } = await requireStudent("/colleges");
+  const lang = profile.preferredLanguage;
+  const rank = parseRank(one(sp.rank));
+  const cat = (CATEGORY_OPTIONS as readonly string[]).includes(one(sp.cat) ?? "") ? (one(sp.cat) as Category) : "General";
+  const course = (COURSE_OPTIONS as readonly string[]).includes(one(sp.course) ?? "") ? (one(sp.course) as Course) : "MBBS";
+  const asked = one(sp.rank) !== undefined;
+  const result = rank ? collegesFor(rank, cat, course) : null;
+
+  return (
+    <Shell nav title={t(lang, "collegesTitle")} lang={lang}>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "collegesHelp")}</p>
+      <form method="get" className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t(lang, "collegesRank")}
+          <input name="rank" type="text" inputMode="numeric" defaultValue={one(sp.rank) ?? ""} required className={inputCls} placeholder="e.g. 45000" />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t(lang, "collegesCategory")}
+          <select name="cat" defaultValue={cat} className={inputCls}>
+            {CATEGORY_OPTIONS.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t(lang, "collegesCourse")}
+          <select name="course" defaultValue={course} className={inputCls}>
+            {COURSE_OPTIONS.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className={`${buttonCls} self-end`}>
+          {t(lang, "collegesShow")}
+        </button>
+      </form>
+
+      {asked && !rank && <p className="text-sm text-red-600">{t(lang, "collegesBadRank")}</p>}
+
+      {result && (
+        <section className="flex flex-col gap-3">
+          <p className="font-semibold">{tf(lang, "collegesFound", { n: result.total, r: rank!.toLocaleString("en-IN") })}</p>
+          {result.total === 0 ? (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "collegesNone")}</p>
+          ) : (
+            <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+              {result.reached.slice(0, LIMIT).map((r) => (
+                <li key={`${r.institute}-${r.quota}-${r.closingRank}`} className="flex flex-col gap-0.5 py-3">
+                  <span className="font-medium">{r.institute}</span>
+                  <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                    {r.quota} · {tf(lang, "collegesClosing", { n: r.closingRank.toLocaleString("en-IN") })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {result.total > LIMIT && <p className="text-sm text-zinc-500">{tf(lang, "collegesMore", { n: LIMIT })}</p>}
+        </section>
+      )}
+
+      <p className="text-xs leading-relaxed text-zinc-500">
+        {tf(lang, "collegesSource", { src: MCC_ROUND1.source, round: MCC_ROUND1.round })}{" "}
+        <a href="https://mcc.nic.in" className={linkCls} target="_blank" rel="noopener noreferrer">
+          mcc.nic.in
+        </a>
+        . <Link href="/profile" className={linkCls}>{t(lang, "profileTitle")}</Link>
+      </p>
+    </Shell>
+  );
+}
