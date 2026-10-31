@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — App icon redrawn as a full-colour tile
+
+- The icon was a thin mark on white, which read faint on Android home screens. It is now a solid navy tile (#0E1440) with a thick infinity mark: blue-violet left loop, teal right loop, white centre dot. The mark sits inside the Android safe zone.
+- Regenerated: public/icons (192, 512, maskable 512), src/app/apple-icon.png, src/app/icon.svg, mobile/assets (icon-only, icon-background, icon-foreground).
+- mobile/package.json: the assets script uses the navy background colour instead of white.
+- Not done here: the Android launcher icons are generated on the build machine (the android folder is not in the repo). Run `npx cap add android` if needed, then `npm run assets` in mobile/ and rebuild the APK, so the new icon reaches the phone.
+- Next: check the icon on a real phone home screen (light and dark wallpapers).
+- Unsure: splash.png still has the old logo; it is not regenerated here.
+
 ## 2026-11-01 — Polish: study agent input and button, profile tools in one row
 
 - Study agent (Ask page and Today): input and "Plan it" sit on one row at every width; the button uses the primary style. The "Ask a doubt" link on Today uses the shared secondary button style.

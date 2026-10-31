@@ -3,7 +3,7 @@
   "private": true,
   "description": "InfiniteMind AI Android/iOS app shell (Capacitor): opens the live app with native icon and splash.",
   "scripts": {
-    "assets": "capacitor-assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'"
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#0E1440' --splashBackgroundColor '#FFFFFF'"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
