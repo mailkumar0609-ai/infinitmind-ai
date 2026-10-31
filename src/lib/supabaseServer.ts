@@ -6,8 +6,17 @@ import { connection } from "next/server";
 
 /** Every Supabase request gives up after 10 s, so a network problem shows an error instead of a frozen page. */
 export const SUPABASE_TIMEOUT_MS = 10_000;
-const timedFetch: typeof fetch = (input, init) =>
-  fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(SUPABASE_TIMEOUT_MS) });
+/**
+ * Every database call goes through here. With TRACE_DB=1 set on the server, each call is logged as one line
+ * (method and table only, never the data), so the number of calls per page can be counted in the Vercel logs.
+ */
+const timedFetch: typeof fetch = (input, init) => {
+  if (process.env.TRACE_DB === "1") {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+    console.log(`[db] ${init?.method ?? "GET"} ${url.pathname.replace(/^\/rest\/v1\//, "").replace(/^\/rpc\//, "rpc:")}`);
+  }
+  return fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(SUPABASE_TIMEOUT_MS) });
+};
 
 function env(name: string): string {
   const v = process.env[name];
