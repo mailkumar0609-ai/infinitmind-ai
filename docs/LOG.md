@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Score prediction reuses its last result (migration 0035)
+**Done**
+- Each student's score prediction is stored in `prediction_cache` and reused until they submit a new test or a day
+  passes (`src/lib/agents/predictionFreshness.ts`, tested). Before, every Today or predict load re-read the last 60 days
+  of test results for that student.
+- Consent withdrawal (`erase_student_activity`, redefined from migration 0028 with one new delete) also erases the stored
+  prediction. The table is server-only (no access for students or anon).
+**Unsure**
+- Not measured on the live site. The first load after a new test still recomputes.
+
 ## 2026-10-31 — Speed: shared catalogue cached; only each student's own data read live
 **Found (code review; no live timings here)**
 - Every Today and test-builder load re-read the whole shared catalogue: all approved review cards, all approved

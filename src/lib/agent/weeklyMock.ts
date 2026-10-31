@@ -9,6 +9,8 @@ import { addDays, weekStart } from "@/lib/agents/studyAgent";
 import { chapterWeightsFromForecast, predictPaper, type PaperPrediction } from "@/lib/agents/predictor";
 import type { MarkingResult } from "@/lib/types";
 import { loadShared, logEvent, type Shared } from "./missions";
+import { getSessionUser } from "@/lib/auth/dal";
+import { predictionIsFresh } from "@/lib/agents/predictionFreshness";
 
 /**
  * Weekly all-India mock: one shared full NEET paper (NEET_UG_PATTERN: 45 Physics + 45 Chemistry + 45 Botany +
@@ -166,13 +168,31 @@ async function predictionCatalogue(targetYear: number, versions: string[]) {
 /** The signed-in student's predicted NEET score, in total and per subject (reads AS the student). */
 export async function getPrediction(): Promise<PaperPrediction & { chapterNames: Map<string, string> }> {
   const supabase = await getSupabaseServer();
+  const user = await getSessionUser();
   const models = modelsFor(await activeModels(supabase), "concept");
-  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
   const versions = [...new Set([...models.map((m) => m.model), ...OLD_BIOLOGY_MODELS])];
-  const [{ data: attempts }, catalogue] = await Promise.all([
-    supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since),
+  const [latest, catalogue, stored] = await Promise.all([
+    supabase.from("attempts").select("submitted_at").not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
     predictionCatalogue(models[0].targetYear, versions),
+    user
+      ? getSupabaseAdminServer()
+          .from("prediction_cache")
+          .select("computed_at, latest_attempt_at, payload")
+          .eq("student_id", user.id)
+          .maybeSingle()
+          .then((r) => r.data)
+      : Promise.resolve(null),
   ]);
+  const latestAt = (latest.data?.submitted_at as string | undefined) ?? null;
+  const chapterNames = new Map((catalogue.chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
+
+  // Reuse the stored prediction while the student has submitted nothing new (predictionIsFresh, see the rule's tests).
+  if (user && predictionIsFresh(stored ? { computedAt: stored.computed_at as string, latestAttemptAt: (stored.latest_attempt_at as string | null) ?? null } : null, latestAt, Date.now())) {
+    return { ...(stored!.payload as PaperPrediction), chapterNames };
+  }
+
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const { data: attempts } = await supabase.from("attempts").select("result").not("result", "is", null).gte("submitted_at", since);
   const { forecasts, concepts, chapters } = catalogue;
   const has = (m: string) => (forecasts ?? []).some((f) => f.model_version === m);
   const live = new Set((chapters ?? []).filter((c) => c.in_current_syllabus).map((c) => c.id as string));
@@ -190,5 +210,10 @@ export async function getPrediction(): Promise<PaperPrediction & { chapterNames:
     weights[group] = new Map([...all].filter(([ch]) => groupOfChapter.get(ch) === group));
   }
   const p = predictPaper((attempts ?? []).map((a) => a.result as MarkingResult), weights);
-  return { ...p, chapterNames: new Map((chapters ?? []).map((c) => [c.id as string, c.name_en as string])) };
+  if (user) {
+    await getSupabaseAdminServer()
+      .from("prediction_cache")
+      .upsert({ student_id: user.id, computed_at: new Date().toISOString(), latest_attempt_at: latestAt, payload: p });
+  }
+  return { ...p, chapterNames };
 }
