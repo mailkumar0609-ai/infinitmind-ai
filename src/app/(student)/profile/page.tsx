@@ -62,24 +62,31 @@ async function Profile() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "studyToolsTitle")}</h2>
-        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+        <ul className="grid grid-cols-3 gap-2.5 sm:gap-4">
           {[
-            { href: "/colleges", title: "collegesTitle", help: "collegesHelp" },
-            { href: "/calendar", title: "calTitle", help: "wellHelp" },
-            { href: "/notebook", title: "notebookTitle", help: "notebookHelp" },
+            { href: "/colleges", title: "collegesTitle", help: "collegesHelp", icon: "M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" },
+            { href: "/calendar", title: "calTitle", help: "wellHelp", icon: "M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" },
+            { href: "/notebook", title: "notebookTitle", help: "notebookHelp", icon: "M6 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5" },
           ].map((tool) => (
             <li key={tool.href} className="min-w-0">
               <Link
                 href={tool.href}
-                className="group flex h-full flex-col gap-2 rounded-2xl border border-brand-200 bg-white p-3 shadow-[0_2px_8px_rgba(14,20,64,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_6px_16px_rgba(14,20,64,0.12)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-brand-800 dark:bg-zinc-900 dark:hover:border-brand-400 sm:p-4"
+                className="group relative flex h-full flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3 shadow-[0_1px_3px_rgba(14,20,64,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_8px_20px_rgba(14,20,64,0.10)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-brand-700 sm:p-4"
               >
-                <span className="flex flex-col items-start gap-1.5">
-                  <span className="rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white sm:text-xs">{t(lang, "newBadge")}</span>
-                  <span className="text-sm font-semibold leading-tight text-brand-950 sm:text-base dark:text-white">{t(lang, tool.title as MsgKey)}</span>
+                <span className="absolute right-2 top-2 rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  {t(lang, "newBadge")}
                 </span>
-                <span className="hidden text-sm leading-snug text-zinc-600 sm:block dark:text-zinc-400">{t(lang, tool.help as MsgKey)}</span>
-                <span className="mt-auto flex items-center justify-between gap-1 pt-1 text-xs font-semibold text-brand-700 sm:text-sm dark:text-brand-300">
-                  <span>{t(lang, "openTool")}</span>
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={tool.icon} />
+                  </svg>
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-semibold leading-tight text-brand-950 sm:text-base dark:text-white">{t(lang, tool.title as MsgKey)}</span>
+                  <span className="hidden text-sm leading-snug text-zinc-600 sm:block dark:text-zinc-400">{t(lang, tool.help as MsgKey)}</span>
+                </span>
+                <span className="mt-auto inline-flex items-center justify-center gap-1 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-brand-700 dark:bg-brand-500 dark:group-hover:bg-brand-400 sm:text-sm">
+                  {t(lang, "openTool")}
                   <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">→</span>
                 </span>
               </Link>

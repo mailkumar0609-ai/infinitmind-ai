@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — Profile study tools: cleaner tiles
+
+- Colleges, calendar and notebook tiles now have an icon badge, the title, a one-line description from the small breakpoint up, and a filled "Open" pill. The New badge sits in the top-right corner.
+- Checked: typecheck and build.
+- Next: check on a phone (320 px and 390 px) and in dark mode.
+
 ## 2026-11-01 — App icon: larger mark on white, like other Android apps
 
 - The navy tile made the mark small and dim on the launcher. The icon is now a white tile with a bold infinity mark that fills about 70% of the width (blue #3A5BFF left loop, teal #14B89A right loop, navy centre dot).
