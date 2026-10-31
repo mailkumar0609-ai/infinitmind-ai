@@ -340,7 +340,10 @@ function QuestionBody({ q, lang }: { q: PlayerQuestion; lang: Lang }) {
   );
 }
 
-/** Pen-and-paper style: the whole booklet in one scroll, each question with its OMR bubbles. */
+/**
+ * Pen-and-paper style, like the real NEET: the question booklet in one scroll and, beside it (above it on phones), a
+ * separate OMR answer sheet with a row of bubbles per question. Answers are filled on the sheet only.
+ */
 function OmrView(props: {
   questions: PlayerQuestion[];
   responses: Record<string, PlayerResponse>;
@@ -349,11 +352,49 @@ function OmrView(props: {
   onChoose: (q: PlayerQuestion, label: OptionLabel | null) => void;
 }) {
   const { questions, responses, lang, closed, onChoose } = props;
+  const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
+  const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   return (
-    <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-      {questions.map((q, i) => {
-        const chosen = responses[q.id]?.chosen ?? null;
-        return (
+    <div className="grid gap-4 md:grid-cols-[1fr_17rem]">
+      <aside
+        aria-label={t(lang, "omrSheet")}
+        className="order-first flex flex-col gap-3 rounded-md border border-zinc-300 bg-white p-3 md:sticky md:top-16 md:order-none md:max-h-[calc(100vh-5rem)] md:self-start md:overflow-y-auto dark:border-zinc-700 dark:bg-zinc-900"
+      >
+        <p className="text-sm font-semibold">{t(lang, "omrSheet")}</p>
+        <p className="text-xs text-zinc-500">{t(lang, "omrHelp")}</p>
+        {sections.map((sec) => (
+          <div key={sec.subject} className="flex flex-col gap-1">
+            <p className="text-xs font-semibold">{subjectName(sec.subject)}</p>
+            <ol className="flex flex-col gap-1">
+              {sec.indexes.map((i) => {
+                const q = questions[i];
+                const chosen = responses[q.id]?.chosen ?? null;
+                return (
+                  <li key={q.id} className="flex items-center gap-2" role="radiogroup" aria-label={`${t(lang, "questionWord")} ${i + 1}`}>
+                    <span className="w-6 text-right text-xs tabular-nums text-zinc-500">{i + 1}</span>
+                    {OPTION_LABELS.map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        role="radio"
+                        aria-checked={chosen === l}
+                        aria-label={l}
+                        disabled={closed}
+                        onClick={() => onChoose(q, chosen === l ? null : l)}
+                        className={`h-7 w-7 rounded-full border-2 text-[11px] font-semibold ${chosen === l ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900" : "border-zinc-400 text-zinc-500"}`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </aside>
+      <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+        {questions.map((q, i) => (
           <li key={q.id} className="flex flex-col gap-2 py-4">
             <div className="flex gap-2">
               <span className="font-semibold">{i + 1}.</span>
@@ -366,24 +407,9 @@ function OmrView(props: {
                 </li>
               ))}
             </ul>
-            <div className="ml-6 flex items-center gap-2" role="radiogroup" aria-label={`${t(lang, "questionWord")} ${i + 1}`}>
-              {OPTION_LABELS.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  role="radio"
-                  aria-checked={chosen === l}
-                  disabled={closed}
-                  onClick={() => onChoose(q, chosen === l ? null : l)}
-                  className={`h-9 w-9 rounded-full border-2 text-sm font-semibold ${chosen === l ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900" : "border-zinc-400"}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+    </div>
   );
 }

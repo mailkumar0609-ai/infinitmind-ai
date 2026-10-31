@@ -80,7 +80,7 @@ export default function Home() {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-800">
           <span>© InfiniteMind AI</span>
           <span className="flex flex-wrap gap-4">
-            {[["/terms", "Terms"], ["/privacy", "Privacy"], ["/refund", "Refunds"], ["/contact", "Contact"]].map(([href, label]) => (
+            {[["/topics", "Chapters"], ["/terms", "Terms"], ["/privacy", "Privacy"], ["/refund", "Refunds"], ["/contact", "Contact"]].map(([href, label]) => (
               <Link key={href} href={href} className="hover:text-brand-700 dark:hover:text-brand-300">
                 {label}
               </Link>

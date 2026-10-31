@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — OMR practice sheet and public chapter pages
+**Done**
+- OMR mode in the test player is now like the real exam: the question booklet in one scroll and a separate OMR answer
+  sheet (bubbles per question, grouped by subject; sticky on the side on laptops, above the booklet on phones). Answers
+  are filled on the sheet only; saving and marking are unchanged.
+- Public pages for search engines, no sign-in: `/topics` (all chapters by subject with the count of past NEET/AIPMT
+  questions) and `/topics/[chapterId]` (counts, years asked, "high-probability" wording, sign-up button), plus
+  `sitemap.xml` and `robots.txt` (blocks api, admin, consent, auth). Only counts and chapter names are shown: no question
+  text, answers or explanations (rules 4 and 6). Data cached for a day (`src/lib/publicTopics.ts`, `use cache`).
+  A build without database settings renders these pages empty instead of failing.
+**Next**
+- Set `APP_URL` in Vercel (sitemap links) and add the site in Google Search Console, submit `/sitemap.xml`.
+- Rank/college predictor still waits for official NTA/MCC data.
+**Unsure**
+- Not checked against live data (no database settings here). Counts include only approved past-paper questions.
+
 ## 2026-10-31 — Diagnostic test
 **Done**
 - New students see "Start with a 40-minute diagnostic" on Today until the score prediction is ready. It builds a
