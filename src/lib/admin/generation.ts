@@ -1,3 +1,4 @@
+import { trapTags } from "@/lib/questionTags";
 import "server-only";
 import { groupOf, type SubjectId } from "@/config/neetPattern";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -223,8 +224,10 @@ export async function generateDrafts(
       result.rejected.push({ stem: d.stem.slice(0, 200), reason: "could not be saved" });
       continue;
     }
+    const traps = trapTags(d.stem);
     const writes = await Promise.all([
       db.from("question_options").insert(LABELS.map((l) => ({ question_id: q.id, label: l, text_en: d.options[l] }))),
+      ...(traps.length ? [db.from("question_tags").insert(traps.map((tag) => ({ question_id: q.id, tag })))] : []),
       db.from("question_generation").insert({
         question_id: q.id,
         chunk_id: p.id,

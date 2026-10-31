@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Trap tags for new generated questions; data check; round 2 status
+**Done**
+- New generated questions get their trap tags when they are saved (`src/lib/admin/generation.ts`, same rules as
+  `src/lib/questionTags.ts`). Imported past papers still need the SQL backfill (migration 0034) run again or a tag step
+  added to the PYQ loader: not done.
+- Data check on the live database (read-only): usable approved questions per subject — Physics 1,702, Chemistry 1,698,
+  Botany 1,264, Zoology 1,097 — enough for the 10-per-subject diagnostic. Tags stored: negative 494, combination 41.
+**Not done**
+- MCC Round 2 (final result dated 12.09.2026, `current-events-ug` on mcc.nic.in): the PDF has a different layout
+  (2,666 pages, previous allotment and upgrade side by side). The round 1 parser does not read it and a wrong parse
+  would give wrong closing ranks, so the Colleges page still shows Round 1 only. Needs a dedicated parser and checks.
+**Unsure**
+- The diagnostic, notebook, calendar and colleges pages have not been tried with a real student account: no
+  database keys or sign-in here.
+
 ## 2026-10-31 — Colleges for your rank (official MCC Round 1, 2026)
 **Done**
 - Source: MCC "Final Allotment Result for Round 1 of UG Counselling 2026" PDF, linked from mcc.nic.in, 29,946 allotted
