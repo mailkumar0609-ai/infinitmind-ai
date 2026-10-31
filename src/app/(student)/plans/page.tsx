@@ -4,6 +4,7 @@ import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getPlanState, getUsage } from "@/lib/planServer";
 import { AI_KINDS, suggestPlan } from "@/lib/plans";
 import { planName, planStatusText } from "@/lib/planText";
+import { LegalLinks } from "@/app/LegalView";
 import { PLANS, PLAN_IDS, PLAN_RANK, REFUND_DAYS, SUPPORT_EMAIL } from "@/config/plans";
 import { examYearFor } from "@/config/tracks";
 import { razorpayConfigured } from "@/lib/razorpay";
@@ -124,6 +125,7 @@ async function Plans() {
         ) : (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "paymentsSoon")}</p>
         )}
+        <LegalLinks />
       </section>
     </Shell>
   );

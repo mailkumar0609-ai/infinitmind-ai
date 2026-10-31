@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Legal pages and business dashboard
+**Done**
+- Public pages `/terms`, `/refund`, `/contact` (text in `src/config/legal.ts`, prices and refund days read from
+  `src/config/plans.ts`), linked from the home footer, the plans page and sign-up ("By creating an account you agree…").
+  Contact page shows the grievance officer (`NEXT_PUBLIC_GRIEVANCE_EMAIL`, falls back to support email).
+- `/admin/business` (admins only): students, trials, paid plans running, AI use, tests, payments, refunds, money
+  received, errors in 24 h and the paths failing most. Counts only. Errors were already logged (migration 0024).
+**Next**
+- Rank and college predictor, public SEO pages, diagnostic test, OMR practice.
+**Unsure**
+- Legal text is a draft: a lawyer should read it before live payments. Razorpay also asks for the business address.
+
 ## 2026-10-31 — Today: first screen after sign-in made personal and motivating
 **Done**
 - Founder: the app should make a student feel "I can crack this" when it opens. Today now starts with a dark brand

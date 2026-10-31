@@ -51,6 +51,16 @@ export function SignupForm({ lang }: { lang: Lang }) {
         <button type="submit" disabled={pending} className={`${buttonCls} min-h-11 w-full`}>
           {t(lang, "createAccount")}
         </button>
+        <p className="text-center text-xs text-zinc-500">
+          {t(lang, "signupAgree")}{" "}
+          <Link href="/terms" target="_blank" className="underline">
+            {t(lang, "termsLink")}
+          </Link>{" "}
+          &amp;{" "}
+          <Link href="/privacy" target="_blank" className="underline">
+            {t(lang, "privacyLink")}
+          </Link>
+        </p>
       </form>
       <Link href={`/login?lang=${lang}`} className={`${linkCls} text-center text-sm`}>
         {t(lang, "alreadyHave")}

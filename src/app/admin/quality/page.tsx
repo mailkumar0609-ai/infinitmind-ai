@@ -18,6 +18,9 @@ async function Quality() {
   const { counts, withdrawn, reports, runs, usage, models, calibration } = await qualitySummary();
   return (
     <Shell title="Automatic quality control" lang="en" wide>
+      <Link href="/admin/business" className={linkCls}>
+        Business and health
+      </Link>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         Generated questions and line cards go live by themselves when every automatic check passes, and are taken back by
         themselves when two students report them or their answer statistics look wrong. Nothing here needs you; it is a
