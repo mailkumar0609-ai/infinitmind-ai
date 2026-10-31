@@ -14,6 +14,7 @@ import { startTest } from "@/app/(student)/tests/actions";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
 import { examDate, examYearFor } from "@/config/tracks";
 import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
+import { ShareWeek } from "./ShareWeek";
 
 export default function TodayPage() {
   return (
@@ -132,6 +133,17 @@ async function Today() {
       {stats && <MarksToGain lang={lang} gains={stats.gains} />}
 
       <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
+
+      {consent.tracking && (
+        <ShareWeek
+          lang={lang}
+          daysDone={v.week.filter((d) => d.status === "done").length}
+          streak={v.streak}
+          low={stats?.prediction?.low ?? null}
+          high={stats?.prediction?.high ?? null}
+          appUrl="https://www.infinitmindai.co.in"
+        />
+      )}
 
       <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
         <div className="flex gap-2" aria-hidden>

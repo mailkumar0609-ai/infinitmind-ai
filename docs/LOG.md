@@ -2,6 +2,21 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Accountability: "Share your week" on Today; doubt-solving status checked
+**Found**
+- The AI tutor (doubts, explanations, study agent) returns "off" for every student while `ANTHROPIC_API_KEY` and
+  `LLM_MODEL` are not set in Vercel. So doubts are not answered for students yet, including numericals.
+**Done**
+- Today shows "Share your week" (under the dashboard tiles): days completed this week out of 7, the streak, and the
+  estimated score range, sent as a WhatsApp message the student chooses to send. The app sends nothing itself. Only
+  counts and the score range are included. `src/app/(student)/today/ShareWeek.tsx`, Hindi and English.
+**Next**
+- Doubts: set the Anthropic key and model in Vercel (needs credit). Then numerical doubts: the AI works out the steps,
+  and the final number is re-checked in code before it is shown.
+- Parent weekly report by email, once the email sender is fixed.
+**Unsure**
+- The WhatsApp share text was checked in code only; the number format on phones is not yet seen.
+
 ## 2026-10-31 — Faster sign-in check on each page (proxy)
 **Found**
 - The Vercel trace of `/today` showed 228 ms spent in the middleware on every request. It called `getUser()`, which
