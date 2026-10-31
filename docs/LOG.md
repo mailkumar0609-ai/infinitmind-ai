@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — App icon: larger mark on white, like other Android apps
+
+- The navy tile made the mark small and dim on the launcher. The icon is now a white tile with a bold infinity mark that fills about 70% of the width (blue #3A5BFF left loop, teal #14B89A right loop, navy centre dot).
+- Regenerated the same files as the previous icon change, plus src/app/icon.svg. Launcher background colour in mobile/package.json is now white.
+- Next: check on a phone. If the mark is clipped by round launcher masks, reduce the foreground glyph scale in the regeneration script.
+
 ## 2026-11-01 — App icon redrawn as a full-colour tile
 
 - The icon was a thin mark on white, which read faint on Android home screens. It is now a solid navy tile (#0E1440) with a thick infinity mark: blue-violet left loop, teal right loop, white centre dot. The mark sits inside the Android safe zone.
