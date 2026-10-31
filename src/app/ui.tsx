@@ -5,13 +5,13 @@ import { t, type Lang, type MsgKey } from "@/lib/i18n";
 import type { LineStatus } from "@/lib/lines";
 
 export const inputCls =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+  "min-h-11 rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-base text-zinc-900 shadow-sm transition-colors duration-200 placeholder:text-zinc-400 hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600";
 export const buttonCls =
-  "rounded-full bg-brand-600 px-5 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60 dark:bg-brand-500 dark:hover:bg-brand-400";
+  "inline-flex min-h-11 items-center justify-center gap-2 transition-all duration-200 ease-out motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100 rounded-full bg-brand-600 px-6 py-2.5 font-semibold text-white shadow-md shadow-brand-600/25 hover:-translate-y-px hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/30 disabled:bg-brand-600 disabled:opacity-60 dark:bg-brand-500 dark:shadow-brand-500/20 dark:hover:bg-brand-400";
 export const secondaryButtonCls =
-  "rounded-full border border-zinc-300 px-5 py-2 font-semibold hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800";
+  "inline-flex min-h-11 items-center justify-center gap-2 transition-all duration-200 ease-out motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100 rounded-full border border-zinc-300 bg-white px-6 py-2.5 font-semibold text-zinc-800 shadow-sm hover:-translate-y-px hover:border-brand-300 hover:bg-brand-50 hover:shadow-md disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-brand-700 dark:hover:bg-zinc-800";
 export const dangerButtonCls =
-  "rounded-md bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800 disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 transition-all duration-200 ease-out motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100 rounded-full bg-red-700 px-6 py-2.5 font-semibold text-white shadow-md shadow-red-700/20 hover:-translate-y-px hover:bg-red-800 hover:shadow-lg disabled:opacity-60";
 export const linkCls = "text-sm text-brand-700 underline underline-offset-2 dark:text-brand-400";
 
 export function ErrorText({ lang, error }: { lang: Lang; error: MsgKey | null | undefined }) {

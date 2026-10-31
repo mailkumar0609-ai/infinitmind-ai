@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Sign-in logo centred; buttons and fields feel smoother
+**Done**
+- Stacked logo (sign-in page): mark and "InfiniteMind AI" name are centred on one axis.
+- Shared buttons (primary, secondary, danger) and text fields in `src/app/ui.tsx`, so every page gets the same
+  change: 44px minimum tap height, soft shadow, slight lift on hover, press feedback, a clear focus ring for keyboard
+  users, and no motion when the phone asks for reduced motion.
+**Unsure**
+- Checked in code and the build only; not yet seen on a phone.
+
 ## 2026-10-31 — Today: study agent and "Ask a doubt" brought up and highlighted
 **Done**
 - The study agent ("Tell your study agent", with the example "I have 1 hour and I'm weak in optics") moved from the

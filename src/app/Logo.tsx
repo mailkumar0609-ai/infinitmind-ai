@@ -35,7 +35,7 @@ export function Logo({ size = "md", stacked = false, className = "" }: { size?: 
     xl: { mark: "h-20 w-40", text: "text-3xl", gap: "gap-4" },
   }[size];
   return (
-    <span className={`flex ${stacked ? "flex-col" : "items-center"} ${s.gap} ${className}`}>
+    <span className={`flex items-center ${stacked ? "flex-col text-center" : ""} ${s.gap} ${className}`}>
       <LogoMark className={s.mark} />
       <span className={`whitespace-nowrap font-[Sora,system-ui,sans-serif] ${s.text} tracking-tight`}>
         <span className="font-bold text-[#0E1440] dark:text-white">InfiniteMind</span>{" "}
