@@ -79,11 +79,21 @@ async function Read({ params }: { params: Params }) {
     <Shell nav title={title} lang={lang} wide>
       <StatusLegend lang={lang}>
         <li>★ = {t(lang, "tier_gold")}</li>
+        <li>
+          <span className="rounded bg-amber-200 px-1 text-[11px] font-semibold text-amber-900">2×</span> {t(lang, "askedLegend")}
+        </li>
       </StatusLegend>
       <NcertSource chapterId={chapterId} lang={lang} />
       {shown.map((s) => (
         <section key={s.sectionId} className="flex flex-col gap-1">
-          <h2 className="font-semibold">{s.heading}</h2>
+          <h2 className="font-semibold">
+            {s.heading}
+            {s.lines.some((l) => l.asked > 0) && (
+              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                {tf(lang, "askedSection", { n: s.lines.filter((l) => l.asked > 0).length })}
+              </span>
+            )}
+          </h2>
           <p className="leading-relaxed">
             {s.lines.map((l) => (
               <span
@@ -92,7 +102,12 @@ async function Read({ params }: { params: Params }) {
                 title={l.asked > 0 ? tf(lang, "goldMark", { n: l.asked }) : undefined}
               >
                 {l.tier === "gold" && <span className="text-amber-600">★ </span>}
-                {ncertExcerpt(l.text, mode)}{" "}
+                {ncertExcerpt(l.text, mode)}
+                {l.asked > 0 && (
+                  <span className="ml-1 rounded bg-amber-200 px-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+                    {tf(lang, "askedBadge", { n: l.asked })}
+                  </span>
+                )}{" "}
               </span>
             ))}
           </p>

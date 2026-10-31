@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import type { OptionLabel, QuestionResult } from "@/lib/types";
+import type { TrapTag } from "@/lib/questionTags";
 
 /**
  * Mistake notebook: every question the student got wrong in submitted tests, newest first. Reads the student's own
@@ -16,6 +17,7 @@ export interface NotebookItem {
   testTitle: string;
   stem: string;
   stemHi: string | null;
+  traps: TrapTag[];
 }
 
 export const NOTEBOOK_LIMIT = 100;
@@ -37,7 +39,7 @@ export async function getNotebook(studentId: string): Promise<NotebookItem[]> {
     const testTitle = (a.tests as unknown as { title: string } | null)?.title ?? "";
     for (const r of results) {
       if (r.outcome !== "wrong" || !r.chosen || typeof r.answer !== "string" || !SUBJECTS.includes(r.subject)) continue;
-      wrong.push({ questionId: r.questionId, subject: r.subject, chosen: r.chosen, answer: r.answer as OptionLabel, attemptId: a.id as string, testTitle, stem: "", stemHi: null });
+      wrong.push({ questionId: r.questionId, subject: r.subject, chosen: r.chosen, answer: r.answer as OptionLabel, attemptId: a.id as string, testTitle, stem: "", stemHi: null, traps: [] });
       if (wrong.length >= NOTEBOOK_LIMIT) break;
     }
     if (wrong.length >= NOTEBOOK_LIMIT) break;
@@ -47,8 +49,11 @@ export async function getNotebook(studentId: string): Promise<NotebookItem[]> {
   const ids = [...new Set(wrong.map((w) => w.questionId))];
   const { data: qs } = await supabase.from("questions").select("id, stem_en, stem_hi").in("id", ids);
   const stems = new Map((qs ?? []).map((q) => [q.id as string, q]));
+  const { data: tagRows } = await supabase.from("question_tags").select("question_id, tag").in("question_id", ids);
+  const traps = new Map<string, TrapTag[]>();
+  for (const r of tagRows ?? []) traps.set(r.question_id as string, [...(traps.get(r.question_id as string) ?? []), r.tag as TrapTag]);
   return wrong.map((w) => {
     const q = stems.get(w.questionId);
-    return { ...w, stem: (q?.stem_en as string) ?? "", stemHi: (q?.stem_hi as string | null) ?? null };
+    return { ...w, stem: (q?.stem_en as string) ?? "", stemHi: (q?.stem_hi as string | null) ?? null, traps: traps.get(w.questionId) ?? [] };
   });
 }

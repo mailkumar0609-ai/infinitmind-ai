@@ -4,6 +4,7 @@ import { requireStudent } from "@/lib/auth/dal";
 import { getNotebook, NOTEBOOK_LIMIT } from "@/lib/notebook";
 import { t, tf } from "@/lib/i18n";
 import { SUBJECTS } from "@/config/neetPattern";
+import { TRAP_LABEL } from "@/lib/questionTags";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
 export default function NotebookPage() {
@@ -39,6 +40,15 @@ async function Notebook() {
               <ol className="flex flex-col gap-3">
                 {g.list.map((i) => (
                   <li key={`${i.attemptId}-${i.questionId}`} className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                    {i.traps.length > 0 && (
+                      <p className="flex flex-wrap gap-2">
+                        {i.traps.map((tag) => (
+                          <span key={tag} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                            {TRAP_LABEL[tag]}
+                          </span>
+                        ))}
+                      </p>
+                    )}
                     <p className="whitespace-pre-line text-sm">{(lang === "hi" && i.stemHi) || i.stem}</p>
                     <p className="text-sm">
                       {t(lang, "notebookYours")}: <strong>({i.chosen})</strong> · {t(lang, "notebookRight")}: <strong>({i.answer})</strong>

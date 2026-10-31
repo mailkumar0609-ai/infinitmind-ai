@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Trap tags on past questions; "Asked in NEET" in the NCERT reader
+**Done**
+- Migration 0034 `question_tags` (students read tags of approved questions only). Tags: `negative` (NOT / except /
+  incorrect / false stems, 409 approved PYQs) and `combination` (correct/incorrect combination of statements, 30).
+  The format is already `questions.style`. Rules are deterministic in `src/lib/questionTags.ts` (tested); the
+  backfill in the migration uses the same patterns: change both together.
+- Mistake notebook shows the trap tags on each wrong question ("NOT question: read for the negative").
+- NCERT reader: every line NEET has asked shows a visible "Asked N×" badge, each section shows how many of its points
+  were asked, and the legend explains it. Uses the existing `asked` count on `ncert_lines`.
+**Next**
+- Rank and college predictor waits for the official NTA and MCC files.
+- Tags for new questions: run the tagger in the question pipeline (not yet wired).
+**Unsure**
+- Patterns are rule-based, so a few stems will be missed or over-tagged; checked on counts, not read one by one.
+- The Haiku first pass was rule-based, not an LLM pass (no Anthropic credit in this workspace), so no LLM sample check.
+
 ## 2026-10-31 — Mistake notebook and exam calendar with wellbeing corner
 **Done**
 - Mistake notebook (`/notebook`, linked from Profile): every wrong answer in the student's submitted tests, newest first
