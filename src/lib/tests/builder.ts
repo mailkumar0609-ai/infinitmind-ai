@@ -2,7 +2,7 @@ import "server-only";
 import { pageAll } from "@/lib/db/pageAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, DIAGNOSTIC_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
 import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
@@ -114,7 +114,12 @@ export function mockRequest(scope: MockScope): BuildRequest {
   return { kind: "mock", sections: MOCK_PATTERNS[scope].sections };
 }
 
-export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope = "full"): Promise<BuildOutcome> {
+/** The first-day diagnostic: a few questions per subject. */
+export function diagnosticRequest(): BuildRequest {
+  return { kind: "mock", sections: DIAGNOSTIC_PATTERN.sections };
+}
+
+export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope | "diagnostic" = "full"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -140,7 +145,7 @@ export async function createBuiltTest(studentId: string, req: BuildRequest, lang
   const n = picked.ids.length;
   const names = new Map(chapters.map((c) => [c.id, (lang === "hi" && c.name_hi) || c.name_en]));
   const isMock = req.kind === "mock";
-  const mock = MOCK_PATTERNS[scope];
+  const mock = scope === "diagnostic" ? DIAGNOSTIC_PATTERN : MOCK_PATTERNS[scope];
   const { data: test, error } = await admin
     .from("tests")
     .insert({

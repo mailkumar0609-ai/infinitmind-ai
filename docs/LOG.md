@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Diagnostic test
+**Done**
+- New students see "Start with a 40-minute diagnostic" on Today until the score prediction is ready. It builds a
+  personal 40-question test (10 per subject, 40 minutes, `DIAGNOSTIC_PATTERN` in `src/config/neetPattern.ts`) from
+  approved questions with the same builder as other tests, then opens the normal player and report. Marking is the
+  usual deterministic marker. No migration (stored as a `mock` test with pattern id `diagnostic-40`).
+**Next**
+- OMR practice, public SEO pages. Rank/college predictor waits for official NTA/MCC data.
+**Unsure**
+- Not tried against the live question bank; a subject with too few approved questions gives a shorter test (the
+  builder refuses below half of the asked number).
+
 ## 2026-10-31 — Legal pages and business dashboard
 **Done**
 - Public pages `/terms`, `/refund`, `/contact` (text in `src/config/legal.ts`, prices and refund days read from

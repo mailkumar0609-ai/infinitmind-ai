@@ -6,7 +6,7 @@ import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
 import { clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
-import { CHAPTER_TEST_SIZES, createBuiltTest, mockRequest } from "@/lib/tests/builder";
+import { CHAPTER_TEST_SIZES, createBuiltTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
 import type { BuildRequest } from "@/lib/agents/testBuilder";
 import type { MsgKey } from "@/lib/i18n";
 
@@ -125,4 +125,12 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
   if (!out.ok) return { error: out.error };
   await openAttempt(out.testId, user.id);
   return { error: null };
+}
+
+/** Start the diagnostic test (40 questions, 10 per subject) from the Today screen. */
+export async function startDiagnostic(): Promise<void> {
+  const { user, profile } = await requireTrackedStudent();
+  const out = await createBuiltTest(user.id, diagnosticRequest(), profile.preferredLanguage, "diagnostic");
+  if (!out.ok) redirect("/tests/new");
+  await openAttempt(out.testId, user.id);
 }

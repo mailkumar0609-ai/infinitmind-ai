@@ -208,6 +208,17 @@ export const CHAPTER_TEST_PATTERN: ExamPattern = {
   marking: NEET_MARKING,
 };
 
+/** First-day diagnostic: 10 questions from each subject, 40 minutes. Shows where to start. */
+export const DIAGNOSTIC_PER_SUBJECT = 10;
+export const DIAGNOSTIC_PATTERN: ExamPattern = {
+  ...NEET_UG_PATTERN,
+  id: "diagnostic-40",
+  name: "Diagnostic test",
+  verifiedFor: null,
+  durationMin: 40,
+  sections: SUBJECTS.map((subject) => ({ subject, questions: DIAGNOSTIC_PER_SUBJECT })),
+};
+
 /** Mocks a student can take: the full paper or one subject's part of it. */
 export type MockScope = "full" | SubjectGroup;
 export const MOCK_PATTERNS: Record<MockScope, ExamPattern> = {
@@ -230,6 +241,7 @@ export const PATTERNS: Record<string, ExamPattern> = {
   [PHYSICS_MOCK_PATTERN.id]: PHYSICS_MOCK_PATTERN,
   [CHEMISTRY_MOCK_PATTERN.id]: CHEMISTRY_MOCK_PATTERN,
   [CHAPTER_TEST_PATTERN.id]: CHAPTER_TEST_PATTERN,
+  [DIAGNOSTIC_PATTERN.id]: DIAGNOSTIC_PATTERN,
   [PHYSICS_PYQ_PATTERN.id]: PHYSICS_PYQ_PATTERN,
   [CHEMISTRY_PYQ_PATTERN.id]: CHEMISTRY_PYQ_PATTERN,
   [PHYSICS_PYQ_SECTION_B_PATTERN.id]: PHYSICS_PYQ_SECTION_B_PATTERN,

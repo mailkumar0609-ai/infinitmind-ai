@@ -13,7 +13,7 @@ import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui
 import { startTest } from "@/app/(student)/tests/actions";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
 import { examDate, examYearFor } from "@/config/tracks";
-import { MarksToGain, QuickActions, TodayHero } from "./Hero";
+import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
 
 export default function TodayPage() {
   return (
@@ -111,6 +111,8 @@ async function Today() {
           )}
         </section>
       )}
+
+      {stats && stats.prediction === null && <DiagnosticCard lang={lang} />}
 
       <QuickActions lang={lang} />
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { LogoMark } from "@/app/Logo";
+import { buttonCls } from "@/app/ui";
+import { startDiagnostic } from "@/app/(student)/tests/actions";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { DashboardStats } from "@/lib/agent/dashboard";
 
@@ -107,6 +109,21 @@ export function MarksToGain({ lang, gains }: { lang: Lang; gains: DashboardStats
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** First-day card: a 40-minute diagnostic that shows where to start. Shown until the score prediction is ready. */
+export function DiagnosticCard({ lang }: { lang: Lang }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
+      <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "diagTitle")}</h2>
+      <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "diagHelp")}</p>
+      <form action={startDiagnostic}>
+        <button type="submit" className={buttonCls}>
+          {t(lang, "diagStart")}
+        </button>
+      </form>
     </section>
   );
 }
