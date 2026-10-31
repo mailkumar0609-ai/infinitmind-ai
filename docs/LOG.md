@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Faster sign-in check on each page (proxy)
+**Found**
+- The Vercel trace of `/today` showed 228 ms spent in the middleware on every request. It called `getUser()`, which
+  checks the session with the sign-in service each time.
+**Done**
+- `src/proxy.ts` now uses `getSession()`: it reads the session from the cookie and refreshes only when the token has
+  expired. The redirect to sign-in still happens for signed-out visitors. Pages keep their secure check
+  (`getUser()` in `src/lib/auth/dal.ts`), so private data is still verified on every request.
+**Unsure**
+- Not yet measured on the live site. Check the middleware time in the trace after the deploy.
+- Signed-out visitors are still redirected correctly; tested in code and build only, not in a browser.
+
 ## 2026-10-31 — Score prediction reuses its last result (migration 0035)
 **Done**
 - Each student's score prediction is stored in `prediction_cache` and reused until they submit a new test or a day

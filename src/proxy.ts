@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 /**
  * Runs before every page request:
- * 1. Refreshes the Supabase session cookie (Server Components cannot write cookies themselves).
+ * 1. Refreshes the Supabase session cookie when it has expired (Server Components cannot write cookies themselves).
  * 2. Optimistic redirect: signed-out visitors to student pages go to /login.
  * This is NOT the security boundary — pages and actions re-check the user (src/lib/auth/dal.ts) and the
  * database enforces Row Level Security.
@@ -39,10 +39,12 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // getUser() validates the session with Supabase Auth and triggers a token refresh when needed.
-  const { data } = await supabase.auth.getUser();
+  // getSession() reads the session from the cookie and refreshes it only when the token has expired, so most page
+  // requests do not wait for the sign-in service. The pages themselves still verify the user with getUser()
+  // (src/lib/auth/dal.ts) before showing anything private, so this check only decides where to redirect.
+  const { data } = await supabase.auth.getSession();
   const path = request.nextUrl.pathname;
-  if (!data.user && STUDENT_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) {
+  if (!data.session && STUDENT_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", path);
     return NextResponse.redirect(login);
