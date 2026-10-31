@@ -60,6 +60,31 @@ async function Profile() {
         </span>
       </section>
 
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "studyToolsTitle")}</h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {[
+            { href: "/colleges", title: "collegesTitle", help: "collegesHelp" },
+            { href: "/calendar", title: "calTitle", help: "wellHelp" },
+            { href: "/notebook", title: "notebookTitle", help: "notebookHelp" },
+          ].map((tool) => (
+            <li key={tool.href}>
+              <Link
+                href={tool.href}
+                className="flex h-full flex-col gap-2 rounded-2xl border-2 border-brand-300 bg-white p-4 shadow-[0_2px_8px_rgba(14,20,64,0.10)] transition-colors hover:border-brand-600 dark:border-brand-700 dark:bg-zinc-900 dark:hover:border-brand-400"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-brand-950 dark:text-white">{t(lang, tool.title as MsgKey)}</span>
+                  <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{t(lang, "newBadge")}</span>
+                </span>
+                <span className="text-sm leading-snug text-zinc-600 dark:text-zinc-400">{t(lang, tool.help as MsgKey)}</span>
+                <span className="mt-auto text-sm font-semibold text-brand-700 dark:text-brand-300">{t(lang, "openTool")} →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {!consent.tracking && (
         <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "trackingOff")}
@@ -96,27 +121,17 @@ async function Profile() {
         <ChangePasswordForm lang={lang} />
       </Card>
 
-      <Link href="/colleges" className={`${card} transition-colors hover:border-brand-300 dark:hover:border-brand-700`}>
-        <span className="font-semibold text-brand-950 dark:text-white">{t(lang, "collegesTitle")}</span>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "collegesHelp")}</span>
-      </Link>
-
-      <Link href="/calendar" className={`${card} transition-colors hover:border-brand-300 dark:hover:border-brand-700`}>
-        <span className="font-semibold text-brand-950 dark:text-white">{t(lang, "calTitle")}</span>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "wellHelp")}</span>
-      </Link>
-
-      <Link href="/notebook" className={`${card} transition-colors hover:border-brand-300 dark:hover:border-brand-700`}>
-        <span className="font-semibold text-brand-950 dark:text-white">{t(lang, "notebookTitle")}</span>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "notebookHelp")}</span>
-      </Link>
-
-      <Card title={t(lang, "notificationsTitle")}>
+      <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex flex-col gap-0.5">
-            <span className="font-medium">{t(lang, "remindersTitle")}</span>
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, profile.missionReminders ? "remindersOn" : "remindersOff")}</span>
-          </span>
+          <div className="flex flex-col gap-1">
+            <h2 className="flex items-center gap-2 font-semibold text-brand-950 dark:text-white">
+              {t(lang, "remindersTitle")}
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${profile.missionReminders ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"}`}>
+                {t(lang, profile.missionReminders ? "statusOn" : "statusOff")}
+              </span>
+            </h2>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, profile.missionReminders ? "remindersOn" : "remindersOff")}</p>
+          </div>
           <form action={setMissionReminders}>
             <input type="hidden" name="on" value={profile.missionReminders ? "0" : "1"} />
             <button type="submit" className={secondaryButtonCls}>
@@ -124,7 +139,7 @@ async function Profile() {
             </button>
           </form>
         </div>
-      </Card>
+      </section>
 
       {profile.isMinor === true && (
         <Card title={t(lang, "consentTitle")}>

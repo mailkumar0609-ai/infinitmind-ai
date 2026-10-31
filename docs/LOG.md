@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-10-31 — Profile: study tools and daily mission email brought forward
+**Done**
+- Profile now opens with "Your study tools": three highlighted tiles (Colleges for your rank, Exam calendar and
+  wellbeing, Mistake notebook), each with a "New" badge, a one-line description and "Open →". The plain link cards
+  lower down are gone.
+- Daily mission email is its own card right below the tools, with an On/Off status badge, what it does, and the
+  turn on/off button.
+**Unsure**
+- Not yet viewed on a phone with a real account (the build passes; the layout is by reading the code).
+
 ## 2026-10-31 — Trap tags for new generated questions; data check; round 2 status
 **Done**
 - New generated questions get their trap tags when they are saved (`src/lib/admin/generation.ts`, same rules as
