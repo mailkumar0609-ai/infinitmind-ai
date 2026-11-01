@@ -125,3 +125,72 @@ export async function businessDetail(): Promise<BusinessDetail> {
     recentErrors: (errs.data ?? []).map((e) => ({ at: e.at, method: e.method, path: e.path, routeKind: e.route_kind })),
   };
 }
+
+export interface RevenueDetail {
+  collectedInr: number;
+  refundedInr: number;
+  keptInr: number;
+  paidOrders: number;
+  refundedOrders: number;
+  refundRatePct: number;
+  avgOrderInr: number;
+  byPlan: { plan: string; orders: number; inr: number }[];
+  byMonth: { month: string; orders: number; inr: number }[];
+  orders: { createdAt: string; paidAt: string | null; refundedAt: string | null; plan: string; inr: number; status: string }[];
+}
+
+/** Revenue detail for admin. No names, emails or student ids. Amounts are paise in the database, shown as rupees. */
+export async function revenueDetail(): Promise<RevenueDetail> {
+  const db = getSupabaseAdminServer();
+  const { data, error } = await db
+    .from("payments")
+    .select("created_at, paid_at, refunded_at, plan, amount_paise, status")
+    .in("status", ["paid", "refunded"])
+    .order("created_at", { ascending: false })
+    .limit(20000);
+  if (error) throw new Error(`revenue query failed: ${error.message}`);
+  const rows = data ?? [];
+
+  const rupees = (paise: number) => paise / 100;
+  const paid = rows.filter((r) => r.status === "paid");
+  const refunded = rows.filter((r) => r.status === "refunded");
+  const paidInr = rupees(paid.reduce((s, r) => s + r.amount_paise, 0));
+  const refundedInr = rupees(refunded.reduce((s, r) => s + r.amount_paise, 0));
+
+  const plans = new Map<string, { orders: number; inr: number }>();
+  for (const r of paid) {
+    const p = plans.get(r.plan) ?? { orders: 0, inr: 0 };
+    p.orders++;
+    p.inr += rupees(r.amount_paise);
+    plans.set(r.plan, p);
+  }
+
+  const months = new Map<string, { orders: number; inr: number }>();
+  for (const r of paid) {
+    const m = (r.paid_at ?? r.created_at).slice(0, 7);
+    const x = months.get(m) ?? { orders: 0, inr: 0 };
+    x.orders++;
+    x.inr += rupees(r.amount_paise);
+    months.set(m, x);
+  }
+
+  return {
+    collectedInr: paidInr + refundedInr,
+    refundedInr,
+    keptInr: paidInr,
+    paidOrders: paid.length,
+    refundedOrders: refunded.length,
+    refundRatePct: rows.length ? Math.round((refunded.length / rows.length) * 1000) / 10 : 0,
+    avgOrderInr: paid.length ? Math.round(paidInr / paid.length) : 0,
+    byPlan: [...plans].map(([plan, v]) => ({ plan, ...v })),
+    byMonth: [...months].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([month, v]) => ({ month, ...v })),
+    orders: rows.slice(0, 100).map((r) => ({
+      createdAt: r.created_at,
+      paidAt: r.paid_at,
+      refundedAt: r.refunded_at,
+      plan: r.plan,
+      inr: rupees(r.amount_paise),
+      status: r.status,
+    })),
+  };
+}

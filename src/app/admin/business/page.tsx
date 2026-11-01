@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
-import { businessDetail, businessSummary } from "@/lib/admin/business";
+import { businessDetail, businessSummary, revenueDetail } from "@/lib/admin/business";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
 export default function BusinessPage() {
@@ -39,7 +39,8 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN"
 
 async function Business() {
   await requireAdmin("/admin/business");
-  const [s, d] = await Promise.all([businessSummary(), businessDetail()]);
+  const [s, d, rev] = await Promise.all([businessSummary(), businessDetail(), revenueDetail()]);
+  const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const tiles: [string, string | number][] = [
     ["Students", s.students],
     ["On free trial", s.onTrial],
@@ -85,11 +86,48 @@ async function Business() {
       </section>
 
       <section className={card}>
-        <h2 className="font-semibold">Money and plans</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Latest 30 payment orders. Paid: {s.paid}, refunded: {s.refunded}.</p>
+        <h2 className="font-semibold">Revenue</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Collected is every order that was paid. Refunded orders are kept in the list below, so the net kept amount is collected minus refunds.
+        </p>
+        <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          {[
+            ["Collected (₹)", inr(rev.collectedInr)],
+            ["Refunded (₹)", inr(rev.refundedInr)],
+            ["Net kept (₹)", inr(rev.keptInr)],
+            ["Average order (₹)", inr(rev.avgOrderInr)],
+            ["Paid orders", rev.paidOrders],
+            ["Refunded orders", rev.refundedOrders],
+            ["Refund rate", `${rev.refundRatePct}%`],
+            ["Latest 100 shown", rev.orders.length],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+              <dt className="text-xs text-zinc-500">{label}</dt>
+              <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">By plan (paid orders)</h3>
+            <Table head={["Plan", "Orders", "Amount (₹)"]} rows={rev.byPlan.map((p) => [p.plan, p.orders, inr(p.inr)])} />
+          </div>
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">By month (paid orders)</h3>
+            <Table head={["Month", "Orders", "Amount (₹)"]} rows={rev.byMonth.map((m) => [m.month, m.orders, inr(m.inr)])} />
+          </div>
+        </div>
+        <h3 className="text-sm font-semibold">Orders</h3>
         <Table
-          head={["Created", "Plan", "Amount (₹)", "Status"]}
-          rows={d.payments.map((p) => [when(p.at), p.plan, p.amountInr.toLocaleString("en-IN"), p.status])}
+          head={["Created", "Paid", "Refunded", "Plan", "Amount (₹)", "Status"]}
+          rows={rev.orders.map((o) => [
+            when(o.createdAt),
+            o.paidAt ? when(o.paidAt) : "-",
+            o.refundedAt ? when(o.refundedAt) : "-",
+            o.plan,
+            inr(o.inr),
+            o.status,
+          ])}
         />
       </section>
 
