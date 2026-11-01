@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-29T19:20:50+00:00",
+ "generated_at": "2026-11-01T23:50:02+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -436,7 +436,7 @@
   {
    "name": "exemplar did not collapse",
    "ok": true,
-   "detail": "578 vs last 382"
+   "detail": "578 vs last 578"
   },
   {
    "name": "physics_lines did not collapse",
