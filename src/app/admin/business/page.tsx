@@ -160,6 +160,9 @@ async function Business() {
         />
       </section>
 
+      <Link href="/admin/active" className={linkCls}>
+        Active adult students (names and emails)
+      </Link>
       <Link href="/admin/quality" className={linkCls}>
         Question quality record
       </Link>

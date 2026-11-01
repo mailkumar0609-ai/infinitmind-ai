@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — Admin: active adult students with names and emails
+
+- New page /admin/active lists students aged 18 or over who started a test or used AI in the last 7 days: name, email, stage, days active (of 7), last active day.
+- Only profiles with is_minor = false are included. Students whose age status is not set (null) are also left out, so unknown status never shows.
+- Linked from /admin/business. Admin-only (requireAdmin).
+- Not yet built: a log of who opened the page. Ask before adding it, since it needs a migration.
+- Checked: typecheck, lint.
+
 ## 2026-11-01 — Admin business page: detail under every section
 
 - Added businessDetail() in src/lib/admin/business.ts: sign-ups per day (14 days), students by stage and language, tests and AI calls per day (7 days), latest 30 payment orders, latest 20 errors. No names, emails, student ids or answers. The error message text is not shown.
