@@ -58,3 +58,70 @@ export async function businessSummary(): Promise<BusinessSummary> {
 
   return { students, onTrial, paidNow: { plus, pro }, attempts7d, activeToday, ai7d, paid, refunded, revenueInr: paise / 100, errors24h, topErrorPaths };
 }
+
+export interface BusinessDetail {
+  signupsByDay: { day: string; n: number }[];
+  stages: Record<string, number>;
+  languages: Record<string, number>;
+  attemptsByDay: { day: string; n: number }[];
+  aiByDay: { day: string; tutor: number; explain: number; agent: number }[];
+  payments: { at: string; plan: string; amountInr: number; status: string }[];
+  recentErrors: { at: string; method: string; path: string; routeKind: string | null }[];
+}
+
+const dayOf = (iso: string) => iso.slice(0, 10);
+function lastDays(n: number, now: Date): string[] {
+  return Array.from({ length: n }, (_, i) => new Date(now.getTime() - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+}
+function tally(rows: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of rows) out[r] = (out[r] ?? 0) + 1;
+  return out;
+}
+
+/** Breakdowns for each section of the business page. Still no names, emails, answers or student ids. */
+export async function businessDetail(): Promise<BusinessDetail> {
+  const db = getSupabaseAdminServer();
+  const now = new Date();
+  const days14 = lastDays(14, now);
+  const days7 = days14.slice(-7);
+  const since14 = new Date(now.getTime() - 14 * 86_400_000).toISOString();
+
+  const [profiles, attempts, ai, pays, errs] = await Promise.all([
+    db.from("profiles").select("created_at, study_stage, preferred_language").gt("created_at", since14).limit(20000),
+    db.from("attempts").select("started_at").gt("started_at", since14).limit(20000),
+    db.from("ai_usage").select("day, tutor, explain, agent").gte("day", days7[0]).limit(20000),
+    db.from("payments").select("created_at, plan, amount_paise, status").order("created_at", { ascending: false }).limit(30),
+    db.from("app_errors").select("at, method, path, route_kind").order("at", { ascending: false }).limit(20),
+  ]);
+
+  const countBy = (rows: { day: string }[], keys: string[]) => keys.map((day) => ({ day, n: rows.filter((r) => r.day === day).length }));
+  const signupDays = (profiles.data ?? []).map((p) => dayOf(p.created_at));
+  const signupsByDay = countBy(signupDays.map((day) => ({ day })), days14);
+
+  const all = await db.from("profiles").select("study_stage, preferred_language").limit(20000);
+  const stages = tally((all.data ?? []).map((p) => p.study_stage ?? "not set"));
+  const languages = tally((all.data ?? []).map((p) => p.preferred_language ?? "not set"));
+
+  const attemptsByDay = countBy((attempts.data ?? []).map((a) => ({ day: dayOf(a.started_at) })), days7);
+
+  const aiByDay = days7.map((day) => {
+    const rows = (ai.data ?? []).filter((r) => r.day === day);
+    return {
+      day,
+      tutor: rows.reduce((s, r) => s + r.tutor, 0),
+      explain: rows.reduce((s, r) => s + r.explain, 0),
+      agent: rows.reduce((s, r) => s + r.agent, 0),
+    };
+  });
+
+  return {
+    signupsByDay,
+    stages,
+    languages,
+    attemptsByDay,
+    aiByDay,
+    payments: (pays.data ?? []).map((p) => ({ at: p.created_at, plan: p.plan, amountInr: p.amount_paise / 100, status: p.status })),
+    recentErrors: (errs.data ?? []).map((e) => ({ at: e.at, method: e.method, path: e.path, routeKind: e.route_kind })),
+  };
+}

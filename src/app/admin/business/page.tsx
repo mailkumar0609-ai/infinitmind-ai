@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
-import { businessSummary } from "@/lib/admin/business";
+import { businessDetail, businessSummary } from "@/lib/admin/business";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
 export default function BusinessPage() {
@@ -12,9 +12,34 @@ export default function BusinessPage() {
   );
 }
 
+const card = "flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800";
+const th = "border-b border-zinc-200 py-1.5 pr-4 text-left text-xs font-semibold text-zinc-600 dark:border-zinc-700 dark:text-zinc-400";
+const td = "border-b border-zinc-100 py-1.5 pr-4 text-sm tabular-nums dark:border-zinc-800";
+
+function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+  if (rows.length === 0) return <p className="text-sm text-zinc-500">No rows yet.</p>;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[320px] border-collapse">
+        <thead>
+          <tr>{head.map((h) => <th key={h} className={th}>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>{r.map((c, j) => <td key={j} className={td}>{c}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "2-digit", month: "short" });
+
 async function Business() {
   await requireAdmin("/admin/business");
-  const s = await businessSummary();
+  const [s, d] = await Promise.all([businessSummary(), businessDetail()]);
   const tiles: [string, string | number][] = [
     ["Students", s.students],
     ["On free trial", s.onTrial],
@@ -32,7 +57,7 @@ async function Business() {
   return (
     <Shell title="Business and health" lang="en" wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Counts only: no names, emails or answers. Money is the total of paid orders (refunds are counted separately, not subtracted).
+        Counts and breakdowns only: no names, emails, student ids or answers. Money is the total of paid orders (refunds are counted separately, not subtracted).
       </p>
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         {tiles.map(([label, value]) => (
@@ -42,21 +67,61 @@ async function Business() {
           </div>
         ))}
       </dl>
-      <section className="flex flex-col gap-2">
+
+      <section className={card}>
+        <h2 className="font-semibold">Students</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Sign-ups per day, last 14 days.</p>
+        <Table head={["Day", "Sign-ups"]} rows={d.signupsByDay.map((x) => [day(x.day), x.n])} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">By class or stage</h3>
+            <Table head={["Stage", "Students"]} rows={Object.entries(d.stages)} />
+          </div>
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">By language</h3>
+            <Table head={["Language", "Students"]} rows={Object.entries(d.languages)} />
+          </div>
+        </div>
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">Money and plans</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Latest 30 payment orders. Paid: {s.paid}, refunded: {s.refunded}.</p>
+        <Table
+          head={["Created", "Plan", "Amount (₹)", "Status"]}
+          rows={d.payments.map((p) => [when(p.at), p.plan, p.amountInr.toLocaleString("en-IN"), p.status])}
+        />
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">Usage, last 7 days</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Tests started and AI calls per day.</p>
+        <Table
+          head={["Day", "Tests started", "AI doubts", "AI explanations", "AI study plans"]}
+          rows={d.aiByDay.map((x) => [
+            day(x.day),
+            d.attemptsByDay.find((a) => a.day === x.day)?.n ?? 0,
+            x.tutor,
+            x.explain,
+            x.agent,
+          ])}
+        />
+      </section>
+
+      <section className={card}>
         <h2 className="font-semibold">Errors in the last 24 hours: {s.errors24h}</h2>
         {s.topErrorPaths.length === 0 ? (
           <p className="text-sm text-zinc-500">No errors logged.</p>
         ) : (
-          <ul className="text-sm">
-            {s.topErrorPaths.map((e) => (
-              <li key={e.path} className="flex justify-between border-b border-zinc-100 py-1 dark:border-zinc-800">
-                <code>{e.path}</code>
-                <span className="tabular-nums">{e.n}</span>
-              </li>
-            ))}
-          </ul>
+          <Table head={["Path", "Count"]} rows={s.topErrorPaths.map((e) => [e.path, e.n])} />
         )}
+        <h3 className="text-sm font-semibold">Latest 20 errors</h3>
+        <Table
+          head={["Time", "Method", "Path", "Route"]}
+          rows={d.recentErrors.map((e) => [when(e.at), e.method, e.path, e.routeKind ?? "-"])}
+        />
       </section>
+
       <Link href="/admin/quality" className={linkCls}>
         Question quality record
       </Link>

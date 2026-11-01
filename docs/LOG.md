@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-01 — Admin business page: detail under every section
+
+- Added businessDetail() in src/lib/admin/business.ts: sign-ups per day (14 days), students by stage and language, tests and AI calls per day (7 days), latest 30 payment orders, latest 20 errors. No names, emails, student ids or answers. The error message text is not shown.
+- The business page shows a table under each section.
+- Checked: typecheck, lint, production build.
+- Next: open /admin/business as the admin and check the tables against the counts at the top.
+
 ## 2026-11-01 — CI fix: lint error on the sign-in page
 
 - CI failed on bbdd352: `react-hooks/set-state-in-effect` in src/app/login/GoogleSignIn.tsx. The platform check now uses useSyncExternalStore (null on the server and first paint, then web or app), so no effect calls setState.
