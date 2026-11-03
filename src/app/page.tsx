@@ -64,11 +64,11 @@ export default function Home() {
         <section aria-labelledby="ninety-title" className="flex flex-col gap-5 rounded-3xl bg-brand-950 px-6 py-8 text-white md:px-10 md:py-10">
           <div className="flex flex-col gap-2">
             <h2 id="ninety-title" className="max-w-2xl text-2xl font-bold leading-tight tracking-tight md:text-3xl">
-              Read it our way. Meet 9 in 10 NEET questions sooner.
+              Read the AI way. Meet 9 in 10 NEET questions sooner.
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-brand-100 md:text-base">
-              Most students read the syllabus front to back. We worked out a different order, line by line. Students who
-              read three-quarters of the syllabus our way would have met about 9 in 10 recent NEET questions. In any other
+              Most students read the syllabus front to back. Our AI works out a different order, line by line. Students who
+              read three-quarters of the syllabus the AI way would have met about 9 in 10 recent NEET questions. In any other
               order, about 3 in 4.
             </p>
           </div>
