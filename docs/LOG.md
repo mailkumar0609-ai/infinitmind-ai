@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Google sign-in published, sitemap submitted
+
+- Search Console: property `https://www.infinitmindai.co.in/` (the site redirects to www) verified with the HTML file `public/google67a62d0f53c58728.html` (do not delete it). `sitemap.xml` submitted: status Success, 90 pages found.
+- Google Cloud project "InfiniteMind AI": Branding filled in (home page, /privacy, /terms, authorized domains `infinitmindai.co.in` and the Supabase domain; no logo, since a logo forces verification) and the OAuth app moved from Testing to In production. No sensitive scopes, so no Google verification is needed.
+- Unsure: the Search Console property is owned by the Google account signed in to the app's browser. Add other owners there if needed.
+
 ## 2026-11-03 — MCC results update themselves
 
 - `.github/workflows/mcc-update.yml` runs three times a day (and by hand): `scripts/automation/fetch_mcc.py` reads the MCC "current events UG" page, picks FINAL allotment PDFs for Round 2, Round 3 and the stray vacancy round, skips any whose bytes are already recorded in `data/processed/mcc_sources.json` (seeded with the three PDFs the founder uploaded), parses, merges, runs the data tests, and the workflow pushes the new `mcc_*.json`. Any failure stops the run before anything is written; GitHub emails the failure.
