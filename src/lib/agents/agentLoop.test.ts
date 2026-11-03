@@ -118,6 +118,12 @@ describe("study tools", () => {
     return {
       built,
       weakTopics: async () => [{ chapterId: "phy-ray-optics", name: "Ray Optics", accuracy: 0.25, seen: 8 }],
+      chapters: async () => [
+        { chapterId: "phy-ray-optics", nameEn: "Ray Optics and Optical Instruments", name: "Ray Optics and Optical Instruments", subject: "physics", available: 40 },
+        { chapterId: "phy-wave-optics", nameEn: "Wave Optics", name: "Wave Optics", subject: "physics", available: 25 },
+        { chapterId: "bio-molecular-basis", nameEn: "Molecular Basis of Inheritance", name: "Molecular Basis of Inheritance", subject: "botany", available: 60 },
+        { chapterId: "phy-empty-optics", nameEn: "Empty Optics", name: "Empty Optics", subject: "physics", available: 0 },
+      ],
       dueRevision: async () => ({ due: 4, nextDue: null }),
       examInfo: async () => ({ year: 2027, daysLeft: 180, dateIsEstimate: true }),
       buildTest: async (ids, count) => {
@@ -146,6 +152,16 @@ describe("study tools", () => {
     const b = createStudyTools(deps());
     await find(a, "get_weak_topics").run({});
     await expect(find(b, "build_practice_test").run({ chapterIds: ["phy-ray-optics"], count: 10 })).rejects.toThrow(/Unknown chapter/);
+  });
+
+  it("find_chapters matches the student's topic and makes those chapters buildable", async () => {
+    const d = deps();
+    const tools = createStudyTools(d);
+    const out = JSON.parse(await find(tools, "find_chapters").run({ topic: "optics" }));
+    expect(out.chapters.map((c: { chapterId: string }) => c.chapterId)).toEqual(["phy-ray-optics", "phy-wave-optics"]); // empty chapter left out
+    await find(tools, "build_practice_test").run({ chapterIds: ["phy-wave-optics"], count: 15 });
+    expect(d.built).toEqual([{ ids: ["phy-wave-optics"], count: 15 }]);
+    expect(JSON.parse(await find(tools, "find_chapters").run({ topic: "genetics stuff" })).chapters).toEqual([]);
   });
 
   it("check_arithmetic calculates and compares", async () => {

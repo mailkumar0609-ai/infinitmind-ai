@@ -18,8 +18,37 @@ export interface WeakTopic {
 
 export type BuildResult = { ok: true; testId: string; questions: number } | { ok: false; reason: string };
 
+export interface CatalogueChapter {
+  chapterId: string;
+  /** English name, for matching what the student typed */
+  nameEn: string;
+  /** name in the student's language, for the reply */
+  name: string;
+  subject: string;
+  /** approved questions available for a test */
+  available: number;
+}
+
+/** Chapters whose name or id contains the words the student used (3+ letters), best first, at most 5, only ones with questions. */
+export function matchChapters(query: string, catalogue: CatalogueChapter[]): CatalogueChapter[] {
+  const words = [...new Set((query.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !["and", "the", "chapter", "test", "questions", "weak"].includes(w)))];
+  if (words.length === 0) return [];
+  return catalogue
+    .filter((c) => c.available > 0)
+    .map((c) => {
+      const hay = `${c.nameEn} ${c.chapterId.replace(/-/g, " ")}`.toLowerCase();
+      return { c, hits: words.filter((w) => hay.includes(w.length > 5 ? w.slice(0, -1) : w)).length };
+    })
+    .filter((x) => x.hits > 0)
+    .sort((a, b) => b.hits - a.hits || b.c.available - a.c.available)
+    .slice(0, 5)
+    .map((x) => x.c);
+}
+
 export interface StudyToolDeps {
   weakTopics(): Promise<WeakTopic[]>;
+  /** The whole chapter catalogue (the tool matches the student's words against it). */
+  chapters(): Promise<CatalogueChapter[]>;
   dueRevision(): Promise<{ due: number; nextDue: string | null }>;
   examInfo(): Promise<{ year: number; daysLeft: number; dateIsEstimate: boolean }>;
   buildTest(chapterIds: string[], count: number): Promise<BuildResult>;
@@ -54,6 +83,21 @@ export function createStudyTools(deps: StudyToolDeps): AgentTool[] {
     },
     {
       def: {
+        name: "find_chapters",
+        description:
+          "Find chapters by topic words the student used (for example 'optics', 'thermodynamics', 'genetics'). Use this whenever the student names a topic, " +
+          "then build the test from these chapter ids. Returns at most 5 chapters with how many questions each has.",
+        inputSchema: { type: "object", properties: { topic: { type: "string", maxLength: 80, description: "Topic words in English" } }, required: ["topic"], additionalProperties: false },
+      },
+      async run(input) {
+        const { topic } = parse(z.object({ topic: z.string().min(3).max(80) }).strict(), input);
+        const found = matchChapters(topic, await deps.chapters());
+        for (const c of found) knownChapters.add(c.chapterId);
+        return json({ chapters: found.map((c) => ({ chapterId: c.chapterId, name: c.name, subject: c.subject, questions: c.available })) });
+      },
+    },
+    {
+      def: {
         name: "get_revision_due",
         description: "How many of the student's past mistakes are due for revision today, and when the next one is due.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -76,12 +120,12 @@ export function createStudyTools(deps: StudyToolDeps): AgentTool[] {
       def: {
         name: "build_practice_test",
         description:
-          "Build a practice test from chapters returned by get_weak_topics. Allowed sizes: 10, 15, 20, 30 or 45 questions. " +
+          "Build a practice test from chapter ids returned by find_chapters or get_weak_topics. Allowed sizes: 10, 15, 20, 30 or 45 questions. " +
           "Returns the id of the new test. The student starts it from the app.",
         inputSchema: {
           type: "object",
           properties: {
-            chapterIds: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 5, description: "Chapter ids from get_weak_topics." },
+            chapterIds: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 5, description: "Chapter ids from find_chapters or get_weak_topics." },
             count: { type: "integer", enum: [...TEST_SIZES] },
           },
           required: ["chapterIds", "count"],
@@ -95,7 +139,7 @@ export function createStudyTools(deps: StudyToolDeps): AgentTool[] {
         );
         if (!(TEST_SIZES as readonly number[]).includes(count)) throw new Error(`count must be one of ${TEST_SIZES.join(", ")}`);
         const unknown = chapterIds.filter((id) => !knownChapters.has(id));
-        if (unknown.length) throw new Error(`Unknown chapter id(s): ${unknown.join(", ")}. Call get_weak_topics first and use ids from it.`);
+        if (unknown.length) throw new Error(`Unknown chapter id(s): ${unknown.join(", ")}. Call find_chapters (for a topic the student named) or get_weak_topics first and use ids from it.`);
         const out = await deps.buildTest([...new Set(chapterIds)], count);
         return json(out);
       },

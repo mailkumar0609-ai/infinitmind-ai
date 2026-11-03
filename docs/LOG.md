@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Coach builds the topic the student names; photo answers must use the photo's numbers
+
+- Found by the founder on a real phone: "I have 1 hour and I am weak in optics" built a Molecular Basis of Inheritance test, because the coach could only build from the weak-topics list and optics was not on it. New tool `find_chapters` (matches the student's words against the chapter catalogue, `matchChapters` in `studyTools.ts`); the coach must use it when a topic is named and must not swap topics. Live check on Gemini Flash-Lite: find_chapters → Ray Optics + Wave Optics, 15 questions. The coach no longer shows ids or claims to start the test; its reply has its own disclaimer (not the NCERT one).
+- Also seen on the phone: a circuit photo was "solved" from "the standard diagram typically associated with this question". Now the reader must describe the figure with every value (or say unreadable), and `numbersFromQuestion` refuses a solution whose expression uses a number not in the question/figure (constants, powers of ten, 1–4, and squares/cubes of given numbers allowed). Such answers show "could not verify".
+- Unsure: the constant list may refuse some valid solutions that use an unusual constant; widen it from real cases.
+
 ## 2026-11-03 — Gemini checked against the real API
 
 - Fix: Gemini 3 models need the "thought signature" of each tool call sent back; it is now kept on `ToolCall.signature` and returned. Thought parts are left out of the answer text.

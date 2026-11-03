@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider, LLMRequest } from "@/lib/llm";
 import { toApiMessages } from "@/lib/llm";
-import { parseTranscription, solvePhoto, verifySolution } from "./photoDoubt";
+import { numbersFromQuestion, parseTranscription, solvePhoto, verifySolution } from "./photoDoubt";
 
 const IMG = { mediaType: "image/jpeg" as const, data: "AAAA" };
 const stub = (texts: string[]): LLMProvider & { reqs: LLMRequest[] } => {
@@ -73,3 +73,21 @@ describe("solvePhoto", () => {
     expect(llm.reqs).toHaveLength(1); // only the reading call
   });
 });
+
+describe("numbersFromQuestion", () => {
+  it("accepts numbers from the question, constants, powers of ten and small factors", () => {
+    expect(numbersFromQuestion("0.5*2*3^2", "mass 2 kg, speed 3 m/s")).toBe(true);
+    expect(numbersFromQuestion("6/(1+(2*3)/(2+3))", "Figure: 2 Ω and 3 Ω in parallel, in series with 1 Ω, across a 6 V battery")).toBe(true);
+    expect(numbersFromQuestion("3e8/1.5", "speed of light 3 × 10^8 m/s, refractive index 1.5")).toBe(true);
+    expect(numbersFromQuestion("2*9.8*5", "dropped from 5 m")).toBe(true);
+    expect(numbersFromQuestion("5/1000", "5 g")).toBe(true);
+  });
+  it("refuses numbers the question never gave (an assumed figure)", () => {
+    expect(numbersFromQuestion("12/(2.5+1.5)", "The current passing through the battery in the given circuit is:")).toBe(false);
+  });
+  it("makes verifySolution refuse an invented value", () => {
+    const t = parseTranscription(JSON.stringify({ readable: true, science: true, kind: "numerical", question: "The current through the battery in the given circuit is:", options: [{ label: "A", text: "1.5 A" }] }))!;
+    expect(verifySolution(JSON.stringify({ steps: ["Assume the standard circuit"], expression: "6/4", answer: 1.5, unit: "A" }), t).kind).toBe("unverified");
+  });
+});
+

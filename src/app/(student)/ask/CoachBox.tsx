@@ -34,7 +34,7 @@ export function CoachBox({ lang }: { lang: Lang }) {
               </button>
             </form>
           ))}
-          <p className="text-xs text-zinc-500">{t(lang, "aiDisclaimer")}</p>
+          <p className="text-xs text-zinc-500">{t(lang, "coachDisclaimer")}</p>
         </section>
       )}
     </div>
