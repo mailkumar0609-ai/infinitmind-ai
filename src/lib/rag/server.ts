@@ -264,6 +264,10 @@ export async function solveCheckedForStudent(studentId: string, ticket: string, 
     const outcome = await solveTranscription(t, lang, photoDeps(db, lang, photoLLM(db)));
     if (outcome.kind === "unverified") console.info("photo doubt unverified", outcome.reason ?? "");
     if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };
+    if (outcome.kind === "judged") {
+      const cited = new Set(outcome.judged.items.flatMap((i) => i.cite));
+      return { status: "ok", outcome, sources: await withNames(outcome.sources.filter((x) => cited.has(x.n)), lang) };
+    }
     if (outcome.kind !== "theory") return { status: "ok", outcome };
     const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
     const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);

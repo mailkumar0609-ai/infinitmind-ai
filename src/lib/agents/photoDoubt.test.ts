@@ -29,6 +29,14 @@ describe("parseTranscription", () => {
   });
 });
 
+describe("structures in a photo", () => {
+  it("adds code-computed facts for valid SMILES and drops invalid ones", () => {
+    const t = parseTranscription(tr({ question: "How many sigma bonds are in the molecule?", structures: ["CC(=O)O", "C(C)(C)(C)(C)C"] }))!;
+    expect(t.question).toContain("Structure read as SMILES CC(=O)O: formula C2H4O2; 7 sigma and 1 pi bonds");
+    expect(t.question).not.toContain("C(C)(C)(C)(C)C");
+  });
+});
+
 describe("verifySolution", () => {
   const t = parseTranscription(tr({}))!;
   const sol = (o: object) => JSON.stringify({ steps: ["KE = 1/2 m v^2"], expression: "0.5 * 2 * 3^2", answer: 9, unit: "J", ...o });

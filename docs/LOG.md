@@ -1949,3 +1949,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 **Unsure**
 - NEET 2027 pattern not announced yet; re-check `neetPattern.ts` against the NTA bulletin.
+
+## 2026-11-03 — Photo doubts: multiple-choice theory judged against NCERT; organic structures checked by code
+- `src/lib/agents/optionJudge.ts`: a photographed theory question with options (statements, "which is NOT correct", match the
+  column, "A and C only") is no longer answered in free text. The model judges each statement true / false / unknown using
+  numbered NCERT passages and must cite them (a verdict without a valid citation counts as unknown) and says which statements
+  each option contains. CODE picks the option only when exactly one option fits what NCERT proved; otherwise the screen shows
+  the evidence and names no option. Assertion-reason and "how many" questions are skipped (normal NCERT explanation). Screen:
+  `PhotoBox` "judged" card, EN/HI keys `photoAnswerNcert`, `photoNoPick`, `photoV*`, `photoJudgeNote`.
+- `src/lib/agents/smiles.ts`: the vision model also writes each drawn organic structure as SMILES; code parses it (rejects
+  impossible valences), computes formula, sigma/pi bonds, sp/sp2/sp3 carbons, rings, degree of unsaturation, and writes one
+  "Structure read as SMILES …" line into the question on the check screen, so the student can see a misread before solving.
+  Not covered: chirality / stereo counts, isomer counting, reaction products.
+- Not live-tested against a real model or the passage database in this session (stub-model tests only). Next: try a few
+  statement and structure photos on the Ask page; if the judge says "unknown" too often, raise `JUDGE_SOURCES`.

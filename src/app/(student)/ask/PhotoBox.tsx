@@ -164,6 +164,38 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
           <p className="text-xs text-zinc-500">{t(lang, "photoCheckNote")}</p>
         </div>
       )}
+      {o?.kind === "judged" && view && (
+        <div aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div>
+            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoQuestion")}</p>
+            <p className="whitespace-pre-line text-sm">{o.question}</p>
+          </div>
+          <p className="text-sm">
+            <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoAnswerNcert")}: </span>
+            {o.judged.picked ? (
+              <strong>
+                ({o.judged.picked}) {o.judged.pickedText}
+              </strong>
+            ) : (
+              t(lang, "photoNoPick")
+            )}
+          </p>
+          <ul className="flex flex-col gap-1 text-sm">
+            {o.judged.items.map((i) => (
+              <li key={i.id}>
+                <strong>{t(lang, i.verdict === "true" ? "photoVTrue" : i.verdict === "false" ? "photoVFalse" : "photoVUnknown")}</strong> · {i.text}
+                {i.cite.map((n) => (
+                  <a key={n} href={`#psrc-${n}`} className="mx-0.5 align-super text-xs font-semibold text-brand-700 dark:text-brand-400">
+                    [{n}]
+                  </a>
+                ))}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-zinc-500">{t(lang, "photoJudgeNote")}</p>
+          <GroundedAnswer lang={lang} mode={mode} idPrefix="psrc" sources={(view as PhotoView).sources ?? []} />
+        </div>
+      )}
       {o?.kind === "theory" && view && "sources" in view && (
         <div aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <div>
