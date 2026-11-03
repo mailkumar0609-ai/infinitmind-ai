@@ -17,6 +17,19 @@ import { bestMatch, searchTerms, type BankCandidate, type BankMatch } from "./qu
 export const PHOTO_MAX_BYTES = 700_000;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
+/** Turns the text the student checked (question and options, one option per line) into a Transcription. */
+export function transcriptionFromEdit(question: string, optionsText: string, kind: "numerical" | "theory"): Transcription | null {
+  const q = question.replace(/\s+/g, " ").trim().slice(0, 2000);
+  if (q.length < 8) return null;
+  const options = optionsText
+    .split("\n")
+    .map((line) => line.match(/^\s*\(?([A-Da-d])[).:]?\s+(.+)$/))
+    .filter((m): m is RegExpMatchArray => Boolean(m))
+    .map((m) => ({ label: m[1].toUpperCase(), text: m[2].trim().slice(0, 200) }))
+    .slice(0, 4);
+  return { readable: true, science: true, kind, question: q, options };
+}
+
 export interface Transcription {
   readable: boolean;
   science: boolean;
@@ -167,10 +180,23 @@ export function verifySolution(reply: string, t: Transcription): Extract<PhotoOu
   return { kind: "numerical", question: t.question, options: t.options, steps, answer: value, unit: String(j.unit ?? "").slice(0, 30), matchedOption: match?.label ?? null };
 }
 
-export async function solvePhoto(image: LLMImage, lang: Lang, deps: PhotoDeps): Promise<PhotoOutcome> {
+/** Step 1: read the photo. The student sees and corrects this before anything is solved. */
+export async function readPhoto(image: LLMImage, deps: { llm: LLMProvider }): Promise<Transcription | { kind: "unreadable" } | { kind: "off_topic" }> {
   const t = parseTranscription((await deps.llm.complete(transcribeRequest(image))).text);
   if (!t || !t.readable || t.question.length < 8) return { kind: "unreadable" };
   if (!t.science || t.question.toUpperCase().startsWith(OFF_TOPIC)) return { kind: "off_topic" };
+  return t;
+}
+
+/** Step 2: solve the (possibly corrected) question. Same checks as before: bank first, then code-verified solving. */
+export async function solvePhoto(image: LLMImage, lang: Lang, deps: PhotoDeps): Promise<PhotoOutcome> {
+  const read = await readPhoto(image, deps);
+  if (!("question" in read)) return read;
+  return solveTranscription(read, lang, deps);
+}
+
+/** Solve a question the student has checked (from readPhoto, possibly corrected). */
+export async function solveTranscription(t: Transcription, lang: Lang, deps: PhotoDeps): Promise<PhotoOutcome> {
   // Same question already in the bank with an official key: answer from the bank, no model call.
   if (deps.findCandidates) {
     const terms = searchTerms(t.question);

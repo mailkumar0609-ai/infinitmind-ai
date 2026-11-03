@@ -1,7 +1,7 @@
 "use server";
 
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
-import { askCoach, askPhoto, askSocratic, askTutor, explainForStudent, planForStudent, reportExplanation, type ExplanationView, type PlanView, type CoachView, type PhotoView, type SocraticView, type TutorView } from "@/lib/rag/server";
+import { askCoach, askPhoto, readPhotoForStudent, solveCheckedForStudent, askSocratic, askTutor, explainForStudent, planForStudent, reportExplanation, type ExplanationView, type PlanView, type CoachView, type PhotoReadView, type PhotoView, type SocraticView, type TutorView } from "@/lib/rag/server";
 import type { Lang } from "@/lib/i18n";
 import { isOverloaded } from "@/lib/llm";
 
@@ -74,4 +74,14 @@ export async function coachAction(_prev: Guarded<CoachView> | null, fd: FormData
   const task = String(fd.get("task") ?? "");
   const profile = await getProfile();
   return guarded((s) => askCoach(s.id, task, s.lang, profile?.studyStage ?? "class12", profile?.targetYear ?? null));
+}
+
+/** Photo step 1: read it and return the text for the student to check. */
+export async function photoReadAction(mediaType: string, base64: string): Promise<Guarded<PhotoReadView>> {
+  return guarded((s) => readPhotoForStudent(s.id, String(mediaType), String(base64), s.lang));
+}
+
+/** Photo step 2: solve the checked text. */
+export async function photoSolveAction(question: string, options: string, kind: "numerical" | "theory"): Promise<Guarded<PhotoView>> {
+  return guarded((s) => solveCheckedForStudent(s.id, String(question).slice(0, 2000), String(options).slice(0, 1200), kind === "theory" ? "theory" : "numerical", s.lang));
 }

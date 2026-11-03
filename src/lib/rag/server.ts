@@ -13,7 +13,7 @@ import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
 import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
 import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
 import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/socratic";
-import { PHOTO_MAX_BYTES, PHOTO_TYPES, solvePhoto, type PhotoOutcome } from "@/lib/agents/photoDoubt";
+import { PHOTO_MAX_BYTES, PHOTO_TYPES, readPhoto, solveTranscription, solvePhoto, transcriptionFromEdit, type PhotoOutcome, type Transcription } from "@/lib/agents/photoDoubt";
 import type { BankCandidate } from "@/lib/agents/questionMatch";
 import { runStudyCoach } from "@/lib/agenticCoachServer";
 import type { StudyStage } from "@/config/tracks";
@@ -197,6 +197,71 @@ export async function findBankCandidates(db: ReturnType<typeof getSupabaseAdminS
     answer: (q.answer as string | null) ?? null,
     options: ((q.question_options ?? []) as { label: string; text_en: string | null }[]).map((o) => ({ label: o.label, text: o.text_en ?? "" })),
   }));
+}
+
+/** Photo: step 1 of 2. Reads the picture and returns what was read, so the student can correct it. Uses one doubt. */
+export interface PhotoReadView {
+  status: AiStatus;
+  transcription?: Transcription;
+  reason?: "unreadable" | "off_topic";
+}
+
+function photoDeps(db: ReturnType<typeof getSupabaseAdminServer>, lang: Lang, mainLLM: LLMProvider) {
+  return {
+    llm: mainLLM,
+    findCandidates: (terms: string[]) => findBankCandidates(db, terms),
+    tutor: {
+      llm: fastLLM("photo-tutor"),
+      queryLlm: fastLLM("photo-query"),
+      retrieve: async (keyword: string, meaning: string) => {
+        const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
+        return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
+      },
+    },
+  };
+}
+
+/** The model used for reading and solving photos (LLM_PHOTO_MODEL, falling back to the main model when busy). */
+function photoLLM(db: ReturnType<typeof getSupabaseAdminServer>): LLMProvider {
+  return budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM(), `photo:${process.env.LLM_PHOTO_MODEL}`) : getLLM());
+}
+
+export async function readPhotoForStudent(studentId: string, mediaType: string, base64: string, lang: Lang): Promise<PhotoReadView> {
+  if (!(PHOTO_TYPES as readonly string[]).includes(mediaType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length * 0.75 > PHOTO_MAX_BYTES) {
+    return { status: "invalid" };
+  }
+  if (!llmConfigured()) return { status: "off" };
+  const quota = await takeQuota(studentId, "tutor");
+  if (!quota.ok) return { status: quota.status };
+  const db = getSupabaseAdminServer();
+  try {
+    const r = await readPhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, { llm: photoLLM(db) });
+    if (!("question" in r)) return { status: "ok", reason: r.kind };
+    return { status: "ok", transcription: r };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+/** Photo: step 2 of 2. Solves the question the student checked. Does not use another doubt (the photo already did). */
+export async function solveCheckedForStudent(studentId: string, question: string, optionsText: string, kind: "numerical" | "theory", lang: Lang): Promise<PhotoView> {
+  const t = transcriptionFromEdit(question, optionsText, kind);
+  if (!t) return { status: "invalid" };
+  if (!llmConfigured()) return { status: "off" };
+  const db = getSupabaseAdminServer();
+  const check = await getSupabaseAdminServer().from("profiles").select("id").eq("id", studentId).maybeSingle();
+  if (!check.data) return { status: "invalid" };
+  try {
+    const outcome = await solveTranscription(t, lang, photoDeps(db, lang, photoLLM(db)));
+    if (outcome.kind !== "theory") return { status: "ok", outcome };
+    const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
+    const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);
+    return { status: "ok", outcome, sources: await withNames(shown, lang) };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
 }
 
 /** A photographed question. The picture is processed in memory and never stored. One photo uses one doubt of today's allowance. */
