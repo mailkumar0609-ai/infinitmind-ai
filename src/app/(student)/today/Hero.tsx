@@ -24,6 +24,7 @@ export function TodayHero(props: { lang: Lang; name: string; daysToExam: number;
         <span className="text-6xl font-bold leading-none tracking-tight md:text-7xl">{daysToExam}</span>
         <span className="pb-1.5 text-base font-semibold leading-tight text-[#B9C1E6]">{tf(lang, "daysToNeet", { year: examYear })}</span>
       </div>
+      <p className="relative mt-1 text-xs text-[#B9C1E6]">{t(lang, "examDateTentative")}</p>
       {stats?.prediction ? (
         <div className="relative mt-5">
           <p className="text-sm text-[#B9C1E6]">{t(lang, "heroScoreLabel")}</p>

@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Tentative label on the exam countdown
+
+- Today hero shows "Tentative: NTA has not announced the date" (EN/HI) under the day count. Remove it once the date is announced and `examDate` uses it.
+- Trap tags: ran the same insert as migration 0034 on the live database: 0 new rows, so all 6,014 questions are already tagged. `npm run db:tag-traps` is only needed after future imports.
+- Not code: privacy-policy legal review and the burnout thresholds (still guesses) are open.
+
 ## 2026-11-03 — Weak-internet support (first step of offline mode)
 
 - `public/sw.js` (served with no-cache headers): static files (`/_next/static`, icons, diagrams) are cached after first use; a page request goes to the network and shows `/offline` if there is no connection. Pages, API, sign-in and student data are never stored on the phone. Registered in production only (`src/app/OfflineSupport.tsx`), which also shows an amber bar while offline. `/sw.js` is skipped by the proxy.
