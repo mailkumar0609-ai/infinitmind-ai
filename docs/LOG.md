@@ -1978,3 +1978,32 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   Full table: 50% → 75/84/74; 60% → 83/86/80; 70% → 88/90/85 (Bio/Phy/Chem).
 - `READ_FOR_NINETY` in `src/lib/lines.ts`; one EN/HI line (`readFirstNinety`) on `/ncert/first`. Wording keeps rule 9.
 - Unsure: counts only questions linked to an NCERT line (~80 per year); removed topics and weak links are left out.
+
+## 2026-11-03 — Lesson mode (teaching module), migration 0037
+**Done**
+- `src/lib/agents/lesson.ts` (+ tests): one lesson per NCERT section: 3–6 key ideas, a worked example, the NEET trap, a
+  3-question check. Written only from numbered sources (the section's NCERT passages + up to 2 OpenStax/Exemplar passages
+  picked by shared words, credited). Code checks: every point cites a valid source, at least one NCERT; the worked
+  example's calc is recomputed; check questions need 4 distinct options and numerical keys are recomputed
+  (`strictGate.numericProblem`). Model checks (only after the code checks pass): blind solver must agree with every key,
+  strict checker (`verifyQuestions`), NEET-level comparison with 3 real past questions (`checkLevel`), fact check of every
+  point against the passage it cites. One rewrite with the failed checks; otherwise it stays draft. Writer prompt sees the
+  3 real NEET questions to aim at their level.
+- Migration 0037 (applied, locked): `lessons` (RLS: approved, not withdrawn only), `lesson_reports`, `report_lesson()`
+  (2 reports withdraw), `erase_student_activity` also clears lesson reports.
+- `/ncert/lesson/[sectionId]`: the lesson with citation links, sources (NCERT excerpt mode respected, OpenStax credit and
+  link), the 3-question check marked in the browser by `src/lib/lessonMark.ts` (plain code, nothing saved), report button.
+  Chapter reader shows a "Lesson" badge on sections that have one. EN/HI labels; lesson text English only for now.
+- `npm run lessons:generate -- --chapter <id> [--section <id>] [--dry]` (needs `.env.local` with the Supabase service key
+  and the LLM env); `--in/--out` file mode for runs without the database (merges with earlier output).
+- Sample on Ecosystem (bio12-ch12), Gemini 3.5 Flash-Lite, first prompt: 1 of 5 sections passed every check; the others
+  were held back for check questions "below NEET level", one unsupported point, one broken reply. Prompt then tightened
+  (real questions shown to the writer, NEET formats required, one rewrite). Re-run stopped by the free Gemini quota (429);
+  nothing loaded into `lessons` yet.
+
+**Next**
+- Founder: run `npm run lessons:generate -- --chapter bio12-ch12` once the quota resets or with a paid key; check
+  `/ncert/lesson/bio12-ch12-s12.4`. Then a whole subject. Hindi lessons; "Today: lesson → check → practice" in the course.
+
+**Unsure**
+- Flash-Lite may rarely reach the strict bar; a stronger writer model (LLM_MODEL) will pass far more lessons.

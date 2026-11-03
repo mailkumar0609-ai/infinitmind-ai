@@ -63,11 +63,14 @@ async function Read({ params }: { params: Params }) {
   const { profile } = await requireStudent(`/ncert/read/${chapterId}`);
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();
-  const [{ data: chapter }, sections, { data: depth }] = await Promise.all([
+  const [{ data: chapter }, sections, { data: depth }, { data: lessonRows }] = await Promise.all([
     supabase.from("chapters").select("name_en, name_hi, ncert_class, ncert_chapter_no").eq("id", chapterId).maybeSingle(),
     chapterLines(chapterId),
     supabase.from("depth_passages").select("id, book, section, content, url, credit").eq("chapter_id", chapterId).order("seq").limit(60),
+    // approved lessons only (RLS)
+    supabase.from("lessons").select("section_id").eq("chapter_id", chapterId).eq("lang", "en"),
   ]);
+  const withLesson = new Set((lessonRows ?? []).map((r) => r.section_id as string));
   if (!chapter) notFound();
   // Extract mode (copyright switch, src/config/content.ts): only the exam-relevant lines, each a short extract.
   const mode = ncertTextMode();
@@ -94,6 +97,11 @@ async function Read({ params }: { params: Params }) {
               <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                 {tf(lang, "askedSection", { n: s.lines.filter((l) => l.asked > 0).length })}
               </span>
+            )}
+            {withLesson.has(s.sectionId) && (
+              <Link href={`/ncert/lesson/${s.sectionId}`} className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 align-middle text-xs font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+                {t(lang, "lessonLink")}
+              </Link>
             )}
           </h2>
           <p className="leading-relaxed">

@@ -19,7 +19,8 @@
     "db:load-physics-chemistry": "node scripts/db/load_physics_chemistry.mjs",
     "db:tag-traps": "node scripts/db/tag_traps.mjs",
     "db:load-openstax": "node scripts/db/load_openstax.mjs",
-    "test:e2e": "node scripts/e2e/smoke.mjs"
+    "test:e2e": "node scripts/e2e/smoke.mjs",
+    "lessons:generate": "tsx scripts/lessons/generate_lessons.ts"
   },
   "dependencies": {
     "@fontsource/sora": "^5.3.0",
@@ -41,6 +42,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "tailwindcss": "^4",
+    "tsx": "^4.19.2",
     "typescript": "^5",
     "vitest": "^5.0.5"
   }
