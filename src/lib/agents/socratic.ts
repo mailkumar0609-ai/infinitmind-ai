@@ -5,7 +5,7 @@
  * treated as data. Code checks the reply (citations to unknown passages are removed). Dependencies are passed in, so the
  * flow is unit-tested with a stub model.
  */
-import type { LLMProvider, LLMRequest } from "@/lib/llm";
+import type { LLMRequest } from "@/lib/llm";
 import type { Lang } from "@/lib/i18n";
 import { languageRule, NOT_IN_SOURCES, numberSources, OFF_TOPIC, sourcesBlock, type Source } from "./grounded";
 import { cleanQuestion, searchQueryRequest, TUTOR_SOURCES, type TutorDeps } from "./tutor";
