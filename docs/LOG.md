@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Admin business dashboard logs visits
+
+- /admin/business writes one row to admin_access_log per visit, the same as /admin/active. Logging never blocks the page.
+- Checked: typecheck, lint, tests, build.
+- Next: a read-only view of the visit log for the founder inside the admin area.
+
 ## 2026-11-03 — Trap tagging for new imports; operator access notice and admin visit log
 
 - Trap tagger: scripts/db/tag_traps.mjs (npm run db:tag-traps) tags every question in the database with 'negative' and 'combination' using the same patterns as the app. The Physics/Chemistry loader runs it after each import. It only adds tags. The patterns in src/lib/questionTags.ts are exported as strings, and src/lib/questionTagsSync.test.ts fails if the script's copy drifts.

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
+import { logAdminVisit } from "@/lib/admin/accessLog";
 import { businessDetail, businessSummary, revenueDetail } from "@/lib/admin/business";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
@@ -38,7 +39,8 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "2-digit", month: "short" });
 
 async function Business() {
-  await requireAdmin("/admin/business");
+  const admin = await requireAdmin("/admin/business");
+  await logAdminVisit(admin.email ?? "unknown", "/admin/business");
   const [s, d, rev] = await Promise.all([businessSummary(), businessDetail(), revenueDetail()]);
   const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const tiles: [string, string | number][] = [
