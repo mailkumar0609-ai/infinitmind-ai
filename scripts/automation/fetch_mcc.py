@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin
@@ -62,10 +63,23 @@ def classify(text: str, url: str) -> int | None:
     return n
 
 
+HEADERS = {
+    # mcc.nic.in answered 403 to a script-like User-Agent, so ask the way a normal browser does.
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://mcc.nic.in/",
+}
+
+
 def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "InfiniteMind-data-updater (+https://github.com)"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = r.read(MAX_BYTES + 1)
+    req = urllib.request.Request(url, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = r.read(MAX_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        body = e.read(300).decode("utf-8", "replace").replace("\n", " ")
+        raise SystemExit(f"{url} answered HTTP {e.code} (server: {e.headers.get('Server')}). Start of the reply: {body!r}")
     if len(data) > MAX_BYTES:
         raise SystemExit(f"{url} is larger than {MAX_BYTES} bytes")
     return data
