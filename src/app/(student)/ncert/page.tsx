@@ -9,7 +9,8 @@ import {
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { highlight } from "@/lib/report";
-import { t } from "@/lib/i18n";
+import Link from "next/link";
+import { t, type Lang } from "@/lib/i18n";
 import { Shell, Loading, Tile, buttonCls, inputCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { ncertExcerptAround } from "@/lib/ncertText";
@@ -17,6 +18,12 @@ import { NcertSource } from "./NcertSource";
 import { searchPassages } from "@/lib/rag/retrieve";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
+
+/** One tap fills the search with a typical doubt, so students see what kind of text works. */
+const SEARCH_EXAMPLES: Record<Lang, string[]> = {
+  en: ["photoelectric effect", "why is the energy pyramid always upright", "sp2 hybridisation"],
+  hi: ["प्रकाश-संश्लेषण", "ऊर्जा पिरामिड हमेशा सीधा क्यों होता है", "photoelectric effect"],
+};
 
 export default function NcertPage({ searchParams }: { searchParams: SP }) {
   return (
@@ -90,43 +97,65 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
           value={t(lang, "ncertHubCards")}
         />
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t(lang, "ncertSearchHelp")}
-      </p>
-      <form action="/ncert" className="flex flex-col gap-2 sm:flex-row">
-        <input
-          name="q"
-          defaultValue={q}
-          required
-          maxLength={300}
-          className={`${inputCls} flex-1`}
-          aria-label={t(lang, "ncertSearchTitle")}
-        />
-        <select
-          name="chapter"
-          defaultValue={chapter}
-          className={inputCls}
-          aria-label={t(lang, "chapterCol")}
-        >
-          <option value="">{t(lang, "ncertAllChapters")}</option>
-          {GROUPS.map((g) => (
-            <optgroup key={g} label={t(lang, g)}>
-              {(chapters ?? [])
-                .filter((c) =>
-                  SUBJECT_GROUPS[g].includes(c.subject_id as SubjectId),
-                )
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.ncert_class}.{c.ncert_chapter_no} {name.get(c.id)}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-        <button type="submit" className={buttonCls}>
-          {t(lang, "ncertSearchButton")}
-        </button>
-      </form>
+      <section aria-labelledby="search-title" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-col gap-1">
+          <h2 id="search-title" className="font-semibold text-brand-950 dark:text-white">
+            {t(lang, "ncertSearchTitle")}
+          </h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "ncertSearchHelp")}</p>
+        </div>
+        <form action="/ncert" role="search" className="flex flex-col gap-2">
+          <div className="relative">
+            <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              defaultValue={q}
+              required
+              minLength={2}
+              maxLength={300}
+              placeholder={t(lang, "ncertSearchPlaceholder")}
+              className={`${inputCls} w-full pl-10`}
+              aria-labelledby="search-title"
+            />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select name="chapter" defaultValue={chapter} className={`${inputCls} sm:flex-1`} aria-label={t(lang, "chapterCol")}>
+              <option value="">{t(lang, "ncertAllChapters")}</option>
+              {GROUPS.map((g) => (
+                <optgroup key={g} label={t(lang, g)}>
+                  {(chapters ?? [])
+                    .filter((c) => SUBJECT_GROUPS[g].includes(c.subject_id as SubjectId))
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.ncert_class}.{c.ncert_chapter_no} {name.get(c.id)}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <button type="submit" className={buttonCls}>
+              {t(lang, "ncertSearchButton")}
+            </button>
+          </div>
+        </form>
+        {!q && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-zinc-500">{t(lang, "ncertSearchTry")}</span>
+            {SEARCH_EXAMPLES[lang].map((ex) => (
+              <Link key={ex} href={`/ncert?q=${encodeURIComponent(ex)}`} className="rounded-full bg-brand-50 px-3 py-1 text-brand-800 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-200">
+                {ex}
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
       {q && hits.length === 0 && (
         <p className="text-sm">{t(lang, "ncertNoResults")}</p>

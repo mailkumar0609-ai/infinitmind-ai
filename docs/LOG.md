@@ -2022,3 +2022,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   the "AI reading plan" (AI पढ़ाई योजना). Its texts say "the plan" / "your textbooks" instead of NCERT. NCERT stays named where
   it is a source credit (citations, chapter source link, extract note) and in the terms. URLs unchanged.
 - 2026-11-03 (naming): "Read it our way" is now "Read the AI way" (home band, Today card).
+- 2026-11-03 (AI Read search): search box is now an "AI search" card: own heading and help in plain words (no NCERT name), search icon, example placeholder, mobile search key, chapter picker under the box, 3 tap-to-try examples, clearer no-results tip. EN/HI.
