@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Weak-internet support (first step of offline mode)
+
+- `public/sw.js` (served with no-cache headers): static files (`/_next/static`, icons, diagrams) are cached after first use; a page request goes to the network and shows `/offline` if there is no connection. Pages, API, sign-in and student data are never stored on the phone. Registered in production only (`src/app/OfflineSupport.tsx`), which also shows an amber bar while offline. `/sw.js` is skipped by the proxy.
+- New public page `/offline` (English + Hindi).
+- Tests: 4, running sw.js in a fake browser. Not tried on a real phone yet.
+- NOT done: taking a test offline and queuing answers. That needs the questions stored on the device and a safe way to mark later (marking stays in `marker.ts` on the server), so it is a separate task. The bar text says answers are saved only when back online, which is true today.
+- Unsure: after a deploy, phones fetch the new sw.js on the next visit; old static caches are deleted when the version string changes.
+
 ## 2026-11-03 — Model benchmark harness
 
 - `src/lib/benchmark/benchmark.ts`: fixed questions go to any model through `llm.ts`; the letter is compared with the key by code (no model judges). Counts unparsed replies and failed calls as wrong, scores per subject, deterministic sample (same seed, same questions), `compare` of two models with a sign test so a small gap is not over-read.

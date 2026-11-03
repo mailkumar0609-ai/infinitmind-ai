@@ -54,5 +54,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static assets, images, the parent consent pages (no student session) and auth callbacks.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|diagrams/|consent/|auth/confirm|.*\\.(?:png|jpg|svg|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|diagrams/|consent/|auth/confirm|.*\\.(?:png|jpg|svg|ico)$).*)"],
 };

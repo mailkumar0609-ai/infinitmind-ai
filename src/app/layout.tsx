@@ -3,6 +3,7 @@ import "@fontsource/sora/latin-400.css";
 import "@fontsource/sora/latin-700.css";
 import "./globals.css";
 import { AppLinkHandler } from "./AppLinkHandler";
+import OfflineSupport from "./OfflineSupport";
 
 export const metadata: Metadata = {
   title: "InfiniteMind AI",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <AppLinkHandler />
+        <OfflineSupport />
         {children}
       </body>
     </html>
