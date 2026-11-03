@@ -152,6 +152,7 @@ async function Today() {
           {tf(lang, "ourWayText", { p: READ_FOR_NINETY.held.physics, c: READ_FOR_NINETY.held.chemistry, z: READ_FOR_NINETY.held.biology })}
         </span>
         <span className="mt-1 text-sm font-semibold text-brand-200 underline underline-offset-2">{t(lang, "ourWayCta")}</span>
+        <span className="text-xs text-brand-200">{t(lang, "ourWayNote")}</span>
       </Link>
 
       <QuickActions lang={lang} />

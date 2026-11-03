@@ -83,8 +83,12 @@ export default function Home() {
           </ul>
           <p className="text-sm font-semibold text-white">The order is inside the app, chapter by chapter.</p>
           <p className="max-w-2xl text-xs leading-relaxed text-brand-200">
-            Tested on the 2022–2026 papers, each year worked out only from earlier papers. These are high-probability topics,
-            not questions that will come; no one can promise the next paper.
+            Past result, not a promise: measured on the NEET 2022–2026 papers, each year worked out only from earlier papers.
+            These are high-probability topics, not questions that will come. Results depend on each student; no marks, rank or
+            seat is guaranteed. Independent app, not affiliated with NTA.{" "}
+            <Link href="/terms" className="underline underline-offset-2 hover:text-white">
+              How we measured
+            </Link>
           </p>
         </section>
 

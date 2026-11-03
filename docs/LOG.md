@@ -2013,3 +2013,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - 2026-11-03 (wording): home band reworded as a teaser without naming NCERT ("Read it our way. Meet 9 in 10 NEET questions
   sooner", "the order is inside the app"); sign-up page shows one hint line (`signupHint`); Today page has a "Read it our
   way" card with the per-subject numbers linking to /ncert/first (`ourWay*`, EN/HI). Method line and rule-9 wording kept.
+- 2026-11-03 (legal safety for the claim): Terms gain three sections: how the "9 in 10" figure was measured (past result,
+  basis and limits stated), no guarantee of marks/rank/seat (consumer-law rights kept), not affiliated with NTA, NCERT, CBSE
+  or OpenStax. Home band footnote says "past result, not a promise", "not affiliated with NTA" and links to the terms;
+  sign-up hint and Today card carry a one-line basis note. Founder: have the lawyer read these lines too (CCPA guidelines on
+  coaching-sector advertising: no guaranteed results, basis of any claim disclosed).
