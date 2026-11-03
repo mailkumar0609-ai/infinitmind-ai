@@ -9,6 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench:export": "node scripts/benchmark/export_items.mjs",
+    "bench": "BENCH=1 vitest run --config vitest.bench.config.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "db:load-ncert": "node scripts/db/load_ncert.mjs",
     "db:load-forecasts": "node scripts/db/load_forecasts.mjs",

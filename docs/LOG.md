@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Model benchmark harness
+
+- `src/lib/benchmark/benchmark.ts`: fixed questions go to any model through `llm.ts`; the letter is compared with the key by code (no model judges). Counts unparsed replies and failed calls as wrong, scores per subject, deterministic sample (same seed, same questions), `compare` of two models with a sign test so a small gap is not over-read.
+- `npm run bench:export` writes `data/private/benchmark_items.jsonl` (approved pyq/exemplar, key known, four text options, no figure; never committed). `npm run bench` (env `BENCH_MODELS`, `BENCH_SIZE`, `BENCH_SEED`) writes `data/private/benchmark_report.json`. It calls the paid API; default size 50. Not part of `npm test`.
+- Tests: 10, with stub models. Neither script has been run here (no keys).
+- Unsure: the items are past papers a model may have seen in training, so the score is a relative comparison of models, not a forecast of NEET marks. Next: new held-out original questions for the benchmark.
+- Next: offline mode (#89).
+
 ## 2026-11-03 — Agent tool layer and loop (not in the UI yet)
 
 - `llm.ts`: tool-use types and `completeWithTools` on the Anthropic provider (still the only LLM entry point).
