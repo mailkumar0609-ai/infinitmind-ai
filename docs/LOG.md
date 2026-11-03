@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Stray vacancy round added to the college closing ranks
+
+- Source: official MCC stray vacancy round PDF (137 pages, attached by the founder). Same table layout as Round 1, so `scripts/extract/mcc_stray.py` reuses the Round 1 parser: 3,108 allotments, serial numbers 1–3,108 all read, each with an institute and category (the run stops otherwise). `mcc_closing.py` now reads "GNYes" as General PwD (25 rows here; none in Round 1, so that file is unchanged).
+- `merge_mcc_rounds.py` now also merges `mcc_round4_new_2026.json`: 4,084 rows, 709 institutes, 2,739 closing ranks grew. The page says "rounds 1 to 3 and the stray vacancy round".
+- Unsure: 46 institutes (was 28) keep their own spelling because no Round 1 name matched; a college may appear twice. Nursing seats have no quota text, as in Round 1.
+
 ## 2026-11-03 — Colleges page now uses MCC Rounds 1 to 3
 
 - Sources: the official Round 2 and Round 3 "final seat allocation" PDFs (attached by the founder; dated 12-09-2026 and 30-09-2026). They are rotated pages with the earlier rounds side by side, so `scripts/extract/mcc_later_rounds.py` reads word positions, takes only the last round block and keeps rows marked "Fresh Allotted" or "Upgraded" (13,436 in Round 2, 9,856 in Round 3). Checks: the counts of Fresh/Upgraded/Retained equal a plain text count of the PDF, ranks rise strictly, and a row that does not read cleanly stops the run.

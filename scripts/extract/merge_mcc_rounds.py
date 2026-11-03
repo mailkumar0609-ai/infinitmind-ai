@@ -1,6 +1,6 @@
 """Closing ranks over all MCC rounds so far = for each college, course, quota and candidate category, the highest
-rank allotted in ANY round. Reads Round 1 (mcc_closing.py) and the new allotments of Rounds 2 and 3
-(mcc_later_rounds.py) and writes data/processed/mcc_closing_2026.json (read by src/lib/admissions/mccClosing.ts).
+rank allotted in ANY round. Reads Round 1 (mcc_closing.py), the new allotments of Rounds 2 and 3
+(mcc_later_rounds.py) and the stray vacancy round (mcc_stray.py) and writes data/processed/mcc_closing_2026.json (read by src/lib/admissions/mccClosing.ts).
 
 Names differ a little between the PDFs, so a later-round institute is matched to a Round 1 one when the Round 1 name
 starts with it, or it starts with the Round 1 name (letters and digits only, ignoring case), and exactly one Round 1 institute does. Quotas are matched the
@@ -20,7 +20,7 @@ norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 
 def main() -> None:
     r1 = json.loads((D / "mcc_round1_2026.json").read_text(encoding="utf-8"))
-    later = [json.loads((D / f"mcc_round{n}_new_2026.json").read_text(encoding="utf-8")) for n in (2, 3) if (D / f"mcc_round{n}_new_2026.json").exists()]
+    later = [json.loads((D / f"mcc_round{n}_new_2026.json").read_text(encoding="utf-8")) for n in (2, 3, 4) if (D / f"mcc_round{n}_new_2026.json").exists()]
     if not later:
         sys.exit("No Round 2/3 files. Run mcc_later_rounds.py first.")
     insts: dict[str, str] = {}
@@ -65,9 +65,12 @@ def main() -> None:
         k = (r["institute"], r["course"], r["quota"], r["category"])
         assert r["closingRank"] >= before.get(k, 0)
     rounds = max(s["round"] for s in later)
+    # Round 4 is the stray vacancy round, not a numbered counselling round.
+    label = "1 to 3 and the stray vacancy round" if rounds == 4 else f"1 to {rounds}"
     out = {
-        "source": f"MCC NEET UG 2026 counselling, Rounds 1 to {rounds}, final seat allotment results (mcc.nic.in)",
+        "source": f"MCC NEET UG 2026 counselling, rounds {label}, final seat allotment results (mcc.nic.in)",
         "round": rounds,
+        "label": label,
         "candidates": r1["candidates"],
         "newAllotments": n_new,
         "rows": rows,

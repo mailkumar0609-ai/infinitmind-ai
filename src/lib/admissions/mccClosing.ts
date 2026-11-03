@@ -9,6 +9,8 @@ import { reachableColleges, type Category, type ClosingRow, type Course } from "
 export const MCC_CLOSING = {
   source: data.source as string,
   round: data.round as number,
+  /** For the page text, e.g. "1 to 3 and the stray vacancy round". */
+  label: data.label as string,
   candidates: data.candidates as number,
   rows: data.rows as ClosingRow[],
 };

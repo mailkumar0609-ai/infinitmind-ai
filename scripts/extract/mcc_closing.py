@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "processed" / "mcc_round1_2026.json"
-CATEGORIES = r"(?:General|OBC|SC|ST|EWS|Open)(?: PwD)?"
+CATEGORIES = r"(?:General|OBC|SC|ST|EWS|Open|GNYes)(?: PwD)?"
 COURSES = r"(MBBS|BDS|B\.Sc\. Nursing)"
 ROW = re.compile(r"^\s*\d+\s+(\d+)\s+(.+?)\s+" + COURSES + r"\s+(.*?)\s*$")
 
@@ -37,7 +37,7 @@ def parse(text: str) -> list[dict]:
         parts = re.split(r"\s{2,}", quota_inst.strip())
         quota = parts[0] if len(parts) > 1 else ""
         inst = " ".join(parts[1:]) if len(parts) > 1 else parts[0]
-        rows.append({"rank": int(rank), "quota": quota, "institute": inst, "course": course, "category": cand.group(1) if cand else ""})
+        rows.append({"rank": int(rank), "quota": quota, "institute": inst, "course": course, "category": "General PwD" if cand and cand.group(1) == "GNYes" else (cand.group(1) if cand else "")})  # "GNYes" = General + disability, glued in the PDF
     if bad:
         sys.exit(f"{len(bad)} rows did not parse, e.g. {bad[:3]}")
     return rows

@@ -64,7 +64,7 @@ async function Colleges({ searchParams }: { searchParams: SP }) {
         <section className="flex flex-col gap-3">
           <p className="font-semibold">{tf(lang, "collegesFound", { n: result.total, r: rank!.toLocaleString("en-IN") })}</p>
           {result.total === 0 ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "collegesNone", { round: MCC_CLOSING.round })}</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "collegesNone", { round: MCC_CLOSING.label })}</p>
           ) : (
             <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
               {result.reached.slice(0, LIMIT).map((r) => (
@@ -82,7 +82,7 @@ async function Colleges({ searchParams }: { searchParams: SP }) {
       )}
 
       <p className="text-xs leading-relaxed text-zinc-500">
-        {tf(lang, "collegesSource", { src: MCC_CLOSING.source, round: MCC_CLOSING.round })}{" "}
+        {tf(lang, "collegesSource", { src: MCC_CLOSING.source, round: MCC_CLOSING.label })}{" "}
         <a href="https://mcc.nic.in" className={linkCls} target="_blank" rel="noopener noreferrer">
           mcc.nic.in
         </a>
