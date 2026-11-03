@@ -2018,3 +2018,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   or OpenStax. Home band footnote says "past result, not a promise", "not affiliated with NTA" and links to the terms;
   sign-up hint and Today card carry a one-line basis note. Founder: have the lawyer read these lines too (CCPA guidelines on
   coaching-sector advertising: no guaranteed results, basis of any claim disclosed).
+- 2026-11-03 (naming): the NCERT tab is now "Smart Read" (स्मार्ट पढ़ाई) and its hub page carries that title; /ncert/first is
+  the "AI reading plan" (AI पढ़ाई योजना). Its texts say "the plan" / "your textbooks" instead of NCERT. NCERT stays named where
+  it is a source credit (citations, chapter source link, extract note) and in the terms. URLs unchanged.

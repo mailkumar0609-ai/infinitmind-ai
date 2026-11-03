@@ -64,7 +64,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
   const hits: Hit[] = search.map((p) => ({ id: p.id, chapter_id: p.chapterId, heading: p.heading, content: p.content }));
 
   return (
-    <Shell nav title={t(lang, "ncertSearchTitle")} lang={lang} wide>
+    <Shell nav title={t(lang, "navNcert")} lang={lang} wide>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Tile href="/ask" label={t(lang, "askTitle")} value={t(lang, "askHubValue")} tone="good" />
         <Tile
