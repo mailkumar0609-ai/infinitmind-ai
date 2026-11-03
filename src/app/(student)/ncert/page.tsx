@@ -97,16 +97,16 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
           value={t(lang, "ncertHubCards")}
         />
       </div>
-      <section aria-labelledby="search-title" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <section aria-labelledby="search-title" className="flex w-full flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex flex-col gap-1">
           <h2 id="search-title" className="font-semibold text-brand-950 dark:text-white">
             {t(lang, "ncertSearchTitle")}
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "ncertSearchHelp")}</p>
         </div>
-        <form action="/ncert" role="search" className="flex flex-col gap-2">
-          <div className="relative">
-            <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+        <form action="/ncert" role="search" className="flex w-full flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div className="relative min-w-0 flex-1">
+            <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
@@ -121,12 +121,12 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
               minLength={2}
               maxLength={300}
               placeholder={t(lang, "ncertSearchPlaceholder")}
-              className={`${inputCls} w-full pl-10`}
+              className={`${inputCls} h-11 w-full pl-10`}
               aria-labelledby="search-title"
             />
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <select name="chapter" defaultValue={chapter} className={`${inputCls} sm:flex-1`} aria-label={t(lang, "chapterCol")}>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <select name="chapter" defaultValue={chapter} className={`${inputCls} h-11 min-w-0 flex-1 sm:w-56 sm:flex-none`} aria-label={t(lang, "chapterCol")}>
               <option value="">{t(lang, "ncertAllChapters")}</option>
               {GROUPS.map((g) => (
                 <optgroup key={g} label={t(lang, g)}>
@@ -140,7 +140,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
                 </optgroup>
               ))}
             </select>
-            <button type="submit" className={buttonCls}>
+            <button type="submit" className={`${buttonCls} h-11 shrink-0 px-7`}>
               {t(lang, "ncertSearchButton")}
             </button>
           </div>
