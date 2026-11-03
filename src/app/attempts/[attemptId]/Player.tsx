@@ -1,7 +1,7 @@
 "use client";
 
 import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { saveAnswers, submitAttempt } from "@/app/(student)/tests/actions";
 import type { PlayerData, PlayerQuestion } from "@/lib/tests/data";
 import {
@@ -16,6 +16,7 @@ import {
   type PendingSave,
   type PlayerResponse,
 } from "@/lib/player";
+import { overlayQueue, parseState, queueMap, readRaw, serializeState, writeState, type OfflineState } from "@/lib/offlineAttempt";
 import type { OptionLabel } from "@/lib/types";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
@@ -35,26 +36,63 @@ const PALETTE_LABEL: Record<PaletteStatus, MsgKey> = {
   "answered-marked": "palAnsweredMarked",
 };
 
+const subscribeOnline = (cb: () => void) => {
+  window.addEventListener("online", cb);
+  window.addEventListener("offline", cb);
+  return () => {
+    window.removeEventListener("online", cb);
+    window.removeEventListener("offline", cb);
+  };
+};
+const noStorage = () => () => {};
+
+/**
+ * Reads what this device kept for the test (answers not yet uploaded, the clock offset) and starts the player with it.
+ * The server render knows nothing about the device, so the player restarts once on the client if something was stored.
+ */
+const firstRead = new Map<string, string>();
+/** What the device held when this page opened. Fixed for the page's life, so saving later never restarts the player. */
+function storedAtOpen(attemptId: string): string {
+  if (!firstRead.has(attemptId)) firstRead.set(attemptId, readRaw(attemptId));
+  return firstRead.get(attemptId)!;
+}
+
 export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
+  const id = data.attemptId;
+  const raw = useSyncExternalStore(noStorage, () => storedAtOpen(id), () => "");
+  useEffect(() => () => void firstRead.delete(id), [id]);
+  return <PlayerInner key={raw === "" ? "none" : "stored"} data={data} lang={lang} stored={parseState(raw)} />;
+}
+
+function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; stored: OfflineState }) {
   const { questions, attemptId } = data;
   const ids = useMemo(() => questions.map((q) => q.id), [questions]);
   const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
   // Lazy initialisers run once, so reading the clock here is fine.
-  const [clockOffset] = useState(() => Date.parse(data.serverNow) - Date.now());
+  // A reload offline would show an old server time, so the offset measured on the first load is kept.
+  const [clockOffset] = useState(() => stored.offset ?? Date.parse(data.serverNow) - Date.now());
 
   const [idx, setIdx] = useState(0);
   const [mode, setMode] = useState<"question" | "omr">("question");
-  const [responses, setResponses] = useState<Record<string, PlayerResponse>>(data.responses);
+  const [responses, setResponses] = useState<Record<string, PlayerResponse>>(() => overlayQueue(data.responses, stored.queue));
   const [left, setLeft] = useState(() => secondsLeft(data.deadline, Date.now(), clockOffset));
   const [confirm, setConfirm] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "saving" | "retry">("saved");
   const [closed, setClosed] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
   const [, startTransition] = useTransition();
 
-  const queue = useRef(new Map<string, PendingSave>());
+  const queue = useRef(queueMap(stored.queue));
   const inFlight = useRef<Promise<void> | null>(null);
   const visitStart = useRef(0);
   const submitted = useRef(false);
+  const submitWanted = useRef(stored.submit);
+
+  /** Keep the not-yet-uploaded answers on this device too. */
+  const persist = useCallback(() => {
+    writeState(attemptId, serializeState(queue.current.values(), clockOffset, submitWanted.current, Date.now()));
+  }, [attemptId, clockOffset]);
 
   useEffect(() => {
     visitStart.current = Date.now();
@@ -62,8 +100,9 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
 
   const enqueue = useCallback((s: PendingSave) => {
     queue.current = queueSave(queue.current, s);
+    persist();
     setSaveState("saving");
-  }, []);
+  }, [persist]);
 
   const sendOnce = useCallback(async () => {
     const batch = [...queue.current.values()];
@@ -75,12 +114,13 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
         if (res.saved.includes(s.questionId) && next.get(s.questionId) === s) next.delete(s.questionId);
       }
       queue.current = next;
+      persist();
       if (res.closed) setClosed(true);
       setSaveState(next.size === 0 ? "saved" : res.saved.length ? "saving" : "retry");
     } catch {
       setSaveState("retry");
     }
-  }, [attemptId]);
+  }, [attemptId, persist]);
 
   /** Send queued answers; if a request is already running, wait for it instead of starting another. */
   const flush = useCallback(async () => {
@@ -95,12 +135,39 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
   const doSubmit = useCallback(() => {
     if (submitted.current) return;
     submitted.current = true;
+    submitWanted.current = true;
+    persist();
     startTransition(async () => {
-      if (inFlight.current) await inFlight.current;
-      for (let i = 0; i < 3 && queue.current.size > 0 && !closed; i++) await flush();
-      await submitAttempt(attemptId);
+      try {
+        if (inFlight.current) await inFlight.current;
+        for (let i = 0; i < 3 && queue.current.size > 0 && !closed; i++) await flush();
+        // Offline with answers still waiting: do not submit yet, or they would be left out of the marks.
+        if (queue.current.size > 0 && !closed && !navigator.onLine) throw new Error("offline");
+        await submitAttempt(attemptId);
+      } catch {
+        // No connection. Everything is kept on this device; the 'online' listener below tries again.
+        submitted.current = false;
+        setWaiting(true);
+      }
     });
-  }, [attemptId, closed, flush]);
+  }, [attemptId, closed, flush, persist]);
+
+  // When the connection comes back: upload waiting answers, then finish a submit that was asked for.
+  useEffect(() => {
+    const back = () => {
+      void flush().then(() => {
+        if (submitWanted.current && !submitted.current) doSubmit();
+      });
+    };
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [flush, doSubmit]);
+
+  // Keep a copy on the device from the start (clock offset), and finish a submit left over from before a reload.
+  useEffect(() => {
+    persist();
+    if (submitWanted.current && navigator.onLine) doSubmit();
+  }, [persist, doSubmit]);
 
   // Timer + periodic save
   useEffect(() => {
@@ -157,12 +224,17 @@ export function Player({ data, lang }: { data: PlayerData; lang: Lang }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 py-3">
+      {waiting && (
+        <p role="status" className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          {t(lang, "submitWaiting")}
+        </p>
+      )}
       {/* top bar */}
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 py-2 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
         <p className="min-w-0 truncate text-sm font-semibold">{data.title}</p>
         <div className="flex items-center gap-3">
           <span className={`text-xs ${saveState === "retry" ? "text-red-600" : "text-zinc-500"}`} aria-live="polite">
-            {t(lang, saveState === "saved" ? "allSaved" : saveState === "saving" ? "saving" : "offlineRetry")}
+            {t(lang, saveState === "saved" ? "allSaved" : !online ? "savedOnPhone" : saveState === "saving" ? "saving" : "offlineRetry")}
           </span>
           <span
             className={`rounded-md px-2 py-1 font-mono text-sm font-semibold ${lowTime ? "bg-red-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}

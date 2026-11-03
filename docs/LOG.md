@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — A test keeps working when the internet drops
+
+- Tested before this: on the live site, with all network blocked, a page request shows /offline (EN/HI) and the amber bar appears on an open page.
+- Player (`attempts/[attemptId]/Player.tsx`, helpers in `lib/offlineAttempt.ts`): answers not yet uploaded, the submit request and the clock offset are also kept in the device's localStorage; a reload or closed tab restores them. Offline label "saved on this phone". If Submit (or time-up) happens offline, the test is NOT submitted until waiting answers are uploaded; a notice says so, and it submits by itself when the connection returns (also after a reload). Marking is still only on the server (`marker.ts`); nothing is marked on the phone.
+- Service worker v2: also keeps the open test page `/attempts/<id>` (replaced on every online load, deleted when the test is submitted or on sign-out, never for the report) so a reload with no internet still opens the test. The offline page shows "Continue your test" when one is stored.
+- Clean-up: report page removes the stored copy; sign-out goes to `/?signedout=1` which wipes all; entries older than 7 days are pruned.
+- Privacy page: new "On your device" section (EN/HI). Version number NOT bumped; the lawyer review should cover it.
+- Tests: 6 new (storage helpers) + 3 new (service worker keeps/forgets the test page). Not run end to end with a real student account (no keys here).
+- Known limits: a test must have been opened online once on that device; starting a NEW test, lessons and the NCERT reader still need internet; the server accepts late uploads until the test is marked (unchanged rule), so answers given offline before the deadline still count when uploaded in time for the server's own cut-off (ANSWER_GRACE_SEC).
+
 ## 2026-11-03 — Google sign-in published, sitemap submitted
 
 - Search Console: property `https://www.infinitmindai.co.in/` (the site redirects to www) verified with the HTML file `public/google67a62d0f53c58728.html` (do not delete it). `sitemap.xml` submitted: status Success, 90 pages found.

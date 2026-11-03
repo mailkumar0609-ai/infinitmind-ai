@@ -78,5 +78,5 @@ export async function login(prev: LoginState, fd: FormData): Promise<LoginState>
 export async function signOut(): Promise<void> {
   const supabase = await getSupabaseServer();
   await supabase.auth.signOut();
-  redirect("/");
+  redirect("/?signedout=1");
 }

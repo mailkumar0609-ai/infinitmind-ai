@@ -15,6 +15,7 @@ import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui
 import { SLOW_WRONG_SEC, timeAnalysis } from "@/lib/practiceInsights";
 import { RankCard } from "@/app/RankEstimate";
 import { startTest } from "@/app/(student)/tests/actions";
+import { ForgetAttempt } from "@/app/ForgetAttempt";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -44,6 +45,7 @@ async function Report({ params }: { params: Params }) {
 
   return (
     <Shell nav title={t(lang, "reportTitle")} lang={lang} wide>
+      <ForgetAttempt attemptId={attemptId} />
       <p className="font-medium">{d.title}</p>
 
       {/* headline */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { forgetAttempts, pruneOldAttempts } from "@/lib/offlineAttempt";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("online", cb);
@@ -14,6 +15,12 @@ const subscribe = (cb: () => void) => {
 /** Registers the service worker (production only) and shows a bar while the phone has no connection. */
 export default function OfflineSupport() {
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+
+  useEffect(() => {
+    pruneOldAttempts();
+    // Signing out sends the student to /?signedout=1: wipe the test copies kept on this device.
+    if (new URLSearchParams(window.location.search).has("signedout")) forgetAttempts();
+  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
