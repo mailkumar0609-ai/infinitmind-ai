@@ -6,7 +6,9 @@ import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
 import { clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
-import { CHAPTER_TEST_SIZES, createBuiltTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
+import { CHAPTER_TEST_SIZES, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
+import { getPracticeState } from "@/lib/practiceServer";
+import { MAX_REVISION } from "@/lib/practiceInsights";
 import type { BuildRequest } from "@/lib/agents/testBuilder";
 import type { MsgKey } from "@/lib/i18n";
 
@@ -131,6 +133,28 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
 export async function startDiagnostic(): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
   const out = await createBuiltTest(user.id, diagnosticRequest(), profile.preferredLanguage, "diagnostic");
+  if (!out.ok) redirect("/tests/new");
+  await openAttempt(out.testId, user.id);
+}
+
+/** Revise the mistakes that are due today (spaced revision). The list is worked out again here, never sent by the page. */
+export async function startMistakeRevision(): Promise<void> {
+  const { user, profile } = await requireTrackedStudent();
+  const state = await getPracticeState(user.id, profile.preferredLanguage);
+  const ids = state.due.slice(0, MAX_REVISION).map((d) => d.questionId);
+  if (ids.length === 0) redirect("/notebook");
+  const title = profile.preferredLanguage === "hi" ? "गलतियों का दोहराव" : "Mistake revision";
+  const out = await createQuestionListTest(user.id, ids, title);
+  if (!out.ok) redirect("/notebook");
+  await openAttempt(out.testId, user.id);
+}
+
+/** A 15-question test on the student's weakest chapters (lowest accuracy so far). */
+export async function startWeakPractice(): Promise<void> {
+  const { user, profile } = await requireTrackedStudent();
+  const state = await getPracticeState(user.id, profile.preferredLanguage);
+  if (state.weak.length === 0) redirect("/tests/new");
+  const out = await createBuiltTest(user.id, { kind: "chapter", chapterIds: state.weak.map((w) => w.chapterId), count: 15 }, profile.preferredLanguage);
   if (!out.ok) redirect("/tests/new");
   await openAttempt(out.testId, user.id);
 }

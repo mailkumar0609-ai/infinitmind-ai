@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireStudent } from "@/lib/auth/dal";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getNotebook, NOTEBOOK_LIMIT } from "@/lib/notebook";
 import { t, tf } from "@/lib/i18n";
 import { SUBJECTS } from "@/config/neetPattern";
 import { TRAP_LABEL } from "@/lib/questionTags";
 import { Shell, Loading, linkCls } from "@/app/ui";
+import { getPracticeState } from "@/lib/practiceServer";
+import { PracticeForYou } from "@/app/(student)/today/PracticeForYou";
 
 export default function NotebookPage() {
   return (
@@ -19,11 +21,14 @@ async function Notebook() {
   const { user, profile } = await requireStudent("/notebook");
   const lang = profile.preferredLanguage;
   const items = await getNotebook(user.id);
+  const tracking = (await getConsentState(profile)).tracking;
+  const practice = tracking ? await getPracticeState(user.id, lang) : null;
   const bySubject = SUBJECTS.map((s) => ({ s, list: items.filter((i) => i.subject === s) })).filter((g) => g.list.length > 0);
 
   return (
     <Shell nav title={t(lang, "notebookTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "notebookHelp")}</p>
+      {practice && <PracticeForYou lang={lang} state={practice} showWeak={false} />}
       {items.length === 0 ? (
         <p className="text-sm">
           {t(lang, "notebookEmpty")}{" "}

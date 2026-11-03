@@ -12,6 +12,7 @@ import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, sco
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
+import { SLOW_WRONG_SEC, timeAnalysis } from "@/lib/practiceInsights";
 import { startTest } from "@/app/(student)/tests/actions";
 
 type Params = Promise<{ attemptId: string }>;
@@ -38,6 +39,7 @@ async function Report({ params }: { params: Params }) {
   const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
+  const ta = timeAnalysis(d.questions);
 
   return (
     <Shell nav title={t(lang, "reportTitle")} lang={lang} wide>
@@ -112,6 +114,49 @@ async function Report({ params }: { params: Params }) {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {ta && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "taTitle")}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-zinc-500">
+                <tr>
+                  <th className="py-1 pr-3 font-medium">{t(lang, "taSubject")}</th>
+                  <th className="py-1 pr-3 font-medium">{t(lang, "taQuestions")}</th>
+                  <th className="py-1 pr-3 font-medium">{t(lang, "taTotal")}</th>
+                  <th className="py-1 pr-3 font-medium">{t(lang, "taAvg")}</th>
+                  <th className="py-1 pr-3 font-medium">{t(lang, "taCorrect")}</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {ta.bySubject.map((s) => (
+                  <tr key={s.subject} className="border-t border-zinc-100 dark:border-zinc-800">
+                    <td className="py-1.5 pr-3">{subj(s.subject)}</td>
+                    <td className="py-1.5 pr-3">{s.questions}</td>
+                    <td className="py-1.5 pr-3">{formatDuration(s.totalSec)}</td>
+                    <td className="py-1.5 pr-3">{formatDuration(s.avgSec)}</td>
+                    <td className="py-1.5 pr-3">{s.correct}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm">
+            <span className="font-medium">{t(lang, "taSlowest")}:</span>{" "}
+            {ta.slowest.map((q) => `${tf(lang, "taQ", { n: q.n })} (${formatDuration(q.sec)})`).join(", ")}
+          </p>
+          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            {ta.slowWrong.length > 0
+              ? tf(lang, "taSkip", {
+                  list: ta.slowWrong.map((q) => tf(lang, "taQ", { n: q.n })).join(", "),
+                  sec: SLOW_WRONG_SEC,
+                  time: formatDuration(ta.slowWrongSec),
+                })
+              : t(lang, "taNoSkip")}
+          </p>
         </section>
       )}
 

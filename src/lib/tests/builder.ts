@@ -136,6 +136,40 @@ export function diagnosticRequest(): BuildRequest {
   return { kind: "mock", sections: DIAGNOSTIC_PATTERN.sections };
 }
 
+/**
+ * A test from a fixed list of questions (mistake revision). Only questions that are still approved and usable are
+ * kept, in the order given; same daily build limit as other built tests.
+ */
+export async function createQuestionListTest(studentId: string, questionIds: string[], title: string): Promise<BuildOutcome> {
+  const admin = getSupabaseAdminServer();
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", since);
+  if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
+
+  const usable = new Set((await cachedApprovedQuestions()).map((q) => q.id));
+  const ids = [...new Set(questionIds)].filter((id) => usable.has(id));
+  if (ids.length === 0) return { ok: false, error: "errNotEnough" };
+
+  const { data: test, error } = await admin
+    .from("tests")
+    .insert({
+      kind: "chapter",
+      pattern_id: CHAPTER_TEST_PATTERN.id,
+      title: `${title} (${ids.length} questions)`,
+      created_for: studentId,
+      duration_min: Math.max(1, Math.round(ids.length * MINUTES_PER_QUESTION)),
+    })
+    .select("id")
+    .single();
+  if (error || !test) return { ok: false, error: "errBuildFailed" };
+  const { error: e2 } = await admin.from("test_questions").insert(ids.map((question_id, i) => ({ test_id: test.id, question_id, position: i + 1 })));
+  if (e2) {
+    await admin.from("tests").delete().eq("id", test.id).eq("created_for", studentId);
+    return { ok: false, error: "errBuildFailed" };
+  }
+  return { ok: true, testId: test.id as string, shortBy: questionIds.length - ids.length };
+}
+
 export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope | "diagnostic" = "full"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
 

@@ -15,6 +15,8 @@ import { AgentBox } from "@/app/(student)/ask/AgentBox";
 import { examDate, examYearFor } from "@/config/tracks";
 import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
 import { ShareWeek } from "./ShareWeek";
+import { PracticeForYou } from "./PracticeForYou";
+import { getPracticeState } from "@/lib/practiceServer";
 
 export default function TodayPage() {
   return (
@@ -44,6 +46,7 @@ async function Today() {
   const trialLeft = plan.source === "trial" && plan.until ? daysLeft(plan.until, now) : null;
   const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
   const daysToExam = daysLeft(examDate(examYear), now);
+  const practice = consent.tracking ? await getPracticeState(user.id, lang, now) : null;
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -124,6 +127,8 @@ async function Today() {
           </Link>
         </section>
       )}
+
+      {practice && <PracticeForYou lang={lang} state={practice} />}
 
       <QuickActions lang={lang} />
 

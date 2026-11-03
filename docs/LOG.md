@@ -2,6 +2,17 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Practice made for you: spaced mistake revision, weakest chapters, time analysis
+
+- src/lib/practiceInsights.ts (pure, tested): mistakeQueue() schedules every question the student has got wrong with the same memory model as the NCERT cards (wrong → back next day, right → further out, mastered → done); weakChapters() ranks chapters by accuracy (skipped counts as not known, at least 3 questions seen); timeAnalysis() gives time per subject, the 5 slowest questions, and wrong answers that took 90 s or more.
+- src/lib/practiceServer.ts: reads the student's own last 200 submitted attempts (RLS). No migration: the schedule is rebuilt from attempt history each time.
+- builder: createQuestionListTest() makes a test from a fixed list of approved questions (same daily build limit).
+- Actions: startMistakeRevision() (up to 20 due mistakes) and startWeakPractice() (15 questions from the 3 weakest chapters). Both recompute the list on the server.
+- UI: "Practice made for you" on Today (tracking students only); revision card at the top of the mistake notebook; "Where your time went" on every test report. EN and HI text.
+- Checked: 206 tests, typecheck, lint, build, migrations.
+- Next: the daily mission still picks review questions by "oldest mistake first"; it could use mistakeQueue() so both agree.
+- Unsure: with 200 attempts of history the page reads more data for heavy users; fine for now, revisit if Today slows down.
+
 ## 2026-11-01 — Admin: active adult students with names and emails
 
 - New page /admin/active lists students aged 18 or over who started a test or used AI in the last 7 days: name, email, stage, days active (of 7), last active day.
