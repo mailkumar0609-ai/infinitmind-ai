@@ -10,6 +10,7 @@ import { MINUTES_PER_QUESTION } from "@/config/neetPattern";
 import type { Lang } from "@/lib/i18n";
 import { searchPassages } from "./retrieve";
 import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
+import type { DepthPassage } from "@/lib/agents/grounded";
 import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
 import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
 import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/socratic";
@@ -67,6 +68,17 @@ async function chapterNames(ids: string[], lang: Lang): Promise<Map<string, stri
 
 export interface ShownSource extends Source {
   chapterName: string;
+}
+
+/** Beyond-NCERT passages (OpenStax, rule 6) for a doubt: keyword search, at least 3 shared words (migration 0038). */
+function depthSearch(db: ReturnType<typeof getSupabaseAdminServer>) {
+  return async (query: string): Promise<DepthPassage[]> => {
+    const { data, error } = await db.rpc("search_depth", { p_query: query.slice(0, 500), p_limit: 3 });
+    if (error) return [];
+    return ((data ?? []) as { id: string; chapter_id: string; section: string | null; content: string; credit: string; url: string }[]).map((r) => ({
+      id: r.id, chapterId: r.chapter_id, heading: r.section, content: r.content, credit: r.credit, url: r.url,
+    }));
+  };
 }
 
 const withNames = async (sources: Source[], lang: Lang): Promise<ShownSource[]> => {
@@ -129,6 +141,7 @@ export async function askTutor(studentId: string, raw: string, lang: Lang): Prom
     const r = await answerDoubt(question, lang, {
       llm: PLANS[quota.plan].fastTutor ? fastLLM("tutor") : budgetedLLM("tutor", db),
       queryLlm: fastLLM("tutor-query"),
+      retrieveDepth: depthSearch(db),
       retrieve: async (keyword, meaning) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
         return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
@@ -166,6 +179,7 @@ export async function askSocratic(studentId: string, rawHistory: unknown, lang: 
       // tough questions (numericals, long ones) get the main model; its numbers are re-checked by code
       hardLlm: budgetedLLM("socratic-hard", db),
       queryLlm: fastLLM("socratic-query"),
+      retrieveDepth: depthSearch(db),
       retrieve: async (keyword, meaning) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
         return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
@@ -221,6 +235,7 @@ function photoDeps(db: ReturnType<typeof getSupabaseAdminServer>, lang: Lang, ma
     tutor: {
       llm: fastLLM("photo-tutor"),
       queryLlm: fastLLM("photo-query"),
+      retrieveDepth: depthSearch(db),
       retrieve: async (keyword: string, meaning: string) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
         return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
@@ -299,6 +314,7 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
       tutor: {
         llm: fastLLM("photo-tutor"),
         queryLlm: fastLLM("photo-query"),
+        retrieveDepth: depthSearch(db),
         retrieve: async (keyword, meaning) => {
           const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
           return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));

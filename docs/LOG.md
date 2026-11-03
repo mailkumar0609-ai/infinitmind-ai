@@ -2036,3 +2036,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   options (text only; the photo is not reused).
 - Tests: 4 new (detection, limits, CALC checks, model/passages choice).
 - Unsure: each tough turn uses the main model and one doubt from the daily allowance; watch token use.
+
+## 2026-11-03 — Doubts can use "Beyond NCERT" passages (OpenStax), migration 0038
+- Migration 0038 (applied, locked): `depth_passages.fts` + GIN index, `search_depth(query, limit)` (service role; a passage
+  must share ≥ 3 distinct search words with the query).
+- `grounded.ts`: `addDepthSources` (up to 3 after the NCERT ones, numbered on), `SOURCES_RULE` (prefer NCERT, use Beyond
+  NCERT only for gaps, follow NCERT where they differ), passages labelled NCERT / Beyond NCERT for the model.
+- `tutor.gatherSources` used by the doubt tutor, the guided (Socratic) tutor and the photo option judge; server passes
+  `retrieveDepth: depthSearch(db)`. A doubt NCERT does not cover can now be answered from OpenStax alone; citations are
+  checked as before. Source cards show "Beyond NCERT", the OpenStax credit line and a link (rule 6).
+- Only OpenStax is loaded (3,986 passages); NCERT Exemplar is in the bank as questions, not passages. No general web or
+  model knowledge is used: still nothing is answered without a citable source.

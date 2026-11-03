@@ -62,7 +62,7 @@ describe("doubt tutor", () => {
     });
     expect(r.outcome).toEqual({ kind: "answer", text: "Water splits during the light reaction [1].", cited: [1] });
     expect(seen[0][1]).toBe("photolysis of water light reaction");
-    expect(llm.calls[1].system).toContain("ONLY the numbered NCERT passages");
+    expect(llm.calls[1].system).toContain("ONLY the numbered passages");
     expect(llm.calls[1].system).toContain("Hindi");
   });
   it("makes no answer call when nothing is retrieved, and stops on off-topic", async () => {
@@ -129,5 +129,20 @@ describe("study agent", () => {
     });
     expect(p.questions).toBe(45);
     expect(llm.calls[0].system).toContain("phy12-ch10 | physics | Wave Optics");
+  });
+});
+
+describe("beyond-NCERT sources", () => {
+  it("adds up to 3 OpenStax passages after NCERT, numbered on, with credit; and answers from them", async () => {
+    const { addDepthSources, sourcesBlock } = await import("./grounded");
+    const { answerDoubt } = await import("./tutor");
+    const depth = [1, 2, 3, 4].map((i) => ({ id: `os-${i}`, chapterId: "ch", heading: `Sec ${i}`, content: `depth ${i}`, credit: "OpenStax. Download for free at https://openstax.org", url: "https://openstax.org" }));
+    const s = addDepthSources([{ n: 1, chunkId: "c1", chapterId: "ch", heading: null, text: "ncert" }], depth);
+    expect(s.map((x) => x.n)).toEqual([1, 2, 3, 4]);
+    expect(s[1].credit).toContain("openstax.org");
+    expect(sourcesBlock(s)).toMatch(/\[1\] NCERT: ncert[\s\S]*\[2\] Beyond NCERT \(Sec 1\): depth 1/);
+    const llm = { complete: async () => ({ text: "It is like this [1].", model: "m", inputTokens: 1, outputTokens: 1 }) };
+    const r = await answerDoubt("Why is the sky blue in water?", "en", { llm, queryLlm: { complete: async () => ({ text: "scattering", model: "m", inputTokens: 1, outputTokens: 1 }) }, retrieve: async () => [], retrieveDepth: async () => depth.slice(0, 1) });
+    expect(r.outcome).toMatchObject({ kind: "answer", cited: [1] });
   });
 });

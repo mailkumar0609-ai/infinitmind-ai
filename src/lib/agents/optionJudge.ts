@@ -8,9 +8,9 @@
  */
 import type { LLMRequest } from "@/lib/llm";
 import type { Lang } from "@/lib/i18n";
-import { languageRule, numberSources, sourcesBlock, type Source } from "./grounded";
+import { languageRule, SOURCES_RULE, sourcesBlock, type Source } from "./grounded";
 import { jsonOf, type Transcription } from "./photoDoubt";
-import { searchQueryRequest, type TutorDeps } from "./tutor";
+import { gatherSources, searchQueryRequest, type TutorDeps } from "./tutor";
 
 export const JUDGE_SOURCES = 10;
 
@@ -35,7 +35,8 @@ export function judgeRequest(t: Transcription, sources: Source[], lang: Lang): L
   const opts = t.options.map((o) => `${o.label}) ${o.text}`).join("\n");
   return {
     system: [
-      "You check a NEET multiple-choice THEORY question against numbered NCERT passages. You do NOT choose the answer.",
+      "You check a NEET multiple-choice THEORY question against numbered passages. You do NOT choose the answer.",
+      SOURCES_RULE,
       "Step 1: list the claims to check, as items with ids s1, s2, ... . If each option is itself a statement, the items are the options.",
       "If the question lists statements (I, II, III or A, B, C) or pairs to match, the items are those statements or pairs.",
       "Step 2: for each item give a verdict using ONLY the passages: \"true\" if a passage states it, \"false\" if a passage contradicts it,",
@@ -96,8 +97,7 @@ export async function judgeOptions(t: Transcription, lang: Lang, deps: TutorDeps
   const rewrite = (await (deps.queryLlm ?? deps.llm).complete(searchQueryRequest(text))).text.replace(/\s+/g, " ").trim().slice(0, 200);
   if (/^OFF_TOPIC/i.test(rewrite)) return null;
   const english = rewrite.replace(/[^\p{L}\p{N} \-+()/.,]/gu, "").trim();
-  const passages = await deps.retrieve(`${t.question} ${english}`.trim(), english || t.question);
-  const sources = numberSources(passages.map((p) => ({ chunkId: p.id, chapterId: p.chapterId, heading: p.heading, text: p.content })), JUDGE_SOURCES);
+  const sources = await gatherSources(t.question, english, deps, JUDGE_SOURCES);
   if (sources.length === 0) return null;
   const judged = decideOptions((await deps.judge.complete(judgeRequest(t, sources, lang))).text, t, sources);
   return judged ? { judged, sources } : null;

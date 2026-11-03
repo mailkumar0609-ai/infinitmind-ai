@@ -12,6 +12,34 @@ export interface Source {
   chapterId: string;
   heading: string | null;
   text: string;
+  /** "Beyond NCERT" passages (OpenStax, rule 6): shown with their credit line and link. */
+  credit?: string;
+  url?: string;
+}
+
+/** A depth passage found for a doubt (table depth_passages). */
+export interface DepthPassage {
+  id: string;
+  chapterId: string;
+  heading: string | null;
+  content: string;
+  credit: string;
+  url: string;
+}
+export const MAX_DEPTH_SOURCES = 3;
+/** How the passages are described to a model: NCERT is the syllabus; beyond-NCERT only fills gaps. */
+export const SOURCES_RULE =
+  "The numbered passages are from NCERT (the NEET syllabus) and, marked 'Beyond NCERT', from OpenStax textbooks. Prefer NCERT. Use a Beyond NCERT passage only for what the NCERT passages do not cover; where the two differ, follow NCERT.";
+
+/** Adds up to 3 beyond-NCERT passages after the NCERT ones, numbered on from them. */
+export function addDepthSources(sources: Source[], depth: DepthPassage[], max = MAX_DEPTH_SOURCES): Source[] {
+  const out = [...sources];
+  for (const d of depth) {
+    if (out.length - sources.length >= max) break;
+    if (!d.content.trim() || out.some((s) => s.chunkId === d.id)) continue;
+    out.push({ n: out.length + 1, chunkId: d.id, chapterId: d.chapterId, heading: d.heading, text: d.content, credit: d.credit, url: d.url });
+  }
+  return out;
 }
 
 export const NOT_IN_SOURCES = "NOT_IN_SOURCES";
@@ -38,7 +66,7 @@ export function numberSources(rows: Omit<Source, "n">[], max: number): Source[] 
 
 export function sourcesBlock(sources: Source[]): string {
   return sources
-    .map((s) => `[${s.n}]${s.heading ? ` (${s.heading.trim()})` : ""} ${s.text.replace(/\s+/g, " ").trim().slice(0, SOURCE_CHARS)}`)
+    .map((s) => `[${s.n}]${s.credit ? " Beyond NCERT" : " NCERT"}${s.heading ? ` (${s.heading.trim()})` : ""}: ${s.text.replace(/\s+/g, " ").trim().slice(0, SOURCE_CHARS)}`)
     .join("\n\n");
 }
 

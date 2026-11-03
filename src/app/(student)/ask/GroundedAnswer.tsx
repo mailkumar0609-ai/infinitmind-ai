@@ -54,10 +54,24 @@ export function GroundedAnswer(props: { lang: Lang; text?: string; sources: Show
             {sources.map((s) => (
               <li key={s.n} id={`${idPrefix}-${s.n}`} className="rounded-md bg-brand-50 p-2 text-sm dark:bg-brand-950/30">
                 <p className="text-xs font-medium text-brand-800 dark:text-brand-300">
-                  [{s.n}] {s.chapterName}
+                  [{s.n}] {s.credit ? `${t(lang, "lessonBeyond")} · ` : ""}
+                  {s.chapterName}
                   {s.heading ? ` · ${s.heading}` : ""}
                 </p>
-                <p className="mt-1 leading-relaxed">{ncertExcerpt(s.text, mode)}</p>
+                <p className="mt-1 leading-relaxed">{s.credit ? `${s.text.slice(0, 400)}${s.text.length > 400 ? "…" : ""}` : ncertExcerpt(s.text, mode)}</p>
+                {s.credit && (
+                  <p className="mt-1 text-xs text-zinc-500">
+                    {s.credit}
+                    {s.url && (
+                      <>
+                        {" · "}
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                          openstax.org
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
                 <Link href={`/ncert/read/${s.chapterId}`} className={`${linkCls} text-xs`}>
                   {t(lang, "openChapter")}
                 </Link>

@@ -7,8 +7,8 @@
  */
 import type { LLMRequest } from "@/lib/llm";
 import type { Lang } from "@/lib/i18n";
-import { languageRule, NOT_IN_SOURCES, numberSources, OFF_TOPIC, sourcesBlock, type Source } from "./grounded";
-import { cleanQuestion, searchQueryRequest, TUTOR_SOURCES, type TutorDeps } from "./tutor";
+import { languageRule, NOT_IN_SOURCES, OFF_TOPIC, SOURCES_RULE, sourcesBlock, type Source } from "./grounded";
+import { cleanQuestion, gatherSources, searchQueryRequest, TUTOR_SOURCES, type TutorDeps } from "./tutor";
 import { closeTo, evaluate } from "./safeMath";
 import { unknownNumbers } from "./photoDoubt";
 
@@ -68,7 +68,8 @@ export function socraticRequest(history: SocraticTurn[], sources: Source[], lang
   return {
     system: [
       "You are the InfiniteMind AI Socratic tutor for Indian students preparing for NEET UG; many are under 18.",
-      "You teach by asking, not telling. Use ONLY the numbered NCERT passages provided.",
+      "You teach by asking, not telling. Use ONLY the numbered passages provided.",
+      SOURCES_RULE,
       "Rules:",
       "1. Reply with ONE short guiding question (or one short hint plus one question). Never state the final answer while the student has not reached it.",
       "2. If the student's last reply is right, say so in half a sentence and ask the next question. If it is partly right, keep the right part and ask about the missing part. If it is wrong, do not say 'wrong' harshly: point to the idea in the passage and ask a simpler question.",
@@ -88,7 +89,7 @@ export function socraticRequest(history: SocraticTurn[], sources: Source[], lang
       `This is student turn ${studentTurns} of at most ${maxTurns}.`,
     ].join("\n"),
     messages: [
-      { role: "user", content: `NCERT passages:\n\n${sourcesBlock(sources)}\n\nThe conversation follows. Reply with the tutor's next message.` },
+      { role: "user", content: `Passages:\n\n${sourcesBlock(sources)}\n\nThe conversation follows. Reply with the tutor's next message.` },
       { role: "assistant", content: "Understood. Send the conversation." },
       ...history.map((h) => ({ role: (h.role === "student" ? "user" : "assistant") as "user" | "assistant", content: h.role === "student" ? `<student>${h.text}</student>` : h.text })),
     ],
@@ -150,11 +151,7 @@ export async function socraticTurn(question: string, history: SocraticTurn[], la
   const rewrite = (await (deps.queryLlm ?? deps.llm).complete(searchQueryRequest(question))).text.replace(/\s+/g, " ").trim().slice(0, 200);
   if (rewrite.toUpperCase().startsWith(OFF_TOPIC)) return { outcome: { kind: "off_topic" }, sources: [] };
   const english = rewrite.replace(/[^\p{L}\p{N} \-+()/.,]/gu, "").trim();
-  const passages = await deps.retrieve(`${question} ${english}`.trim(), english || question);
-  const sources = numberSources(
-    passages.map((p) => ({ chunkId: p.id, chapterId: p.chapterId, heading: p.heading, text: p.content })),
-    hard ? SOCRATIC_HARD.sources : TUTOR_SOURCES,
-  );
+  const sources = await gatherSources(question, english, deps, hard ? SOCRATIC_HARD.sources : TUTOR_SOURCES);
   if (sources.length === 0) return { outcome: { kind: "not_found" }, sources };
   const reply = await (hard && deps.hardLlm ? deps.hardLlm : deps.llm).complete(socraticRequest(history, sources, lang));
   // numbers in a CALC line may come from the question or anything said so far (earlier steps)
