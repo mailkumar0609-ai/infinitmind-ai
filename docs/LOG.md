@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Amber offline bar in the Android app
+
+- Opening the app with no internet showed the WebView's own error page, because the app loads the website and our bar lives in the website. New local page `mobile/www/offline.html` (same amber bar EN/HI, Try again button, opens the app by itself when the phone is online) and `server.errorPath` in `mobile/capacitor.config.json`. The web bar now pads for the status bar (`env(safe-area-inset-top)`).
+- Needs a new APK (android.yml builds it on push to `mobile/**`); the old installed app will not change. Next: install the new APK, switch on airplane mode, open the app.
+- Unsure: not tested on a real phone. A page already open when the internet drops uses the website's own bar (already working in the browser).
+
 ## 2026-11-03 — PwD option on the Colleges page
 
 - New checkbox "I have a disability (PwD)" (EN/HI). Ticked: the student's category PwD seats are added to the ordinary category seats; for one college and quota the row with the higher closing rank is shown. Other categories' PwD seats are never mixed in. `reachableColleges(..., pwd)` in `lib/admissions/reachable.ts`; 3 new tests.

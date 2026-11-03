@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InfiniteMind AI</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#0E1440;min-height:100vh;display:flex;flex-direction:column}
+.bar{background:#f59e0b;color:#000;font-size:12px;font-weight:500;text-align:center;padding:8px 16px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+h1{margin:0;font-size:22px}p{margin:0;font-size:14px;line-height:1.5;opacity:.8;max-width:320px}
+button{margin-top:6px;border:0;border-radius:999px;background:#0E1440;color:#fff;font-size:14px;font-weight:600;padding:12px 28px}
+</style></head>
+<body>
+<div class="bar" role="status">You are offline. Answers are saved only when you are back online. · आप ऑफ़लाइन हैं।</div>
+<main>
+<h1>You are offline</h1>
+<p>No internet right now. Your marks and progress are safe on our servers. Connect, then try again. A test that was already open continues from where you left it.</p>
+<p>इंटरनेट नहीं है। आपके अंक और प्रोग्रेस सुरक्षित हैं। कनेक्ट करके फिर कोशिश करें।</p>
+<button id="retry" type="button">Try again · फिर कोशिश करें</button>
+</main>
+<script>
+var APP = "https://www.infinitmindai.co.in/today";
+document.getElementById("retry").onclick = function () { location.href = APP; };
+// As soon as the phone is online again, open the app by itself.
+window.addEventListener("online", function () { location.href = APP; });
+</script>
+</body></html>

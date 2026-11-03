@@ -8,3 +8,9 @@ with the InfiniteMind icon and splash. App updates = website updates; no store r
 - Built by GitHub Actions: `.github/workflows/android.yml` → a test APK (debug-signed) as a downloadable artifact.
   Install on an Android phone: download the APK, allow "Install unknown apps" for the browser/WhatsApp, open it.
 - Play Store release (later): a signed release bundle (.aab) with an upload key kept as GitHub secrets.
+
+## Offline
+If the app cannot reach the website (no internet at launch), the WebView shows `www/offline.html` (set by
+`server.errorPath` in `capacitor.config.json`): an amber "You are offline" bar, a Try again button, and it opens the app
+by itself when the connection returns. While a page is already open, the website's own amber bar and test-saving
+(`src/app/OfflineSupport.tsx`) do the same job. Changing this file or the config needs a new APK (push to `mobile/**`).
