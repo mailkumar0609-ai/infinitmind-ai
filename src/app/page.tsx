@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
+import { READ_FOR_NINETY } from "@/lib/lines";
 import { Logo, LogoMark } from "./Logo";
 
 /** What a visitor gets, in plain words (each line is a real feature of the app today). */
@@ -28,7 +29,7 @@ const FEATURES: { title: string; hi: string; text: string; icon: React.ReactNode
   {
     title: "Weekly all-India mock with rank",
     hi: "हर हफ़्ते ऑल-इंडिया मॉक",
-    text: "A full 180-question paper every week, and the high-probability topics to revise first.",
+    text: "A full 180-question paper every week, and the high-probability topics to revise first (the first 75% of NCERT in our order met about 9 in 10 recent questions).",
     icon: <path d="M4 20V10m6 10V4m6 16v-7m4 7H3" />,
   },
 ];
@@ -58,6 +59,32 @@ export default function Home() {
             <Account />
           </Suspense>
           <p className="text-sm text-zinc-500">Free to start · Sign in with your email, no password</p>
+        </section>
+
+        <section aria-labelledby="ninety-title" className="flex flex-col gap-5 rounded-3xl bg-brand-950 px-6 py-8 text-white md:px-10 md:py-10">
+          <div className="flex flex-col gap-2">
+            <h2 id="ninety-title" className="max-w-2xl text-2xl font-bold leading-tight tracking-tight md:text-3xl">
+              Read {READ_FOR_NINETY.budget}% of NCERT, in our order, and you have met about 9 in 10 NEET questions.
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-brand-100 md:text-base">
+              Every chapter is ranked line by line by how often NEET has asked from it. Study the lines in that order and
+              your time goes first to what is most likely to matter. Reading {READ_FOR_NINETY.budget}% in random order would
+              meet only about {READ_FOR_NINETY.budget} in 100.
+            </p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {([["Physics", READ_FOR_NINETY.held.physics], ["Chemistry", READ_FOR_NINETY.held.chemistry], ["Biology", READ_FOR_NINETY.held.biology]] as const).map(([name, v]) => (
+              <li key={name} className="rounded-2xl bg-white/10 px-5 py-4">
+                <p className="text-sm text-brand-100">{name}</p>
+                <p className="text-3xl font-bold tabular-nums">{v}%</p>
+                <p className="text-xs text-brand-200">of past questions</p>
+              </li>
+            ))}
+          </ul>
+          <p className="max-w-2xl text-xs leading-relaxed text-brand-200">
+            Tested on the 2022–2026 papers, each year ranked using only earlier papers. Counts questions linked to an NCERT
+            line. These are high-probability topics, not questions that will come, and no one can promise the next paper.
+          </p>
         </section>
 
         <ul className="grid gap-4 sm:grid-cols-2">

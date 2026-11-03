@@ -2007,3 +2007,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 **Unsure**
 - Flash-Lite may rarely reach the strict bar; a stronger writer model (LLM_MODEL) will pass far more lessons.
+- 2026-11-03 (selling point): the "read 75% of NCERT, meet ~9 in 10 questions" claim is now the second block of the public home
+  page (dark band, per-subject numbers from `READ_FOR_NINETY`, method line, "not questions that will come" wording) and is
+  mentioned in the weekly-mock feature text. Home page copy is English only, as before.
