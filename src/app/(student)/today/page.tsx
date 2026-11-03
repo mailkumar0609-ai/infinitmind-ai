@@ -16,6 +16,8 @@ import { examDate, examYearFor } from "@/config/tracks";
 import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
 import { ShareWeek } from "./ShareWeek";
 import { PracticeForYou } from "./PracticeForYou";
+import { WellbeingCard } from "./WellbeingCard";
+import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
 
 export default function TodayPage() {
@@ -47,6 +49,7 @@ async function Today() {
   const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
   const daysToExam = daysLeft(examDate(examYear), now);
   const practice = consent.tracking ? await getPracticeState(user.id, lang, now) : null;
+  const nudge = consent.tracking ? await getWellbeingNudge(user.id, now) : "none";
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -127,6 +130,8 @@ async function Today() {
           </Link>
         </section>
       )}
+
+      {nudge !== "none" && <WellbeingCard lang={lang} nudge={nudge} />}
 
       {practice && <PracticeForYou lang={lang} state={practice} />}
 

@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Mission uses the spaced schedule; burnout early warning
+
+- Daily mission review now uses the same spaced schedule as the practice page (mistakeQueue). ReviewCandidate gets an optional dueOn: when set, it decides eligibility (due on or before today) and order (earliest due first). Candidates without dueOn keep the old rule, so existing tests are unchanged.
+- src/lib/agents/wellbeing.ts (pure, 6 tests): one nudge at a time, first match wins: rest day after 14 active days in a row; come back gently after 5 usual active days then 3 days away; score dip when the last 3 tests average 10+ points below the earlier ones (needs 5 tests). Plain rules, no AI.
+- src/lib/wellbeingServer.ts reads only the student's own 21 days of activity and scores. Today shows one calm card when a rule fires, with the Tele-MANAS 14416 line. EN and HI text.
+- Checked: tests, typecheck, lint, build, migrations.
+- Next: check the card on a real account with a short test history. The 21-day window means mistakes older than that drop out of the schedule.
+- Unsure: thresholds (14 days, 10 points) are first guesses, not tuned on real students.
+
 ## 2026-11-03 — Practice made for you: spaced mistake revision, weakest chapters, time analysis
 
 - src/lib/practiceInsights.ts (pure, tested): mistakeQueue() schedules every question the student has got wrong with the same memory model as the NCERT cards (wrong → back next day, right → further out, mastered → done); weakChapters() ranks chapters by accuracy (skipped counts as not known, at least 3 questions seen); timeAnalysis() gives time per subject, the 5 slowest questions, and wrong answers that took 90 s or more.

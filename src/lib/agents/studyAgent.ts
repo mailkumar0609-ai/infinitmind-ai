@@ -59,6 +59,8 @@ export interface PastMission {
 export interface ReviewCandidate {
   questionId: string;
   wrongOn: string; // YYYY-MM-DD
+  /** When the spaced schedule says it is due (YYYY-MM-DD). When set, it decides eligibility and order. */
+  dueOn?: string;
 }
 
 export interface AgentState {
@@ -174,8 +176,8 @@ export function decideMission(s: AgentState): MissionDecision {
   if (missedYesterday) reasons.push({ key: "rsWelcomeBack" });
 
   const reviewIds = s.reviewCandidates
-    .filter((r) => daysBetween(r.wrongOn, s.today) >= 1)
-    .sort((a, b) => a.wrongOn.localeCompare(b.wrongOn) || a.questionId.localeCompare(b.questionId))
+    .filter((r) => (r.dueOn ? r.dueOn <= s.today : daysBetween(r.wrongOn, s.today) >= 1))
+    .sort((a, b) => (a.dueOn ?? a.wrongOn).localeCompare(b.dueOn ?? b.wrongOn) || a.questionId.localeCompare(b.questionId))
     .slice(0, MAX_REVIEW)
     .map((r) => r.questionId);
   const focus = pickDistinct(ranked, 2);

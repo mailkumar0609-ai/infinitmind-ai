@@ -19,6 +19,7 @@ import {
 import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
+import { mistakeQueue } from "@/lib/practiceInsights";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -145,24 +146,31 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     ),
   ]);
 
-  // Spaced repetition: a question answered wrong, not answered correctly in any later attempt.
-  const lastOutcome = new Map<string, { outcome: string; date: string }>();
   let lastCoach: CoachReport | null = null;
   let lastMockDate: string | null = null;
   for (const a of attempts.data ?? []) {
     const date = indiaDate(new Date(a.submitted_at as string));
-    for (const q of (a.result as MarkingResult).questions) {
-      if (q.outcome === "correct" || q.outcome === "wrong") lastOutcome.set(q.questionId, { outcome: q.outcome, date });
-    }
     if (a.coach_report) lastCoach = a.coach_report as CoachReport;
     const kind = (a.tests as unknown as { kind: string } | null)?.kind;
     // A full paper or the Biology half counts as the mock; a 45-question Physics or Chemistry part does not.
     if (kind === "mock" && (a.result as MarkingResult).questions.length >= 85) lastMockDate = date;
   }
   const inPool = new Set(shared.pool.map((q) => q.id));
-  const reviewCandidates: ReviewCandidate[] = [...lastOutcome]
-    .filter(([id, o]) => o.outcome === "wrong" && inPool.has(id))
-    .map(([questionId, o]) => ({ questionId, wrongOn: o.date }));
+  // Review = the spaced schedule's due mistakes (same model as the practice page), most forgotten first.
+  const schedule = mistakeQueue(
+    (attempts.data ?? []).flatMap((a) =>
+      ((a.result as MarkingResult).questions ?? [])
+        .filter((q) => q.outcome === "correct" || q.outcome === "wrong")
+        .map((q) => ({ questionId: q.questionId, at: a.submitted_at as string, correct: q.outcome === "correct" })),
+    ),
+    new Date(),
+  );
+  const reviewCandidates: ReviewCandidate[] = schedule.due
+    .filter((d) => inPool.has(d.questionId))
+    .map((d) => {
+      const on = indiaDate(new Date(d.dueAt));
+      return { questionId: d.questionId, wrongOn: on, dueOn: on };
+    });
 
   const past: PastMission[] = (missions.data ?? []).map((m) => ({
     date: m.mission_date as string,
