@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — App icon now uses the real logo mark
+
+- The app icon was a simplified infinity loop: it lacked the mint "mind" nodes and had the centre dot in the middle. Now every icon is drawn from the same geometry as `src/app/Logo.tsx`: `public/icons/*` (PWA, maskable), `src/app/apple-icon.png`, `src/app/icon.svg`, and the Android sources `mobile/assets/icon-only.png`, `icon-foreground.png`, `icon-background.png`.
+- One script makes them all: `node scripts/icons/make_icons.mjs` (uses `sharp`). Change the mark in `Logo.tsx` and in that script together.
+- Next: the Android app shows the new icon only after a new APK is built and installed (android.yml). The web icon updates after the next deploy; phones that already added the app to the home screen keep the old icon until re-added.
+- Unsure: how the maskable and adaptive icons look on a real phone's shape mask; check on the phone.
+
 ## 2026-11-03 — Misconception hints, Socratic tutor, photo doubts, study coach on Today, saved lessons
 
 All AI parts need `ANTHROPIC_API_KEY` + `LLM_MODEL` in Vercel (suggested: main = Sonnet 5.5, `LLM_CHECK_MODEL`/`LLM_FAST_MODEL` cheaper). Until then they show "AI help is off". Tested with stub models only, never with a real model.
