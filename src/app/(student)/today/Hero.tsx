@@ -4,6 +4,7 @@ import { buttonCls } from "@/app/ui";
 import { startDiagnostic } from "@/app/(student)/tests/actions";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { DashboardStats } from "@/lib/agent/dashboard";
+import { RankLine } from "@/app/RankEstimate";
 
 /** India hour → greeting key. */
 function greetingKey(now: Date): MsgKey {
@@ -30,6 +31,7 @@ export function TodayHero(props: { lang: Lang; name: string; daysToExam: number;
             {stats.prediction.low}–{stats.prediction.high}
             <span className="ml-1.5 text-base font-semibold text-[#B9C1E6]">/ {stats.prediction.max}</span>
           </p>
+          {stats.prediction.max === 720 && <RankLine lang={lang} low={stats.prediction.low} high={stats.prediction.high} tone="dark" />}
         </div>
       ) : (
         <p className="relative mt-4 max-w-md text-base leading-relaxed">{tf(lang, "heroPredictSoon", { n: stats?.questionsToPrediction ?? 0 })}</p>

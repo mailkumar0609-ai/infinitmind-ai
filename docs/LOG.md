@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Rank estimate (range) from NTA's NEET 2026 score distribution
+
+- src/config/neetRank.ts: official anchors (candidates scoring at least each mark) from NTA's 2026 re-exam result as reported by Careers360 and Medical Dialogues, cross-checked: 715→1, 700→19, 690→138, 650→1,492, 600→10,160, 500→90,780; qualifying table 213→9,96,935, 177→11,20,445. Update each year from NTA's press note.
+- src/lib/rank/estimate.ts (pure, 5 tests): log-scale interpolation between anchors, rounded to 2 significant figures, always shown as a range; null below the lowest qualifying score.
+- Today hero: "About AIR X to Y by NEET 2026 results" under the predicted score range. Full-paper reports (720 marks): rank card for score ± 10 marks with a link to colleges for the worse end of the range.
+- Checked: 217 tests, typecheck, lint, build, migrations.
+- Unsure: there are no official points between 500 and 213 marks, so ranks in that stretch are the least reliable (e.g. 450 → about 1.4 lakh). If NTA or a reliable source gives counts at 450/400/350, add them as anchors. The 2026 re-exam looks harder than earlier years (only 10,160 at 600+), so ranks for other years' papers will differ.
+- Next: show the range on the weekly mock result next to the all-India rank among app students.
+
 ## 2026-11-03 — Mission uses the spaced schedule; burnout early warning
 
 - Daily mission review now uses the same spaced schedule as the practice page (mistakeQueue). ReviewCandidate gets an optional dueOn: when set, it decides eligibility (due on or before today) and order (earliest due first). Candidates without dueOn keep the old rule, so existing tests are unchanged.

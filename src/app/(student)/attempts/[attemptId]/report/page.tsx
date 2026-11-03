@@ -13,6 +13,7 @@ import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { SLOW_WRONG_SEC, timeAnalysis } from "@/lib/practiceInsights";
+import { RankCard } from "@/app/RankEstimate";
 import { startTest } from "@/app/(student)/tests/actions";
 
 type Params = Promise<{ attemptId: string }>;
@@ -116,6 +117,8 @@ async function Report({ params }: { params: Params }) {
           </ol>
         </section>
       )}
+
+      {r.total.maxScore === 720 && <RankCard lang={lang} score={r.total.score} />}
 
       {ta && (
         <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900">
