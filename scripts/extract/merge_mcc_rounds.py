@@ -16,6 +16,8 @@ from pathlib import Path
 
 D = Path(__file__).resolve().parents[2] / "data" / "processed"
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+# Same college, spelled differently in two PDFs (checked by hand). Later-round start -> Round 1 start.
+ALIASES = {"Srinivasan Medical College and hospital Tiruchirapalli": "Srinivasan Medical College and Hospital,NH-45"}
 
 
 def main() -> None:
@@ -28,15 +30,31 @@ def main() -> None:
         insts.setdefault(norm(r["institute"]), r["institute"])
     quotas = sorted({r["quota"] for r in r1["rows"] if r["quota"]}, key=lambda q: -len(norm(q)))
     cache_i: dict[str, str] = {}
+    all_later = {r["institute"] for src in later for r in src["rows"]}
+    unmatched = {n for n in all_later if not any(i.startswith(norm(n)) or (len(i) >= 15 and norm(n).startswith(i)) for i in insts)}
     stats = Counter()
 
     def inst_for(name: str) -> str:
+        name = name.removeprefix("Self-Financed Merit ") if name.startswith("Self-Financed Merit Datta") else name  # quota text spilled into the name
+        for start, canon in ALIASES.items():
+            if name.startswith(start):
+                for v in insts.values():
+                    if v.startswith(canon):
+                        return v
         if name not in cache_i:
             k = norm(name)
             # Round 1 names are cut short in the PDF, so either name may be the longer one.
             hits = [v for n, v in insts.items() if n.startswith(k) or (len(n) >= 15 and k.startswith(n))]
             stats["institute matched" if len(hits) == 1 else "institute ambiguous" if hits else "institute new"] += 1
-            cache_i[name] = hits[0] if len(hits) == 1 else name
+            if len(hits) == 1:
+                cache_i[name] = hits[0]
+            elif hits:
+                cache_i[name] = name
+            else:
+                # Not in Round 1: the same college is cut at different places across rounds, so use the shortest
+                # later-round name that this one starts with.
+                shorter = [n for n in unmatched if len(norm(n)) >= 15 and k.startswith(norm(n))]
+                cache_i[name] = min(shorter, key=lambda n: len(norm(n))) if shorter else name
         return cache_i[name]
 
     def quota_for(q: str) -> str:

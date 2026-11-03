@@ -2610,24 +2610,24 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "EWS",
-"closingRank": 21852,
-"allotted": 2
+"closingRank": 23222,
+"allotted": 4
 },
 {
 "institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri",
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
-"closingRank": 19308,
-"allotted": 3
+"closingRank": 24794,
+"allotted": 6
 },
 {
 "institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 19491,
-"allotted": 7
+"closingRank": 20771,
+"allotted": 14
 },
 {
 "institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri",
@@ -2635,7 +2635,7 @@
 "quota": "All India",
 "category": "SC",
 "closingRank": 99294,
-"allotted": 2
+"allotted": 4
 },
 {
 "institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri",
@@ -2644,46 +2644,6 @@
 "category": "ST",
 "closingRank": 113602,
 "allotted": 1
-},
-{
-"institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri,Near Deokali Temple,",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 24794,
-"allotted": 1
-},
-{
-"institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri,Near Deokali Temple, Saidapur Bhau",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 23222,
-"allotted": 2
-},
-{
-"institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri,Near Deokali Temple, Saidapur Bhau",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 19777,
-"allotted": 2
-},
-{
-"institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri,Near Deokali Temple, Saidapur Bhau",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 20771,
-"allotted": 7
-},
-{
-"institute": "Autonomous State Medical College and Hospital Lakhimpuri kheri,Near Deokali Temple, Saidapur Bhau",
-"course": "MBBS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 96130,
-"allotted": 2
 },
 {
 "institute": "Autonomous State Medical College, Akbarpur, Kanpur,Kumbhi, Akabarpur, Kanpur",
@@ -3041,105 +3001,49 @@
 "institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
-"category": "SC",
-"closingRank": 124111,
-"allotted": 1
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 27948,
-"allotted": 2
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 23380,
-"allotted": 2
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 25046,
-"allotted": 7
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC PwD",
-"closingRank": 880217,
-"allotted": 1
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 101888,
-"allotted": 2
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE",
-"course": "MBBS",
-"quota": "All India",
-"category": "ST",
-"closingRank": 123636,
-"allotted": 1
-},
-{
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
-"course": "MBBS",
-"quota": "All India",
 "category": "EWS",
 "closingRank": 29470,
-"allotted": 1
+"allotted": 3
 },
 {
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
+"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
 "closingRank": 26328,
-"allotted": 3
+"allotted": 5
 },
 {
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
+"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
 "closingRank": 26732,
-"allotted": 6
+"allotted": 13
 },
 {
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
+"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC PwD",
-"closingRank": 495285,
-"allotted": 1
+"closingRank": 880217,
+"allotted": 2
 },
 {
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
+"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
 "category": "SC",
-"closingRank": 115710,
-"allotted": 1
+"closingRank": 124111,
+"allotted": 4
 },
 {
-"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE, BAGALKOTE,BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE SECTOR-11, DISTRICT HOSPITAL CAMPUS, NAVANAGAR BAG",
+"institute": "BAGALKOTE MEDICAL COLLEGE AND RESEARCH INSTITUTE OFFICE,",
 "course": "MBBS",
 "quota": "All India",
 "category": "ST",
-"closingRank": 117048,
-"allotted": 1
+"closingRank": 123636,
+"allotted": 2
 },
 {
 "institute": "BHAARATH MEDICAL COLLEGE & HOSPITAL, Chennai.,173, AGARAM MAIN ROAD",
@@ -3202,16 +3106,16 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
-"closingRank": 26314,
-"allotted": 6
+"closingRank": 28299,
+"allotted": 7
 },
 {
 "institute": "BONGAIGAON MEDICAL COLLEGE",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 27015,
-"allotted": 12
+"closingRank": 28364,
+"allotted": 14
 },
 {
 "institute": "BONGAIGAON MEDICAL COLLEGE",
@@ -3227,22 +3131,6 @@
 "quota": "All India",
 "category": "ST",
 "closingRank": 133452,
-"allotted": 2
-},
-{
-"institute": "BONGAIGAON MEDICAL COLLEGE , ASSAM,Hatimutra, Bir Chilaray Road, Majgaon",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 28299,
-"allotted": 1
-},
-{
-"institute": "BONGAIGAON MEDICAL COLLEGE , ASSAM,Hatimutra, Bir Chilaray Road, Majgaon",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 28364,
 "allotted": 2
 },
 {
@@ -4793,9 +4681,17 @@
 "institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
+"category": "EWS",
+"closingRank": 94787,
+"allotted": 1
+},
+{
+"institute": "College of Nursing Florence Nightingale CON, New",
+"course": "B.Sc. Nursing",
+"quota": "B.Sc Nursing All",
 "category": "General",
 "closingRank": 89959,
-"allotted": 2
+"allotted": 5
 },
 {
 "institute": "College of Nursing Florence Nightingale CON, New",
@@ -4803,7 +4699,7 @@
 "quota": "B.Sc Nursing All",
 "category": "OBC",
 "closingRank": 92385,
-"allotted": 1
+"allotted": 9
 },
 {
 "institute": "College of Nursing Florence Nightingale CON, New",
@@ -4811,74 +4707,10 @@
 "quota": "B.Sc Nursing All",
 "category": "SC",
 "closingRank": 224278,
-"allotted": 2
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "EWS",
-"closingRank": 174349,
-"allotted": 3
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "General",
-"closingRank": 123820,
 "allotted": 5
 },
 {
 "institute": "College of Nursing Florence Nightingale CON, New",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "OBC",
-"closingRank": 147861,
-"allotted": 2
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "SC",
-"closingRank": 250013,
-"allotted": 1
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "EWS",
-"closingRank": 94787,
-"allotted": 1
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "General",
-"closingRank": 78155,
-"allotted": 2
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "OBC",
-"closingRank": 87331,
-"allotted": 6
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "SC",
-"closingRank": 200550,
-"allotted": 2
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "ST",
@@ -4886,39 +4718,39 @@
 "allotted": 1
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
+"institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing Delhi",
 "category": "EWS",
-"closingRank": 136972,
-"allotted": 7
+"closingRank": 174349,
+"allotted": 10
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
+"institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing Delhi",
 "category": "General",
-"closingRank": 118087,
-"allotted": 16
+"closingRank": 123820,
+"allotted": 24
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
+"institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing Delhi",
 "category": "OBC",
 "closingRank": 933652,
-"allotted": 25
+"allotted": 31
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
+"institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing Delhi",
 "category": "SC",
 "closingRank": 250852,
-"allotted": 9
+"allotted": 11
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi",
+"institute": "College of Nursing Florence Nightingale CON, New",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing Delhi",
 "category": "ST",
@@ -4926,159 +4758,23 @@
 "allotted": 5
 },
 {
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "General",
-"closingRank": 75792,
-"allotted": 1
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "OBC",
-"closingRank": 76498,
-"allotted": 2
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "SC",
-"closingRank": 210360,
-"allotted": 1
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "General",
-"closingRank": 104573,
-"allotted": 3
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "OBC",
-"closingRank": 128782,
-"allotted": 4
-},
-{
-"institute": "College of Nursing Florence Nightingale CON, New Delhi,collegeofnursinggtbh@g mail.com (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "SC",
-"closingRank": 229677,
-"allotted": 1
-},
-{
 "institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "EWS",
-"closingRank": 89801,
-"allotted": 10
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "General",
-"closingRank": 70061,
-"allotted": 10
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "OBC",
-"closingRank": 80269,
-"allotted": 24
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "SC",
-"closingRank": 207589,
-"allotted": 9
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "ST",
-"closingRank": 246090,
-"allotted": 4
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "General",
-"closingRank": 347804,
-"allotted": 1
-},
-{
-"institute": "College of Nursing LHMC, New Delhi",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "OBC",
-"closingRank": 115360,
-"allotted": 1
-},
-{
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "EWS",
 "closingRank": 98597,
-"allotted": 2
+"allotted": 13
 },
 {
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College",
+"institute": "College of Nursing LHMC, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "General",
 "closingRank": 88151,
-"allotted": 2
+"allotted": 12
 },
 {
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "OBC",
-"closingRank": 88481,
-"allotted": 2
-},
-{
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "ST",
-"closingRank": 277297,
-"allotted": 1
-},
-{
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing Delhi",
-"category": "General",
-"closingRank": 592057,
-"allotted": 1
-},
-{
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College & Associated Hospitals New Delhi (Female Seat only )",
-"course": "B.Sc. Nursing",
-"quota": "B.Sc Nursing All",
-"category": "EWS",
-"closingRank": 61026,
-"allotted": 1
-},
-{
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College & Associated Hospitals New Delhi (Female Seat only )",
+"institute": "College of Nursing LHMC, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "General PwD",
@@ -5086,27 +4782,43 @@
 "allotted": 1
 },
 {
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College & Associated Hospitals New Delhi (Female Seat only )",
+"institute": "College of Nursing LHMC, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "OBC",
-"closingRank": 73158,
-"allotted": 9
+"closingRank": 88481,
+"allotted": 35
 },
 {
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College & Associated Hospitals New Delhi (Female Seat only )",
+"institute": "College of Nursing LHMC, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "SC",
-"closingRank": 200550,
-"allotted": 2
+"closingRank": 207589,
+"allotted": 11
 },
 {
-"institute": "College of Nursing LHMC, New Delhi,College of Nursing Lady Hardinge Medical College & Associated Hospitals New Delhi (Female Seat only )",
+"institute": "College of Nursing LHMC, New Delhi",
 "course": "B.Sc. Nursing",
 "quota": "B.Sc Nursing All",
 "category": "ST",
-"closingRank": 253066,
+"closingRank": 277297,
+"allotted": 6
+},
+{
+"institute": "College of Nursing LHMC, New Delhi",
+"course": "B.Sc. Nursing",
+"quota": "B.Sc Nursing Delhi",
+"category": "General",
+"closingRank": 592057,
+"allotted": 2
+},
+{
+"institute": "College of Nursing LHMC, New Delhi",
+"course": "B.Sc. Nursing",
+"quota": "B.Sc Nursing Delhi",
+"category": "OBC",
+"closingRank": 115360,
 "allotted": 1
 },
 {
@@ -5440,29 +5152,21 @@
 {
 "institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
-"quota": "Self-Financed Merit",
+"quota": "",
 "category": "General",
-"closingRank": 833917,
-"allotted": 5
+"closingRank": 811055,
+"allotted": 3
 },
 {
 "institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
-"quota": "Self-Financed Merit",
+"quota": "",
 "category": "OBC",
-"closingRank": 839036,
-"allotted": 4
+"closingRank": 792754,
+"allotted": 3
 },
 {
 "institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "SC",
-"closingRank": 775564,
-"allotted": 2
-},
-{
-"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road, Nagpur,Wanadongri Hingna Road Nagpur",
 "course": "BDS",
 "quota": "Self-Financed Merit",
 "category": "EWS",
@@ -5470,31 +5174,31 @@
 "allotted": 4
 },
 {
-"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road, Nagpur,Wanadongri Hingna Road Nagpur",
+"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
 "quota": "Self-Financed Merit",
 "category": "General",
 "closingRank": 995747,
-"allotted": 28
+"allotted": 33
 },
 {
-"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road, Nagpur,Wanadongri Hingna Road Nagpur",
+"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
 "quota": "Self-Financed Merit",
 "category": "OBC",
 "closingRank": 1194890,
-"allotted": 38
+"allotted": 42
 },
 {
-"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road, Nagpur,Wanadongri Hingna Road Nagpur",
+"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
 "quota": "Self-Financed Merit",
 "category": "SC",
 "closingRank": 1192090,
-"allotted": 19
+"allotted": 21
 },
 {
-"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road, Nagpur,Wanadongri Hingna Road Nagpur",
+"institute": "Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
 "course": "BDS",
 "quota": "Self-Financed Merit",
 "category": "ST",
@@ -6513,6 +6217,22 @@
 "institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
 "course": "BDS",
 "quota": "(AMU) Self finance",
+"category": "General",
+"closingRank": 52287,
+"allotted": 4
+},
+{
+"institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
+"course": "BDS",
+"quota": "(AMU) Self finance",
+"category": "OBC",
+"closingRank": 56268,
+"allotted": 1
+},
+{
+"institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
+"course": "BDS",
+"quota": "(AMU)Self finance",
 "category": "EWS",
 "closingRank": 57261,
 "allotted": 1
@@ -6520,7 +6240,7 @@
 {
 "institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
 "course": "BDS",
-"quota": "(AMU) Self finance",
+"quota": "(AMU)Self finance",
 "category": "General",
 "closingRank": 152474,
 "allotted": 5
@@ -6528,26 +6248,10 @@
 {
 "institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
 "course": "BDS",
-"quota": "(AMU) Self finance",
+"quota": "(AMU)Self finance",
 "category": "OBC",
 "closingRank": 107861,
 "allotted": 2
-},
-{
-"institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
-"course": "BDS",
-"quota": "(AMU)Self finance",
-"category": "General",
-"closingRank": 149628,
-"allotted": 4
-},
-{
-"institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
-"course": "BDS",
-"quota": "(AMU)Self finance",
-"category": "OBC",
-"closingRank": 102300,
-"allotted": 1
 },
 {
 "institute": "Dr. Ziauddin Ahmed Dental College and Hospital,ALIGARH,ALIGARH MUSLIM",
@@ -8914,16 +8618,16 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
-"closingRank": 19716,
-"allotted": 4
+"closingRank": 19738,
+"allotted": 6
 },
 {
 "institute": "GOVERNMENT MEDICAL COLLEGE CHAPRA (SARAN)",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 20676,
-"allotted": 2
+"closingRank": 25663,
+"allotted": 4
 },
 {
 "institute": "GOVERNMENT MEDICAL COLLEGE CHAPRA (SARAN)",
@@ -8931,30 +8635,6 @@
 "quota": "All India",
 "category": "SC",
 "closingRank": 64228,
-"allotted": 1
-},
-{
-"institute": "GOVERNMENT MEDICAL COLLEGE CHAPRA (SARAN),VILL- MALA BLOCK-",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 25663,
-"allotted": 1
-},
-{
-"institute": "GOVERNMENT MEDICAL COLLEGE CHAPRA (SARAN),VILL- MALA BLOCK- CHAPRA SADAR",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 19738,
-"allotted": 2
-},
-{
-"institute": "GOVERNMENT MEDICAL COLLEGE CHAPRA (SARAN),VILL- MALA BLOCK- CHAPRA SADAR",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 21311,
 "allotted": 1
 },
 {
@@ -9515,7 +9195,7 @@
 "quota": "All India",
 "category": "EWS",
 "closingRank": 41191,
-"allotted": 3
+"allotted": 4
 },
 {
 "institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD",
@@ -9531,7 +9211,7 @@
 "quota": "All India",
 "category": "OBC",
 "closingRank": 38331,
-"allotted": 6
+"allotted": 8
 },
 {
 "institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD",
@@ -9539,7 +9219,7 @@
 "quota": "All India",
 "category": "SC",
 "closingRank": 150487,
-"allotted": 2
+"allotted": 3
 },
 {
 "institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD",
@@ -9547,39 +9227,7 @@
 "quota": "All India",
 "category": "ST",
 "closingRank": 176958,
-"allotted": 1
-},
-{
-"institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD,NEW CIVIL HOSPITAL CAMPUS, ASARWA, AHMEDABAD",
-"course": "BDS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 33789,
-"allotted": 1
-},
-{
-"institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD,NEW CIVIL HOSPITAL CAMPUS, ASARWA, AHMEDABAD",
-"course": "BDS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 37529,
 "allotted": 2
-},
-{
-"institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD,NEW CIVIL HOSPITAL CAMPUS, ASARWA, AHMEDABAD",
-"course": "BDS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 148087,
-"allotted": 1
-},
-{
-"institute": "GOVT. DENTAL COLLEGE & HOSP,AHMEDABAD,NEW CIVIL HOSPITAL CAMPUS, ASARWA, AHMEDABAD",
-"course": "BDS",
-"quota": "All India",
-"category": "ST",
-"closingRank": 172183,
-"allotted": 1
 },
 {
 "institute": "GOVT. DENTAL COLLEGE & HOSP.,AURANGABAD,Government Medical College and",
@@ -10570,8 +10218,8 @@
 "course": "BDS",
 "quota": "All India",
 "category": "EWS",
-"closingRank": 30018,
-"allotted": 1
+"closingRank": 52270,
+"allotted": 2
 },
 {
 "institute": "Government Dental College, Thrissur",
@@ -10586,40 +10234,16 @@
 "course": "BDS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 35991,
-"allotted": 3
+"closingRank": 50864,
+"allotted": 10
 },
 {
 "institute": "Government Dental College, Thrissur",
 "course": "BDS",
 "quota": "All India",
 "category": "SC",
-"closingRank": 136236,
-"allotted": 1
-},
-{
-"institute": "Government Dental College, Thrissur,MEDICAL COLLEGE(P O) THRISSUR",
-"course": "BDS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 52270,
-"allotted": 1
-},
-{
-"institute": "Government Dental College, Thrissur,MEDICAL COLLEGE(P O) THRISSUR",
-"course": "BDS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 50864,
-"allotted": 7
-},
-{
-"institute": "Government Dental College, Thrissur,MEDICAL COLLEGE(P O) THRISSUR",
-"course": "BDS",
-"quota": "All India",
-"category": "SC",
 "closingRank": 179379,
-"allotted": 2
+"allotted": 3
 },
 {
 "institute": "Government Dharmapuri Medical College, Dharmapuri,NETHAJI BYPASS ROAD",
@@ -11193,20 +10817,12 @@
 "institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR",
 "course": "MBBS",
 "quota": "All India",
-"category": "OBC",
-"closingRank": 27831,
-"allotted": 1
-},
-{
-"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR ROAD DANTEWADA, DISTRIT- SOUTH BASTAR DANTEWADA (CHHATTISGARH)",
-"course": "MBBS",
-"quota": "All India",
 "category": "EWS",
 "closingRank": 27886,
 "allotted": 1
 },
 {
-"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR ROAD DANTEWADA, DISTRIT- SOUTH BASTAR DANTEWADA (CHHATTISGARH)",
+"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR",
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
@@ -11214,15 +10830,15 @@
 "allotted": 1
 },
 {
-"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR ROAD DANTEWADA, DISTRIT- SOUTH BASTAR DANTEWADA (CHHATTISGARH)",
+"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 25768,
-"allotted": 4
+"closingRank": 27831,
+"allotted": 5
 },
 {
-"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR ROAD DANTEWADA, DISTRIT- SOUTH BASTAR DANTEWADA (CHHATTISGARH)",
+"institute": "Government Medical College Dantewada,GOVRNMENT MEDICAL COLLEGE TEKNAR",
 "course": "MBBS",
 "quota": "All India",
 "category": "SC",
@@ -21379,7 +20995,7 @@
 "quota": "Self-Financed Merit",
 "category": "General",
 "closingRank": 989933,
-"allotted": 5
+"allotted": 14
 },
 {
 "institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu",
@@ -21387,7 +21003,7 @@
 "quota": "Self-Financed Merit",
 "category": "OBC",
 "closingRank": 1193073,
-"allotted": 69
+"allotted": 82
 },
 {
 "institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu",
@@ -21395,7 +21011,7 @@
 "quota": "Self-Financed Merit",
 "category": "SC",
 "closingRank": 1178935,
-"allotted": 22
+"allotted": 24
 },
 {
 "institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu",
@@ -21403,55 +21019,7 @@
 "quota": "Self-Financed Merit",
 "category": "ST",
 "closingRank": 1169977,
-"allotted": 4
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 891113,
-"allotted": 4
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 833203,
 "allotted": 5
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "ST",
-"closingRank": 779464,
-"allotted": 1
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA KOLABAKKAM, PADALAM X ROAD, CHENGALPET DT, CHENNAI 603 308",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 805479,
-"allotted": 5
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA KOLABAKKAM, PADALAM X ROAD, CHENGALPET DT, CHENNAI 603 308",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 809265,
-"allotted": 8
-},
-{
-"institute": "Karpaga Vinayaga Institute of Dental sciences, Tamilnadu ,GST ROAD, CHINNA KOLABAKKAM, PADALAM X ROAD, CHENGALPET DT, CHENNAI 603 308",
-"course": "BDS",
-"quota": "Self-Financed Merit",
-"category": "SC",
-"closingRank": 758034,
-"allotted": 2
 },
 {
 "institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu",
@@ -21459,7 +21027,7 @@
 "quota": "Self-Financed Merit",
 "category": "General",
 "closingRank": 638555,
-"allotted": 32
+"allotted": 36
 },
 {
 "institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu",
@@ -21467,7 +21035,7 @@
 "quota": "Self-Financed Merit",
 "category": "OBC",
 "closingRank": 653339,
-"allotted": 96
+"allotted": 116
 },
 {
 "institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu",
@@ -21475,7 +21043,7 @@
 "quota": "Self-Financed Merit",
 "category": "SC",
 "closingRank": 652477,
-"allotted": 18
+"allotted": 20
 },
 {
 "institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu",
@@ -21484,46 +21052,6 @@
 "category": "ST",
 "closingRank": 638180,
 "allotted": 4
-},
-{
-"institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu,GST",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 335498,
-"allotted": 1
-},
-{
-"institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu,GST",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 341030,
-"allotted": 2
-},
-{
-"institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu,GST ROAD,CHINNAKOLAMBAKKA M,MADHURANTHAGAM,CHE NGALPATTU,TAMILNADU 603308",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 353559,
-"allotted": 3
-},
-{
-"institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu,GST ROAD,CHINNAKOLAMBAKKA M,MADHURANTHAGAM,CHE NGALPATTU,TAMILNADU 603308",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 445769,
-"allotted": 18
-},
-{
-"institute": "Karpaga Vinayaga Institute of Medical Sciences, Maduranthagam, Tamil Nadu,GST ROAD,CHINNAKOLAMBAKKA M,MADHURANTHAGAM,CHE NGALPATTU,TAMILNADU 603308",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "SC",
-"closingRank": 451951,
-"allotted": 2
 },
 {
 "institute": "Karwar Institute of Medical Sciences, Karwar,DISTRICT HOSPITAL PREMISES, MG",
@@ -22217,9 +21745,17 @@
 "institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near",
 "course": "MBBS",
 "quota": "All India",
+"category": "EWS",
+"closingRank": 24942,
+"allotted": 1
+},
+{
+"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near",
+"course": "MBBS",
+"quota": "All India",
 "category": "General",
 "closingRank": 24883,
-"allotted": 1
+"allotted": 3
 },
 {
 "institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near",
@@ -22227,7 +21763,7 @@
 "quota": "All India",
 "category": "General PwD",
 "closingRank": 804632,
-"allotted": 1
+"allotted": 2
 },
 {
 "institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near",
@@ -22235,7 +21771,7 @@
 "quota": "All India",
 "category": "OBC",
 "closingRank": 25979,
-"allotted": 1
+"allotted": 3
 },
 {
 "institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near",
@@ -22243,47 +21779,7 @@
 "quota": "All India",
 "category": "SC",
 "closingRank": 115810,
-"allotted": 1
-},
-{
-"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near Mostamano Tample Chandak Pithoragarh",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 24942,
-"allotted": 1
-},
-{
-"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near Mostamano Tample Chandak Pithoragarh",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 20140,
 "allotted": 2
-},
-{
-"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near Mostamano Tample Chandak Pithoragarh",
-"course": "MBBS",
-"quota": "All India",
-"category": "General PwD",
-"closingRank": 514402,
-"allotted": 1
-},
-{
-"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near Mostamano Tample Chandak Pithoragarh",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 21074,
-"allotted": 2
-},
-{
-"institute": "Late Jagjivan Ram Goverment medical College, Pithoragarh, uttarakhand,Near Mostamano Tample Chandak Pithoragarh",
-"course": "MBBS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 81814,
-"allotted": 1
 },
 {
 "institute": "Late Shri Baliram Kashyap Memorial NDMC Govt. Medical College, Jagdalpur,LATE",
@@ -26009,28 +25505,20 @@
 "institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra",
 "course": "MBBS",
 "quota": "All India",
-"category": "General",
-"closingRank": 27113,
-"allotted": 1
-},
-{
-"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra ,Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar. AYUSH BULDING District Hospit",
-"course": "MBBS",
-"quota": "All India",
 "category": "EWS",
 "closingRank": 25842,
 "allotted": 1
 },
 {
-"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra ,Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar. AYUSH BULDING District Hospit",
+"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra",
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
-"closingRank": 23183,
-"allotted": 5
+"closingRank": 27113,
+"allotted": 6
 },
 {
-"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra ,Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar. AYUSH BULDING District Hospit",
+"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra",
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
@@ -26038,7 +25526,7 @@
 "allotted": 6
 },
 {
-"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra ,Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar. AYUSH BULDING District Hospit",
+"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra",
 "course": "MBBS",
 "quota": "All India",
 "category": "SC",
@@ -26046,7 +25534,7 @@
 "allotted": 2
 },
 {
-"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra ,Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar. AYUSH BULDING District Hospit",
+"institute": "Punyashlok Ahilyadevi Holkar Government Medical College, Ahilyanagar, Maharashtra",
 "course": "MBBS",
 "quota": "All India",
 "category": "ST",
@@ -28494,22 +27982,6 @@
 "allotted": 1
 },
 {
-"institute": "Self-Financed Merit Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
-"course": "BDS",
-"quota": "",
-"category": "General",
-"closingRank": 811055,
-"allotted": 3
-},
-{
-"institute": "Self-Financed Merit Datta Meghe Dental College, Hospital and Research Centre, Wanadongri, Hingna Road,",
-"course": "BDS",
-"quota": "",
-"category": "OBC",
-"closingRank": 792754,
-"allotted": 3
-},
-{
 "institute": "Self-Financed Merit Datta Meghe Medical College, Nagpur,Hingna Road Wanadongri Nagpur Maharashtra",
 "course": "MBBS",
 "quota": "",
@@ -29874,8 +29346,8 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "EWS",
-"closingRank": 19448,
-"allotted": 1
+"closingRank": 24957,
+"allotted": 2
 },
 {
 "institute": "Shri Ram Janki Medical College and Hospital Samastipur",
@@ -29889,9 +29361,17 @@
 "institute": "Shri Ram Janki Medical College and Hospital Samastipur",
 "course": "MBBS",
 "quota": "All India",
+"category": "General PwD",
+"closingRank": 543417,
+"allotted": 1
+},
+{
+"institute": "Shri Ram Janki Medical College and Hospital Samastipur",
+"course": "MBBS",
+"quota": "All India",
 "category": "OBC",
-"closingRank": 19574,
-"allotted": 2
+"closingRank": 20862,
+"allotted": 3
 },
 {
 "institute": "Shri Ram Janki Medical College and Hospital Samastipur",
@@ -29914,40 +29394,8 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "ST",
-"closingRank": 116472,
-"allotted": 1
-},
-{
-"institute": "Shri Ram Janki Medical College and Hospital Samastipur,Narghoghi, Sarairanjan,",
-"course": "MBBS",
-"quota": "All India",
-"category": "General PwD",
-"closingRank": 543417,
-"allotted": 1
-},
-{
-"institute": "Shri Ram Janki Medical College and Hospital Samastipur,Narghoghi, Sarairanjan,",
-"course": "MBBS",
-"quota": "All India",
-"category": "ST",
 "closingRank": 137844,
-"allotted": 1
-},
-{
-"institute": "Shri Ram Janki Medical College and Hospital Samastipur,Narghoghi, Sarairanjan, Samastipur, Bihar 848127",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 24957,
-"allotted": 1
-},
-{
-"institute": "Shri Ram Janki Medical College and Hospital Samastipur,Narghoghi, Sarairanjan, Samastipur, Bihar 848127",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 20862,
-"allotted": 1
+"allotted": 2
 },
 {
 "institute": "Shri Sathya Sai Medical College and Research Institute, Kancheepuram,SBV Chennai",
@@ -30739,15 +30187,15 @@
 "quota": "Self-Financed Merit",
 "category": "EWS",
 "closingRank": 943439,
-"allotted": 3
+"allotted": 10
 },
 {
 "institute": "Srinivasan Medical College and Hospital,NH-45, TRICHY - CHENNAI TRUNK ROAD,",
 "course": "MBBS",
 "quota": "Self-Financed Merit",
 "category": "General",
-"closingRank": 954476,
-"allotted": 32
+"closingRank": 962493,
+"allotted": 66
 },
 {
 "institute": "Srinivasan Medical College and Hospital,NH-45, TRICHY - CHENNAI TRUNK ROAD,",
@@ -30755,7 +30203,7 @@
 "quota": "Self-Financed Merit",
 "category": "OBC",
 "closingRank": 1194179,
-"allotted": 148
+"allotted": 222
 },
 {
 "institute": "Srinivasan Medical College and Hospital,NH-45, TRICHY - CHENNAI TRUNK ROAD,",
@@ -30763,7 +30211,7 @@
 "quota": "Self-Financed Merit",
 "category": "SC",
 "closingRank": 1180691,
-"allotted": 23
+"allotted": 28
 },
 {
 "institute": "Srinivasan Medical College and Hospital,NH-45, TRICHY - CHENNAI TRUNK ROAD,",
@@ -30771,71 +30219,7 @@
 "quota": "Self-Financed Merit",
 "category": "ST",
 "closingRank": 1110308,
-"allotted": 2
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY -",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "EWS",
-"closingRank": 887246,
-"allotted": 7
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY -",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 962493,
-"allotted": 32
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY -",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 1057667,
-"allotted": 65
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY -",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "SC",
-"closingRank": 900980,
-"allotted": 4
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY -",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "ST",
-"closingRank": 572185,
-"allotted": 4
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY - CHENNAI TRUNK ROAD, NEAR TOLL PLAZA, SAMAYAPURAM, TIRUCHIRAPPALLI - 621 112.",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "General",
-"closingRank": 706941,
-"allotted": 2
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY - CHENNAI TRUNK ROAD, NEAR TOLL PLAZA, SAMAYAPURAM, TIRUCHIRAPPALLI - 621 112.",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "OBC",
-"closingRank": 1157805,
-"allotted": 9
-},
-{
-"institute": "Srinivasan Medical College and hospital Tiruchirapalli Tamil Nadu,NH-45, TRICHY - CHENNAI TRUNK ROAD, NEAR TOLL PLAZA, SAMAYAPURAM, TIRUCHIRAPPALLI - 621 112.",
-"course": "MBBS",
-"quota": "Self-Financed Merit",
-"category": "SC",
-"closingRank": 673552,
-"allotted": 1
+"allotted": 6
 },
 {
 "institute": "Stanley Medical College, Chennai,No.1, Old Jail Road",
@@ -31531,6 +30915,14 @@
 "quota": "All India",
 "category": "EWS",
 "closingRank": 29708,
+"allotted": 2
+},
+{
+"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
+"course": "MBBS",
+"quota": "All India",
+"category": "EWS PwD",
+"closingRank": 668543,
 "allotted": 1
 },
 {
@@ -31538,8 +30930,8 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "General",
-"closingRank": 21341,
-"allotted": 1
+"closingRank": 25661,
+"allotted": 4
 },
 {
 "institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
@@ -31554,88 +30946,24 @@
 "course": "MBBS",
 "quota": "All India",
 "category": "OBC",
-"closingRank": 25100,
-"allotted": 7
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
-"course": "MBBS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 113434,
-"allotted": 2
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
-"course": "MBBS",
-"quota": "All India",
-"category": "ST",
-"closingRank": 63232,
-"allotted": 1
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
 "closingRank": 28466,
-"allotted": 2
+"allotted": 12
 },
 {
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute",
+"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
 "course": "MBBS",
 "quota": "All India",
 "category": "SC",
 "closingRank": 125612,
-"allotted": 1
+"allotted": 6
 },
 {
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS",
-"closingRank": 28052,
-"allotted": 1
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
-"course": "MBBS",
-"quota": "All India",
-"category": "EWS PwD",
-"closingRank": 668543,
-"allotted": 1
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
-"course": "MBBS",
-"quota": "All India",
-"category": "General",
-"closingRank": 25661,
-"allotted": 3
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
-"course": "MBBS",
-"quota": "All India",
-"category": "OBC",
-"closingRank": 26280,
-"allotted": 3
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
-"course": "MBBS",
-"quota": "All India",
-"category": "SC",
-"closingRank": 121888,
-"allotted": 3
-},
-{
-"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun,Tomo Riba Institute Health and Medical Sciences, Old Assembly Complex, Naharlagun, Itanagar Capita",
+"institute": "Tomo Riba Institute of Health & Medical Sciences, Naharlagun",
 "course": "MBBS",
 "quota": "All India",
 "category": "ST",
 "closingRank": 137369,
-"allotted": 2
+"allotted": 3
 },
 {
 "institute": "Topiwala National Medical College, Mumbai,Dr. A.L. Nair Road, Mumbai Central,",

@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Fewer duplicate colleges in the closing ranks
+
+- Colleges missing from Round 1 were cut at different places in each PDF (e.g. "Karpaga Vinayaga ... Tamil Nadu" and "... Tamil Nadu,GST ROAD"), so one college appeared 2–3 times. `merge_mcc_rounds.py` now joins them to the shortest later-round name they start with, strips quota text that spilled into a Datta Meghe name, and has one hand-checked alias (Srinivasan Medical College, Tiruchirapalli).
+- Institutes not in Round 1 went from 47 name variants to 19 names; rows 4,084 -> 4,000, institutes 709 -> 681.
+- Unsure: "Amrita School of Medicine" (no city in the later PDFs) fits two Round 1 colleges, so it stays as its own entry. The remaining 19 are colleges Round 1 did not have; two "Non-Resident Indian Bharati Vidyapeeth" entries are different colleges (dental, medical).
+
 ## 2026-11-03 — Stray vacancy round added to the college closing ranks
 
 - Source: official MCC stray vacancy round PDF (137 pages, attached by the founder). Same table layout as Round 1, so `scripts/extract/mcc_stray.py` reuses the Round 1 parser: 3,108 allotments, serial numbers 1–3,108 all read, each with an institute and category (the run stops otherwise). `mcc_closing.py` now reads "GNYes" as General PwD (25 rows here; none in Round 1, so that file is unchanged).
