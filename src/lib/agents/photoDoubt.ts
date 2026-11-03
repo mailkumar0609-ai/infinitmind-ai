@@ -64,7 +64,8 @@ export function transcribeRequest(image: LLMImage): LLMRequest {
       'Use "numerical" when the answer is a number to be calculated, otherwise "theory". science is false when it is not a Physics, Chemistry or Biology question. ' +
       "readable is false when the question is cut off, blurred or too small to read with certainty. " +
       "If the question uses a figure (a circuit, graph, ray diagram, apparatus), add to question a plain description of the figure with EVERY value shown in it, " +
-      "for example 'Figure: 2 Ω and 3 Ω in parallel, in series with 1 Ω, across a 6 V battery'. If you cannot read every value in the figure, set readable to false. Never assume a 'standard' figure.",
+      "and HOW the parts are connected, for example 'Figure: 2 Ω and 3 Ω in parallel between B and C; that pair in series with 1 Ω; all across a 6 V battery'. " +
+      "For a circuit, name every branch and say which resistors are in series or in parallel. If you cannot read every value or every connection, set readable to false. Never assume a 'standard' figure.",
     messages: [{ role: "user", content: "Read the question in this picture.", images: [image] }],
     maxTokens: 700,
     temperature: 0,
@@ -121,8 +122,14 @@ export function literals(expression: string): number[] {
  * "standard circuit" the model assumed instead of the one in the photo.
  */
 export function numbersFromQuestion(expression: string, question: string): boolean {
+  return unknownNumbers(expression, question).length === 0;
+}
+
+/** The numbers in the expression that are not allowed by numbersFromQuestion. */
+export function unknownNumbers(expression: string, question: string): number[] {
   const given = (question.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => "0123456789"["⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)]).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
-  return literals(expression).every((n) => {
+  return literals(expression).filter((n) => !allowed(n));
+  function allowed(n: number): boolean {
     if (Number.isInteger(n) && n >= 0 && n <= 4) return true;
     if (n > 0 && Number.isInteger(Math.log10(n))) return true; // 10, 100, 1e-3 …
     if (given.some((g) => closeTo(g, n, 1e-9) || closeTo(g * g, n, 1e-9) || closeTo(g * g * g, n, 1e-9))) return true; // 9 = 3^2 worked out
@@ -130,7 +137,7 @@ export function numbersFromQuestion(expression: string, question: string): boole
     const m = /^(\d+(?:\.\d+)?)e[+-]?\d+$/i.exec(String(n.toExponential()).replace(/\.?0+e/, "e"));
     if (m && given.some((g) => closeTo(g, Number(m[1]), 1e-9))) return true;
     return CONSTANTS.some((c) => closeTo(c, n, 1e-9));
-  });
+  }
 }
 
 /** Evaluates the expression in code and keeps the solution only if it agrees with the model's own number. */
@@ -165,7 +172,30 @@ export async function solvePhoto(image: LLMImage, lang: Lang, deps: PhotoDeps): 
     const match = terms.length ? bestMatch(t.question, await deps.findCandidates(terms)) : null;
     if (match) return { kind: "bank", question: t.question, match };
   }
-  if (t.kind === "numerical") return verifySolution((await deps.llm.complete(solveRequest(t, lang))).text, t);
+  if (t.kind === "numerical") {
+    const req = solveRequest(t, lang);
+    const first = (await deps.llm.complete(req)).text;
+    const out = verifySolution(first, t);
+    if (out.kind === "numerical") return out;
+    // One retry when the only problem is a worked-out number (7.5 instead of 6 + 1.5): ask for the expression in given numbers.
+    const j = jsonOf(first);
+    const bad = j && typeof j.expression === "string" && j.expression ? unknownNumbers(j.expression, t.question) : [];
+    if (bad.length === 0) return out;
+    const retry = await deps.llm.complete({
+      ...req,
+      messages: [
+        ...req.messages,
+        { role: "assistant", content: first },
+        {
+          role: "user",
+          content: `Your expression uses ${bad.slice(0, 6).join(", ")}, which ${bad.length === 1 ? "is" : "are"} not written in the question. ` +
+            "Reply with the JSON again, with the expression written only from the given numbers, e.g. (6+1.5) instead of 7.5, 1/(1/2+1/3) instead of 1.2. " +
+            'If a value you need is not given, reply with an empty expression.',
+        },
+      ],
+    });
+    return verifySolution(retry.text, t);
+  }
   const question = cleanQuestion(t.question);
   if (!question) return { kind: "unreadable" };
   return { kind: "theory", question, result: await answerDoubt(question, lang, deps.tutor) };

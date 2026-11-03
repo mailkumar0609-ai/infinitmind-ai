@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Photo circuits: read the connections, one retry for worked-out numbers
+
+- Founder's phone test: the circuit photo was refused ("could not verify") after the numbers check. Causes: the reader listed resistor values but not how they connect, and Flash-Lite wrote worked-out values (7.5 = 6 + 1.5) that are not printed in the question.
+- Reader prompt now asks for the connections (series/parallel, branches) and says unreadable if any is missing. When the only problem is numbers not in the question, the solver is asked once to rewrite the expression from the given numbers (`unknownNumbers`); a second failure stays "could not verify". Live on Flash-Lite: a drawn 6 Ω ∥ 3 Ω + 2 Ω, 12 V circuit was read with its connections and solved, twice.
+- Optional `LLM_PHOTO_MODEL`: a stronger model for photos only (e.g. gemini-3.8-flash when it is not overloaded); default LLM_MODEL.
+- Unsure: real circuits from books (crowded, slanted photos) are harder than the test drawing; a photo may now cost 3 calls (read, solve, retry).
+
 ## 2026-11-03 — Coach builds the topic the student names; photo answers must use the photo's numbers
 
 - Found by the founder on a real phone: "I have 1 hour and I am weak in optics" built a Molecular Basis of Inheritance test, because the coach could only build from the weak-topics list and optics was not on it. New tool `find_chapters` (matches the student's words against the chapter catalogue, `matchChapters` in `studyTools.ts`); the coach must use it when a topic is named and must not swap topics. Live check on Gemini Flash-Lite: find_chapters → Ray Optics + Wave Optics, 15 questions. The coach no longer shows ids or claims to start the test; its reply has its own disclaimer (not the NCERT one).

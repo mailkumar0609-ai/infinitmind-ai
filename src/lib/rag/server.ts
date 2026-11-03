@@ -194,7 +194,8 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
   const db = getSupabaseAdminServer();
   try {
     const outcome = await solvePhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, lang, {
-      llm: budgetedLLM("photo", db),
+      // LLM_PHOTO_MODEL: an optional stronger model for reading figures and solving (default LLM_MODEL)
+      llm: budgetedLLM("photo", db, withModel(getLLM(), process.env.LLM_PHOTO_MODEL || undefined)),
       findCandidates: (terms) => findBankCandidates(db, terms),
       tutor: {
         llm: fastLLM("photo-tutor"),

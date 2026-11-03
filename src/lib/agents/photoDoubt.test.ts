@@ -91,3 +91,20 @@ describe("numbersFromQuestion", () => {
   });
 });
 
+describe("solvePhoto retry", () => {
+  const q = tr({ question: "Figure: 6 Ω in series with 1.5 Ω across a 15 V battery. Find the current.", options: [{ label: "A", text: "2 A" }] });
+  it("asks once more when the expression used a worked-out number, and accepts the rewrite", async () => {
+    const llm = stub([q, JSON.stringify({ steps: ["R = 7.5"], expression: "15/7.5", answer: 2, unit: "A" }), JSON.stringify({ steps: ["R = 6 + 1.5"], expression: "15/(6+1.5)", answer: 2, unit: "A" })]);
+    const r = await solvePhoto(IMG, "en", { llm, tutor });
+    expect(r).toMatchObject({ kind: "numerical", answer: 2, matchedOption: "A" });
+    expect(llm.reqs).toHaveLength(3);
+    expect(llm.reqs[2].messages.at(-1)!.content).toContain("7.5");
+  });
+  it("gives up after one retry", async () => {
+    const bad = JSON.stringify({ steps: ["R = 7.5"], expression: "15/7.5", answer: 2, unit: "A" });
+    const llm = stub([q, bad, bad]);
+    expect((await solvePhoto(IMG, "en", { llm, tutor })).kind).toBe("unverified");
+    expect(llm.reqs).toHaveLength(3);
+  });
+});
+
