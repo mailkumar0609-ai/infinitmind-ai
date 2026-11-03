@@ -28,8 +28,24 @@ import { planStudy, type StudyPlan } from "@/lib/agents/planner";
 export type AiStatus = "ok" | "off" | "limit" | "plan" | "busy" | "invalid";
 
 /** One use of today's allowance for the student's plan (src/config/plans.ts). "plan": the plan does not include it. */
+/**
+ * Testing accounts (env AI_UNLIMITED_EMAILS, comma-separated): no daily AI limit and every plan's features on. Real students
+ * are never listed. The monthly token budget (LLM_MONTHLY_TOKEN_BUDGET) still applies as the cost safety stop.
+ */
+const unlimitedCache = new Map<string, boolean>();
+export async function isUnlimitedTester(db: ReturnType<typeof getSupabaseAdminServer>, studentId: string): Promise<boolean> {
+  const emails = (process.env.AI_UNLIMITED_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+  if (emails.length === 0) return false;
+  if (unlimitedCache.has(studentId)) return unlimitedCache.get(studentId)!;
+  const { data } = await db.auth.admin.getUserById(studentId);
+  const yes = emails.includes((data.user?.email ?? "").toLowerCase());
+  unlimitedCache.set(studentId, yes);
+  return yes;
+}
+
 async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" }> {
   const db = getSupabaseAdminServer();
+  if (await isUnlimitedTester(db, studentId)) return { ok: true, plan: "pro" };
   const { plan } = await getPlanState(db, studentId);
   const limit = PLANS[plan].limits[kind];
   if (limit <= 0) return { ok: false, status: "plan" };

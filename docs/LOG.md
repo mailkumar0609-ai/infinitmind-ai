@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Testing accounts without the daily AI limit
+
+- New env `AI_UNLIMITED_EMAILS` (comma-separated emails, set in Vercel and `.env.local`). Those accounts skip the daily AI counts (doubts, explanations, coach, photos, Socratic) and get the Pro features. Other students are unaffected. The monthly token budget (`LLM_MONTHLY_TOKEN_BUDGET`) still applies. The email is looked up once per server instance and cached.
+- Reset today's counters for the founder's account on 2026-11-03 (ai_usage) to continue testing.
+- Next: set `AI_UNLIMITED_EMAILS` in Vercel and redeploy the top deployment.
+
 ## 2026-11-03 — Photo: long figure descriptions no longer cut off
 
 - Founder's bridge-circuit photo: the figure description stopped mid-sentence ("…connecting to the same vertical"), so the solver got half a circuit and the answer was refused. The question text was cut at 700 characters and the reading call had 700 output tokens, which Gemini's thinking also uses. Now 2,000 characters, 3,000 tokens for reading, 4,000 for solving.
