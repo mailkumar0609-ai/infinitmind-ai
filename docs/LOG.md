@@ -10,6 +10,7 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 - Clean-up: report page removes the stored copy; sign-out goes to `/?signedout=1` which wipes all; entries older than 7 days are pruned.
 - Privacy page: new "On your device" section (EN/HI). Version number NOT bumped; the lawyer review should cover it.
 - Tests: 6 new (storage helpers) + 3 new (service worker keeps/forgets the test page). Not run end to end with a real student account (no keys here).
+- Checked by the founder on a real phone (2026-11-03): airplane mode, two answers, reload, internet back, submit: works.
 - Known limits: a test must have been opened online once on that device; starting a NEW test, lessons and the NCERT reader still need internet; the server accepts late uploads until the test is marked (unchanged rule), so answers given offline before the deadline still count when uploaded in time for the server's own cut-off (ANSWER_GRACE_SEC).
 
 ## 2026-11-03 — Google sign-in published, sitemap submitted
