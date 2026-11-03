@@ -43,8 +43,14 @@ describe("verifySolution", () => {
     expect(verifySolution(sol({ steps: [] }), t).kind).toBe("unverified");
     expect(verifySolution("nope", t).kind).toBe("unverified");
   });
-  it("leaves the option empty when none matches", () => {
-    expect(verifySolution(sol({ expression: "0.5*2*4^2", answer: 16 }), t)).toMatchObject({ kind: "numerical", matchedOption: null });
+  it("refuses an answer that matches none of the number options, and says why for the retry", () => {
+    const r = verifySolution(sol({ expression: "0.5*2*4^2", answer: 16 }), t);
+    expect(r).toMatchObject({ kind: "unverified", reason: "no_option" });
+    expect(r.problem).toContain("matches none of the options");
+  });
+  it("leaves the option empty when the question has no options", () => {
+    const t2 = parseTranscription(tr({ options: [] }))!;
+    expect(verifySolution(sol({}), t2)).toMatchObject({ kind: "numerical", matchedOption: null });
   });
 });
 
@@ -81,6 +87,7 @@ describe("numbersFromQuestion", () => {
     expect(numbersFromQuestion("3e8/1.5", "speed of light 3 × 10^8 m/s, refractive index 1.5")).toBe(true);
     expect(numbersFromQuestion("2*9.8*5", "dropped from 5 m")).toBe(true);
     expect(numbersFromQuestion("5/1000", "5 g")).toBe(true);
+    expect(numbersFromQuestion("(4 + sqrt(4^2 + 4*5))/2", "speed 20 m/s, height 25 m, g = 10 m/s²")).toBe(true); // 5 = 10/2
   });
   it("refuses numbers the question never gave (an assumed figure)", () => {
     expect(numbersFromQuestion("12/(2.5+1.5)", "The current passing through the battery in the given circuit is:")).toBe(false);
@@ -92,19 +99,66 @@ describe("numbersFromQuestion", () => {
 });
 
 describe("solvePhoto retry", () => {
-  const q = tr({ question: "Figure: 6 Ω in series with 1.5 Ω across a 15 V battery. Find the current.", options: [{ label: "A", text: "2 A" }] });
+  const q = tr({ question: "Figure: 6 Ω in series with 1.3 Ω across a 15 V battery. Find the current.", options: [{ label: "A", text: "2.05 A" }] });
   it("asks once more when the expression used a worked-out number, and accepts the rewrite", async () => {
-    const llm = stub([q, JSON.stringify({ steps: ["R = 7.5"], expression: "15/7.5", answer: 2, unit: "A" }), JSON.stringify({ steps: ["R = 6 + 1.5"], expression: "15/(6+1.5)", answer: 2, unit: "A" })]);
+    const llm = stub([q, JSON.stringify({ steps: ["R = 7.3"], expression: "15/7.3", answer: 2.0548, unit: "A" }), JSON.stringify({ steps: ["R = 6 + 1.3"], expression: "15/(6+1.3)", answer: 2.0548, unit: "A" })]);
     const r = await solvePhoto(IMG, "en", { llm, tutor });
-    expect(r).toMatchObject({ kind: "numerical", answer: 2, matchedOption: "A" });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "A" });
     expect(llm.reqs).toHaveLength(3);
-    expect(llm.reqs[2].messages.at(-1)!.content).toContain("7.5");
+    expect(llm.reqs[2].messages.at(-1)!.content).toContain("7.3");
   });
   it("gives up after one retry", async () => {
-    const bad = JSON.stringify({ steps: ["R = 7.5"], expression: "15/7.5", answer: 2, unit: "A" });
+    const bad = JSON.stringify({ steps: ["R = 7.3"], expression: "15/7.3", answer: 2.0548, unit: "A" });
     const llm = stub([q, bad, bad]);
     expect((await solvePhoto(IMG, "en", { llm, tutor })).kind).toBe("unverified");
     expect(llm.reqs).toHaveLength(3);
+  });
+});
+
+describe("step and circuit solutions", () => {
+  const circuitQ = parseTranscription(
+    tr({ question: "Figure: 12 V cell, + at P, − at N; 2 Ω between P and X; 6 Ω between X and N; 3 Ω between X and N. Find the current through the cell.", options: [{ label: "A", text: "1.5 A" }, { label: "B", text: "3 A" }] }),
+  )!;
+  it("evaluates named steps in code and shows each value", () => {
+    const r = verifySolution(
+      JSON.stringify({ method: "steps", work: [{ text: "parallel", name: "Rp", expr: "6*3/(6+3)" }, { text: "series", name: "R", expr: "Rp+2" }, { text: "Ohm's law", name: "I", expr: "12/R" }], unit: "A" }),
+      circuitQ,
+    );
+    expect(r).toMatchObject({ kind: "numerical", answer: 3, unit: "A", matchedOption: "B" });
+    expect((r as { steps: string[] }).steps[0]).toBe("parallel: Rp = 6*3/(6+3) = 2");
+  });
+  it("solves a listed circuit by nodal analysis", () => {
+    const r = verifySolution(
+      JSON.stringify({
+        method: "circuit",
+        parts: [
+          { id: "E", type: "V", a: "P", b: "N", value: 12 },
+          { id: "R1", type: "R", a: "P", b: "X", value: 2 },
+          { id: "R2", type: "R", a: "X", b: "N", value: 6 },
+          { id: "R3", type: "R", a: "X", b: "N", value: 3 },
+        ],
+        ask: { kind: "current", id: "E" },
+        explain: ["6 Ω and 3 Ω are in parallel, then in series with 2 Ω."],
+      }),
+      circuitQ,
+    );
+    expect(r).toMatchObject({ kind: "numerical", unit: "A", matchedOption: "B" });
+    expect((r as { answer: number }).answer).toBeCloseTo(3, 9);
+  });
+  it("refuses a circuit with a value not in the question", () => {
+    const r = verifySolution(
+      JSON.stringify({ method: "circuit", parts: [{ id: "E", type: "V", a: "P", b: "N", value: 12 }, { id: "R1", type: "R", a: "P", b: "N", value: 7 }], ask: { kind: "current", id: "E" } }),
+      circuitQ,
+    );
+    expect(r).toMatchObject({ kind: "unverified", reason: "unknown_numbers" });
+  });
+  it("retries once with the code's finding, then answers", async () => {
+    const wrong = JSON.stringify({ method: "steps", work: [{ text: "", name: "I", expr: "12/6" }], unit: "A" }); // 2 A: no option
+    const right = JSON.stringify({ method: "steps", work: [{ text: "", name: "Rp", expr: "6*3/(6+3)" }, { text: "", name: "I", expr: "12/(Rp+2)" }], unit: "A" });
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "numerical", question: circuitQ.question, options: circuitQ.options }), wrong, right]);
+    const r = await solvePhoto(IMG, "en", { llm, tutor });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "B" });
+    expect(llm.reqs[2].messages.at(-1)!.content).toContain("matches none of the options");
   });
 });
 

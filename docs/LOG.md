@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Photo doubts: step-by-step working and circuits solved by code; student checks the reading
+
+- Goal (founder): the app should solve photographed questions, not refuse them. Three causes of "could not verify" fixed:
+  1. **Multi-step working** (`agents/calcSteps.ts`, variables in `safeMath`): the model writes named steps (`Rp = 6*3/(6+3)`, `R = Rp + 2`, `I = 12/R`); code evaluates each in order and shows every value. No more single-expression limit.
+  2. **Circuits solved by code** (`agents/circuit.ts`): for DC circuits the model only lists parts (R, V with + and − terminals, W wires) between named points; code solves by modified nodal analysis (series/parallel, Wheatstone and unbalanced bridges, several cells, internal resistance, equivalent resistance). 6 unit tests incl. balanced and unbalanced bridges.
+  3. **Student checks the reading**: the photo is read first and shown in editable boxes (question, options); the student fixes any misread value, then taps Solve. A signed ticket (`lib/photoTicket.ts`, HMAC with PHOTO_TICKET_SECRET or the service key) allows 3 solves per photo within 20 minutes without another doubt; after that a solve uses a doubt.
+- Checks in code on every answer: each step must calculate; every number must come from the question/figure (also allowed: constants, powers of ten, 1–4, squares/cubes, and ×/÷ 2, 3, 4 of a given number); for number options the answer must match one, else one retry with the code's exact finding.
+- Live on Gemini Flash-Lite (drawn test photos): unbalanced bridge (2, 4, 3, 5, 6 Ω, 10 V) read with all connections and solved by nodal analysis, 2.92 A = option A, ~4 s; projectile from a tower solved 5 s after one retry (first try had a sign error, caught by code).
+- Not yet: real book photos at scale; non-DC circuits (capacitor networks, AC) still go through the step form.
+
 ## 2026-11-03 — Testing accounts without the daily AI limit
 
 - New env `AI_UNLIMITED_EMAILS` (comma-separated emails, set in Vercel and `.env.local`). Those accounts skip the daily AI counts (doubts, explanations, coach, photos, Socratic) and get the Pro features. Other students are unaffected. The monthly token budget (`LLM_MONTHLY_TOKEN_BUDGET`) still applies. The email is looked up once per server instance and cached.

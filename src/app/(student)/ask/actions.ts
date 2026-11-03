@@ -82,6 +82,6 @@ export async function photoReadAction(mediaType: string, base64: string): Promis
 }
 
 /** Photo step 2: solve the checked text. */
-export async function photoSolveAction(question: string, options: string, kind: "numerical" | "theory"): Promise<Guarded<PhotoView>> {
-  return guarded((s) => solveCheckedForStudent(s.id, String(question).slice(0, 2000), String(options).slice(0, 1200), kind === "theory" ? "theory" : "numerical", s.lang));
+export async function photoSolveAction(ticket: string, question: string, options: string, kind: "numerical" | "theory"): Promise<Guarded<PhotoView>> {
+  return guarded((s) => solveCheckedForStudent(s.id, String(ticket).slice(0, 300), String(question).slice(0, 2000), String(options).slice(0, 1200), kind === "theory" ? "theory" : "numerical", s.lang));
 }

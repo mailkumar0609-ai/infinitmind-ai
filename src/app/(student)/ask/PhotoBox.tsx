@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { photoAction } from "./actions";
+import { photoReadAction, photoSolveAction } from "./actions";
 import type { PhotoView } from "@/lib/rag/server";
 import type { NcertTextMode } from "@/config/content";
 import { t, type Lang } from "@/lib/i18n";
-import { buttonCls } from "@/app/ui";
+import { buttonCls, inputCls } from "@/app/ui";
 import { AiStatusText, GroundedAnswer } from "./GroundedAnswer";
 
 const MAX_SIDE = 1280;
@@ -22,22 +22,46 @@ async function shrink(file: File): Promise<string> {
   return url.slice(url.indexOf(",") + 1);
 }
 
+type ReadState = { question: string; options: string; kind: "numerical" | "theory"; ticket: string };
+
 export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
   const input = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<PhotoView | { status: string } | null>(null);
-  const [pending, start] = useTransition();
+  const [read, setRead] = useState<ReadState | null>(null);
+  const [notice, setNotice] = useState<"unreadable" | "off_topic" | null>(null);
+  const [reading, startRead] = useTransition();
+  const [solving, startSolve] = useTransition();
+  const pending = reading || solving;
 
+  // Step 1: read the photo and show what was read, so a misread value can be fixed before solving.
   function onFile(file: File | undefined) {
     if (!file) return;
     setView(null);
-    start(async () => {
+    setRead(null);
+    setNotice(null);
+    startRead(async () => {
       try {
         const data = await shrink(file);
-        setView(await photoAction("image/jpeg", data));
+        const r = await photoReadAction("image/jpeg", data);
+        if (r.status !== "ok") setView({ status: r.status });
+        else if ("reason" in r && r.reason) setNotice(r.reason);
+        else if ("transcription" in r && r.transcription) {
+          const tr = r.transcription;
+          setRead({ question: tr.question, options: tr.options.map((o) => `${o.label}) ${o.text}`).join("\n"), kind: tr.kind, ticket: r.ticket ?? "" });
+        }
       } catch {
         setView({ status: "invalid" });
       }
       if (input.current) input.current.value = "";
+    });
+  }
+
+  // Step 2: solve the checked text.
+  function solve() {
+    if (!read) return;
+    setView(null);
+    startSolve(async () => {
+      setView(await photoSolveAction(read.ticket, read.question, read.options, read.kind));
     });
   }
 
@@ -48,8 +72,40 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "photoHelp")}</p>
       <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" id="photo-input" onChange={(e) => onFile(e.target.files?.[0])} />
       <button type="button" disabled={pending} onClick={() => input.current?.click()} className={`${buttonCls} self-start`}>
-        {pending ? t(lang, "photoSolving") : t(lang, "photoChoose")}
+        {reading ? t(lang, "photoReadingTitle") : t(lang, "photoChoose")}
       </button>
+
+      {notice === "unreadable" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoUnreadable")}</p>}
+      {notice === "off_topic" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoOffTopic")}</p>}
+
+      {read && (
+        <div className="flex flex-col gap-2 rounded-2xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-800 dark:bg-brand-950/30">
+          <p className="text-sm font-medium">{t(lang, "photoCheck")}</p>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+            {t(lang, "photoEditQ")}
+            <textarea
+              value={read.question}
+              onChange={(e) => setRead({ ...read, question: e.target.value })}
+              rows={Math.min(10, Math.max(3, Math.ceil(read.question.length / 60)))}
+              maxLength={2000}
+              className={`${inputCls} text-sm font-normal text-zinc-900 dark:text-zinc-100`}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+            {t(lang, "photoEditOpts")}
+            <textarea
+              value={read.options}
+              onChange={(e) => setRead({ ...read, options: e.target.value })}
+              rows={4}
+              maxLength={1200}
+              className={`${inputCls} text-sm font-normal text-zinc-900 dark:text-zinc-100`}
+            />
+          </label>
+          <button type="button" onClick={solve} disabled={pending} className={`${buttonCls} self-start`}>
+            {solving ? t(lang, "photoSolving") : t(lang, "photoSolveBtn")}
+          </button>
+        </div>
+      )}
 
       {view && view.status !== "ok" && <AiStatusText lang={lang} status={view.status} kind="tutor" />}
 

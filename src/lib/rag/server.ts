@@ -16,6 +16,7 @@ import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/s
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, readPhoto, solveTranscription, solvePhoto, transcriptionFromEdit, type PhotoOutcome, type Transcription } from "@/lib/agents/photoDoubt";
 import type { BankCandidate } from "@/lib/agents/questionMatch";
 import { runStudyCoach } from "@/lib/agenticCoachServer";
+import { photoTicket, spendTicket } from "@/lib/photoTicket";
 import type { StudyStage } from "@/config/tracks";
 import { planStudy, type StudyPlan } from "@/lib/agents/planner";
 
@@ -204,7 +205,11 @@ export interface PhotoReadView {
   status: AiStatus;
   transcription?: Transcription;
   reason?: "unreadable" | "off_topic";
+  /** signed permission to solve this photo (PHOTO_SOLVES_PER_READ times within PHOTO_TICKET_MS), see photoTicket */
+  ticket?: string;
 }
+
+
 
 function photoDeps(db: ReturnType<typeof getSupabaseAdminServer>, lang: Lang, mainLLM: LLMProvider) {
   return {
@@ -226,7 +231,7 @@ function photoLLM(db: ReturnType<typeof getSupabaseAdminServer>): LLMProvider {
   return budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM(), `photo:${process.env.LLM_PHOTO_MODEL}`) : getLLM());
 }
 
-export async function readPhotoForStudent(studentId: string, mediaType: string, base64: string, lang: Lang): Promise<PhotoReadView> {
+export async function readPhotoForStudent(studentId: string, mediaType: string, base64: string, _lang: Lang): Promise<PhotoReadView> {
   if (!(PHOTO_TYPES as readonly string[]).includes(mediaType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length * 0.75 > PHOTO_MAX_BYTES) {
     return { status: "invalid" };
   }
@@ -237,7 +242,7 @@ export async function readPhotoForStudent(studentId: string, mediaType: string, 
   try {
     const r = await readPhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, { llm: photoLLM(db) });
     if (!("question" in r)) return { status: "ok", reason: r.kind };
-    return { status: "ok", transcription: r };
+    return { status: "ok", transcription: r, ticket: photoTicket(studentId) };
   } catch (e) {
     if (e instanceof BudgetExceeded) return { status: "busy" };
     throw e;
@@ -245,15 +250,20 @@ export async function readPhotoForStudent(studentId: string, mediaType: string, 
 }
 
 /** Photo: step 2 of 2. Solves the question the student checked. Does not use another doubt (the photo already did). */
-export async function solveCheckedForStudent(studentId: string, question: string, optionsText: string, kind: "numerical" | "theory", lang: Lang): Promise<PhotoView> {
+export async function solveCheckedForStudent(studentId: string, ticket: string, question: string, optionsText: string, kind: "numerical" | "theory", lang: Lang): Promise<PhotoView> {
   const t = transcriptionFromEdit(question, optionsText, kind);
   if (!t) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
+  // no ticket (or used up / expired): this counts as a new doubt
+  if (!spendTicket(ticket, studentId)) {
+    const quota = await takeQuota(studentId, "tutor");
+    if (!quota.ok) return { status: quota.status };
+  }
   const db = getSupabaseAdminServer();
-  const check = await getSupabaseAdminServer().from("profiles").select("id").eq("id", studentId).maybeSingle();
-  if (!check.data) return { status: "invalid" };
   try {
     const outcome = await solveTranscription(t, lang, photoDeps(db, lang, photoLLM(db)));
+    if (outcome.kind === "unverified") console.info("photo doubt unverified", outcome.reason ?? "");
+    if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };
     if (outcome.kind !== "theory") return { status: "ok", outcome };
     const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
     const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);

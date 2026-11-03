@@ -35,7 +35,7 @@ function tokenize(src: string): Token[] {
       out.push({ t: "num", v: Number(m[0]) });
       i += m[0].length;
     } else if (/[a-zA-Z]/.test(c)) {
-      const m = /^[a-zA-Z][a-zA-Z0-9]*/.exec(src.slice(i))!;
+      const m = /^[a-zA-Z][a-zA-Z0-9_]*/.exec(src.slice(i))!;
       out.push({ t: "id", v: m[0].toLowerCase() });
       i += m[0].length;
     } else if ("+-*/^()".includes(c)) {
@@ -56,7 +56,10 @@ function tokenize(src: string): Token[] {
 
 class Parser {
   private i = 0;
-  constructor(private tokens: Token[]) {}
+  constructor(
+    private tokens: Token[],
+    private vars: Record<string, number> = {},
+  ) {}
 
   parse(): number {
     const v = this.expr();
@@ -131,6 +134,7 @@ class Parser {
         this.i++;
         return fn(arg);
       }
+      if (Object.prototype.hasOwnProperty.call(this.vars, t.v)) return this.vars[t.v];
       if (t.v in CONSTS) return CONSTS[t.v];
       throw new Error(`Unknown name "${t.v}"`);
     }
@@ -145,11 +149,17 @@ class Parser {
 }
 
 /** Value of the expression, or throws an Error with a short plain message. Never returns NaN or Infinity. */
-export function evaluate(expression: string): number {
+export function evaluate(expression: string, vars: Record<string, number> = {}): number {
   if (expression.length > MAX_EXPRESSION_LENGTH) throw new Error("The expression is too long");
-  const v = new Parser(tokenize(expression)).parse();
+  const v = new Parser(tokenize(expression), vars).parse();
   if (!Number.isFinite(v)) throw new Error("The result is not a finite number (division by zero or overflow)");
   return v;
+}
+
+/** Names a step may define: letters, digits, _; not a function or constant; at most 20 characters. Compared in lower case. */
+export function validName(name: string): boolean {
+  const n = name.toLowerCase();
+  return /^[a-z][a-z0-9_]{0,19}$/.test(n) && !(n in FUNCS) && !(n in CONSTS);
 }
 
 /** True when `a` and `b` agree within a relative tolerance (default 1%): how a numerical answer is compared. */
