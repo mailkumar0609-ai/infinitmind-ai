@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Photo: long figure descriptions no longer cut off
+
+- Founder's bridge-circuit photo: the figure description stopped mid-sentence ("…connecting to the same vertical"), so the solver got half a circuit and the answer was refused. The question text was cut at 700 characters and the reading call had 700 output tokens, which Gemini's thinking also uses. Now 2,000 characters, 3,000 tokens for reading, 4,000 for solving.
+- Why a photo got no answer is logged on the server (`photo doubt unverified <reason>`: no_json, no_value, bad_expression, mismatch, unknown_numbers, no_steps), with no question text or student data, to check in Vercel logs.
+- Unsure: bridge circuits need node analysis; a small model may still fail them (refused, never guessed).
+
 ## 2026-11-03 — AI calls have time limits; a busy model is skipped for 5 minutes
 
 - Founder: photo doubt "taking too much time, no response". Gemini 3.8 Flash (free tier) can hold a request 20–40 s before a 503; then the fallback ran 2–3 more calls and the request outlived the page.

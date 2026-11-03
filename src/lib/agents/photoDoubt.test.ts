@@ -36,7 +36,7 @@ describe("verifySolution", () => {
     expect(verifySolution(sol({}), t)).toMatchObject({ kind: "numerical", answer: 9, matchedOption: "A" });
   });
   it("refuses when the model's number disagrees with its own expression", () => {
-    expect(verifySolution(sol({ answer: 18 }), t)).toEqual({ kind: "unverified", question: t.question });
+    expect(verifySolution(sol({ answer: 18 }), t)).toEqual({ kind: "unverified", question: t.question, reason: "mismatch" });
   });
   it("refuses bad expressions and bad shapes", () => {
     expect(verifySolution(sol({ expression: "process.exit()" }), t).kind).toBe("unverified");

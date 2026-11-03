@@ -207,6 +207,9 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
         },
       },
     });
+    // why a photo got no answer, without the question text or anything about the student
+    if (outcome.kind !== "numerical" && outcome.kind !== "theory" && outcome.kind !== "bank") console.info("photo doubt", outcome.kind, "reason" in outcome ? outcome.reason : "");
+    if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };
     if (outcome.kind !== "theory") return { status: "ok", outcome };
     const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
     const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);
