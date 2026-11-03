@@ -26,8 +26,53 @@ export interface LLMResponse {
   outputTokens: number;
 }
 
+/** A tool the model may ask to use. `inputSchema` is JSON Schema for the arguments. */
+export interface ToolDef {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+}
+
+export interface ToolCall {
+  id: string;
+  name: string;
+  input: unknown;
+}
+
+export interface ToolResult {
+  toolCallId: string;
+  /** Text the model reads. Errors are results too, with isError set. */
+  content: string;
+  isError?: boolean;
+}
+
+/** One turn of a tool conversation. A user turn is text or tool results; an assistant turn is text plus tool calls. */
+export type ToolMessage =
+  | { role: "user"; text?: string; results?: ToolResult[] }
+  | { role: "assistant"; text?: string; calls?: ToolCall[] };
+
+export interface LLMToolRequest {
+  system?: string;
+  messages: ToolMessage[];
+  tools: ToolDef[];
+  maxTokens?: number;
+  temperature?: number;
+  model?: string;
+}
+
+export interface LLMToolResponse {
+  text: string;
+  toolCalls: ToolCall[];
+  stopReason: "end" | "tool_use" | "max_tokens" | "other";
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 export interface LLMProvider {
   complete(req: LLMRequest): Promise<LLMResponse>;
+  /** Tool use. Providers without it leave this out; the agent loop then refuses to start. */
+  completeWithTools?(req: LLMToolRequest): Promise<LLMToolResponse>;
 }
 
 class AnthropicProvider implements LLMProvider {
@@ -60,6 +105,48 @@ class AnthropicProvider implements LLMProvider {
     };
     return {
       text: data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join(""),
+      model: data.model,
+      inputTokens: data.usage.input_tokens,
+      outputTokens: data.usage.output_tokens,
+    };
+  }
+
+  async completeWithTools(req: LLMToolRequest): Promise<LLMToolResponse> {
+    const messages = req.messages.map((m) => {
+      if (m.role === "user") {
+        const blocks: unknown[] = [];
+        for (const r of m.results ?? []) blocks.push({ type: "tool_result", tool_use_id: r.toolCallId, content: r.content, is_error: r.isError === true });
+        if (m.text) blocks.push({ type: "text", text: m.text });
+        return { role: "user", content: blocks };
+      }
+      const blocks: unknown[] = [];
+      if (m.text) blocks.push({ type: "text", text: m.text });
+      for (const c of m.calls ?? []) blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.input });
+      return { role: "assistant", content: blocks };
+    });
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": this.apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: req.model ?? this.defaultModel,
+        max_tokens: req.maxTokens ?? 1024,
+        temperature: req.temperature ?? 0.2,
+        system: req.system,
+        messages,
+        tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
+      }),
+    });
+    if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
+    const data = (await res.json()) as {
+      model: string;
+      stop_reason: string;
+      content: { type: string; text?: string; id?: string; name?: string; input?: unknown }[];
+      usage: { input_tokens: number; output_tokens: number };
+    };
+    return {
+      text: data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join(""),
+      toolCalls: data.content.filter((c) => c.type === "tool_use").map((c) => ({ id: c.id ?? "", name: c.name ?? "", input: c.input })),
+      stopReason: data.stop_reason === "tool_use" ? "tool_use" : data.stop_reason === "end_turn" ? "end" : data.stop_reason === "max_tokens" ? "max_tokens" : "other",
       model: data.model,
       inputTokens: data.usage.input_tokens,
       outputTokens: data.usage.output_tokens,

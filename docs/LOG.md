@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Agent tool layer and loop (not in the UI yet)
+
+- `llm.ts`: tool-use types and `completeWithTools` on the Anthropic provider (still the only LLM entry point).
+- `agents/agentLoop.ts`: bounded loop (6 steps, 20k tokens, 45 s, 8 tool calls); unknown tools and tool errors become results the model reads; trace holds tool names and timings only.
+- `agents/safeMath.ts`: own calculator, no eval. `agents/studyTools.ts`: get_weak_topics, get_revision_due, get_exam_info, build_practice_test (only chapter ids a tool showed in that run, allowed sizes, existing daily build limit), check_arithmetic.
+- `lib/agenticCoachServer.ts`: `runStudyCoach`, returns null when no model is configured. Not linked from any page.
+- Tests: 20 new, all with a scripted stub model; no real model has run this loop yet.
+- Next: try it with a real key on a few tasks, then the benchmark (#88).
+
 ## 2026-11-03 — Read-only admin visit log
 
 - New page /admin/log lists the latest 200 entries of admin_access_log: time (IST), admin email and page. Read-only. Its own visits are logged too.
