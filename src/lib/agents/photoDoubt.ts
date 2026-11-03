@@ -14,6 +14,7 @@ import { closeTo, evaluate } from "./safeMath";
 import { optionNumber } from "@/lib/misconception";
 import { parseWork, runWork, show } from "./calcSteps";
 import { circuitNumbers, parseCircuit, solveCircuit } from "./circuit";
+import { isomerFactFor } from "./isomers";
 import { analyseSmiles, structureLine } from "./smiles";
 import { judgeOptions, type Judged } from "./optionJudge";
 import type { Source } from "./grounded";
@@ -117,11 +118,14 @@ export function parseTranscription(reply: string): Transcription | null {
     .map((x) => analyseSmiles(String(x)))
     .filter((f): f is NonNullable<typeof f> => f !== null)
     .map(structureLine);
+  const questionText = String(j.question ?? "").replace(/\s+/g, " ").trim();
+  const isomers = isomerFactFor(questionText);
+  if (isomers) facts.push(isomers);
   return {
     readable: j.readable === true,
     science: j.science === true,
     kind: j.kind === "numerical" ? "numerical" : "theory",
-    question: [String(j.question ?? "").replace(/\s+/g, " ").trim(), ...facts].join(" ").slice(0, 2000),
+    question: [questionText, ...facts].join(" ").slice(0, 2000),
     options,
   };
 }

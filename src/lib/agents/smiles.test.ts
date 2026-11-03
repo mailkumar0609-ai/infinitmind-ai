@@ -34,6 +34,13 @@ describe("analyseSmiles", () => {
     expect(f("C1CCC(C)CC1").chiral).toBe(0); // symmetric ring
     expect(f("CC(Cl)(Br)F").chiral).toBe(1);
   });
+  it("finds cis-trans double bonds", () => {
+    expect(f("CC=CC").ez).toBe(1);
+    expect(f("C=CC").ez).toBe(0);
+    expect(f("CC=C(C)C").ez).toBe(0);
+    expect(f("CC=CC=CC").ez).toBe(2);
+    expect(f("C1CC=CCC1").ez).toBe(0);
+  });
   it("rejects impossible or broken structures", () => {
     for (const s of ["C(C)(C)(C)(C)C", "CC(", "C1CC", "CX", "O(C)(C)C", "", "CC.O", "C=", "F=C"]) expect(analyseSmiles(s)).toBeNull();
   });

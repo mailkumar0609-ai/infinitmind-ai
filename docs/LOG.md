@@ -1966,3 +1966,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - 2026-11-03 (later): NCERT judge now retrieves 10 passages (was 8). `smiles.ts` also counts chiral carbons (sp3 C with four
   different substituents, compared 7 bonds deep; meso forms still count their centres). Photo reading prompt asks for full
   graph details (axes, units, scale, point coordinates) and sets unreadable when a value is uncertain. Isomer counting not built.
+- 2026-11-03 (isomers): `src/lib/agents/isomers.ts` counts structural isomers of a molecular formula by code (C, H, N, O, S,
+  halogens; up to 7 non-H atoms) by generating every valid connected molecular graph and merging duplicates. Checked: alkanes
+  1,1,1,2,3,5,9; C4H8 = 5; C5H10 = 10; C4H10O = 7; C3H9N = 4. When a photographed question mentions "isomer" and a formula, one line
+  with the count is written into the question on the check screen. Connectivity only (rings, enols, ethers included; E/Z and
+  optical not separated). `smiles.ts` also counts cis-trans double bonds and gives an upper bound 2^(chiral+E/Z) for stereoisomers.

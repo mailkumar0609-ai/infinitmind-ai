@@ -38,6 +38,8 @@ export interface StructureFacts {
   unsaturation: number;
   /** sp3 carbons whose four substituents all differ (substituents compared 7 bonds deep) */
   chiral: number;
+  /** C=C bonds outside rings whose two ends each carry two different groups (cis/trans possible) */
+  ez: number;
 }
 
 /** null when the text is not a valid structure (bad syntax, impossible valence, too big). */
@@ -172,13 +174,36 @@ export function analyseSmiles(raw: string): StructureFacts | null {
     else if (a.h > 1) return;
     if (new Set(subs).size === 4) chiral++;
   });
-  return { smiles, formula, carbons: count.C ?? 0, sigma, pi, sp, sp2, sp3, rings, unsaturation, chiral };
+  const inRing = (x: number, y: number): boolean => {
+    const reach = new Set([x]);
+    const todo = [x];
+    while (todo.length) {
+      const a = todo.pop()!;
+      for (const n of adj[a]) if (!(a === x && n.to === y) && !(a === y && n.to === x) && !reach.has(n.to)) {
+        reach.add(n.to);
+        todo.push(n.to);
+      }
+    }
+    return reach.has(y);
+  };
+  let ez = 0;
+  for (const e of edges) {
+    if (e.order !== 2 || atoms[e.a].el !== "C" || atoms[e.b].el !== "C" || inRing(e.a, e.b)) continue;
+    const ends = [e.a, e.b].map((end, k) => {
+      const other = k === 0 ? e.b : e.a;
+      const subs = adj[end].filter((n) => n.to !== other).map((n) => n.tag + sig(n.to, end, 7));
+      for (let h = 0; h < atoms[end].h; h++) subs.push("H");
+      return subs.length === 2 && subs[0] !== subs[1];
+    });
+    if (ends[0] && ends[1]) ez++;
+  }
+  return { smiles, formula, carbons: count.C ?? 0, sigma, pi, sp, sp2, sp3, rings, unsaturation, chiral, ez };
 }
 
 /** One line for the question text: the SMILES the model read and what code computed from it. */
 export function structureLine(f: StructureFacts): string {
   return (
     `Structure read as SMILES ${f.smiles}: formula ${f.formula}; ${f.sigma} sigma and ${f.pi} pi bonds; ` +
-    `${f.sp} sp, ${f.sp2} sp2, ${f.sp3} sp3 carbons; ${f.rings} ring${f.rings === 1 ? "" : "s"}; degree of unsaturation ${f.unsaturation}; ${f.chiral} chiral carbon${f.chiral === 1 ? "" : "s"}.`
+    `${f.sp} sp, ${f.sp2} sp2, ${f.sp3} sp3 carbons; ${f.rings} ring${f.rings === 1 ? "" : "s"}; degree of unsaturation ${f.unsaturation}; ${f.chiral} chiral carbon${f.chiral === 1 ? "" : "s"}; ${f.ez} double bond${f.ez === 1 ? "" : "s"} with cis-trans isomerism; at most ${2 ** (f.chiral + f.ez)} stereoisomers (fewer if the molecule is meso or symmetric).`
   );
 }
