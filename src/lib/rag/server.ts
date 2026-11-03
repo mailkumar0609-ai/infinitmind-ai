@@ -12,6 +12,10 @@ import { searchPassages } from "./retrieve";
 import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
 import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
 import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
+import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/socratic";
+import { PHOTO_MAX_BYTES, PHOTO_TYPES, solvePhoto, type PhotoOutcome } from "@/lib/agents/photoDoubt";
+import { runStudyCoach } from "@/lib/agenticCoachServer";
+import type { StudyStage } from "@/config/tracks";
 import { planStudy, type StudyPlan } from "@/lib/agents/planner";
 
 /**
@@ -116,6 +120,75 @@ export async function askTutor(studentId: string, raw: string, lang: Lang): Prom
     const cited = r.outcome.kind === "answer" ? r.outcome.cited : [];
     const related = await relatedQuestions(sources.filter((s) => cited.includes(s.n)).map((s) => s.chunkId));
     return { status: "ok", outcome: r.outcome, sources, related };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+export interface SocraticView {
+  status: AiStatus;
+  outcome?: SocraticOutcome;
+  sources?: ShownSource[];
+}
+
+/** One tutor turn of a guided (Socratic) conversation. Each student message uses one doubt from today's allowance. */
+export async function askSocratic(studentId: string, rawHistory: unknown, lang: Lang): Promise<SocraticView> {
+  const history = cleanHistory(rawHistory);
+  const question = history ? cleanQuestion(history[0].text) : null;
+  if (!history || !question) return { status: "invalid" };
+  if (!llmConfigured()) return { status: "off" };
+  const quota = await takeQuota(studentId, "tutor");
+  if (!quota.ok) return { status: quota.status };
+  const db = getSupabaseAdminServer();
+  try {
+    const r = await socraticTurn(question, history, lang, {
+      llm: fastLLM("socratic"),
+      queryLlm: fastLLM("socratic-query"),
+      retrieve: async (keyword, meaning) => {
+        const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
+        return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
+      },
+    });
+    const cited = r.outcome.kind === "turn" ? r.outcome.cited : [];
+    return { status: "ok", outcome: r.outcome, sources: await withNames(r.sources.filter((x) => cited.includes(x.n)), lang) };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+export interface PhotoView {
+  status: AiStatus;
+  outcome?: PhotoOutcome;
+  sources?: ShownSource[];
+}
+
+/** A photographed question. The picture is processed in memory and never stored. One photo uses one doubt of today's allowance. */
+export async function askPhoto(studentId: string, mediaType: string, base64: string, lang: Lang): Promise<PhotoView> {
+  if (!(PHOTO_TYPES as readonly string[]).includes(mediaType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length * 0.75 > PHOTO_MAX_BYTES) {
+    return { status: "invalid" };
+  }
+  if (!llmConfigured()) return { status: "off" };
+  const quota = await takeQuota(studentId, "tutor");
+  if (!quota.ok) return { status: quota.status };
+  const db = getSupabaseAdminServer();
+  try {
+    const outcome = await solvePhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, lang, {
+      llm: budgetedLLM("photo", db),
+      tutor: {
+        llm: fastLLM("photo-tutor"),
+        queryLlm: fastLLM("photo-query"),
+        retrieve: async (keyword, meaning) => {
+          const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });
+          return hits.map((h) => ({ id: h.id, chapterId: h.chapterId, heading: h.heading, content: h.content }));
+        },
+      },
+    });
+    if (outcome.kind !== "theory") return { status: "ok", outcome };
+    const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
+    const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);
+    return { status: "ok", outcome, sources: await withNames(shown, lang) };
   } catch (e) {
     if (e instanceof BudgetExceeded) return { status: "busy" };
     throw e;
@@ -290,6 +363,32 @@ export async function planForStudent(studentId: string, raw: string, lang: Lang)
     );
     const name = new Map(chapters.map((c) => [c.id, c.name]));
     return { status: "ok", plan, chapterNames: plan.chapterIds.map((id) => name.get(id) ?? id) };
+  } catch (e) {
+    if (e instanceof BudgetExceeded) return { status: "busy" };
+    throw e;
+  }
+}
+
+// ── 5. Study coach (tools: weak topics, revision, exam info, build a test, check arithmetic) ──────────────────────
+
+export interface CoachView {
+  status: AiStatus;
+  answer?: string;
+  /** Tests the coach built in this run; the student starts them from the app. */
+  testIds?: string[];
+}
+
+export async function askCoach(studentId: string, raw: string, lang: Lang, stage: StudyStage, targetYear: number | null): Promise<CoachView> {
+  const task = raw.replace(/\s+/g, " ").trim();
+  if (task.length < 4 || task.length > 400) return { status: "invalid" };
+  if (!llmConfigured()) return { status: "off" };
+  const quota = await takeQuota(studentId, "agent");
+  if (!quota.ok) return { status: quota.status };
+  try {
+    const r = await runStudyCoach({ studentId, task, lang, stage, targetYear });
+    if (!r) return { status: "off" };
+    if (r.run.stop === "done" && r.run.answer) return { status: "ok", answer: r.run.answer, testIds: r.testIds };
+    return { status: r.testIds.length ? "ok" : "busy", answer: r.run.answer || undefined, testIds: r.testIds };
   } catch (e) {
     if (e instanceof BudgetExceeded) return { status: "busy" };
     throw e;

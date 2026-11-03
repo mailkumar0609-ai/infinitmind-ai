@@ -5,9 +5,27 @@
  * Server-side only: never import this from a client component (it reads secret keys).
  */
 
+export interface LLMImage {
+  mediaType: "image/jpeg" | "image/png" | "image/webp";
+  /** base64, without the "data:" prefix */
+  data: string;
+}
+
 export interface LLMMessage {
   role: "user" | "assistant";
   content: string;
+  /** Pictures sent with a user message (the model must support images). */
+  images?: LLMImage[];
+}
+
+/** The messages as the Anthropic API wants them: plain text, or image blocks followed by the text. */
+export function toApiMessages(messages: LLMMessage[]): { role: string; content: unknown }[] {
+  return messages.map((m) => ({
+    role: m.role,
+    content: m.images?.length
+      ? [...m.images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } })), { type: "text", text: m.content }]
+      : m.content,
+  }));
 }
 
 export interface LLMRequest {
@@ -94,7 +112,7 @@ class AnthropicProvider implements LLMProvider {
         max_tokens: req.maxTokens ?? 1024,
         temperature: req.temperature ?? 0.2,
         system: req.system,
-        messages: req.messages,
+        messages: toApiMessages(req.messages),
       }),
     });
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);

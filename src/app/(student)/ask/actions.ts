@@ -1,7 +1,7 @@
 "use server";
 
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
-import { askTutor, explainForStudent, planForStudent, reportExplanation, type ExplanationView, type PlanView, type TutorView } from "@/lib/rag/server";
+import { askCoach, askPhoto, askSocratic, askTutor, explainForStudent, planForStudent, reportExplanation, type ExplanationView, type PlanView, type CoachView, type PhotoView, type SocraticView, type TutorView } from "@/lib/rag/server";
 import type { Lang } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,4 +50,26 @@ export async function reportExplanationAction(explanationId: string, note: strin
 export async function planAction(_prev: Guarded<PlanView> | null, fd: FormData): Promise<Guarded<PlanView>> {
   const request = String(fd.get("request") ?? "");
   return guarded((s) => planForStudent(s.id, request, s.lang));
+}
+
+/** history: the conversation so far as JSON [{role: "student" | "tutor", text}], ending with the student's message. */
+export async function socraticAction(history: string): Promise<Guarded<SocraticView>> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(String(history).slice(0, 12000));
+  } catch {
+    return { status: "error" };
+  }
+  return guarded((s) => askSocratic(s.id, parsed, s.lang));
+}
+
+/** A downsized photo of a question (JPEG/PNG/WebP, base64). Not stored. */
+export async function photoAction(mediaType: string, base64: string): Promise<Guarded<PhotoView>> {
+  return guarded((s) => askPhoto(s.id, String(mediaType), String(base64), s.lang));
+}
+
+export async function coachAction(_prev: Guarded<CoachView> | null, fd: FormData): Promise<Guarded<CoachView>> {
+  const task = String(fd.get("task") ?? "");
+  const profile = await getProfile();
+  return guarded((s) => askCoach(s.id, task, s.lang, profile?.studyStage ?? "class12", profile?.targetYear ?? null));
 }

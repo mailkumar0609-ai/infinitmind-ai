@@ -1,6 +1,7 @@
 import "server-only";
 import { examDate, examYearFor } from "@/config/tracks";
-import { getLLM, llmConfigured } from "@/lib/llm";
+import { llmConfigured } from "@/lib/llm";
+import { budgetedLLM } from "@/lib/llmBudget";
 import { daysLeft } from "@/lib/plans";
 import { getPracticeState } from "@/lib/practiceServer";
 import { createBuiltTest } from "@/lib/tests/builder";
@@ -22,10 +23,11 @@ export interface CoachInput {
   targetYear: number | null;
 }
 
-/** Not exposed in the UI yet. Returns null when no model is configured, so nothing changes for students today. */
-export async function runStudyCoach(input: CoachInput): Promise<AgentRun | null> {
+/** The study coach on Today (Plus and Pro). Returns null when no model is configured, so nothing changes for students today. */
+export async function runStudyCoach(input: CoachInput): Promise<{ run: AgentRun; testIds: string[] } | null> {
   if (!llmConfigured()) return null;
   const now = new Date();
+  const testIds: string[] = [];
   const tools = createStudyTools({
     weakTopics: async () => (await getPracticeState(input.studentId, input.lang, now)).weak.slice(0, 8),
     dueRevision: async () => {
@@ -38,8 +40,10 @@ export async function runStudyCoach(input: CoachInput): Promise<AgentRun | null>
     },
     buildTest: async (chapterIds, count) => {
       const out = await createBuiltTest(input.studentId, { kind: "chapter", chapterIds, count }, input.lang);
+      if (out.ok) testIds.push(out.testId);
       return out.ok ? { ok: true, testId: out.testId, questions: count - out.shortBy } : { ok: false, reason: out.error };
     },
   });
-  return runAgent({ llm: getLLM(), system: SYSTEM, task: input.task.slice(0, 800), tools });
+  const run = await runAgent({ llm: budgetedLLM("coach"), system: `${SYSTEM}\n${input.lang === "hi" ? "Reply in simple Hindi (Devanagari); keep scientific terms in English." : "Reply in simple English."}`, task: input.task.slice(0, 800), tools });
+  return { run, testIds };
 }

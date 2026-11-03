@@ -6,6 +6,8 @@ import { t } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { AskForm } from "./AskForm";
 import { AgentBox } from "./AgentBox";
+import { SocraticBox } from "./SocraticBox";
+import { PhotoBox } from "./PhotoBox";
 
 export default function AskPage() {
   return (
@@ -25,6 +27,8 @@ async function Ask() {
       {consent.tracking ? (
         <>
           <AskForm lang={lang} mode={ncertTextMode()} />
+          <PhotoBox lang={lang} mode={ncertTextMode()} />
+          <SocraticBox lang={lang} />
           <section className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
             <AgentBox lang={lang} />

@@ -12,6 +12,7 @@ import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/(student)/tests/actions";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
+import { CoachBox } from "@/app/(student)/ask/CoachBox";
 import { examDate, examYearFor } from "@/config/tracks";
 import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
 import { ShareWeek } from "./ShareWeek";
@@ -125,6 +126,9 @@ async function Today() {
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-5 shadow-[0_2px_8px_rgba(14,20,64,0.10)] dark:border-brand-700 dark:bg-brand-950/40">
           <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
           <AgentBox lang={lang} />
+          <div className="border-t border-brand-200 pt-3 dark:border-brand-800">
+            <CoachBox lang={lang} />
+          </div>
           <Link href="/ask" className={`${secondaryButtonCls} self-start`}>
             {t(lang, "askTitle")} →
           </Link>

@@ -116,4 +116,25 @@ describe("public/sw.js", () => {
     const sw = load({ online: false });
     expect(await sw.request("/today", { mode: "navigate" })).toMatchObject({ status: 503 });
   });
+
+  it("keeps a lesson only after the student saves it, uses it offline, and drops it on sign-out", async () => {
+    const sw = load({ online: true });
+    await sw.install();
+    await sw.request("/ncert/read/phy-ray-optics", { mode: "navigate" });
+    expect(sw.log.put).toEqual([]); // just reading does not store anything
+    await sw.message({ type: "save-lesson", path: "/ncert/read/phy-ray-optics" });
+    expect(sw.log.put).toEqual(["/ncert/read/phy-ray-optics"]);
+    sw.opts.online = false;
+    expect(await sw.request("/ncert/read/phy-ray-optics", { mode: "navigate" })).toBeTruthy();
+    expect(await sw.request("/ncert/read/bio-cell", { mode: "navigate" })).toEqual({ body: "offline page" });
+    await sw.message({ type: "forget-attempts", id: null });
+    expect(await sw.request("/ncert/read/phy-ray-optics", { mode: "navigate" })).toEqual({ body: "offline page" });
+  });
+
+  it("ignores a save-lesson message for any other page", async () => {
+    const sw = load({ online: true });
+    await sw.message({ type: "save-lesson", path: "/profile" });
+    await sw.message({ type: "save-lesson", path: "/ncert/read/../../profile" });
+    expect(sw.log.put).toEqual([]);
+  });
 });

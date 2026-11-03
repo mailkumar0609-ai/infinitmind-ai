@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptIdsOf, attemptKey, emptyState, overlayQueue, parseState, queueMap, serializeState, staleKeys, MAX_AGE_MS } from "./offlineAttempt";
+import { attemptIdsOf, attemptKey, lessonIdsOf, lessonKey, emptyState, overlayQueue, parseState, queueMap, serializeState, staleKeys, MAX_AGE_MS } from "./offlineAttempt";
 import type { PendingSave } from "./player";
 
 const save = (id: string, chosen: PendingSave["chosen"], marked = false, addSeconds = 5): PendingSave => ({ questionId: id, chosen, marked, addSeconds });
@@ -50,5 +50,11 @@ describe("stored attempt state", () => {
   it("lists attempt ids from storage keys", () => {
     const id = "123e4567-e89b-12d3-a456-426614174000";
     expect(attemptIdsOf([attemptKey(id), attemptKey("bad id"), "theme", `${attemptKey(id)}x`])).toEqual([id]);
+  });
+});
+
+describe("saved lessons", () => {
+  it("lists only well-formed lesson keys", () => {
+    expect(lessonIdsOf([lessonKey("phy-ray-optics"), lessonKey("bio-cell"), "im-lesson-bad id!", "im-attempt-x", "other"])).toEqual(["bio-cell", "phy-ray-optics"]);
   });
 });

@@ -6,6 +6,7 @@ import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { chapterLines } from "@/lib/lines/server";
 import { t, tf } from "@/lib/i18n";
+import { SaveLesson } from "@/app/SaveLesson";
 import { Shell, Loading, STATUS_CLS, StatusLegend, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { ncertExcerpt } from "@/lib/ncertText";
@@ -77,6 +78,7 @@ async function Read({ params }: { params: Params }) {
 
   return (
     <Shell nav title={title} lang={lang} wide>
+      <SaveLesson chapterId={chapterId} title={title} lang={lang} />
       <StatusLegend lang={lang}>
         <li>★ = {t(lang, "tier_gold")}</li>
         <li>

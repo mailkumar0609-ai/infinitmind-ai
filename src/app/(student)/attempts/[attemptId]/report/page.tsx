@@ -16,6 +16,7 @@ import { SLOW_WRONG_SEC, timeAnalysis } from "@/lib/practiceInsights";
 import { RankCard } from "@/app/RankEstimate";
 import { startTest } from "@/app/(student)/tests/actions";
 import { ForgetAttempt } from "@/app/ForgetAttempt";
+import { detectMisconception } from "@/lib/misconception";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -292,6 +293,11 @@ function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]
 }
 
 function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode }) {
+  const optText = (label: string | null) => q.options.find((o) => o.label === label)?.textEn ?? "";
+  const slip =
+    q.outcome === "wrong" && q.chosen && typeof q.answer === "string" && q.answer !== "BONUS"
+      ? detectMisconception({ stem: q.stemEn, chosenText: optText(q.chosen), answerText: optText(q.answer) })
+      : null;
   return (
     <li className="flex flex-col gap-2 px-3 py-4 text-sm">
       <div className="flex gap-2">
@@ -333,6 +339,7 @@ function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lan
           {t(lang, `mt_${q.mistake}` as MsgKey)}
         </p>
       )}
+      {slip && <p className="ml-6 rounded bg-amber-50 px-2 py-1 text-xs dark:bg-amber-950/40">{t(lang, `mc_${slip}` as MsgKey)}</p>}
       {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
       {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}

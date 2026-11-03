@@ -2,6 +2,17 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Misconception hints, Socratic tutor, photo doubts, study coach on Today, saved lessons
+
+All AI parts need `ANTHROPIC_API_KEY` + `LLM_MODEL` in Vercel (suggested: main = Sonnet 5.5, `LLM_CHECK_MODEL`/`LLM_FAST_MODEL` cheaper). Until then they show "AI help is off". Tested with stub models only, never with a real model.
+- **Misconception hints** (`lib/misconception.ts`, rules only, no AI): on a wrong answer the report names the likely slip when the two options are numbers (flipped sign, power of ten/unit, factor 2, inverse, π, square) or the question wording is a trap (NOT, combination). Worded as "likely".
+- **Socratic tutor** (`agents/socratic.ts`, `ask/SocraticBox.tsx`): one guiding question per turn from NCERT passages, max 6 student turns, ends with [DONE] only if a valid citation is present. Each student message uses one doubt of the day's allowance (no migration).
+- **Photo doubts** (`agents/photoDoubt.ts`, `ask/PhotoBox.tsx`, image input in `llm.ts`): the model only reads the photo. Theory questions go to the NCERT-grounded tutor. Numerical ones: the model gives steps plus one expression; code evaluates it (safeMath), shows the answer only if it agrees, and picks the matching option. Photo shrunk in the browser, used in memory, never stored. One photo = one doubt. Numerical steps are not NCERT-cited (labelled as AI steps).
+- **Study coach on Today** (`ask/CoachBox.tsx`, `askCoach`): the tool-using agent loop, uses the "agent" allowance (Free 0, Plus 3, Pro 10). It can build a test; the student taps Start. `budgetedLLM` now also covers tool calls.
+- **Offline**: "Save for offline" on the NCERT reader keeps that lesson on the phone only when the student taps it (service worker `save-lesson`); listed on the offline page; wiped on sign-out. Privacy text updated (saved lessons, photos) — needs the lawyer's read, version not bumped.
+- Still not possible offline: starting a NEW test (the server must pick and create it). A test already open works offline.
+- Next: add the AI key, try each on real questions, run `npm run bench`. Unsure: Socratic quality and photo reading on real handwriting/low light are untested.
+
 ## 2026-11-03 — Amber offline bar in the Android app
 
 - Opening the app with no internet showed the WebView's own error page, because the app loads the website and our bar lives in the website. New local page `mobile/www/offline.html` (same amber bar EN/HI, Try again button, opens the app by itself when the phone is online) and `server.errorPath` in `mobile/capacitor.config.json`. The web bar now pads for the status bar (`env(safe-area-inset-top)`).

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import type { LLMProvider, LLMRequest } from "@/lib/llm";
+import { toApiMessages } from "@/lib/llm";
+import { parseTranscription, solvePhoto, verifySolution } from "./photoDoubt";
+
+const IMG = { mediaType: "image/jpeg" as const, data: "AAAA" };
+const stub = (texts: string[]): LLMProvider & { reqs: LLMRequest[] } => {
+  const reqs: LLMRequest[] = [];
+  let i = 0;
+  return { reqs, complete: async (r) => ((reqs.push(r), { text: texts[Math.min(i++, texts.length - 1)], model: "m", inputTokens: 1, outputTokens: 1 })) };
+};
+const tr = (o: object) => JSON.stringify({ readable: true, science: true, kind: "numerical", question: "A body of mass 2 kg moves at 3 m/s. Find its kinetic energy.", options: [{ label: "A", text: "9 J" }, { label: "B", text: "18 J" }], ...o });
+const tutor = { llm: stub(["x"]), retrieve: async () => [] };
+
+describe("toApiMessages", () => {
+  it("puts images before the text", () => {
+    const m = toApiMessages([{ role: "user", content: "hi", images: [IMG] }, { role: "assistant", content: "ok" }]);
+    expect(m[0].content).toEqual([{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAAA" } }, { type: "text", text: "hi" }]);
+    expect(m[1].content).toBe("ok");
+  });
+});
+
+describe("parseTranscription", () => {
+  it("cleans options and defaults to theory", () => {
+    const t = parseTranscription(`Here: ${tr({ kind: "x", options: [{ label: "a", text: "1" }, { label: "Z", text: "no" }] })}`)!;
+    expect(t.kind).toBe("theory");
+    expect(t.options).toEqual([{ label: "A", text: "1" }]);
+    expect(parseTranscription("no json")).toBeNull();
+  });
+});
+
+describe("verifySolution", () => {
+  const t = parseTranscription(tr({}))!;
+  const sol = (o: object) => JSON.stringify({ steps: ["KE = 1/2 m v^2"], expression: "0.5 * 2 * 3^2", answer: 9, unit: "J", ...o });
+  it("accepts a solution the code can reproduce and picks the option", () => {
+    expect(verifySolution(sol({}), t)).toMatchObject({ kind: "numerical", answer: 9, matchedOption: "A" });
+  });
+  it("refuses when the model's number disagrees with its own expression", () => {
+    expect(verifySolution(sol({ answer: 18 }), t)).toEqual({ kind: "unverified", question: t.question });
+  });
+  it("refuses bad expressions and bad shapes", () => {
+    expect(verifySolution(sol({ expression: "process.exit()" }), t).kind).toBe("unverified");
+    expect(verifySolution(sol({ steps: [] }), t).kind).toBe("unverified");
+    expect(verifySolution("nope", t).kind).toBe("unverified");
+  });
+  it("leaves the option empty when none matches", () => {
+    expect(verifySolution(sol({ expression: "0.5*2*4^2", answer: 16 }), t)).toMatchObject({ kind: "numerical", matchedOption: null });
+  });
+});
+
+describe("solvePhoto", () => {
+  it("sends the picture once, then solves a numerical question", async () => {
+    const llm = stub([tr({}), JSON.stringify({ steps: ["KE = 1/2 m v^2"], expression: "0.5*2*9", answer: 9, unit: "J" })]);
+    const r = await solvePhoto(IMG, "en", { llm, tutor });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "A" });
+    expect(llm.reqs[0].messages[0].images).toHaveLength(1);
+    expect(llm.reqs[1].messages[0].images).toBeUndefined();
+  });
+  it("stops on unreadable and off-topic pictures", async () => {
+    expect((await solvePhoto(IMG, "en", { llm: stub([tr({ readable: false })]), tutor })).kind).toBe("unreadable");
+    expect((await solvePhoto(IMG, "en", { llm: stub([tr({ science: false })]), tutor })).kind).toBe("off_topic");
+  });
+  it("sends a theory question to the grounded tutor", async () => {
+    const llm = stub([tr({ kind: "theory", question: "Why do stomata close at noon?", options: [] })]);
+    const r = await solvePhoto(IMG, "en", { llm, tutor: { llm: stub(["stomata noon", "x"]), retrieve: async () => [] } });
+    expect(r).toMatchObject({ kind: "theory", result: { outcome: { kind: "not_found" } } });
+  });
+});

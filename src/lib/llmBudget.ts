@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getLLM, type LLMProvider } from "@/lib/llm";
+import { getLLM, type LLMProvider, type LLMToolRequest } from "@/lib/llm";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 
 /**
@@ -41,5 +41,17 @@ export function budgetedLLM(purpose: string, db: SupabaseClient = getSupabaseAdm
       await db.rpc("record_llm_usage", { p_purpose: purpose, p_input: r.inputTokens, p_output: r.outputTokens });
       return r;
     },
+    ...(inner.completeWithTools
+      ? {
+          async completeWithTools(req: LLMToolRequest) {
+            const used = await tokensThisMonth(db);
+            const budget = monthlyBudget();
+            if (used >= budget) throw new BudgetExceeded(used, budget);
+            const r = await inner.completeWithTools!(req);
+            await db.rpc("record_llm_usage", { p_purpose: purpose, p_input: r.inputTokens, p_output: r.outputTokens });
+            return r;
+          },
+        }
+      : {}),
   };
 }

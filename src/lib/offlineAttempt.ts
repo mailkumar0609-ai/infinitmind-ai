@@ -7,6 +7,13 @@
 import { clampVisitSeconds, isOptionLabel, type PendingSave, type PlayerResponse } from "@/lib/player";
 
 export const ATTEMPT_PREFIX = "im-attempt-";
+/** localStorage key of a lesson the student saved for offline use; the value is its title. */
+export const LESSON_PREFIX = "im-lesson-";
+const CHAPTER_ID = /^[A-Za-z0-9_-]{1,60}$/;
+export const lessonKey = (chapterId: string) => `${LESSON_PREFIX}${chapterId}`;
+/** Chapter ids of saved lessons among the given localStorage keys. */
+export const lessonIdsOf = (keys: string[]): string[] =>
+  keys.filter((k) => k.startsWith(LESSON_PREFIX) && CHAPTER_ID.test(k.slice(LESSON_PREFIX.length))).map((k) => k.slice(LESSON_PREFIX.length)).sort();
 export const MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 const MAX_QUEUE = 300;
 const QID = /^[A-Za-z0-9_\-]{1,80}$/;
@@ -107,6 +114,28 @@ function allKeys(): string[] {
   }
 }
 
+/** Saved lessons as [chapterId, title], for the offline page. */
+export function savedLessons(): [string, string][] {
+  try {
+    return lessonIdsOf(allKeys()).map((id) => [id, window.localStorage.getItem(lessonKey(id)) ?? id]);
+  } catch {
+    return [];
+  }
+}
+
+/** Keep a lesson page on this phone: remember its title here and ask the service worker to store the page. Returns false when that is not possible. */
+export function saveLesson(chapterId: string, title: string): boolean {
+  const worker = typeof navigator !== "undefined" ? navigator.serviceWorker?.controller : null;
+  if (!worker || !CHAPTER_ID.test(chapterId)) return false;
+  try {
+    window.localStorage.setItem(lessonKey(chapterId), title.slice(0, 120));
+  } catch {
+    /* the page is still stored; only the title in the offline list is lost */
+  }
+  worker.postMessage({ type: "save-lesson", path: `/ncert/read/${chapterId}` });
+  return true;
+}
+
 export function storedAttemptIds(): string[] {
   return attemptIdsOf(allKeys());
 }
@@ -114,7 +143,10 @@ export function storedAttemptIds(): string[] {
 /** Remove one attempt's data (or all of it) from this device, and tell the service worker to drop its saved page. */
 export function forgetAttempts(attemptId?: string): void {
   try {
-    for (const k of allKeys()) if (k.startsWith(ATTEMPT_PREFIX) && (!attemptId || k === attemptKey(attemptId))) window.localStorage.removeItem(k);
+    for (const k of allKeys()) {
+      if (k.startsWith(ATTEMPT_PREFIX) && (!attemptId || k === attemptKey(attemptId))) window.localStorage.removeItem(k);
+      if (!attemptId && k.startsWith(LESSON_PREFIX)) window.localStorage.removeItem(k); // sign-out wipes saved lessons too
+    }
   } catch {
     /* ignore */
   }
