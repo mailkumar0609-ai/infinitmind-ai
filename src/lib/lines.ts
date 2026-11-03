@@ -231,6 +231,12 @@ export const READ_FIRST_BACKTEST: Record<SubjectGroup, Record<ReadBudget, number
   chemistry: { 5: 25, 10: 39, 25: 58 },
   biology: { 5: 19, 10: 31, 25: 53 },
 };
+/**
+ * How much reading reaches about 90%: share of 2022-2026 questions (those linked to an NCERT line) whose line was inside
+ * the first 75% of each subject's reading order (line_repeat_test.py, model mix+book, budgets extended to 90%; Nov 3
+ * 2026 run). Reading 75% in random order holds about 75%.
+ */
+export const READ_FOR_NINETY = { budget: 75, held: { physics: 92, chemistry: 91, biology: 91 } as Record<SubjectGroup, number> } as const;
 export const REPEAT_LINE_SHARE_BY: Record<SubjectGroup, { low: number; high: number }> = {
   physics: { low: 43, high: 52 },
   chemistry: { low: 26, high: 47 },

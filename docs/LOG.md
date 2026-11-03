@@ -1971,3 +1971,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   1,1,1,2,3,5,9; C4H8 = 5; C5H10 = 10; C4H10O = 7; C3H9N = 4. When a photographed question mentions "isomer" and a formula, one line
   with the count is written into the question on the check screen. Connectivity only (rings, enols, ethers included; E/Z and
   optical not separated). `smiles.ts` also counts cis-trans double bonds and gives an upper bound 2^(chiral+E/Z) for stereoisomers.
+
+## 2026-11-03 — "Read this much for ~90%" line on the read-first page (no model change, no migration)
+- Ran `line_repeat_test.py` with budgets extended to 90% (all subjects, mix+book, test years 2022–2026, tuned on 2017–2021
+  only): the first 75% of NCERT in reading order held Physics 92%, Chemistry 91%, Biology 91% of linked questions (random 75%).
+  Full table: 50% → 75/84/74; 60% → 83/86/80; 70% → 88/90/85 (Bio/Phy/Chem).
+- `READ_FOR_NINETY` in `src/lib/lines.ts`; one EN/HI line (`readFirstNinety`) on `/ncert/first`. Wording keeps rule 9.
+- Unsure: counts only questions linked to an NCERT line (~80 per year); removed topics and weak links are left out.

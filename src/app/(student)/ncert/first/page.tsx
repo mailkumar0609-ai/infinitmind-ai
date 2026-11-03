@@ -7,6 +7,7 @@ import { readFirstLines, readFirstSummary } from "@/lib/lines/server";
 import {
   READ_BUDGETS,
   READ_FIRST_BACKTEST,
+  READ_FOR_NINETY,
   parseBudget,
   type ReadBudget,
 } from "@/lib/lines";
@@ -126,6 +127,14 @@ async function ReadFirst({ searchParams }: { searchParams: SP }) {
             </li>
           ))}
         </ul>
+        <p className="mt-2">
+          {tf(lang, "readFirstNinety", {
+            b: READ_FOR_NINETY.budget,
+            p: READ_FOR_NINETY.held.physics,
+            c: READ_FOR_NINETY.held.chemistry,
+            z: READ_FOR_NINETY.held.biology,
+          })}
+        </p>
       </div>
       <BudgetSwitch lang={lang} budget={budget} chapter={chapter} />
       {summary.length === 0 ? (
