@@ -14,6 +14,7 @@ import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
 import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
 import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/socratic";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, solvePhoto, type PhotoOutcome } from "@/lib/agents/photoDoubt";
+import type { BankCandidate } from "@/lib/agents/questionMatch";
 import { runStudyCoach } from "@/lib/agenticCoachServer";
 import type { StudyStage } from "@/config/tracks";
 import { planStudy, type StudyPlan } from "@/lib/agents/planner";
@@ -164,6 +165,24 @@ export interface PhotoView {
   sources?: ShownSource[];
 }
 
+/** Approved questions that contain the search words (at most 40). Only approved ones: drafts are never shown. */
+export async function findBankCandidates(db: ReturnType<typeof getSupabaseAdminServer>, terms: string[]): Promise<BankCandidate[]> {
+  const safe = terms.map((w) => w.replace(/[^a-z]/g, "")).filter((w) => w.length >= 3).slice(0, 4);
+  if (safe.length === 0) return [];
+  const { data } = await db
+    .from("questions")
+    .select("id, stem_en, answer, question_options(label, text_en)")
+    .eq("status", "approved")
+    .ilike("stem_en", `%${safe[0]}%`)
+    .limit(40);
+  return (data ?? []).map((q) => ({
+    id: q.id as string,
+    stem: String(q.stem_en ?? ""),
+    answer: (q.answer as string | null) ?? null,
+    options: ((q.question_options ?? []) as { label: string; text_en: string | null }[]).map((o) => ({ label: o.label, text: o.text_en ?? "" })),
+  }));
+}
+
 /** A photographed question. The picture is processed in memory and never stored. One photo uses one doubt of today's allowance. */
 export async function askPhoto(studentId: string, mediaType: string, base64: string, lang: Lang): Promise<PhotoView> {
   if (!(PHOTO_TYPES as readonly string[]).includes(mediaType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length * 0.75 > PHOTO_MAX_BYTES) {
@@ -176,6 +195,7 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
   try {
     const outcome = await solvePhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, lang, {
       llm: budgetedLLM("photo", db),
+      findCandidates: (terms) => findBankCandidates(db, terms),
       tutor: {
         llm: fastLLM("photo-tutor"),
         queryLlm: fastLLM("photo-query"),

@@ -62,6 +62,17 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
           <p>{t(lang, "photoUnverified")}</p>
         </div>
       )}
+      {o?.kind === "bank" && (
+        <div aria-live="polite" className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <p className="whitespace-pre-line text-sm">{o.question}</p>
+          <p className="text-sm">{t(lang, "photoBank")}</p>
+          <p className="text-sm">
+            <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoBankAnswer")}: </span>
+            <strong>({o.match.answer})</strong>
+            {o.match.answerText ? ` ${o.match.answerText}` : ""}
+          </p>
+        </div>
+      )}
       {o?.kind === "numerical" && (
         <div aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900">
           <div>

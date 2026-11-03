@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Photo doubts check the question bank first
+
+- A photographed question is matched against approved questions in the bank before any solver call (`lib/agents/questionMatch.ts`, `findBankCandidates` in `rag/server.ts`). It matches only when the numbers are the same, at least 72% of the words are shared, and the bank has an official key. The official answer is then shown, and no solver call is made. Otherwise the existing solver path runs.
+- Only approved questions are searched; drafts never show. No migration.
+- Next: check the match rate on real past-paper photos; the search currently looks at the longest word only, so loosen it if matches are missed.
+- Unsure: a photo of a question with a different wording but the same numbers can still miss; that's the safe side.
+
 ## 2026-11-03 — App icon now uses the real logo mark
 
 - The app icon was a simplified infinity loop: it lacked the mint "mind" nodes and had the centre dot in the middle. Now every icon is drawn from the same geometry as `src/app/Logo.tsx`: `public/icons/*` (PWA, maskable), `src/app/apple-icon.png`, `src/app/icon.svg`, and the Android sources `mobile/assets/icon-only.png`, `icon-foreground.png`, `icon-background.png`.

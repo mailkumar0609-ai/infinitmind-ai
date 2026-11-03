@@ -12,6 +12,7 @@ import { languageRule, OFF_TOPIC } from "./grounded";
 import { answerDoubt, cleanQuestion, type TutorDeps, type TutorResult } from "./tutor";
 import { closeTo, evaluate } from "./safeMath";
 import { optionNumber } from "@/lib/misconception";
+import { bestMatch, searchTerms, type BankCandidate, type BankMatch } from "./questionMatch";
 
 export const PHOTO_MAX_BYTES = 700_000;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -29,13 +30,16 @@ export type PhotoOutcome =
   | { kind: "off_topic" }
   | { kind: "theory"; question: string; result: TutorResult }
   | { kind: "numerical"; question: string; options: { label: string; text: string }[]; steps: string[]; answer: number; unit: string; matchedOption: string | null }
-  | { kind: "unverified"; question: string };
+  | { kind: "unverified"; question: string }
+  | { kind: "bank"; question: string; match: BankMatch };
 
 export interface PhotoDeps {
   /** reads the picture and writes the numerical solution: the main model */
   llm: LLMProvider;
   /** the grounded doubt tutor used for theory questions */
   tutor: TutorDeps;
+  /** Approved questions whose text contains these words (from the database). Matching is done here, in code. */
+  findCandidates?: (terms: string[]) => Promise<BankCandidate[]>;
 }
 
 /** Looks at the first JSON object in a model reply. */
@@ -126,6 +130,12 @@ export async function solvePhoto(image: LLMImage, lang: Lang, deps: PhotoDeps): 
   const t = parseTranscription((await deps.llm.complete(transcribeRequest(image))).text);
   if (!t || !t.readable || t.question.length < 8) return { kind: "unreadable" };
   if (!t.science || t.question.toUpperCase().startsWith(OFF_TOPIC)) return { kind: "off_topic" };
+  // Same question already in the bank with an official key: answer from the bank, no model call.
+  if (deps.findCandidates) {
+    const terms = searchTerms(t.question);
+    const match = terms.length ? bestMatch(t.question, await deps.findCandidates(terms)) : null;
+    if (match) return { kind: "bank", question: t.question, match };
+  }
   if (t.kind === "numerical") return verifySolution((await deps.llm.complete(solveRequest(t, lang))).text, t);
   const question = cleanQuestion(t.question);
   if (!question) return { kind: "unreadable" };

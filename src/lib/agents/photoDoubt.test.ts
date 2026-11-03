@@ -65,4 +65,11 @@ describe("solvePhoto", () => {
     const r = await solvePhoto(IMG, "en", { llm, tutor: { llm: stub(["stomata noon", "x"]), retrieve: async () => [] } });
     expect(r).toMatchObject({ kind: "theory", result: { outcome: { kind: "not_found" } } });
   });
+  it("answers from the bank without a solver call when the question is already there", async () => {
+    const llm = stub([tr({})]);
+    const bank = [{ id: "q9", stem: "A body of mass 2 kg moves at 3 m/s. Find its kinetic energy.", answer: "A", options: [{ label: "A", text: "9 J" }] }];
+    const r = await solvePhoto(IMG, "en", { llm, tutor, findCandidates: async () => bank });
+    expect(r).toMatchObject({ kind: "bank", match: { id: "q9", answer: "A", answerText: "9 J" } });
+    expect(llm.reqs).toHaveLength(1); // only the reading call
+  });
 });
