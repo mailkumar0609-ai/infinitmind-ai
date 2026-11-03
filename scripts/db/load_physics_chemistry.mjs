@@ -137,3 +137,6 @@ console.log(`Clean in the files: ${clean.length} (newly live ${approvedNow}); fl
 const { count } = await db.from("questions").select("id", { count: "exact", head: true }).in("subject_id", ["physics", "chemistry"]);
 const { count: live } = await db.from("questions").select("id", { count: "exact", head: true }).in("subject_id", ["physics", "chemistry"]).eq("status", "approved");
 console.log(`Added ${fresh.length}, updated ${known.length}. Physics + Chemistry in the database: ${count} (live: ${live ?? 0}).`);
+
+// Trap tags for the new rows (same rules as the app): run the tagger after the load.
+await import("./tag_traps.mjs").catch((e) => console.error("Trap tagging skipped:", e.message));

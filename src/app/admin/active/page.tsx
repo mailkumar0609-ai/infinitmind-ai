@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/admin";
+import { logAdminVisit } from "@/lib/admin/accessLog";
 import { activeAdultStudents } from "@/lib/admin/activeStudents";
 import { Shell, Loading } from "@/app/ui";
 
@@ -15,7 +16,8 @@ const th = "border-b border-zinc-200 py-1.5 pr-4 text-left text-xs font-semibold
 const td = "border-b border-zinc-100 py-1.5 pr-4 text-sm dark:border-zinc-800";
 
 async function Active() {
-  await requireAdmin("/admin/active");
+  const admin = await requireAdmin("/admin/active");
+  await logAdminVisit(admin.email ?? "unknown", "/admin/active");
   const rows = await activeAdultStudents();
   return (
     <Shell title="Active adult students, last 7 days" lang="en" wide>

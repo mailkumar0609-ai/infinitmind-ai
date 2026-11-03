@@ -1,7 +1,7 @@
 import { MONTH_DAYS, PLANS, REFUND_DAYS, SUPPORT_EMAIL } from "@/config/plans";
 
 /** Shared by the legal pages. Draft text: have a lawyer review before live payments. */
-export const LEGAL_VERSION = "2026-10-31";
+export const LEGAL_VERSION = "2026-11-03";
 export const BUSINESS_NAME = "InfiniteMind AI";
 /** The grievance officer (DPDP Act, IT Rules): set NEXT_PUBLIC_GRIEVANCE_EMAIL; falls back to support. */
 export const grievanceEmail = () => process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL || SUPPORT_EMAIL;

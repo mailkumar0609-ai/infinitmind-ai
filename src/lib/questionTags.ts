@@ -7,10 +7,12 @@ export const TRAP_TAGS = ["negative", "combination"] as const;
 export type TrapTag = (typeof TRAP_TAGS)[number];
 
 /** "Which of the following is NOT …", "except", "incorrect", "false": the student must read for the negative. */
-const NEGATIVE =
-  /\b(except|incorrect|false|wrong)\b|\b(is|are|was|were|does|do|did)\s+not\b|\bnot\s+(correct|true|applicable|involved|a\s+feature)\b/i;
+export const NEGATIVE_SRC =
+  "\\b(except|incorrect|false|wrong)\\b|\\b(is|are|was|were|does|do|did)\\s+not\\b|\\bnot\\s+(correct|true|applicable|involved|a\\s+feature)\\b";
+const NEGATIVE = new RegExp(NEGATIVE_SRC, "i");
 /** "Choose the correct combination of …": the answer is a pairing of statements, so one wrong pair fails the item. */
-const COMBINATION = /\b(correct|incorrect)\s+(combination|answer\s+pair)\b|\bmatch(ing)?\s+(correctly|the\s+following)\b/i;
+export const COMBINATION_SRC = "\\b(correct|incorrect)\\s+(combination|answer\\s+pair)\\b|\\bmatch(ing)?\\s+(correctly|the\\s+following)\\b";
+const COMBINATION = new RegExp(COMBINATION_SRC, "i");
 
 export function trapTags(stem: string): TrapTag[] {
   const out: TrapTag[] = [];

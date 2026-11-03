@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Trap tagging for new imports; operator access notice and admin visit log
+
+- Trap tagger: scripts/db/tag_traps.mjs (npm run db:tag-traps) tags every question in the database with 'negative' and 'combination' using the same patterns as the app. The Physics/Chemistry loader runs it after each import. It only adds tags. The patterns in src/lib/questionTags.ts are exported as strings, and src/lib/questionTagsSync.test.ts fails if the script's copy drifts.
+- Not run from here: the environment has no .env.local, so run `npm run db:tag-traps` once with the Supabase keys set, to tag the rows loaded since migration 0034.
+- Privacy notice: new "Operator access" section (EN and HI) saying the team can see adult students' names, emails, stage and days active on the admin page, minors never shown, every visit recorded. LEGAL_VERSION set to 2026-11-03. Needs a lawyer's review like the rest of the notice.
+- Migration 0036 admin_access_log (admin email, path, time; RLS on, no client access), applied to project kqwmjzcjmvsanguwwgef and locked.
+- /admin/active writes one log row per visit. Logging never blocks the page.
+- Checked: 219 tests, typecheck, lint, build, migrations.
+- Next: log visits on /admin/business too; a read-only view of the log for the founder.
+
 ## 2026-11-03 — Rank estimate (range) from NTA's NEET 2026 score distribution
 
 - src/config/neetRank.ts: official anchors (candidates scoring at least each mark) from NTA's 2026 re-exam result as reported by Careers360 and Medical Dialogues, cross-checked: 715→1, 700→19, 690→138, 650→1,492, 600→10,160, 500→90,780; qualifying table 213→9,96,935, 177→11,20,445. Update each year from NTA's press note.
