@@ -55,6 +55,8 @@ export interface ToolCall {
   id: string;
   name: string;
   input: unknown;
+  /** Provider data that must be sent back unchanged with this call (Gemini's thought signature). */
+  signature?: string;
 }
 
 export interface ToolResult {
@@ -199,7 +201,7 @@ const geminiCallId = (i: number, name: string) => `g${i}:${name}`;
 const nameOfCallId = (id: string) => id.slice(id.indexOf(":") + 1);
 
 interface GeminiReply {
-  candidates?: { content?: { parts?: { text?: string; functionCall?: { name: string; args?: unknown } }[] }; finishReason?: string }[];
+  candidates?: { content?: { parts?: { text?: string; thought?: boolean; thoughtSignature?: string; functionCall?: { name: string; args?: unknown; id?: string } }[] }; finishReason?: string }[];
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
   modelVersion?: string;
 }
@@ -230,7 +232,7 @@ class GeminiProvider implements LLMProvider {
     });
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     return {
-      text: parts.map((p) => p.text ?? "").join(""),
+      text: parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""),
       model: data.modelVersion ?? model,
       inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
       outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
@@ -249,7 +251,7 @@ class GeminiProvider implements LLMProvider {
       }
       const parts: unknown[] = [];
       if (m.text) parts.push({ text: m.text });
-      for (const c of m.calls ?? []) parts.push({ functionCall: { name: c.name, args: c.input ?? {} } });
+      for (const c of m.calls ?? []) parts.push({ functionCall: { name: c.name, args: c.input ?? {} }, ...(c.signature ? { thoughtSignature: c.signature } : {}) });
       return { role: "model", parts };
     });
     const data = await this.call(model, {
@@ -260,9 +262,11 @@ class GeminiProvider implements LLMProvider {
     });
     const cand = data.candidates?.[0];
     const parts = cand?.content?.parts ?? [];
-    const toolCalls = parts.filter((p) => p.functionCall).map((p, i) => ({ id: geminiCallId(i, p.functionCall!.name), name: p.functionCall!.name, input: p.functionCall!.args ?? {} }));
+    const toolCalls = parts
+      .filter((p) => p.functionCall)
+      .map((p, i) => ({ id: geminiCallId(i, p.functionCall!.name), name: p.functionCall!.name, input: p.functionCall!.args ?? {}, ...(p.thoughtSignature ? { signature: p.thoughtSignature } : {}) }));
     return {
-      text: parts.map((p) => p.text ?? "").join(""),
+      text: parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""),
       toolCalls,
       stopReason: toolCalls.length ? "tool_use" : cand?.finishReason === "STOP" ? "end" : cand?.finishReason === "MAX_TOKENS" ? "max_tokens" : "other",
       model: data.modelVersion ?? model,

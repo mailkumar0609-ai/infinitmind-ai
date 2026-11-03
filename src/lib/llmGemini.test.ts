@@ -49,7 +49,7 @@ describe("Gemini provider", () => {
     process.env.LLM_PROVIDER = "gemini";
     process.env.GEMINI_API_KEY = "k";
     process.env.LLM_MODEL = "m";
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ functionCall: { name: "get_weak_topics", args: {} } }] }, finishReason: "STOP" }] })));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ functionCall: { name: "get_weak_topics", args: {} }, thoughtSignature: "SIG" }] }, finishReason: "STOP" }] })));
     vi.stubGlobal("fetch", fetchMock);
     const llm = getLLM();
     const r = await llm.completeWithTools!({ messages: [{ role: "user", text: "go" }], tools: [{ name: "get_weak_topics", description: "d", inputSchema: { type: "object" } }] });
@@ -60,6 +60,7 @@ describe("Gemini provider", () => {
       tools: [{ name: "get_weak_topics", description: "d", inputSchema: { type: "object" } }],
     });
     const body = JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body));
+    expect(body.contents[1].parts[0]).toEqual({ functionCall: { name: "get_weak_topics", args: {} }, thoughtSignature: "SIG" });
     expect(body.contents[2].parts[0]).toEqual({ functionResponse: { name: "get_weak_topics", response: { content: "[]" } } });
   });
 });

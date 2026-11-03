@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Gemini checked against the real API
+
+- Fix: Gemini 3 models need the "thought signature" of each tool call sent back; it is now kept on `ToolCall.signature` and returned. Thought parts are left out of the answer text.
+- Live test with the founder's free key, `gemini-3.5-flash-lite`: plain answer correct; coach loop called get_weak_topics then build_practice_test (Ray Optics, 15) and answered; photo flow read a test image, solved KE = 9 J, code checked it and picked option B.
+- `gemini-3.8-flash` returned 503 "high demand" on the free tier at test time; `gemini-2.5-flash` is closed to new users. Use `LLM_MODEL=gemini-3.5-flash-lite` for now.
+- Node in the dev container needs `NODE_USE_ENV_PROXY=1` to reach Google; Vercel does not.
+
 ## 2026-11-03 — Gemini as a second AI provider
 
 - `src/lib/llm.ts`: `GeminiProvider` (text, pictures, function calling). Switch with `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `LLM_MODEL` (a Flash model; `LLM_FAST_MODEL` optional). `llmConfigured()` now checks the key of the chosen provider; the weekly job and digest use it too. Tests mock the network (`llmGemini.test.ts`); not yet tried against the real Gemini API.
