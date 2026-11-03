@@ -196,7 +196,7 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
     const outcome = await solvePhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, lang, {
       // LLM_PHOTO_MODEL: an optional stronger model for reading figures and solving (default LLM_MODEL)
       // when the photo model is busy (e.g. 503 "high demand"), the same call goes to the main model
-      llm: budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM()) : getLLM()),
+      llm: budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM(), `photo:${process.env.LLM_PHOTO_MODEL}`) : getLLM()),
       findCandidates: (terms) => findBankCandidates(db, terms),
       tutor: {
         llm: fastLLM("photo-tutor"),

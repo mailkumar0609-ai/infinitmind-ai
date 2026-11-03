@@ -1,3 +1,6 @@
+/** AI helpers (photo, coach) can take several model calls. */
+export const maxDuration = 60;
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";

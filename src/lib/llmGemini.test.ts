@@ -69,9 +69,26 @@ describe("withFallback", () => {
   const ok = (text: string) => ({ complete: async () => ({ text, model: "m", inputTokens: 0, outputTokens: 0 }) });
   const failing = (msg: string) => ({ complete: async () => { throw new Error(msg); } });
   it("uses the fallback only when the first model is busy", async () => {
-    expect((await withFallback(failing("LLM request failed: 503 high demand"), ok("b")).complete({ messages: [] })).text).toBe("b");
-    expect((await withFallback(ok("a"), ok("b")).complete({ messages: [] })).text).toBe("a");
-    await expect(withFallback(failing("LLM request failed: 400 bad"), ok("b")).complete({ messages: [] })).rejects.toThrow("400");
+    expect((await withFallback(failing("LLM request failed: 503 high demand"), ok("b"), "k1").complete({ messages: [] })).text).toBe("b");
+    expect((await withFallback(ok("a"), ok("b"), "k2").complete({ messages: [] })).text).toBe("a");
+    await expect(withFallback(failing("LLM request failed: 400 bad"), ok("b"), "k3").complete({ messages: [] })).rejects.toThrow("400");
+  });
+  it("skips a busy model for 5 minutes, then tries it again", async () => {
+    let t = 0;
+    let calls = 0;
+    const flaky = { complete: async () => { calls++; throw new Error("LLM request failed: 503 busy"); } };
+    const llm = withFallback(flaky, ok("b"), "k4", () => t);
+    await llm.complete({ messages: [] });
+    await llm.complete({ messages: [] });
+    expect(calls).toBe(1);
+    t = 5 * 60_000 + 1;
+    await llm.complete({ messages: [] });
+    expect(calls).toBe(2);
+  });
+  it("gives the first model only a short time", async () => {
+    let seen: number | undefined;
+    await withFallback({ complete: async (r) => ((seen = r.timeoutMs), { text: "a", model: "m", inputTokens: 0, outputTokens: 0 }) }, ok("b"), "k5").complete({ messages: [] });
+    expect(seen).toBe(15_000);
   });
   it("knows busy errors", () => {
     expect(isOverloaded(new Error("LLM request failed: 429 quota"))).toBe(true);

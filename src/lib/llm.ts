@@ -35,6 +35,8 @@ export interface LLMRequest {
   temperature?: number;
   /** Override the default model for this call (e.g. a cheaper model for tagging). */
   model?: string;
+  /** Give up after this long (default 25 s); counts as "busy" (isOverloaded). */
+  timeoutMs?: number;
 }
 
 export interface LLMResponse {
@@ -78,6 +80,19 @@ export interface LLMToolRequest {
   maxTokens?: number;
   temperature?: number;
   model?: string;
+  timeoutMs?: number;
+}
+
+export const DEFAULT_LLM_TIMEOUT_MS = 25_000;
+
+/** fetch with a time limit; a timeout becomes "LLM request failed: 504 timeout" so callers treat it as busy. */
+async function timedFetch(url: string, init: RequestInit, timeoutMs = DEFAULT_LLM_TIMEOUT_MS): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (e) {
+    if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) throw new Error(`LLM request failed: 504 timeout after ${timeoutMs} ms`);
+    throw e;
+  }
 }
 
 export interface LLMToolResponse {
@@ -102,7 +117,7 @@ class AnthropicProvider implements LLMProvider {
   ) {}
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await timedFetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -116,7 +131,7 @@ class AnthropicProvider implements LLMProvider {
         system: req.system,
         messages: toApiMessages(req.messages),
       }),
-    });
+    }, req.timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       model: string;
@@ -144,7 +159,7 @@ class AnthropicProvider implements LLMProvider {
       for (const c of m.calls ?? []) blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.input });
       return { role: "assistant", content: blocks };
     });
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await timedFetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": this.apiKey, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
@@ -155,7 +170,7 @@ class AnthropicProvider implements LLMProvider {
         messages,
         tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
       }),
-    });
+    }, req.timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       model: string;
@@ -213,12 +228,12 @@ class GeminiProvider implements LLMProvider {
     private defaultModel: string,
   ) {}
 
-  private async call(model: string, body: Record<string, unknown>): Promise<GeminiReply> {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  private async call(model: string, body: Record<string, unknown>, timeoutMs?: number): Promise<GeminiReply> {
+    const res = await timedFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
       body: JSON.stringify(body),
-    });
+    }, timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     return (await res.json()) as GeminiReply;
   }
@@ -229,7 +244,7 @@ class GeminiProvider implements LLMProvider {
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents: toGeminiContents(req.messages),
       generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
-    });
+    }, req.timeoutMs);
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     return {
       text: parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""),
@@ -259,7 +274,7 @@ class GeminiProvider implements LLMProvider {
       contents,
       tools: [{ functionDeclarations: req.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.inputSchema) })) }],
       generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
-    });
+    }, req.timeoutMs);
     const cand = data.candidates?.[0];
     const parts = cand?.content?.parts ?? [];
     const toolCalls = parts
@@ -309,14 +324,24 @@ export function isOverloaded(e: unknown): boolean {
   return e instanceof Error && /LLM request failed: (429|500|502|503|504|529)\b/.test(e.message);
 }
 
-/** `primary`, and when it is busy (isOverloaded) the same call on `fallback`. */
-export function withFallback(primary: LLMProvider, fallback: LLMProvider): LLMProvider {
+/** When a model was last busy (per server instance), so it is skipped for a while instead of waited on again. */
+const busyUntil = new Map<string, number>();
+export const FALLBACK_SKIP_MS = 5 * 60_000;
+export const PRIMARY_TIMEOUT_MS = 15_000;
+
+/**
+ * `primary`, and when it is busy (isOverloaded: rate limit, overload, or no answer within PRIMARY_TIMEOUT_MS) the same
+ * call on `fallback`. After a busy answer, `primary` is skipped for FALLBACK_SKIP_MS, so students do not wait on it again.
+ */
+export function withFallback(primary: LLMProvider, fallback: LLMProvider, key = "primary", now: () => number = Date.now): LLMProvider {
   return {
     async complete(req) {
+      if ((busyUntil.get(key) ?? 0) > now()) return fallback.complete(req);
       try {
-        return await primary.complete(req);
+        return await primary.complete({ ...req, timeoutMs: Math.min(req.timeoutMs ?? PRIMARY_TIMEOUT_MS, PRIMARY_TIMEOUT_MS) });
       } catch (e) {
         if (!isOverloaded(e)) throw e;
+        busyUntil.set(key, now() + FALLBACK_SKIP_MS);
         return fallback.complete(req);
       }
     },

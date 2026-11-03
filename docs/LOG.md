@@ -2,6 +2,11 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — AI calls have time limits; a busy model is skipped for 5 minutes
+
+- Founder: photo doubt "taking too much time, no response". Gemini 3.8 Flash (free tier) can hold a request 20–40 s before a 503; then the fallback ran 2–3 more calls and the request outlived the page.
+- Every AI call now has a time limit (25 s, `timedFetch`; a timeout counts as busy). The photo model gets 15 s; after one busy answer it is skipped for 5 minutes (per server instance) and calls go straight to the main model. `/ask` and `/today` allow 60 s (`maxDuration`).
+
 ## 2026-11-03 — Busy AI model: fall back instead of "something went wrong"
 
 - Founder set `LLM_PHOTO_MODEL=gemini-3.8-flash`; Google answered every call with 503 "high demand" (free tier), so photos failed with "something went wrong". Now `withFallback` sends the same call to the main model when the photo model is busy (429/5xx), and any AI helper that still hits a busy model shows the "busy, try again" message (`isOverloaded`), not an error.
