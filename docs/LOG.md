@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Colleges page now uses MCC Rounds 1 to 3
+
+- Sources: the official Round 2 and Round 3 "final seat allocation" PDFs (attached by the founder; dated 12-09-2026 and 30-09-2026). They are rotated pages with the earlier rounds side by side, so `scripts/extract/mcc_later_rounds.py` reads word positions, takes only the last round block and keeps rows marked "Fresh Allotted" or "Upgraded" (13,436 in Round 2, 9,856 in Round 3). Checks: the counts of Fresh/Upgraded/Retained equal a plain text count of the PDF, ranks rise strictly, and a row that does not read cleanly stops the run.
+- `scripts/extract/merge_mcc_rounds.py` -> `data/processed/mcc_closing_2026.json`: closing rank = highest rank allotted in ANY round, 4,014 rows (3,662 in Round 1), 691 institutes; 2,642 closing ranks grew. Names are matched to Round 1 by prefix (28 institutes had no match and are kept under their own name; 1 was ambiguous and kept as written). Quotas map to Round 1 names.
+- `src/lib/admissions/mccClosing.ts` replaces `mccRound1.ts`; /colleges text (EN/HI) now says Rounds 1 to 3.
+- Tests: 3 new on the merged file.
+- Unsure: (1) a seat's closing rank still includes candidates who later upgraded away, so it can read higher than the true final rank (said on the page). (2) A candidate with a disability glued to the category ("GNYes") is stored as "General PwD"; PwD is still not in the picker. (3) The 28 unmatched institutes may show a college twice under slightly different names. (4) Parser column positions were measured on these two PDFs; a later round needs them re-checked.
+- Next: Round 4 / stray vacancy PDFs when published: add a `LAYOUT` entry and re-run both scripts.
+
 ## 2026-11-03 — Tentative label on the exam countdown
 
 - Today hero shows "Tentative: NTA has not announced the date" (EN/HI) under the day count. Remove it once the date is announced and `examDate` uses it.
