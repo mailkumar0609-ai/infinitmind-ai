@@ -162,6 +162,9 @@ async function Business() {
         />
       </section>
 
+      <Link href="/admin/log" className={linkCls}>
+        Admin visit log
+      </Link>
       <Link href="/admin/active" className={linkCls}>
         Active adult students (names and emails)
       </Link>

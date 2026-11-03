@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Read-only admin visit log
+
+- New page /admin/log lists the latest 200 entries of admin_access_log: time (IST), admin email and page. Read-only. Its own visits are logged too.
+- Linked from /admin/business.
+- Checked: typecheck, lint, tests, build.
+- Next: an option to export the log as CSV, if you want it outside Supabase.
+
 ## 2026-11-03 — Admin business dashboard logs visits
 
 - /admin/business writes one row to admin_access_log per visit, the same as /admin/active. Logging never blocks the page.
