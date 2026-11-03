@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — MCC results update themselves
+
+- `.github/workflows/mcc-update.yml` runs three times a day (and by hand): `scripts/automation/fetch_mcc.py` reads the MCC "current events UG" page, picks FINAL allotment PDFs for Round 2, Round 3 and the stray vacancy round, skips any whose bytes are already recorded in `data/processed/mcc_sources.json` (seeded with the three PDFs the founder uploaded), parses, merges, runs the data tests, and the workflow pushes the new `mcc_*.json`. Any failure stops the run before anything is written; GitHub emails the failure.
+- A final result for a numbered round with no layout (Round 4 and later) fails on purpose instead of guessing columns.
+- Tests: `scripts/automation/test_fetch_mcc.py` (link finding and round detection; 4 tests).
+- NOT verified: this machine cannot reach mcc.nic.in, so the page address (`https://mcc.nic.in/current-events-ug/`) and the wording of the real link texts are assumptions. First step: run the workflow by hand once (Actions → MCC update → Run workflow) and read the "Final results found" line. If it lists none, send me the page's link texts and I will adjust `classify`.
+- Unsure: if MCC re-uploads a corrected PDF the hash changes and it is re-read (intended). Later rounds may need column positions re-measured (the run then fails on the checks).
+
 ## 2026-11-03 — Fewer duplicate colleges in the closing ranks
 
 - Colleges missing from Round 1 were cut at different places in each PDF (e.g. "Karpaga Vinayaga ... Tamil Nadu" and "... Tamil Nadu,GST ROAD"), so one college appeared 2–3 times. `merge_mcc_rounds.py` now joins them to the shortest later-round name they start with, strips quota text that spilled into a Datta Meghe name, and has one hand-checked alias (Srinivasan Medical College, Tiruchirapalli).

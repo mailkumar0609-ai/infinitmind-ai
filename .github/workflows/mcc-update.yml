@@ -1,0 +1,41 @@
+# Checks mcc.nic.in every day for new FINAL allotment PDFs (Round 2, Round 3, stray vacancy), reads them, rebuilds the
+# college closing ranks and pushes the result, so nobody has to upload PDFs. See scripts/automation/fetch_mcc.py.
+# If a PDF cannot be read cleanly the run fails (GitHub emails you) and nothing is committed: the site keeps the last good data.
+name: MCC update
+on:
+  schedule:
+    - cron: "0 5,11,17 * * *" # three times a day (UTC) during counselling
+  workflow_dispatch:
+concurrency:
+  group: mcc-update
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt pymupdf
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Look for new results and rebuild the closing ranks
+        run: python scripts/automation/fetch_mcc.py
+      - name: Commit and push if the data changed
+        run: |
+          git config user.name "infinitemind-mcc-updater"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/processed/mcc_*.json
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "MCC update: new allotment results"
+          git pull --rebase origin main && git push origin HEAD:main || (sleep 10 && git pull --rebase origin main && git push origin HEAD:main)
