@@ -11,6 +11,7 @@ import { TRIAL_WARN_DAYS } from "@/config/plans";
 import { getToday } from "@/lib/agent/today";
 import { getDashboardStats } from "@/lib/agent/dashboard";
 import { DashboardTiles } from "@/app/DashboardTiles";
+import { READ_FOR_NINETY } from "@/lib/lines";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { startTest } from "@/app/(student)/tests/actions";
@@ -141,6 +142,17 @@ async function Today() {
       {nudge !== "none" && <WellbeingCard lang={lang} nudge={nudge} />}
 
       {practice && <PracticeForYou lang={lang} state={practice} />}
+
+      <Link
+        href="/ncert/first"
+        className="flex flex-col gap-1 rounded-2xl bg-brand-950 p-5 text-white shadow-[0_2px_8px_rgba(14,20,64,0.18)] hover:bg-brand-900"
+      >
+        <span className="font-semibold">{t(lang, "ourWayTitle")}</span>
+        <span className="text-sm leading-relaxed text-brand-100">
+          {tf(lang, "ourWayText", { p: READ_FOR_NINETY.held.physics, c: READ_FOR_NINETY.held.chemistry, z: READ_FOR_NINETY.held.biology })}
+        </span>
+        <span className="mt-1 text-sm font-semibold text-brand-200 underline underline-offset-2">{t(lang, "ourWayCta")}</span>
+      </Link>
 
       <QuickActions lang={lang} />
 

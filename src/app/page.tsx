@@ -29,7 +29,7 @@ const FEATURES: { title: string; hi: string; text: string; icon: React.ReactNode
   {
     title: "Weekly all-India mock with rank",
     hi: "हर हफ़्ते ऑल-इंडिया मॉक",
-    text: "A full 180-question paper every week, and the high-probability topics to revise first (the first 75% of NCERT in our order met about 9 in 10 recent questions).",
+    text: "A full 180-question paper every week, and the high-probability topics to revise first.",
     icon: <path d="M4 20V10m6 10V4m6 16v-7m4 7H3" />,
   },
 ];
@@ -64,12 +64,12 @@ export default function Home() {
         <section aria-labelledby="ninety-title" className="flex flex-col gap-5 rounded-3xl bg-brand-950 px-6 py-8 text-white md:px-10 md:py-10">
           <div className="flex flex-col gap-2">
             <h2 id="ninety-title" className="max-w-2xl text-2xl font-bold leading-tight tracking-tight md:text-3xl">
-              Read {READ_FOR_NINETY.budget}% of NCERT, in our order, and you have met about 9 in 10 NEET questions.
+              Read it our way. Meet 9 in 10 NEET questions sooner.
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-brand-100 md:text-base">
-              Every chapter is ranked line by line by how often NEET has asked from it. Study the lines in that order and
-              your time goes first to what is most likely to matter. Reading {READ_FOR_NINETY.budget}% in random order would
-              meet only about {READ_FOR_NINETY.budget} in 100.
+              Most students read the syllabus front to back. We worked out a different order, line by line. Students who
+              read three-quarters of the syllabus our way would have met about 9 in 10 recent NEET questions. In any other
+              order, about 3 in 4.
             </p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-3">
@@ -77,13 +77,14 @@ export default function Home() {
               <li key={name} className="rounded-2xl bg-white/10 px-5 py-4">
                 <p className="text-sm text-brand-100">{name}</p>
                 <p className="text-3xl font-bold tabular-nums">{v}%</p>
-                <p className="text-xs text-brand-200">of past questions</p>
+                <p className="text-xs text-brand-200">of recent questions met</p>
               </li>
             ))}
           </ul>
+          <p className="text-sm font-semibold text-white">The order is inside the app, chapter by chapter.</p>
           <p className="max-w-2xl text-xs leading-relaxed text-brand-200">
-            Tested on the 2022–2026 papers, each year ranked using only earlier papers. Counts questions linked to an NCERT
-            line. These are high-probability topics, not questions that will come, and no one can promise the next paper.
+            Tested on the 2022–2026 papers, each year worked out only from earlier papers. These are high-probability topics,
+            not questions that will come; no one can promise the next paper.
           </p>
         </section>
 

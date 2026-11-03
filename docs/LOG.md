@@ -2010,3 +2010,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - 2026-11-03 (selling point): the "read 75% of NCERT, meet ~9 in 10 questions" claim is now the second block of the public home
   page (dark band, per-subject numbers from `READ_FOR_NINETY`, method line, "not questions that will come" wording) and is
   mentioned in the weekly-mock feature text. Home page copy is English only, as before.
+- 2026-11-03 (wording): home band reworded as a teaser without naming NCERT ("Read it our way. Meet 9 in 10 NEET questions
+  sooner", "the order is inside the app"); sign-up page shows one hint line (`signupHint`); Today page has a "Read it our
+  way" card with the per-subject numbers linking to /ncert/first (`ourWay*`, EN/HI). Method line and rule-9 wording kept.

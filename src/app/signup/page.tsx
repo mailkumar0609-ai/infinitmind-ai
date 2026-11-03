@@ -30,6 +30,7 @@ async function Signup({ searchParams }: { searchParams: SP }) {
       </Link>
       <div className="flex w-full flex-col gap-6">
         <h1 className="text-center text-xl font-bold tracking-tight text-brand-950 dark:text-white">{t(lang, "createAccount")}</h1>
+        <p className="-mt-3 text-center text-sm text-brand-700 dark:text-brand-300">{t(lang, "signupHint")}</p>
         <GoogleSignIn lang={lang} next="/onboarding" />
         <SignupForm lang={lang} />
       </div>
