@@ -36,6 +36,8 @@ export interface StructureFacts {
   sp3: number;
   rings: number;
   unsaturation: number;
+  /** sp3 carbons whose four substituents all differ (substituents compared 7 bonds deep) */
+  chiral: number;
 }
 
 /** null when the text is not a valid structure (bad syntax, impossible valence, too big). */
@@ -149,13 +151,34 @@ export function analyseSmiles(raw: string): StructureFacts | null {
   const rings = edges.length - atoms.length + 1;
   const halogens = (count.F ?? 0) + (count.Cl ?? 0) + (count.Br ?? 0) + (count.I ?? 0);
   const unsaturation = (2 * (count.C ?? 0) + 2 + (count.N ?? 0) + (count.P ?? 0) - hTotal - halogens) / 2;
-  return { smiles, formula, carbons: count.C ?? 0, sigma, pi, sp, sp2, sp3, rings, unsaturation };
+  const adj: { to: number; tag: string }[][] = atoms.map(() => []);
+  for (const e of edges) {
+    const tag = e.aromatic ? "a" : String(e.order);
+    adj[e.a].push({ to: e.b, tag });
+    adj[e.b].push({ to: e.a, tag });
+  }
+  const sig = (at: number, from: number, depth: number): string => {
+    const a = atoms[at];
+    const head = `${a.el}${a.charge}${a.h ? `H${a.h}` : ""}`;
+    if (depth === 0) return head;
+    const kids = adj[at].filter((n) => n.to !== from).map((n) => n.tag + sig(n.to, at, depth - 1));
+    return `${head}(${kids.sort().join(",")})`;
+  };
+  let chiral = 0;
+  atoms.forEach((a, idx) => {
+    if (a.el !== "C" || a.pi > 0 || a.bracket || a.neighbours + a.h !== 4) return;
+    const subs = adj[idx].map((n) => n.tag + sig(n.to, idx, 7));
+    if (a.h === 1) subs.push("H");
+    else if (a.h > 1) return;
+    if (new Set(subs).size === 4) chiral++;
+  });
+  return { smiles, formula, carbons: count.C ?? 0, sigma, pi, sp, sp2, sp3, rings, unsaturation, chiral };
 }
 
 /** One line for the question text: the SMILES the model read and what code computed from it. */
 export function structureLine(f: StructureFacts): string {
   return (
     `Structure read as SMILES ${f.smiles}: formula ${f.formula}; ${f.sigma} sigma and ${f.pi} pi bonds; ` +
-    `${f.sp} sp, ${f.sp2} sp2, ${f.sp3} sp3 carbons; ${f.rings} ring${f.rings === 1 ? "" : "s"}; degree of unsaturation ${f.unsaturation}.`
+    `${f.sp} sp, ${f.sp2} sp2, ${f.sp3} sp3 carbons; ${f.rings} ring${f.rings === 1 ? "" : "s"}; degree of unsaturation ${f.unsaturation}; ${f.chiral} chiral carbon${f.chiral === 1 ? "" : "s"}.`
   );
 }

@@ -92,7 +92,7 @@ export function transcribeRequest(image: LLMImage): LLMRequest {
       'Use "numerical" when the answer is a number to be calculated, otherwise "theory". science is false when it is not a Physics, Chemistry or Biology question. ' +
       "If the picture shows organic structures (skeletal, condensed or full), add \"structures\": a list with the SMILES of each one (at most 4; use an empty list when there is none; never guess a structure you cannot read). " +
       "readable is false when the question is cut off, blurred or too small to read with certainty. " +
-      "If the question uses a figure (a circuit, graph, ray diagram, apparatus), add to question a plain description of the figure with EVERY value shown in it, " +
+      "If the question uses a graph, give both axis names and units, the scale, and the coordinates of every marked point, the intercepts and any slope or area asked about, as read from the grid; if a value cannot be read with certainty set readable to false. If the question uses a figure (a circuit, graph, ray diagram, apparatus), add to question a plain description of the figure with EVERY value shown in it, " +
       "and HOW the parts are connected, for example 'Figure: 2 Ω and 3 Ω in parallel between B and C; that pair in series with 1 Ω; all across a 6 V battery'. " +
       "For a circuit, name every junction (use the letters in the figure, or P1, P2, …) and list each part with the two junctions it joins, e.g. '5 Ω between A and B; 12 V cell, + at A, − at F; plain wire C to D'. If you cannot read every value or every connection, set readable to false. Never assume a 'standard' figure.",
     messages: [{ role: "user", content: "Read the question in this picture.", images: [image] }],

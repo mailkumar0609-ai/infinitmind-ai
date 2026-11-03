@@ -12,7 +12,7 @@ import { languageRule, numberSources, sourcesBlock, type Source } from "./ground
 import { jsonOf, type Transcription } from "./photoDoubt";
 import { searchQueryRequest, type TutorDeps } from "./tutor";
 
-export const JUDGE_SOURCES = 8;
+export const JUDGE_SOURCES = 10;
 
 export type Verdict = "true" | "false" | "unknown";
 export interface JudgedItem {

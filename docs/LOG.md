@@ -1963,3 +1963,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   Not covered: chirality / stereo counts, isomer counting, reaction products.
 - Not live-tested against a real model or the passage database in this session (stub-model tests only). Next: try a few
   statement and structure photos on the Ask page; if the judge says "unknown" too often, raise `JUDGE_SOURCES`.
+- 2026-11-03 (later): NCERT judge now retrieves 10 passages (was 8). `smiles.ts` also counts chiral carbons (sp3 C with four
+  different substituents, compared 7 bonds deep; meso forms still count their centres). Photo reading prompt asks for full
+  graph details (axes, units, scale, point coordinates) and sets unreadable when a value is uncertain. Isomer counting not built.

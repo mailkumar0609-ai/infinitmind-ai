@@ -26,6 +26,14 @@ describe("analyseSmiles", () => {
     expect(f("C1CCCCC1")).toMatchObject({ formula: "C6H12", rings: 1, unsaturation: 1 });
     expect(f("C=C=C")).toMatchObject({ sp: 1, sp2: 2, formula: "C3H4" });
   });
+  it("counts chiral carbons", () => {
+    expect(f("CC(O)C(=O)O").chiral).toBe(1); // lactic acid
+    expect(f("CC(O)C(O)C").chiral).toBe(2);
+    expect(f("OC(=O)C(N)CC(=O)O").chiral).toBe(1);
+    for (const s of ["CCO", "CC(C)O", "C(Cl)(Cl)Br", "c1ccccc1", "OC(O)C(O)=O"]) expect(f(s).chiral).toBe(0);
+    expect(f("C1CCC(C)CC1").chiral).toBe(0); // symmetric ring
+    expect(f("CC(Cl)(Br)F").chiral).toBe(1);
+  });
   it("rejects impossible or broken structures", () => {
     for (const s of ["C(C)(C)(C)(C)C", "CC(", "C1CC", "CX", "O(C)(C)C", "", "CC.O", "C=", "F=C"]) expect(analyseSmiles(s)).toBeNull();
   });
