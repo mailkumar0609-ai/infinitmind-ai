@@ -3,19 +3,20 @@
 import { useState, useTransition } from "react";
 import { socraticAction } from "./actions";
 import type { SocraticTurn } from "@/lib/agents/socratic";
-import { SOCRATIC_MAX_STUDENT_TURNS } from "@/lib/agents/socratic";
+import { maxTurnsFor, SOCRATIC_HARD, SOCRATIC_MAX_CHARS } from "@/lib/agents/socratic";
 import { citationParts } from "@/lib/agents/grounded";
 import { t, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls } from "@/app/ui";
 import { AiStatusText } from "./GroundedAnswer";
 
-export function SocraticBox({ lang }: { lang: Lang }) {
+export function SocraticBox({ lang, initial = "", embedded = false }: { lang: Lang; initial?: string; embedded?: boolean }) {
   const [turns, setTurns] = useState<SocraticTurn[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const [status, setStatus] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
   const studentTurns = turns.filter((x) => x.role === "student").length;
+  const maxTurns = maxTurnsFor(turns[0]?.text ?? text);
 
   function send() {
     const msg = text.trim();
@@ -35,8 +36,14 @@ export function SocraticBox({ lang }: { lang: Lang }) {
       const o = res.outcome;
       if (o.kind === "turn") {
         setTurns([...next, { role: "tutor", text: o.text }]);
-        setDone(o.done || studentTurns + 1 >= SOCRATIC_MAX_STUDENT_TURNS);
+        setDone(o.done || studentTurns + 1 >= maxTurns);
       } else {
+        if (o.kind === "unverified") {
+          setStatus("unverified");
+          setTurns(turns);
+          setText(msg);
+          return;
+        }
         setStatus(o.kind === "off_topic" ? "invalid" : "notfound");
       }
     });
@@ -50,9 +57,9 @@ export function SocraticBox({ lang }: { lang: Lang }) {
   }
 
   return (
-    <section className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-      <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "socTitle")}</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "socHelp")}</p>
+    <section className={`flex flex-col gap-3 ${embedded ? "" : "border-t border-zinc-200 pt-4 dark:border-zinc-800"}`}>
+      {!embedded && <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "socTitle")}</h2>}
+      {!embedded && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "socHelp")}</p>}
       {turns.length > 0 && (
         <ol className="flex flex-col gap-2" aria-live="polite">
           {turns.map((x, i) => (
@@ -65,7 +72,12 @@ export function SocraticBox({ lang }: { lang: Lang }) {
           ))}
         </ol>
       )}
-      {status && (status === "notfound" ? <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "askNotFound")}</p> : <AiStatusText lang={lang} status={status} kind="tutor" />)}
+      {status &&
+        (status === "notfound" || status === "unverified" ? (
+          <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, status === "notfound" ? "askNotFound" : "socUnverified")}</p>
+        ) : (
+          <AiStatusText lang={lang} status={status} kind="tutor" />
+        ))}
       {done ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">{t(lang, "socDone")}</p>
@@ -78,13 +90,13 @@ export function SocraticBox({ lang }: { lang: Lang }) {
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            maxLength={500}
-            rows={2}
+            maxLength={turns.length === 0 ? SOCRATIC_HARD.questionChars : SOCRATIC_MAX_CHARS}
+            rows={turns.length === 0 && text.length > 120 ? 5 : 2}
             placeholder={t(lang, turns.length === 0 ? "socPlaceholder" : "socReply")}
             aria-label={t(lang, "socTitle")}
             className={inputCls}
           />
-          {studentTurns === SOCRATIC_MAX_STUDENT_TURNS - 1 && <p className="text-xs text-zinc-500">{t(lang, "socLastTurn")}</p>}
+          {studentTurns === maxTurns - 1 && <p className="text-xs text-zinc-500">{t(lang, "socLastTurn")}</p>}
           <button type="button" onClick={send} disabled={pending} className={`${buttonCls} self-start`}>
             {pending ? t(lang, "socThinking") : t(lang, turns.length === 0 ? "socStart" : "socSend")}
           </button>

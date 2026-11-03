@@ -153,7 +153,8 @@ export interface SocraticView {
 /** One tutor turn of a guided (Socratic) conversation. Each student message uses one doubt from today's allowance. */
 export async function askSocratic(studentId: string, rawHistory: unknown, lang: Lang): Promise<SocraticView> {
   const history = cleanHistory(rawHistory);
-  const question = history ? cleanQuestion(history[0].text) : null;
+  // the first message may be a long, tough question (up to 1,500 characters; cleanHistory checks the limits)
+  const question = history && history[0].text.length >= 8 ? history[0].text : null;
   if (!history || !question) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
   const quota = await takeQuota(studentId, "tutor");
@@ -162,6 +163,8 @@ export async function askSocratic(studentId: string, rawHistory: unknown, lang: 
   try {
     const r = await socraticTurn(question, history, lang, {
       llm: fastLLM("socratic"),
+      // tough questions (numericals, long ones) get the main model; its numbers are re-checked by code
+      hardLlm: budgetedLLM("socratic-hard", db),
       queryLlm: fastLLM("socratic-query"),
       retrieve: async (keyword, meaning) => {
         const hits = await searchPassages(db, keyword, { meaningQuery: meaning, limit: 8 });

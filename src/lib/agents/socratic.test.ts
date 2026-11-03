@@ -63,3 +63,44 @@ describe("socraticTurn", () => {
     expect(req.system).toContain("Hindi");
   });
 });
+
+describe("tough questions", () => {
+  const src = [1, 2, 3].map((n) => ({ n, chunkId: `c${n}`, chapterId: "ch", heading: null, text: "kinetic energy is half m v squared" }));
+  const q = "A body of mass 2 kg moves at 3 m/s. Find its kinetic energy.";
+  it("detects numerical and long questions", async () => {
+    const { isHardQuestion } = await import("./socratic");
+    expect(isHardQuestion(q)).toBe(true);
+    expect(isHardQuestion("Why do stomata close at noon?")).toBe(false);
+    expect(isHardQuestion("x".repeat(301))).toBe(true);
+  });
+  it("allows 10 student turns and a long first message only for tough questions", async () => {
+    const { cleanHistory } = await import("./socratic");
+    const convo = (first: string, n: number) => Array.from({ length: n * 2 - 1 }, (_, i) => ({ role: i % 2 === 0 ? "student" : "tutor", text: i === 0 ? first : `turn ${i}` }));
+    expect(cleanHistory(convo(q, 10))).not.toBeNull();
+    expect(cleanHistory(convo("Why do stomata close at noon?", 7))).toBeNull();
+    expect(cleanHistory(convo(`${q} ${"more detail ".repeat(100)}`, 1))).not.toBeNull();
+  });
+  it("re-checks every CALC line by code", async () => {
+    const { parseSocratic } = await import("./socratic");
+    const ok = parseSocratic("So KE = 9 J [1]. [DONE]\nCALC: 0.5 * 2 * 3^2 = 9", src, q);
+    expect(ok).toMatchObject({ kind: "turn", done: true });
+    expect(ok.kind === "turn" && ok.text).toContain("✓ 0.5 * 2 * 3^2 = 9");
+    expect(parseSocratic("KE = 18 J [1]. [DONE]\nCALC: 0.5 * 2 * 3^2 = 18", src, q)).toEqual({ kind: "unverified" });
+    expect(parseSocratic("KE = 35 J [1].\nCALC: 0.5 * 7 * 10 = 35", src, q)).toEqual({ kind: "unverified" }); // 7 is invented
+    expect(parseSocratic("The answer is 9 J [1]. [DONE]", src, q)).toEqual({ kind: "unverified" }); // numerical answer with no check
+    expect(parseSocratic("Which formula links mass and speed to energy? [1]", src, q)).toMatchObject({ kind: "turn", done: false });
+  });
+  it("uses the main model and more passages for a tough question", async () => {
+    const { socraticTurn } = await import("./socratic");
+    const llm = (text: string) => {
+      const reqs: unknown[] = [];
+      return { reqs, complete: async (r: unknown) => ((reqs.push(r), { text, model: "m", inputTokens: 1, outputTokens: 1 })) };
+    };
+    const fast = llm("kinetic energy");
+    const hard = llm("Which formula gives kinetic energy? [1]");
+    const passages = Array.from({ length: 9 }, (_, i) => ({ id: `p${i}`, chapterId: "ch", heading: null, content: `passage ${i}` }));
+    const r = await socraticTurn(q, [{ role: "student", text: q }], "en", { llm: fast, queryLlm: fast, hardLlm: hard, retrieve: async () => passages });
+    expect(hard.reqs).toHaveLength(1);
+    expect(r.sources).toHaveLength(8);
+  });
+});

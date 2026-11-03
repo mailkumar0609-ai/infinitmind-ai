@@ -58,7 +58,7 @@ export async function planAction(_prev: Guarded<PlanView> | null, fd: FormData):
 export async function socraticAction(history: string): Promise<Guarded<SocraticView>> {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(String(history).slice(0, 12000));
+    parsed = JSON.parse(String(history).slice(0, 24000));
   } catch {
     return { status: "error" };
   }

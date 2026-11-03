@@ -2023,3 +2023,16 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   it is a source credit (citations, chapter source link, extract note) and in the terms. URLs unchanged.
 - 2026-11-03 (naming): "Read it our way" is now "Read the AI way" (home band, Today card).
 - 2026-11-03 (AI Read search): search box is now an "AI search" card: own heading and help in plain words (no NCERT name), search icon, example placeholder, mobile search key, chapter picker under the box, 3 tap-to-try examples, clearer no-results tip. EN/HI.
+
+## 2026-11-03 — Guided questions (Socratic) for tough NEET questions
+- `socratic.ts`: a question with 2+ numbers or over 300 characters is "tough": main model (`budgetedLLM("socratic-hard")`)
+  instead of the fast one, 8 passages (was 5), 10 student turns (was 6), first message up to 1,500 characters.
+- Numerical questions: every worked-out number must come with a `CALC: expression = value` line; code evaluates it
+  (safeMath), it must match within 1% and use only numbers from the question or the conversation (`unknownNumbers`).
+  The line is shown as "✓ expression = value". A failed check, or a final numerical answer with no check, is not shown
+  ("socUnverified"; the student's message is not used up on screen). Given values may be used even if the passages do not
+  state them; formulas and ideas still must come from the passages.
+- Photo doubts: "Guide me step by step instead" on the check screen opens the guided tutor with the checked question and
+  options (text only; the photo is not reused).
+- Tests: 4 new (detection, limits, CALC checks, model/passages choice).
+- Unsure: each tough turn uses the main model and one doubt from the daily allowance; watch token use.

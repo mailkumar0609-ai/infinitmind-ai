@@ -7,6 +7,7 @@ import type { NcertTextMode } from "@/config/content";
 import { t, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls } from "@/app/ui";
 import { AiStatusText, GroundedAnswer } from "./GroundedAnswer";
+import { SocraticBox } from "./SocraticBox";
 
 const MAX_SIDE = 1280;
 
@@ -28,6 +29,7 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
   const input = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<PhotoView | { status: string } | null>(null);
   const [read, setRead] = useState<ReadState | null>(null);
+  const [guide, setGuide] = useState<string | null>(null);
   const [notice, setNotice] = useState<"unreadable" | "off_topic" | null>(null);
   const [reading, startRead] = useTransition();
   const [solving, startSolve] = useTransition();
@@ -38,6 +40,7 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
     if (!file) return;
     setView(null);
     setRead(null);
+    setGuide(null);
     setNotice(null);
     startRead(async () => {
       try {
@@ -101,9 +104,21 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
               className={`${inputCls} text-sm font-normal text-zinc-900 dark:text-zinc-100`}
             />
           </label>
-          <button type="button" onClick={solve} disabled={pending} className={`${buttonCls} self-start`}>
-            {solving ? t(lang, "photoSolving") : t(lang, "photoSolveBtn")}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={solve} disabled={pending} className={buttonCls}>
+              {solving ? t(lang, "photoSolving") : t(lang, "photoSolveBtn")}
+            </button>
+            {/* learn it instead: the checked question goes to the guided tutor (no photo, nothing stored) */}
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setGuide(`${read.question}${read.options.trim() ? `\n${read.options.trim()}` : ""}`.slice(0, 1500))}
+              className="text-sm font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-300"
+            >
+              {t(lang, "photoGuide")}
+            </button>
+          </div>
+          {guide !== null && <SocraticBox key={guide} lang={lang} initial={guide} embedded />}
         </div>
       )}
 
