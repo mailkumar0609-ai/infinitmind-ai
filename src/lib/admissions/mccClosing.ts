@@ -15,7 +15,7 @@ export const MCC_CLOSING = {
   rows: data.rows as ClosingRow[],
 };
 
-export function collegesFor(rank: number, category: Category, course: Course) {
-  const reached = reachableColleges(MCC_CLOSING.rows, { rank, category, course });
+export function collegesFor(rank: number, category: Category, course: Course, pwd = false) {
+  const reached = reachableColleges(MCC_CLOSING.rows, { rank, category, course, pwd });
   return { total: reached.length, reached };
 }

@@ -39,3 +39,24 @@ describe("parseRank", () => {
     expect(parseRank("9999999")).toBeNull();
   });
 });
+
+describe("reachableColleges for PwD candidates", () => {
+  const pwdRows: ClosingRow[] = [
+    { institute: "A", course: "MBBS", quota: "All India", category: "OBC", closingRank: 8000, allotted: 5 },
+    { institute: "A", course: "MBBS", quota: "All India", category: "OBC PwD", closingRank: 40000, allotted: 1 },
+    { institute: "B", course: "MBBS", quota: "All India", category: "OBC PwD", closingRank: 60000, allotted: 1 },
+    { institute: "C", course: "MBBS", quota: "All India", category: "General PwD", closingRank: 90000, allotted: 1 },
+  ];
+  const names = (pwd: boolean, rank = 7000) => reachableColleges(pwdRows, { rank, category: "OBC", course: "MBBS", pwd }).map((r) => `${r.institute}:${r.closingRank}`);
+
+  it("is unchanged without the PwD box", () => {
+    expect(names(false)).toEqual(["A:8000"]);
+  });
+  it("adds PwD seats of the same category, one line per college and quota (the higher closing rank)", () => {
+    expect(names(true)).toEqual(["A:40000", "B:60000"]);
+  });
+  it("never mixes in another category's PwD seats", () => {
+    expect(names(true).some((n) => n.startsWith("C"))).toBe(false);
+  });
+});
+

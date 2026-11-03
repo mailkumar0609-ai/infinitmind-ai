@@ -2,6 +2,11 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — PwD option on the Colleges page
+
+- New checkbox "I have a disability (PwD)" (EN/HI). Ticked: the student's category PwD seats are added to the ordinary category seats; for one college and quota the row with the higher closing rank is shown. Other categories' PwD seats are never mixed in. `reachableColleges(..., pwd)` in `lib/admissions/reachable.ts`; 3 new tests.
+- Unsure: the PDFs list one rank per candidate and I could not confirm whether it is the all-India rank or the PwD rank for PwD candidates, so the page tells the student to check against MCC. "General PwD" seats exist only from Round 2 on.
+
 ## 2026-11-03 — A test keeps working when the internet drops
 
 - Tested before this: on the live site, with all network blocked, a page request shows /offline (EN/HI) and the amber bar appears on an open page.

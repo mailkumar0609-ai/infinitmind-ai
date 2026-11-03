@@ -26,8 +26,9 @@ async function Colleges({ searchParams }: { searchParams: SP }) {
   const rank = parseRank(one(sp.rank));
   const cat = (CATEGORY_OPTIONS as readonly string[]).includes(one(sp.cat) ?? "") ? (one(sp.cat) as Category) : "General";
   const course = (COURSE_OPTIONS as readonly string[]).includes(one(sp.course) ?? "") ? (one(sp.course) as Course) : "MBBS";
+  const pwd = one(sp.pwd) === "1";
   const asked = one(sp.rank) !== undefined;
-  const result = rank ? collegesFor(rank, cat, course) : null;
+  const result = rank ? collegesFor(rank, cat, course, pwd) : null;
 
   return (
     <Shell nav title={t(lang, "collegesTitle")} lang={lang}>
@@ -56,6 +57,13 @@ async function Colleges({ searchParams }: { searchParams: SP }) {
         <button type="submit" className={`${buttonCls} self-end`}>
           {t(lang, "collegesShow")}
         </button>
+        <label className="flex items-start gap-2 text-sm sm:col-span-4">
+          <input type="checkbox" name="pwd" value="1" defaultChecked={pwd} className="mt-1 h-4 w-4" />
+          <span>
+            {t(lang, "collegesPwd")}
+            <span className="block text-xs text-zinc-500">{t(lang, "collegesPwdHelp")}</span>
+          </span>
+        </label>
       </form>
 
       {asked && !rank && <p className="text-sm text-red-600">{t(lang, "collegesBadRank")}</p>}
