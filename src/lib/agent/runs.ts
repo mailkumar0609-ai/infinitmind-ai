@@ -1,4 +1,5 @@
 import "server-only";
+import { llmConfigured } from "@/lib/llm";
 import { ERROR_SPIKE, errorSummary } from "@/lib/errors";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { sendEmail } from "@/lib/email";
@@ -122,7 +123,7 @@ export async function buildDigest(now = new Date()): Promise<Digest> {
   if (dailyProblem) needsYou.push(dailyProblem);
   if (!pipelineAt || now.getTime() - Date.parse(pipelineAt) > 10 * DAY) needsYou.push("The data pipeline has not published for over 10 days. Check GitHub → Actions → Data pipeline.");
   if (used >= 0.8 * budget) needsYou.push(`AI usage is at ${Math.round((100 * used) / budget)}% of this month's budget; automatic question writing stops at 100%.`);
-  if (!process.env.ANTHROPIC_API_KEY) needsYou.push("No ANTHROPIC_API_KEY is set, so no new questions or card checks are being made.");
+  if (!llmConfigured()) needsYou.push("No AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY, with LLM_MODEL), so no new questions or card checks are being made.");
   if (errors.count >= ERROR_SPIKE) needsYou.push(`${errors.count} server errors this week (most: ${errors.top.map(([p]) => p).join(", ")}). See the app_errors table.`);
   if ((reports.count ?? 0) >= 10) needsYou.push(`${reports.count} student reports are open (mostly handled automatically; see /admin/quality).`);
 

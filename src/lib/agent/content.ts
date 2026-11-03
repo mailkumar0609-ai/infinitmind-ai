@@ -1,4 +1,5 @@
 import "server-only";
+import { llmConfigured } from "@/lib/llm";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { generateDrafts, listSections } from "@/lib/admin/generation";
 import { GENERATOR_STYLES } from "@/lib/agents/generator";
@@ -135,7 +136,7 @@ async function checkNewCards() {
 
 async function generateNew() {
   const budget = QUESTIONS_PER_RUN();
-  if (budget === 0 || !process.env.ANTHROPIC_API_KEY) return { calls: 0, created: 0, live: 0, skipped: "no budget or no API key" };
+  if (budget === 0 || !llmConfigured()) return { calls: 0, created: 0, live: 0, skipped: "no budget or no API key" };
   const sections = (await listSections())
     .filter((s) => (s.forecast ?? 0) >= SECTION_FORECAST_MIN && s.generated < TARGET_PER_SECTION)
     .sort((a, b) => (b.forecast ?? 0) - (a.forecast ?? 0) || a.generated - b.generated);

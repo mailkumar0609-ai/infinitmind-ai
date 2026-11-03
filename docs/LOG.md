@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Gemini as a second AI provider
+
+- `src/lib/llm.ts`: `GeminiProvider` (text, pictures, function calling). Switch with `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `LLM_MODEL` (a Flash model; `LLM_FAST_MODEL` optional). `llmConfigured()` now checks the key of the chosen provider; the weekly job and digest use it too. Tests mock the network (`llmGemini.test.ts`); not yet tried against the real Gemini API.
+- Free Gemini tier: for the founder's own testing only. Google may use free-tier prompts to improve its products and reviewers may read them, which does not fit the privacy notice for students (many under 18). Use a paid key before students use it.
+- Next: set the key in `.env.local` or Vercel and try a doubt, a photo and the coach; then `npm run bench` to compare quality before relying on it for the question gate.
+- Unsure: Gemini's handling of our tool schemas (enums on integers are dropped; zod still checks them).
+
 ## 2026-11-03 — Photo doubts check the question bank first
 
 - A photographed question is matched against approved questions in the bank before any solver call (`lib/agents/questionMatch.ts`, `findBankCandidates` in `rag/server.ts`). It matches only when the numbers are the same, at least 72% of the words are shared, and the bank has an official key. The official answer is then shown, and no solver call is made. Otherwise the existing solver path runs.

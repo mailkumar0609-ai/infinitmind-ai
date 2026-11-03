@@ -172,6 +172,106 @@ class AnthropicProvider implements LLMProvider {
   }
 }
 
+/** JSON Schema → the subset Gemini accepts: no additionalProperties, enums only on strings. Arguments are still checked by zod in each tool. */
+export function geminiSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(geminiSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const out: Record<string, unknown> = {};
+  const s = schema as Record<string, unknown>;
+  for (const [k, v] of Object.entries(s)) {
+    if (k === "additionalProperties") continue;
+    if (k === "enum" && s.type !== "string") continue;
+    out[k] = k === "properties" && v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([pk, pv]) => [pk, geminiSchema(pv)])) : geminiSchema(v);
+  }
+  return out;
+}
+
+/** Messages as Gemini wants them ("model" for the assistant; pictures as inline data before the text). */
+export function toGeminiContents(messages: LLMMessage[]): { role: string; parts: unknown[] }[] {
+  return messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [...(m.images ?? []).map((i) => ({ inlineData: { mimeType: i.mediaType, data: i.data } })), { text: m.content }],
+  }));
+}
+
+/** A tool-call id carries the tool name, because Gemini answers a function call by name. */
+const geminiCallId = (i: number, name: string) => `g${i}:${name}`;
+const nameOfCallId = (id: string) => id.slice(id.indexOf(":") + 1);
+
+interface GeminiReply {
+  candidates?: { content?: { parts?: { text?: string; functionCall?: { name: string; args?: unknown } }[] }; finishReason?: string }[];
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+  modelVersion?: string;
+}
+
+/** Google Gemini (generativelanguage.googleapis.com). LLM_PROVIDER=gemini, GEMINI_API_KEY, LLM_MODEL (e.g. a Flash model). */
+class GeminiProvider implements LLMProvider {
+  constructor(
+    private apiKey: string,
+    private defaultModel: string,
+  ) {}
+
+  private async call(model: string, body: Record<string, unknown>): Promise<GeminiReply> {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
+    return (await res.json()) as GeminiReply;
+  }
+
+  async complete(req: LLMRequest): Promise<LLMResponse> {
+    const model = req.model ?? this.defaultModel;
+    const data = await this.call(model, {
+      ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
+      contents: toGeminiContents(req.messages),
+      generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
+    });
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    return {
+      text: parts.map((p) => p.text ?? "").join(""),
+      model: data.modelVersion ?? model,
+      inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+    };
+  }
+
+  async completeWithTools(req: LLMToolRequest): Promise<LLMToolResponse> {
+    const model = req.model ?? this.defaultModel;
+    const contents = req.messages.map((m) => {
+      if (m.role === "user") {
+        const parts: unknown[] = (m.results ?? []).map((r) => ({
+          functionResponse: { name: nameOfCallId(r.toolCallId), response: r.isError ? { error: r.content } : { content: r.content } },
+        }));
+        if (m.text) parts.push({ text: m.text });
+        return { role: "user", parts };
+      }
+      const parts: unknown[] = [];
+      if (m.text) parts.push({ text: m.text });
+      for (const c of m.calls ?? []) parts.push({ functionCall: { name: c.name, args: c.input ?? {} } });
+      return { role: "model", parts };
+    });
+    const data = await this.call(model, {
+      ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
+      contents,
+      tools: [{ functionDeclarations: req.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.inputSchema) })) }],
+      generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
+    });
+    const cand = data.candidates?.[0];
+    const parts = cand?.content?.parts ?? [];
+    const toolCalls = parts.filter((p) => p.functionCall).map((p, i) => ({ id: geminiCallId(i, p.functionCall!.name), name: p.functionCall!.name, input: p.functionCall!.args ?? {} }));
+    return {
+      text: parts.map((p) => p.text ?? "").join(""),
+      toolCalls,
+      stopReason: toolCalls.length ? "tool_use" : cand?.finishReason === "STOP" ? "end" : cand?.finishReason === "MAX_TOKENS" ? "max_tokens" : "other",
+      model: data.modelVersion ?? model,
+      inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+    };
+  }
+}
+
 export function getLLM(): LLMProvider {
   const provider = process.env.LLM_PROVIDER ?? "anthropic";
   if (provider === "anthropic") {
@@ -180,6 +280,13 @@ export function getLLM(): LLMProvider {
     if (!key) throw new Error("ANTHROPIC_API_KEY is not set");
     if (!model) throw new Error("LLM_MODEL is not set");
     return new AnthropicProvider(key, model);
+  }
+  if (provider === "gemini") {
+    const key = process.env.GEMINI_API_KEY;
+    const model = process.env.LLM_MODEL;
+    if (!key) throw new Error("GEMINI_API_KEY is not set");
+    if (!model) throw new Error("LLM_MODEL is not set");
+    return new GeminiProvider(key, model);
   }
   throw new Error(`Unknown LLM_PROVIDER "${provider}"`);
 }
@@ -229,5 +336,7 @@ export async function embedTexts(texts: string[], timeoutMs = 8000): Promise<num
 
 /** True when an LLM provider is configured (the doubt tutor, explanations and the study agent need one). */
 export function llmConfigured(): boolean {
-  return (process.env.LLM_PROVIDER ?? "anthropic") === "anthropic" && Boolean(process.env.ANTHROPIC_API_KEY && process.env.LLM_MODEL);
+  const provider = process.env.LLM_PROVIDER ?? "anthropic";
+  const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : provider === "gemini" ? process.env.GEMINI_API_KEY : undefined;
+  return Boolean(key && process.env.LLM_MODEL);
 }

@@ -40,6 +40,7 @@ State checked 2026-10-29 (nothing to do here):
    | `ADMIN_EMAILS` | `mail.kumar0609@gmail.com` | who can open /admin |
    | `LLM_PROVIDER` | `anthropic` | |
    | `ANTHROPIC_API_KEY` | from console.anthropic.com | secret; set a monthly spend limit there |
+   | `GEMINI_API_KEY` | from aistudio.google.com (only with `LLM_PROVIDER=gemini`) | secret; free tier is for testing only: Google may use prompts to improve its products |
    | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
    | `RAZORPAY_KEY_ID` | `rzp_test_…` (later `rzp_live_…`) | payments; without it the Plans page says "Payments open soon" |
    | `RAZORPAY_KEY_SECRET` | from Razorpay → API Keys | server-only; checks the checkout signature |
