@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { geminiSchema, getLLM, llmConfigured, toGeminiContents } from "./llm";
+import { geminiSchema, getLLM, isOverloaded, llmConfigured, toGeminiContents, withFallback } from "./llm";
 
 const env = { ...process.env };
 afterEach(() => {
@@ -64,3 +64,18 @@ describe("Gemini provider", () => {
     expect(body.contents[2].parts[0]).toEqual({ functionResponse: { name: "get_weak_topics", response: { content: "[]" } } });
   });
 });
+
+describe("withFallback", () => {
+  const ok = (text: string) => ({ complete: async () => ({ text, model: "m", inputTokens: 0, outputTokens: 0 }) });
+  const failing = (msg: string) => ({ complete: async () => { throw new Error(msg); } });
+  it("uses the fallback only when the first model is busy", async () => {
+    expect((await withFallback(failing("LLM request failed: 503 high demand"), ok("b")).complete({ messages: [] })).text).toBe("b");
+    expect((await withFallback(ok("a"), ok("b")).complete({ messages: [] })).text).toBe("a");
+    await expect(withFallback(failing("LLM request failed: 400 bad"), ok("b")).complete({ messages: [] })).rejects.toThrow("400");
+  });
+  it("knows busy errors", () => {
+    expect(isOverloaded(new Error("LLM request failed: 429 quota"))).toBe(true);
+    expect(isOverloaded(new Error("LLM request failed: 400 bad"))).toBe(false);
+  });
+});
+

@@ -2,6 +2,10 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-03 — Busy AI model: fall back instead of "something went wrong"
+
+- Founder set `LLM_PHOTO_MODEL=gemini-3.8-flash`; Google answered every call with 503 "high demand" (free tier), so photos failed with "something went wrong". Now `withFallback` sends the same call to the main model when the photo model is busy (429/5xx), and any AI helper that still hits a busy model shows the "busy, try again" message (`isOverloaded`), not an error.
+
 ## 2026-11-03 — Photo circuits: read the connections, one retry for worked-out numbers
 
 - Founder's phone test: the circuit photo was refused ("could not verify") after the numbers check. Causes: the reader listed resistor values but not how they connect, and Flash-Lite wrote worked-out values (7.5 = 6 + 1.5) that are not printed in the question.

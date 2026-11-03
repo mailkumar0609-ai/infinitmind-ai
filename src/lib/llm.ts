@@ -304,6 +304,25 @@ export function fastModel(): string | undefined {
   return process.env.LLM_FAST_MODEL || process.env.LLM_CHECK_MODEL || undefined;
 }
 
+/** True for a provider error that means "busy, try later" (rate limit or overload), not a bug. */
+export function isOverloaded(e: unknown): boolean {
+  return e instanceof Error && /LLM request failed: (429|500|502|503|504|529)\b/.test(e.message);
+}
+
+/** `primary`, and when it is busy (isOverloaded) the same call on `fallback`. */
+export function withFallback(primary: LLMProvider, fallback: LLMProvider): LLMProvider {
+  return {
+    async complete(req) {
+      try {
+        return await primary.complete(req);
+      } catch (e) {
+        if (!isOverloaded(e)) throw e;
+        return fallback.complete(req);
+      }
+    },
+  };
+}
+
 /** `inner` with every call sent to `model` (when given). */
 export function withModel(inner: LLMProvider, model: string | undefined): LLMProvider {
   return model ? { complete: (req) => inner.complete({ ...req, model: req.model ?? model }) } : inner;

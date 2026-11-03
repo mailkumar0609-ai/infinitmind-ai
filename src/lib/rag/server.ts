@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { fastModel, getLLM, llmConfigured, withModel, type LLMProvider } from "@/lib/llm";
+import { fastModel, getLLM, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
 import type { AiKind } from "@/config/content";
 import { PLANS, type PlanId } from "@/config/plans";
@@ -195,7 +195,8 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
   try {
     const outcome = await solvePhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, lang, {
       // LLM_PHOTO_MODEL: an optional stronger model for reading figures and solving (default LLM_MODEL)
-      llm: budgetedLLM("photo", db, withModel(getLLM(), process.env.LLM_PHOTO_MODEL || undefined)),
+      // when the photo model is busy (e.g. 503 "high demand"), the same call goes to the main model
+      llm: budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM()) : getLLM()),
       findCandidates: (terms) => findBankCandidates(db, terms),
       tutor: {
         llm: fastLLM("photo-tutor"),

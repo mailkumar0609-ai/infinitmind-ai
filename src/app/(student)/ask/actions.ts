@@ -3,11 +3,12 @@
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { askCoach, askPhoto, askSocratic, askTutor, explainForStudent, planForStudent, reportExplanation, type ExplanationView, type PlanView, type CoachView, type PhotoView, type SocraticView, type TutorView } from "@/lib/rag/server";
 import type { Lang } from "@/lib/i18n";
+import { isOverloaded } from "@/lib/llm";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QID = /^[A-Za-z0-9_\-]{1,80}$/;
 
-export type Guarded<T> = T | { status: "consent" | "error" };
+export type Guarded<T> = T | { status: "consent" | "error" | "busy" };
 
 /** Signed-in, onboarded student who may be tracked (parental consent for under-18s, DPDP Act), or null. */
 async function trackedStudent(): Promise<{ id: string; lang: Lang } | null> {
@@ -26,7 +27,8 @@ async function guarded<T>(fn: (s: { id: string; lang: Lang }) => Promise<T>): Pr
     return await fn(s);
   } catch (e) {
     console.error("ai helper failed", e);
-    return { status: "error" };
+    // the AI service is overloaded or rate-limited: "busy, try again in a minute", not "something went wrong"
+    return { status: isOverloaded(e) ? "busy" : "error" };
   }
 }
 
