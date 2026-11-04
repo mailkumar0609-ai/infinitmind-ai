@@ -170,3 +170,29 @@ describe("step and circuit solutions", () => {
   });
 });
 
+
+describe("symbol options (F/2, 3F/8)", () => {
+  const q = "Two identical charged conducting spheres A and B have their centres separated by a certain distance. The charge on each sphere is q, and the force of repulsion between them is F. A third identical uncharged sphere touches A, then B, and is removed. The new force between A and B is:";
+  const opts = [
+    { label: "A", text: "\\frac{F}{2}" },
+    { label: "B", text: "\\frac{F}{3}" },
+    { label: "C", text: "\\frac{3F}{8}" },
+    { label: "D", text: "\\frac{F}{4}" },
+  ];
+  const reply = JSON.stringify({ method: "steps", unit: "F", work: [
+    { text: "A after contact", name: "qA", expr: "1/2" },
+    { text: "B after contact", name: "qB", expr: "(1/2 + 1)/2" },
+    { text: "new force / F", name: "ratio", expr: "qA*qB" },
+  ] });
+
+  it("reads LaTeX options as plain text and picks 3F/8", () => {
+    const t = parseTranscription(JSON.stringify({ readable: true, science: true, kind: "numerical", question: q, options: opts }))!;
+    expect(t.options[2].text).toBe("3F/8");
+    expect(verifySolution(reply, t)).toMatchObject({ kind: "numerical", matchedOption: "C" });
+  });
+
+  it("solves it even when the reader called it theory", async () => {
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "theory", question: q, options: opts }), reply]);
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "C" });
+  });
+});

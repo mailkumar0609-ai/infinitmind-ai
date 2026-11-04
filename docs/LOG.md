@@ -2047,3 +2047,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   checked as before. Source cards show "Beyond NCERT", the OpenStax credit line and a link (rule 6).
 - Only OpenStax is loaded (3,986 passages); NCERT Exemplar is in the bank as questions, not passages. No general web or
   model knowledge is used: still nothing is answered without a citable source.
+
+## 2026-11-04 — Photo doubts: symbol answers (F/2, 3F/8) no longer "could not verify"
+- Bug: options like `\frac{3F}{8}` were read by their first digit (3F/8 → 3, F/2 → 2), so a correct ratio (0.375)
+  matched no option and the answer was hidden. New `src/lib/agents/symbolic.ts`: LaTeX → plain text (the student now
+  sees `3F/8`, not `\frac{3F}{8}`), and options that are multiples of one symbol from the question get their
+  coefficient by code (symbol = 1). The solver is told to give the ratio; small whole numbers are allowed in the steps
+  only for these symbol questions. Symbol questions take the calculation path even if the reader labelled them theory.
+  An option is picked only when exactly one matches (was: first match). Reader prompt asks for plain-text maths.
+- Tests: symbolic.test.ts, photoDoubt.test.ts (the sphere question, 3F/8 picked). 369 pass; typecheck, build, migrations OK.
+- Next: retest the same photo on the live site. Unsure: options mixing two symbols (e.g. kq²/r) still fall back to unverified.
