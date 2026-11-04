@@ -2057,3 +2057,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   An option is picked only when exactly one matches (was: first match). Reader prompt asks for plain-text maths.
 - Tests: symbolic.test.ts, photoDoubt.test.ts (the sphere question, 3F/8 picked). 369 pass; typecheck, build, migrations OK.
 - Next: retest the same photo on the live site. Unsure: options mixing two symbols (e.g. kq²/r) still fall back to unverified.
+
+## 2026-11-04 — Photo doubts: formula options (e.g. (sin θ/(2+3 sin θ))^1/2) checked by substitution
+- Bug: options that are formulas in a letter (θ, g, l, v0) cannot be one number, so every such question ended as
+  "could not verify". New `src/lib/agents/formula.ts`: reads student-style maths (θ→theta, ^1/2 → square root,
+  "3 sin θ" → 3*sin(theta), √), and the solver keeps the letters as names. CODE runs the working and every option at 4
+  fixed sample values of the letters; the answer shows only when exactly one option agrees at every sample (a letter
+  that does not cancel, or wrong working, matches nothing → one retry → hidden). Letters must look like variables and
+  appear in the question; options must contain an operator, so "9 J", "A and C only", "O2"/"CO2" never count.
+  `runWork` takes the sample values. The answer card shows the matched formula instead of a number.
+- Tests: formula.test.ts, photoDoubt.test.ts (pendulum question → A). 376 pass; typecheck, lint, build, migrations OK.
+- Next: retest the pendulum photo live. Unsure: formulas with trig in degrees written as sin 30°-style mixes still fall back.

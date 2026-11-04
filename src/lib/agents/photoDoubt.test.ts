@@ -196,3 +196,31 @@ describe("symbol options (F/2, 3F/8)", () => {
     expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "C" });
   });
 });
+
+describe("formula options (string goes slack at angle theta)", () => {
+  const q = "Q5. A bob of heavy mass is suspended by a light string of length l. The bob is given a horizontal velocity v0. If the string gets slack at some point, making an angle θ from the horizontal, the ratio of the speed of the bob at that point to its initial speed is";
+  const opts = [
+    { label: "A", text: "(sin(theta) / (2 + 3 sin(theta)))^1/2" },
+    { label: "B", text: "(sin(theta))^1/2" },
+    { label: "C", text: "(1 / (2 + 3 sin(theta)))^1/2" },
+    { label: "D", text: "(cos(theta) / (2 + 3 sin(theta)))^1/2" },
+  ];
+  const good = JSON.stringify({ method: "steps", unit: "", work: [
+    { text: "slack: tension 0", name: "v2", expr: "g*l*sin(theta)" },
+    { text: "energy", name: "u2", expr: "v2 + 2*g*l*(1 + sin(theta))" },
+    { text: "ratio", name: "ratio", expr: "sqrt(v2/u2)" },
+  ] });
+  const wrong = JSON.stringify({ method: "steps", work: [{ text: "", name: "ratio", expr: "sqrt(g*sin(theta))" }] });
+
+  it("checks the formula by substitution and picks A", async () => {
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "numerical", question: q, options: opts }), good]);
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "A", formula: opts[0].text });
+    expect(llm.reqs[1].messages[0].content).toContain("formulas in theta");
+  });
+
+  it("retries a wrong formula once, then hides it", async () => {
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "numerical", question: q, options: opts }), wrong, wrong]);
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "unverified", reason: "no_option" });
+    expect(llm.reqs[2].messages.at(-1)!.content).toContain("does not equal any option");
+  });
+});

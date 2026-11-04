@@ -34,8 +34,9 @@ export function parseWork(raw: unknown): WorkStep[] | null {
 }
 
 /** Evaluates the steps in order. Throws with a short message when a step is wrong or uses an unknown name. */
-export function runWork(steps: WorkStep[]): { steps: WorkedStep[]; vars: Record<string, number> } {
-  const vars: Record<string, number> = {};
+export function runWork(steps: WorkStep[], given: Record<string, number> = {}): { steps: WorkedStep[]; vars: Record<string, number> } {
+  // given: values for the letters of a formula question (sample points, see formula.ts)
+  const vars: Record<string, number> = { ...given };
   const done: WorkedStep[] = [];
   for (const s of steps) {
     const key = s.name.toLowerCase();

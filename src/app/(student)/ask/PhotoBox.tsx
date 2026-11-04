@@ -160,9 +160,13 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
           </div>
           <p className="text-sm">
             <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoAnswer")}: </span>
-            <strong className="text-base tabular-nums">
-              {Number(o.answer.toPrecision(6))} {o.unit}
-            </strong>
+            {o.formula ? (
+              <strong className="text-base">{o.formula}</strong>
+            ) : (
+              <strong className="text-base tabular-nums">
+                {Number(o.answer.toPrecision(6))} {o.unit}
+              </strong>
+            )}
             {o.options.length > 0 && (
               <>
                 {" · "}
