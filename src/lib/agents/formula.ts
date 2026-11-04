@@ -7,6 +7,7 @@
  */
 import { runWork, type WorkStep } from "./calcSteps";
 import { evaluate } from "./safeMath";
+import { optionValue } from "./optionValue";
 
 const FUNCS = new Set(["sqrt", "abs", "exp", "ln", "log10", "sin", "cos", "tan", "deg", "pi", "e"]);
 const ANGLES = new Set(["theta", "alpha", "beta", "phi", "gamma"]);
@@ -46,6 +47,7 @@ export interface FormulaOptions {
  */
 export function formulaOptions(options: { label: string; text: string }[], question: string): FormulaOptions | null {
   if (options.length < 2) return null;
+  if (options.every((o) => optionValue(o.text) !== null)) return null; // "2 m/s", "9 J": numbers with units, not formulas
   const exprs: Record<string, string> = {};
   const vars = new Set<string>();
   for (const o of options) {
@@ -58,7 +60,7 @@ export function formulaOptions(options: { label: string; text: string }[], quest
   if (vars.size === 0 || vars.size > 6) return null;
   const q = ` ${normaliseFormula(question).toLowerCase().replace(/[^a-z0-9_]+/g, " ")} `;
   for (const v of vars) {
-    if (!(GREEK_NAMES.has(v) || /^[a-z]{1,2}\d{0,2}$/.test(v)) || !q.includes(` ${v} `)) return null;
+    if (!(GREEK_NAMES.has(v) || /^[a-z]{1,2}\d{0,2}$/.test(v)) || !(q.includes(` ${v} `) || v === "g")) return null; // g (gravity) is often not written in the question
   }
   const point = samplePoints([...vars])[0];
   for (const e of Object.values(exprs)) {

@@ -224,3 +224,54 @@ describe("formula options (string goes slack at angle theta)", () => {
     expect(llm.reqs[2].messages.at(-1)!.content).toContain("does not equal any option");
   });
 });
+
+describe("all NEET option styles reach a checked answer", () => {
+  const solve = async (question: string, options: { label: string; text: string }[], reply: object, kind = "numerical") => {
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind, question, options }), JSON.stringify(reply)]);
+    return solvePhoto(IMG, "en", { llm, tutor });
+  };
+  const opts = (...t: string[]) => t.map((text, i) => ({ label: "ABCD"[i], text }));
+
+  it("roots: speed 2√2 m/s", async () => {
+    const r = await solve("A body falls from rest through 0.4 m (g = 10 m/s^2). Find its speed.", opts("2 m/s", "2√2 m/s", "4 m/s", "√2 m/s"), { method: "steps", unit: "m/s", work: [{ text: "v = sqrt(2gh)", name: "v", expr: "sqrt(2*10*0.4)" }] });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "B" });
+  });
+
+  it("π: time period π/5 s", async () => {
+    const r = await solve("A spring of constant 100 N/m holds a 1 kg mass. Find the time period.", opts("π/5 s", "π/10 s", "2π s", "π s"), { method: "steps", unit: "s", work: [{ text: "T = 2π sqrt(m/k)", name: "T", expr: "2*pi*sqrt(1/100)" }] });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "A" });
+  });
+
+  it("half-life constant 0.693 is allowed", async () => {
+    const r = await solve("A first-order reaction has k = 0.0693 per min. Find its half-life.", opts("10 min", "100 min", "1 min", "6.93 min"), { method: "steps", unit: "min", work: [{ text: "t1/2 = 0.693/k", name: "t", expr: "0.693/0.0693" }] });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "A" });
+  });
+
+  it("2-part ratio 1:4", async () => {
+    const r = await solve("Two wires of the same material have radii 2 mm and 1 mm and equal length. Ratio of their resistances?", opts("1:2", "1:4", "4:1", "2:1"), { method: "steps", unit: "", work: [{ text: "R ∝ 1/r^2", name: "ratio", expr: "1^2/2^2" }] });
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "B" });
+  });
+
+  it("genetics: dihybrid F2 ratio 9:3:3:1, even when read as theory", async () => {
+    const r = await solve("In a dihybrid cross RrYy x RrYy, the phenotypic ratio of the F2 offspring is", opts("1:2:1", "9:3:3:1", "3:1", "1:1:1:1"), {
+      method: "steps", ratio: ["yr", "gr", "yw", "gw"], work: [
+        { text: "both dominant", name: "yr", expr: "3*3" }, { text: "round green", name: "gr", expr: "3*1" },
+        { text: "wrinkled yellow", name: "yw", expr: "1*3" }, { text: "both recessive", name: "gw", expr: "1*1" }],
+    }, "theory");
+    expect(r).toMatchObject({ kind: "numerical", matchedOption: "B" });
+  });
+
+  it("the retry tells the model how the options were read", async () => {
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "numerical", question: "A 2 kg body moves at 3 m/s. Find its kinetic energy.", options: opts("4.5 mJ", "18 mJ") }), JSON.stringify({ method: "steps", unit: "J", work: [{ text: "", name: "ke", expr: "0.5*2*3^2" }] })]);
+    await solvePhoto(IMG, "en", { llm, tutor });
+    expect(llm.reqs[2].messages.at(-1)!.content).toContain("read as A = 4.5, B = 18");
+  });
+});
+
+describe("percent options", () => {
+  it("a probability of 0.25 matches 25%", async () => {
+    const options = [{ label: "A", text: "50%" }, { label: "B", text: "25%" }, { label: "C", text: "75%" }, { label: "D", text: "100%" }];
+    const llm = stub([JSON.stringify({ readable: true, science: true, kind: "numerical", question: "Two carriers Aa x Aa have a child. Probability that the child is aa?", options }), JSON.stringify({ method: "steps", work: [{ text: "1/2 x 1/2", name: "p", expr: "(1/2)*(1/2)" }] })]);
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "B" });
+  });
+});

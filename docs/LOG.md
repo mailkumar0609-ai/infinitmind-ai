@@ -2068,3 +2068,19 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   `runWork` takes the sample values. The answer card shows the matched formula instead of a number.
 - Tests: formula.test.ts, photoDoubt.test.ts (pendulum question → A). 376 pass; typecheck, lint, build, migrations OK.
 - Next: retest the pendulum photo live. Unsure: formulas with trig in degrees written as sin 30°-style mixes still fall back.
+
+## 2026-11-04 — Photo doubts: every NEET option style read correctly (all subjects)
+- Audit found 7 of 13 common option styles misread by the old first-digit reader: ratios (1:2 → 1, 9:3:3:1 → 9),
+  roots (2√2 → 2, 1/√2 → 1), π (2π → 2, π/2 → 2), "zero" → nothing. Each one hid a correct answer.
+- New `src/lib/agents/optionValue.ts` reads units, ×10^n / superscripts / 3e8, fractions, √, π, words, %, 2-part
+  ratios (1:2 = 0.5); 35-case test across Physics, Chemistry, Biology. Multi-part ratios (9:3:3:1, 1:2:1) get their own
+  check: the solver lists the parts ("ratio": [steps]) and code compares proportions; genetics crosses take this path
+  even when read as theory. "25%" also matches a probability of 0.25.
+- Allowed constants extended (0.693, 2.303, log values, 0.0591, 13.6 eV, Bohr radius, Rydberg, 931.5 MeV, 1240 eV nm,
+  amu, Stefan, Wien, atm, 298 K, speed of sound, Earth/Sun data). Retry message now says how code read each option and
+  hints at unit or rounded-constant (g = 10) mismatches. Prompt: step names ignore case.
+- "Could not verify" card is no longer a dead end: clearer message (en/hi) + "Guide me step by step" button.
+- Formula options never fire on number-with-unit options ("2 m/s"); g allowed as a letter even if not written.
+- Tests 418 pass; typecheck, lint, build, migrations OK.
+- Unsure / still hidden by design: wrong model working after one retry, options mixing two symbols (kq²/r), missing data.
+  Next: read Vercel logs for `photo doubt unverified <reason>` after a week to find any new pattern.

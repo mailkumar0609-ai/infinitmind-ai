@@ -131,6 +131,16 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
           <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoQuestion")}</p>
           <p className="whitespace-pre-line">{o.question}</p>
           <p>{t(lang, "photoUnverified")}</p>
+          {/* never a dead end: the same checked question goes to the guided tutor */}
+          {read && (
+            <button
+              type="button"
+              onClick={() => setGuide(`${read.question}${read.options.trim() ? `\n${read.options.trim()}` : ""}`.slice(0, 1500))}
+              className="self-start text-sm font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-300"
+            >
+              {t(lang, "photoGuide")}
+            </button>
+          )}
         </div>
       )}
       {o?.kind === "bank" && (
