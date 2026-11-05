@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEMO_FORECAST, DEMO_LESSON, DEMO_PHOTO, DEMO_QUESTION } from "@/config/demo";
 import { evaluate } from "@/lib/agents/safeMath";
@@ -35,5 +36,17 @@ describe("demo content", () => {
   it("forecast figures beat random in every subject and stay as stated in PREDICTION_RESULTS.md", () => {
     for (const f of DEMO_FORECAST) expect(f.ours).toBeGreaterThan(f.random);
     expect(DEMO_FORECAST.map((f) => f.subject)).toEqual(["Biology", "Physics", "Chemistry"]);
+  });
+
+  it("hold-out figures on /demo match docs/PREDICTION_RESULTS.md (fails after a pipeline run changes them)", () => {
+    const md = readFileSync("docs/PREDICTION_RESULTS.md", "utf8");
+    for (const d of DEMO_FORECAST) {
+      const row = md.split("\n").find((l) => l.startsWith(`| ${d.subject} | top 25% |`));
+      expect(row, d.subject).toBeTruthy();
+      const cells = row!.split("|").map((c) => c.trim());
+      // | Subject | Read | ours 21-25 | random 21-25 | ours 2026 | random 2026 |
+      expect(Number.parseInt(cells[5], 10), `${d.subject} ours`).toBe(d.ours);
+      expect(Number.parseInt(cells[6], 10), `${d.subject} random`).toBe(d.random);
+    }
   });
 });

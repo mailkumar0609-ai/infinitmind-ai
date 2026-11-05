@@ -167,6 +167,14 @@ async function Profile() {
         </button>
       </form>
 
+      <section className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="font-semibold">{t(lang, "exportTitle")}</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "exportHelp")}</p>
+        <a href="/api/me/export" download className={`${secondaryButtonCls} min-h-11 w-full text-center`}>
+          {t(lang, "exportButton")}
+        </a>
+      </section>
+
       <section className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50/40 p-5 dark:border-red-900/60 dark:bg-red-950/20">
         <h2 className="font-semibold text-red-800 dark:text-red-300">{t(lang, "deleteTitle")}</h2>
         <DeleteAccountForm lang={lang} />

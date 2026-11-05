@@ -45,4 +45,22 @@ describe("llmSpend", () => {
     expect(s.state).toBe("ok");
     expect(s.usdPct).toBeNull();
   });
+
+  it("when both limits are passed the token reason is reported", () => {
+    const s = spendStatus({ inputTokens: 2_000_000, outputTokens: 0, tokenBudget: 1_000_000, prices, usdBudget: 1 });
+    expect(s.state).toBe("stopped");
+    expect(s.reason).toMatch(/token budget/);
+  });
+
+  it("warns from 80% of the dollar budget while tokens are low", () => {
+    const s = spendStatus({ inputTokens: 0, outputTokens: 1_000_000, tokenBudget: 50_000_000, prices, usdBudget: 18 });
+    expect(s.usdPct).toBeCloseTo(83.33, 1);
+    expect(s.state).toBe("warn");
+  });
+
+  it("a zero token budget shows 0% instead of dividing by zero", () => {
+    const s = spendStatus({ inputTokens: 5, outputTokens: 5, tokenBudget: 0, prices: null, usdBudget: null });
+    expect(s.tokenPct).toBe(0);
+    expect(Number.isFinite(s.pct)).toBe(true);
+  });
 });

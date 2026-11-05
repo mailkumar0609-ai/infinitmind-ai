@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getProfile } from "@/lib/auth/dal";
 import { AppNav, NavPlaceholder } from "@/app/AppNav";
+import { HtmlLang } from "@/app/HtmlLang";
 
 /**
  * Frame for every signed-in student page. The menu lives here (not in each page) so it stays on screen while the
@@ -19,5 +20,11 @@ export default function StudentLayout({ children }: LayoutProps<"/">) {
 
 async function NavWithLang() {
   const profile = await getProfile();
-  return <AppNav lang={profile?.preferredLanguage ?? "en"} />;
+  const lang = profile?.preferredLanguage ?? "en";
+  return (
+    <>
+      <HtmlLang lang={lang} />
+      <AppNav lang={lang} />
+    </>
+  );
 }

@@ -83,7 +83,7 @@ export function DeleteAccountForm({ lang }: { lang: Lang }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "deleteHelp")}</p>
-      <input name="confirm" autoComplete="off" placeholder="DELETE" className={inputCls} />
+      <input name="confirm" autoComplete="off" placeholder="DELETE" aria-label={t(lang, "deleteConfirmLabel")} className={inputCls} />
       <ErrorText lang={lang} error={state.error} />
       <button type="submit" disabled={pending} className={dangerButtonCls}>
         {t(lang, "deleteButton")}

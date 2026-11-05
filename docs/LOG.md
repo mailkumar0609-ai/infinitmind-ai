@@ -2148,3 +2148,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   mode. Inline text links inside sentences stay small (allowed by the WCAG 2.5.8 inline exception).
 - Next: photo-retest on the live site with a two-symbol question (e.g. Coulomb force) once a model key works; open the signed-in
   screens on a real phone.
+
+## 2026-11-05 — No-credit hardening: privacy, spend banner, demo guard, launch checklist, a11y
+- **Data export** (DPDP access): Profile → "Download my data (JSON)" → `/api/me/export`, read through the student's own session
+  (row level security), 3 downloads per 10 minutes (`src/lib/rateLimit.ts`, per server instance). Erasure and parent consent already existed.
+- **Spend guard**: red "AI calls are stopped" banner on every admin page (`src/app/admin/layout.tsx`); 3 more `llmSpend` tests.
+- **Demo figures**: `demo.test.ts` now fails if `/demo` hold-out numbers differ from `docs/PREDICTION_RESULTS.md` (was hand-copied).
+- **Accessibility** (code review of student screens): `<html lang>` now follows the student's language (`HtmlLang.tsx`) so Hindi is read
+  correctly; delete-account box got a label. Focus rings, alt text, reduced motion, 44 px buttons were already fine.
+- **Offline/resume**: reviewed `offlineAttempt.ts` and the player: answers queue on the device, survive refresh, clock offset kept. No change needed.
+- **Question bank rescan** (live database): 0 drafts can go live without a model. About 150 pyq drafts remain: ~45 formulas typed from the
+  page image awaiting a check, ~16 minus-sign, ~30 need a figure, ~15 cut off or split formulas, ~7 no/several answers (stay draft by rule 1/5).
+  They need the model-based second check once a key works (`scripts/data/apply_pc_checks.py`).
+- **docs/LAUNCH.md**: launch checklist incl. Vercel Firewall rate-limit rules.
+- Not done: signed-in screens were reviewed in code only, not on a real phone (needs a signed-in account).
