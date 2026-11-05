@@ -2162,3 +2162,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   They need the model-based second check once a key works (`scripts/data/apply_pc_checks.py`).
 - **docs/LAUNCH.md**: launch checklist incl. Vercel Firewall rate-limit rules.
 - Not done: signed-in screens were reviewed in code only, not on a real phone (needs a signed-in account).
+- Fix (2026-11-06): Vercel build failed on `/admin/active` ("unstable value new Date() while prerendering"): the admin banner read
+  the month at build time. Banner now renders inside Suspense after `await connection()`. Local builds missed it because they
+  have no Supabase env (the spend read failed before reaching the date). Deployed via the Vercel connector.
