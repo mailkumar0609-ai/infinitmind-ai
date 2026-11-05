@@ -2094,3 +2094,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Next: set the three env vars in Vercel, run one real call, then measure the cost of one lesson against the $100 credit.
   Unsure: whether AWS credits are charged for Claude on Bedrock (it is a third-party model) - check Billing → Credits after
   the first calls and stop if it bills the card.
+
+## 2026-11-05 — Model bake-off for lesson writing (`npm run lessons:compare`)
+- New `scripts/lessons/compare_models.ts`: the same first N sections of the chosen chapters go through each writer model;
+  ONE checker model and the same code checks (rule 4) judge every lesson. Prints per model: approved %, failed calls,
+  tokens in/out, seconds per lesson, top failure reasons, and cost per approved lesson when `--price MODEL=in:out`
+  (USD per million tokens, from the Bedrock pricing page) is given. Saves every lesson to a JSON file to read by hand.
+  Writes nothing to the database. Job loading moved to `scripts/lessons/jobs.ts`, shared with generate_lessons.ts.
+- Not run yet: needs a working Bedrock key (LLM_PROVIDER=bedrock, region eu-north-1 where Claude Opus 5.5 showed in the
+  playground) and the model ids. Next: run 2-3 chapters (one per subject) with Sonnet / Opus / Haiku, read a few lessons
+  yourself, then set LLM_MODEL. Unsure: approved % alone can hide dull lessons, so the saved JSON must be read.
