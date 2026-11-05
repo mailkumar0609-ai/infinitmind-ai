@@ -41,8 +41,12 @@ export function chapterStates(rows: { chapterId: string; mastery: number; attemp
   return new Map([...acc].map(([id, a]) => [id, { mastery: a.m / a.w, attempts: a.w }]));
 }
 
+/** Below this strength with few answers, the basics are missing: read before practising. */
+export const LEARN_BELOW = 0.25;
+
 export function stageOf(s: ChapterState | undefined): Stage {
   if (!s || s.attempts < LEARN_ATTEMPTS) return "learn";
+  if (s.mastery < LEARN_BELOW && s.attempts < PROVE_ATTEMPTS) return "learn";
   if (s.mastery < PRACTICE_BELOW) return "practice";
   if (s.mastery < MASTERED_FROM || s.attempts < PROVE_ATTEMPTS) return "prove";
   return "retain";

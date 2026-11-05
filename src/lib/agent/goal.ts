@@ -126,15 +126,19 @@ import { chapterStates, learningPath, type PathStep } from "@/lib/agents/teacher
 
 /** Teaching Engine path for the chapter costing this student the most marks (else their weakest practised chapter). */
 export async function learningPathFor(studentId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<{ target: string; root: string | null; steps: (PathStep & { name: string })[] } | null> {
-  const [{ data: rows }, { data: concepts }, { data: chapters }, { data: cache }] = await Promise.all([
-    db.from("concept_mastery").select("concept_id, mastery, attempts_count").eq("student_id", studentId),
-    db.from("concepts").select("id, chapter_id"),
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const [{ data: attempts }, { data: chapters }, { data: cache }] = await Promise.all([
+    db.from("attempts").select("result").eq("student_id", studentId).not("result", "is", null).gte("submitted_at", since).limit(200),
     db.from("chapters").select("id, name_en"),
     db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
   ]);
-  const chapterOf = new Map((concepts ?? []).map((c) => [c.id as string, c.chapter_id as string]));
+  // Chapter strength = share right of the student's own answers (last 60 days), the same figure as "Your weakest chapters".
   const states = chapterStates(
-    (rows ?? []).filter((r) => chapterOf.has(r.concept_id as string)).map((r) => ({ chapterId: chapterOf.get(r.concept_id as string)!, mastery: Number(r.mastery), attempts: Number(r.attempts_count) })),
+    (attempts ?? []).flatMap((a) =>
+      ((a.result as MarkingResult).questions ?? [])
+        .filter((q) => q.chapterId && (q.outcome === "correct" || q.outcome === "wrong"))
+        .map((q) => ({ chapterId: q.chapterId!, mastery: q.outcome === "correct" ? 1 : 0, attempts: 1 })),
+    ),
   );
   const gains = ((cache?.payload as PaperPrediction | undefined)?.gains ?? []).filter((g) => g.marks > 0);
   const weakest = [...states].filter(([, s]) => s.attempts >= 3).sort((a, b) => a[1].mastery - b[1].mastery)[0]?.[0];

@@ -24,6 +24,8 @@ describe("teaching engine", () => {
     expect(stageOf(undefined)).toBe("learn");
     expect(stageOf(st(0.9, 2))).toBe("learn");
     expect(stageOf(st(0.4, 10))).toBe("practice");
+    expect(stageOf(st(0, 3))).toBe("learn"); // 3 answers, none right: basics missing
+    expect(stageOf(st(0.1, 12))).toBe("practice");
     expect(stageOf(st(0.7, 10))).toBe("prove");
     expect(stageOf(st(0.8, 5))).toBe("prove");
     expect(stageOf(st(0.8, 10))).toBe("retain");
