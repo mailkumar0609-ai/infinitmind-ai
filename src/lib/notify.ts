@@ -148,6 +148,23 @@ export function missionReminderEmail(o: {
   };
 }
 
+/** One thing a parent can do this week, from the Weekly Review verdict (never pressure; support only). */
+export function parentTip(verdict: "great" | "steady" | "slow" | "restart", lang: Lang): string {
+  const en = {
+    great: "What helps now: notice the effort, not only the marks. A word of praise for the routine keeps it going.",
+    steady: "What helps now: a fixed, quiet study time each day (even 30 minutes) makes the habit easier.",
+    slow: "What helps now: ask what got in the way this week, without blame. Short daily missions are enough to restart.",
+    restart: "What helps now: suggest starting with today's short mission together. Ten minutes is a good restart.",
+  };
+  const hi = {
+    great: "अभी क्या मदद करेगा: सिर्फ़ अंक नहीं, मेहनत की भी तारीफ़ करें। इससे दिनचर्या बनी रहती है।",
+    steady: "अभी क्या मदद करेगा: रोज़ एक तय, शांत पढ़ाई का समय (30 मिनट भी) आदत को आसान बनाता है।",
+    slow: "अभी क्या मदद करेगा: बिना दोष दिए पूछें कि इस हफ़्ते क्या रुकावट आई। रोज़ के छोटे मिशन फिर शुरू करने के लिए काफ़ी हैं।",
+    restart: "अभी क्या मदद करेगा: आज का छोटा मिशन साथ में शुरू करने का सुझाव दें। दस मिनट एक अच्छी शुरुआत है।",
+  };
+  return (lang === "hi" ? hi : en)[verdict];
+}
+
 export function parentWeeklyEmail(o: {
   to: string;
   lang: Lang;
@@ -155,6 +172,9 @@ export function parentWeeklyEmail(o: {
   summary: WeeklySummary;
   unsubscribeUrl: string;
   grievanceEmail: string | null;
+  /** Weekly Review agent: change in predicted score since last week, and one tip for the parent. */
+  scoreChange?: number | null;
+  tip?: string | null;
 }): Email {
   const s = o.summary;
   const list = (xs: { name: string; mastery: number }[]) => xs.map((x) => `  • ${x.name} (${pct(x.mastery)})`).join("\n");
@@ -173,6 +193,8 @@ export function parentWeeklyEmail(o: {
         ...(s.strongest.length ? ["", "सबसे मज़बूत विषय:", list(s.strongest)] : []),
         ...(s.weakest.length ? ["", "जिन पर और अभ्यास चाहिए:", list(s.weakest)] : []),
         ...(s.tests === 0 ? ["", "इस सप्ताह कोई टेस्ट नहीं दिया गया। रोज़ का छोटा मिशन (15–20 मिनट) सबसे अच्छा तरीका है।"] : []),
+        ...(o.scoreChange ? ["", `अनुमानित NEET स्कोर पिछले हफ़्ते से ${o.scoreChange > 0 ? "+" : "−"}${Math.abs(o.scoreChange)} अंक (बच्चे के अपने उत्तरों से अनुमान, कोई गारंटी नहीं)।`] : []),
+        ...(o.tip ? ["", o.tip] : []),
         "",
         "आप यह ईमेल इसलिए पा रहे हैं क्योंकि आपने इस अकाउंट के लिए सहमति दी थी।",
         `साप्ताहिक ईमेल बंद करने के लिए: ${o.unsubscribeUrl}`,
@@ -195,6 +217,8 @@ export function parentWeeklyEmail(o: {
       ...(s.strongest.length ? ["", "Strongest topics:", list(s.strongest)] : []),
       ...(s.weakest.length ? ["", "Topics that need more practice:", list(s.weakest)] : []),
       ...(s.tests === 0 ? ["", "No tests this week. A short daily mission (15–20 minutes) is the best way to keep going."] : []),
+      ...(o.scoreChange ? ["", `Predicted NEET score ${o.scoreChange > 0 ? "up" : "down"} ${Math.abs(o.scoreChange)} marks since last week (an estimate from their own answers, not a guarantee).`] : []),
+      ...(o.tip ? ["", o.tip] : []),
       "",
       "You get this email because you gave consent for this account.",
       `Stop the weekly email: ${o.unsubscribeUrl}`,

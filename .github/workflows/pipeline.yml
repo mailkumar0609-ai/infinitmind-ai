@@ -65,12 +65,20 @@ jobs:
           npm run db:load-ncert
           npm run db:load-openstax
           npm run db:load-forecasts
+      - name: Forecast track record (public /forecast-record page)
+        run: python scripts/forecast/holdout_summary.py --md docs/PREDICTION_RESULTS.md --json data/processed/forecast_record.json > /dev/null
+      - name: Learning jobs (question difficulty, student ability, distractor tags, rule experiments)
+        if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        run: |
+          python scripts/ml/irt_fit.py
+          npx tsx scripts/learning/tag_distractors.ts
+          python scripts/ml/experiment_report.py
       - name: Commit rebuilt data
         if: ${{ always() }}
         run: |
           git config user.name "infinitemind-pipeline"
           git config user.email "actions@users.noreply.github.com"
-          git add data/processed
+          git add data/processed docs/PREDICTION_RESULTS.md
           if git diff --cached --quiet; then echo "No data changes."; exit 0; fi
           git commit -m "Data pipeline: rebuilt data and report"
           # main may have moved while the pipeline ran: replay this commit on top, then push (retry once). If another run

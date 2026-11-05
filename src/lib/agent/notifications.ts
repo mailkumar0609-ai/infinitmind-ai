@@ -2,7 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { sendEmail } from "@/lib/email";
-import { missionReminderEmail, parentWeeklyEmail, unsubscribeUrl, weeklySummary, type UnsubscribeKind } from "@/lib/notify";
+import { missionReminderEmail, parentTip, parentWeeklyEmail, unsubscribeUrl, weeklySummary, type UnsubscribeKind } from "@/lib/notify";
+import { weeklyReviewFor } from "./goal";
 import { addDays, indiaDate, streak, type PastMission } from "@/lib/agents/studyAgent";
 import { toLang } from "@/lib/i18n";
 import type { MarkingResult } from "@/lib/types";
@@ -137,6 +138,7 @@ export async function sendParentReports(db: SupabaseClient = getSupabaseAdminSer
           };
         }),
       );
+      const review = await weeklyReviewFor(studentId, now, db).catch(() => null);
       const { ok } = await sendEmail(
         parentWeeklyEmail({
           to: c.parent_email as string,
@@ -145,6 +147,8 @@ export async function sendParentReports(db: SupabaseClient = getSupabaseAdminSer
           summary,
           unsubscribeUrl: unsubscribeUrl(appUrl(), "parent", c.id as string),
           grievanceEmail: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL || null,
+          scoreChange: review?.scoreChange ?? null,
+          tip: review ? parentTip(review.verdict, lang) : null,
         }),
       );
       if (!ok) throw new Error("email provider refused the message");

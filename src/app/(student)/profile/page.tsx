@@ -161,6 +161,10 @@ async function Profile() {
         </Card>
       )}
 
+      <Link href="/class" className={`${secondaryButtonCls} min-h-11 w-full`}>
+        {t(lang, "classesLink")}
+      </Link>
+
       <form action={signOut}>
         <button type="submit" className={`${secondaryButtonCls} min-h-11 w-full`}>
           {t(lang, "signOut")}

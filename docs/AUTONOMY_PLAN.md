@@ -29,3 +29,15 @@ Goal Agent (target score → strategy) → Study Agent (today's mission) → Mar
 - **Lesson-on-demand**: a weak high-probability concept with no lesson gets one written and quality-gated.
 - **Gap-filler**: too few approved questions on a high-probability concept → Generator drafts → quality gate.
 - **Cheap model first**, expensive model only when checks fail.
+
+## Phase 4 — the self-improving system (built Nov 6 2026)
+| # | What | Where | Works now? |
+|---|---|---|---|
+| 1 | Digital twin: P(correct) per student × question; missions favour ~70% chance questions; "you should get about r of n right" | `src/lib/agents/twin.ts`, `student_ability` | Yes once a student has 20+ fitted answers |
+| 2 | Self-tuning bank: weekly Rasch fit; difficulty, discrimination (against ability from the other questions), flags; broken / too-easy questions skipped in missions | `scripts/ml/irt_fit.py`, `question_stats` | Fits weekly; flags need 30+ answers per question |
+| 3 | Forecast track record: public `/forecast-record`, rebuilt by the weekly pipeline from the backtest; a new paper is scored automatically | `holdout_summary.py --json`, `src/app/forecast-record` | Yes |
+| 4 | Rule experiments: mission size and mock gap for students behind their goal; a winner only with 100+ per arm and a 95% interval above zero | `src/config/experiments.ts`, `scripts/ml/experiment_report.py`, `experiment_state` | Assigning now; decides with real students |
+| 5 | Misconception agent: wrong options tagged by slip; the student's repeated slip (3+) → 3 questions on exactly that slip in the mission | `scripts/learning/tag_distractors.ts`, `misconceptionAgent.ts` | After the next pipeline run fills the tags |
+| 6 | Tutor that teaches: report page opens the Socratic tutor on the most important mistake (concept gap first) | report page, `topMistake.ts` | Needs a model key |
+| 7 | Fatigue: accuracy drop late in a sitting → "take a break at m minutes" in the mission | `fatigue.ts` | Needs 15+ answers in and after the first 30 minutes |
+| 8 | Parents: predicted-score change + one supportive tip in the weekly email. Teachers: `/class` join code, class-level figures only, hidden under 5 students, shared items only when 3+ students share them | `notify.ts`, `classes.ts`, `src/app/class` | Yes |

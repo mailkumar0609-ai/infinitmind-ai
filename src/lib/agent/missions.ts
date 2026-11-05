@@ -21,7 +21,11 @@ import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatu
 import { activeModels, modelVersions } from "@/lib/models";
 import { mistakeQueue } from "@/lib/practiceInsights";
 import { goalFor, mockRulesFor } from "./goal";
+import { MIN_STUDENT_N, expectedRight, skipInMission, twinBonus, type QuestionStat } from "@/lib/agents/twin";
 import { ruleMessage } from "@/lib/agents/mockAnalyst";
+import { fixSet, topMisconception, FIX_SIZE } from "@/lib/agents/misconceptionAgent";
+import { breakAfter } from "@/lib/agents/fatigue";
+import type { Misconception } from "@/lib/misconception";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -54,6 +58,8 @@ export interface Shared {
   pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null }[];
   /** question → the NCERT lines it tests, with their tier */
   questionLines: Map<string, { lineId: string; tier: Tier }[]>;
+  /** Weekly item-response fit per question (scripts/ml/irt_fit.py); empty until there are answers. */
+  questionStats: Map<string, QuestionStat>;
 }
 
 /** Data that is the same for every student (cached per process run, e.g. one cron run). */
@@ -108,7 +114,11 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
     const cur = main.get(l.question_id);
     if (!cur || l.weight > cur.w) main.set(l.question_id, { c: l.concept_id, w: Number(l.weight) });
   }
+  const statRows = await pageAll<{ question_id: string; difficulty: number; flag: string | null }>((f, t) =>
+    db.from("question_stats").select("question_id, difficulty, flag").order("question_id").range(f, t),
+  ).catch(() => []);
   return {
+    questionStats: new Map(statRows.map((r) => [r.question_id, { difficulty: Number(r.difficulty), flag: r.flag }])),
     concepts: (concepts.data ?? [])
       .filter((c) => live.has(c.chapter_id as string))
       .map((c) => ({ id: c.id as string, chapterId: c.chapter_id as string, name: c.name_en as string, probability: prob.get(c.id as string) ?? 0 })),
@@ -158,6 +168,10 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     if (kind === "mock" && (a.result as MarkingResult).questions.length >= 85) lastMockDate = date;
   }
   const inPool = new Set(shared.pool.map((q) => q.id));
+  // Wrong picks (question + chosen option) for the misconception agent.
+  const wrongPicks = (attempts.data ?? []).flatMap((a) =>
+    ((a.result as MarkingResult).questions ?? []).filter((q) => q.outcome === "wrong" && q.chosen).map((q) => ({ questionId: q.questionId, chosen: q.chosen as string })),
+  );
   // Review = the spaced schedule's due mistakes (same model as the practice page), most forgotten first.
   const schedule = mistakeQueue(
     (attempts.data ?? []).flatMap((a) =>
@@ -209,7 +223,9 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
       lineStatus(stateFromRow(r), now),
     ]),
   );
-  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf };
+  const { data: ability } = await db.from("student_ability").select("theta, n").eq("student_id", studentId).maybeSingle();
+  const theta = ability && Number(ability.n) >= MIN_STUDENT_N ? Number(ability.theta) : null;
+  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf, theta, wrongPicks };
 }
 
 /** How much the NCERT lines a question tests need work for this student (0 when it has no line or all are mastered). */
@@ -229,7 +245,7 @@ function unmasteredHighYieldLines(ids: string[], shared: Shared, lineStatusOf: M
   return lines.size;
 }
 
-function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<string>, lineStatusOf: Map<string, LineStatus>): string[] {
+function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<string>, lineStatusOf: Map<string, LineStatus>, theta: number | null = null): string[] {
   if (decision.kind === "mock") {
     const pool: PoolQuestion[] = shared.pool.map((q) => ({
       id: q.id,
@@ -242,16 +258,53 @@ function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<s
     return pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;
   }
   const conceptPool: ConceptPoolQuestion[] = shared.pool
-    .filter((q) => q.conceptId)
+    .filter((q) => q.conceptId && !skipInMission(shared.questionStats.get(q.id)))
     .map((q) => ({
       id: q.id,
       conceptId: q.conceptId!,
       chapterId: q.chapterId,
       seen: seen.has(q.id),
-      priority: questionNeed(q.id, shared, lineStatusOf),
+      // NCERT-line need + the twin's "about 70% chance" zone for this student (0 until abilities are fitted).
+      priority: questionNeed(q.id, shared, lineStatusOf) + twinBonus(theta, shared.questionStats.get(q.id)),
     }));
   const fresh = pickForConcepts(conceptPool, decision.focus, decision.totalQuestions - decision.reviewIds.length, new Set(decision.reviewIds));
   return [...decision.reviewIds, ...fresh];
+}
+
+async function misconceptionFix(db: SupabaseClient, picks: { questionId: string; chosen: string }[], s: Shared, seen: Set<string>, inMission: Set<string>) {
+  const recent = picks.slice(-60);
+  const { data: tagged } = await db
+    .from("option_misconceptions")
+    .select("question_id, label, misconception")
+    .in("question_id", [...new Set(recent.map((p) => p.questionId))]);
+  const tagOf = new Map((tagged ?? []).map((t) => [`${t.question_id}:${t.label}`, t.misconception as Misconception]));
+  const top = topMisconception(recent.map((p) => tagOf.get(`${p.questionId}:${p.chosen}`)).filter((m): m is Misconception => !!m));
+  if (!top) return null;
+  const { data: cands } = await db.from("option_misconceptions").select("question_id").eq("misconception", top.slip).limit(2000);
+  const chapterOf = new Map(s.pool.map((q) => [q.id, q.chapterId]));
+  const pool = [...new Set((cands ?? []).map((c) => c.question_id as string))]
+    .filter((id) => chapterOf.has(id) && !skipInMission(s.questionStats.get(id)))
+    .map((id) => ({ id, chapterId: chapterOf.get(id)! }))
+    .sort(() => Math.random() - 0.5);
+  return { slip: top.slip, count: top.count, ids: fixSet(pool, seen, inMission).slice(0, FIX_SIZE) };
+}
+
+async function fatigueBreak(db: SupabaseClient, studentId: string): Promise<number | null> {
+  const { data } = await db
+    .from("attempts")
+    .select("started_at, result, responses(question_id, answered_at)")
+    .eq("student_id", studentId)
+    .not("result", "is", null)
+    .order("started_at", { ascending: false })
+    .limit(10);
+  const answers = (data ?? []).flatMap((a) => {
+    const right = new Map(((a.result as MarkingResult).questions ?? []).map((q) => [q.questionId, q.outcome === "correct"]));
+    const t0 = new Date(a.started_at as string).getTime();
+    return ((a.responses as { question_id: string; answered_at: string }[]) ?? [])
+      .filter((r) => right.has(r.question_id))
+      .map((r) => ({ minute: (new Date(r.answered_at).getTime() - t0) / 60_000, correct: right.get(r.question_id)! }));
+  });
+  return breakAfter(answers);
 }
 
 export type EnsureOutcome = "exists" | "created" | "not_tracked" | "no_questions";
@@ -272,12 +325,12 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   await db.from("daily_missions").update({ status: "expired" }).eq("student_id", studentId).lt("mission_date", today).in("status", ["ready", "started"]);
 
   const s = shared ?? (await loadShared(db));
-  const { state, seen, lineStatusOf } = await loadStudent(db, studentId, today, s);
+  const { state, seen, lineStatusOf, theta, wrongPicks } = await loadStudent(db, studentId, today, s);
   // Goal Agent: the student's target score steers subject focus, mission size and mock gap (goalAgent.ts).
   const goal = await goalFor(studentId, new Date(), db).catch(() => null);
   if (goal && goal.status !== "no_goal") {
     state.goal = goal;
-    await logEvent(db, studentId, "goal", "plan", { status: goal.status, projected: goal.projected, target: goal.target, perWeek: goal.perWeek, weights: goal.subjectWeight, size: goal.missionSize, mockEvery: goal.mockEveryDays });
+    await logEvent(db, studentId, "goal", "plan", { status: goal.status, projected: goal.projected, target: goal.target, perWeek: goal.perWeek, weights: goal.subjectWeight, size: goal.missionSize, mockEvery: goal.mockEveryDays, arms: goal.arms });
   }
   const decision = decideMission(state);
   // Mock Analyst: on a mock day, remind the student of their own exam rules from earlier mocks.
@@ -285,7 +338,21 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     const rules = await mockRulesFor(studentId, db).catch(() => []);
     for (const r of rules.slice(0, 2)) decision.reasons.push(ruleMessage(r));
   }
-  const ids = buildQuestionIds(decision, s, seen, lineStatusOf);
+  let ids = buildQuestionIds(decision, s, seen, lineStatusOf, theta);
+  // Misconception agent: the slip this student keeps making → 3 questions that test exactly that slip.
+  if (decision.kind !== "mock" && wrongPicks.length >= 3) {
+    const fix = await misconceptionFix(db, wrongPicks, s, seen, new Set(ids)).catch(() => null);
+    if (fix && fix.ids.length) {
+      ids = [...ids.slice(0, Math.max(0, ids.length - fix.ids.length)), ...fix.ids];
+      decision.reasons.push({ key: `rsMiscon_${fix.slip}`, vars: { n: fix.count } });
+    }
+  }
+  // Fatigue check: split a long mission when this student's accuracy drops late in a sitting.
+  const minutes = decision.kind === "mock" ? NEET_UG_PATTERN.durationMin : Math.round(ids.length * MINUTES_PER_QUESTION);
+  const brk = await fatigueBreak(db, studentId).catch(() => null);
+  if (brk !== null && minutes > brk) decision.reasons.push({ key: "rsBreak", vars: { m: brk } });
+  const expected = decision.kind === "mock" ? null : expectedRight(theta, ids, s.questionStats);
+  if (expected) decision.reasons.push({ key: "rsTwin", vars: { r: expected.right, n: expected.of } });
   const lineTargets = decision.kind === "mock" ? 0 : unmasteredHighYieldLines(ids, s, lineStatusOf);
   if (lineTargets > 0) decision.reasons.push({ key: "rsLines", vars: { n: lineTargets } });
   if (ids.length < Math.min(10, decision.totalQuestions)) {

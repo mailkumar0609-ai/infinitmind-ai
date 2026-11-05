@@ -17,6 +17,8 @@ import { RankCard } from "@/app/RankEstimate";
 import { startTest } from "@/app/(student)/tests/actions";
 import { ForgetAttempt } from "@/app/ForgetAttempt";
 import { detectMisconception } from "@/lib/misconception";
+import { SocraticBox } from "@/app/(student)/ask/SocraticBox";
+import { topMistake } from "@/lib/tests/topMistake";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -200,6 +202,20 @@ async function Report({ params }: { params: Params }) {
           </div>
         </section>
       )}
+
+      {/* tutor: work through the one mistake that matters most, with guiding questions (no answer given away) */}
+      {(() => {
+        const top = topMistake(d.questions);
+        if (!top) return null;
+        const text = [top.stemEn, ...top.options.map((o) => `(${o.label}) ${o.textEn}`)].join("\n").slice(0, 1400);
+        return (
+          <section className="flex flex-col gap-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-5 dark:border-brand-700 dark:bg-brand-950/40">
+            <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{tf(lang, "topMistakeTitle", { n: top.n })}</h2>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "topMistakeHelp")}</p>
+            <SocraticBox lang={lang} initial={text} embedded />
+          </section>
+        );
+      })()}
 
       {/* question review */}
       <section className="flex flex-col gap-2">

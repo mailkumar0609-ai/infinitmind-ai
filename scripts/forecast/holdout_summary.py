@@ -105,6 +105,17 @@ def main() -> None:
     if not res:
         sys.exit("no backtest files found: run `npm run pipeline` first")
     text = render(res)
+    if "--json" in sys.argv:
+        import json
+        rows = []
+        for name, r in res.items():
+            for key, label in (("read25", 25), ("read50", 50)):
+                t, h = r[f"{key}_test"], r[f"{key}_hold"]
+                rows.append({"subject": name, "readPct": label,
+                             "oursTest": t and round(100 * t["model"]), "randomTest": t and round(100 * t["random"]),
+                             "oursHoldout": h and round(100 * h["model"]), "randomHoldout": h and round(100 * h["random"])})
+        out = {"testYears": TEST_YEARS, "holdoutYear": HOLDOUT, "rows": rows}
+        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(out, indent=1), encoding="utf-8")
     if "--md" in sys.argv:
         Path(sys.argv[sys.argv.index("--md") + 1]).write_text(text, encoding="utf-8")
     print(text)

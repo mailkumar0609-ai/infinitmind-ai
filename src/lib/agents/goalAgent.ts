@@ -35,6 +35,9 @@ export interface GoalInput {
   gains: { chapterId: string; marks: number }[];
   daysToExam: number;
   dailyHours: number | null;
+  /** Experiment overrides (src/config/experiments.ts) for a student who is behind. */
+  behindMissionSize?: number;
+  behindMockDays?: number;
 }
 
 export interface GoalReason {
@@ -126,8 +129,8 @@ export function planToGoal(x: GoalInput): GoalPlan {
     gap,
     perWeek,
     reachable,
-    missionSize: canPush ? PUSH_MISSION : NORMAL_MISSION,
-    mockEveryDays: finalStretch ? FINAL_MOCK_DAYS : BEHIND_MOCK_DAYS,
+    missionSize: canPush ? (x.behindMissionSize ?? PUSH_MISSION) : NORMAL_MISSION,
+    mockEveryDays: finalStretch ? FINAL_MOCK_DAYS : (x.behindMockDays ?? BEHIND_MOCK_DAYS),
     reasons,
   };
 }

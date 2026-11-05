@@ -37,5 +37,6 @@
  "0036_admin_access_log.sql": "8fde10b7858f8ef5119af766c4422e3e58a8c5b1be8ae4e01c1ac82b529cb4f9",
  "0037_lessons.sql": "11694279a8f01105d96aefb6653d9837e671b676a60362fe8212d4b6d2e1d330",
  "0038_depth_search.sql": "ebe2ac442bbfbc69d3b0645c02cc0dac88429e9c7eaced81488ccb8888c330f1",
- "0039_target_score.sql": "eaeb72a7ba41fb244ab54937072539696464771d1fbc9bf2ebf7ff20ae93f3e8"
+ "0039_target_score.sql": "eaeb72a7ba41fb244ab54937072539696464771d1fbc9bf2ebf7ff20ae93f3e8",
+ "0040_learning_system.sql": "ee9a0384a75c73811ed19b09da5ed3bfd79d99ad53982049842268a979465afe"
 }

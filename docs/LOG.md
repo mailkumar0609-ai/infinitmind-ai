@@ -2185,3 +2185,15 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Tests 464 pass; typecheck, lint, build OK. No migration (agent_events stores the snapshot).
 - Unsure: the first week shows no score change (no snapshot yet). Rule thresholds (40% wrong, 4 guesses, 12-point
   time gap, 10 blanks) are first guesses; tune with real mock data.
+
+## 2026-11-06 — Phase 4: self-improving learning system (items 1–8)
+- Migration 0040 (applied, locked): question_stats, student_ability, option_misconceptions, experiment_state, classes,
+  class_members (RLS: server writes; students read own ability/memberships; owners read own classes).
+- Python: `scripts/ml/irt_fit.py` (Rasch with priors, rest-ability discrimination, flags), `experiment_report.py`
+  (conservative winner rule); tests `scripts/ml/test_learning.py`. TS: twin, experiments, misconceptionAgent, fatigue,
+  topMistake, classes (+ tests). Pipeline workflow now runs the learning jobs and writes the forecast record JSON.
+- Missions: twin-zone picking, flagged questions skipped, misconception fix set, break advice, experiment arms logged.
+- Pages: `/forecast-record` (public), `/class`, `/class/[id]`; report page tutor card; profile link to classes.
+- Tests 481 pass; Python tests pass; typecheck, lint, build OK.
+- Unsure / needs data: only 9 students and 238 answers today, so the twin, flags, experiments and fatigue stay quiet
+  until real use grows. Teacher/class flow is English only. Privacy notice should mention classes (lawyer item).

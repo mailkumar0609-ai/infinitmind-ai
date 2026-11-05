@@ -1,0 +1,60 @@
+{
+ "testYears": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "holdoutYear": 2026,
+ "rows": [
+  {
+   "subject": "Biology",
+   "readPct": 25,
+   "oursTest": 44,
+   "randomTest": 23,
+   "oursHoldout": 44,
+   "randomHoldout": 25
+  },
+  {
+   "subject": "Biology",
+   "readPct": 50,
+   "oursTest": 69,
+   "randomTest": 45,
+   "oursHoldout": 70,
+   "randomHoldout": 50
+  },
+  {
+   "subject": "Physics",
+   "readPct": 25,
+   "oursTest": 56,
+   "randomTest": 24,
+   "oursHoldout": 57,
+   "randomHoldout": 25
+  },
+  {
+   "subject": "Physics",
+   "readPct": 50,
+   "oursTest": 79,
+   "randomTest": 49,
+   "oursHoldout": 75,
+   "randomHoldout": 50
+  },
+  {
+   "subject": "Chemistry",
+   "readPct": 25,
+   "oursTest": 35,
+   "randomTest": 19,
+   "oursHoldout": 51,
+   "randomHoldout": 22
+  },
+  {
+   "subject": "Chemistry",
+   "readPct": 50,
+   "oursTest": 55,
+   "randomTest": 38,
+   "oursHoldout": 68,
+   "randomHoldout": 44
+  }
+ ]
+}
