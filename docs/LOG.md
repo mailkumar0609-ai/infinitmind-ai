@@ -2113,3 +2113,19 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Wording follows rule 9 ("high-probability topics"). Unsure: 2026 is a single year, so Chemistry's jump (35% → 51%) may
   be luck; the figures do not combine subjects, and Botany/Zoology are reported together as Biology.
 - Next: re-run after each `npm run pipeline` (the summary only reads its outputs); add 2027 only after the paper exists.
+
+## 2026-11-05 — Cost guard (money limit + meter) and /demo page
+- **Cost guard.** The token budget already covered student and automatic AI calls. Added an optional MONEY limit:
+  `LLM_PRICE_IN_USD_PER_M`, `LLM_PRICE_OUT_USD_PER_M`, `LLM_MONTHLY_BUDGET_USD` (`src/lib/llmSpend.ts`, pure and tested).
+  Calls now stop at 100% of either budget (tokens or estimated dollars); "close to the limit" shows from 80%. No prices set
+  → behaves exactly as before. `/admin/business` has a new "AI spend this month" card: bar, tokens, estimated cost, calls
+  by purpose. No migration (uses `llm_usage`). `.env.example` and `docs/DEPLOY.md` updated.
+- **/demo** (public, no sign-in, no model calls, writes nothing): photo answer confirmed vs refused, a sample lesson with a
+  common trap and a check, one practice question marked +4/-1/0 by the real rules, and the 2026 hold-out reading figures
+  (docs/PREDICTION_RESULTS.md). All text is original (rule 6). `src/config/demo.ts`; `demo.test.ts` recomputes the sample
+  key by code and checks the lesson's numbers. Checked on a 390 px screen: no sideways scroll, marking works.
+- Tests 432 pass; typecheck, lint, build, migrations OK.
+- Unsure: dollars are an estimate from one blended price per direction (a cheaper fast model makes it a little high).
+  The hold-out figures on /demo are hand-copied constants; update them if the pipeline changes the backtest.
+- Next: set the three price/budget env vars in Vercel once the model is chosen; share /demo with the financier; add a
+  link to /demo from the home page if you want it public.

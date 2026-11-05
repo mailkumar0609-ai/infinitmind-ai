@@ -49,7 +49,9 @@ State checked 2026-10-29 (nothing to do here):
    | `CRON_SECRET` | any long random string (e.g. from a password generator) | **secret**; lets the 6 am Study Agent run |
    | `NCERT_TEXT_MODE` | `extract` until NCERT gives permission, then `full` | short NCERT extracts + link to the official PDF (docs/COMPLIANCE.md) |
    | `CONTENT_QUESTIONS_PER_RUN` | `0` until you have checked a few generated questions, then `6` | daily AI-written questions |
-   | `LLM_MONTHLY_TOKEN_BUDGET` | `3000000` | cap on AI use by the automatic jobs |
+   | `LLM_MONTHLY_TOKEN_BUDGET` | `3000000` | cap on AI use (automatic jobs and student AI features) |
+   | `LLM_PRICE_IN_USD_PER_M`, `LLM_PRICE_OUT_USD_PER_M` | prices of your main model, USD per million tokens | optional: lets `/admin/business` show an estimated cost |
+   | `LLM_MONTHLY_BUDGET_USD` | e.g. `20` | optional: AI calls stop when the estimated monthly cost reaches this (needs both prices) |
 
    Plan: Vercel **Hobby** (free) is for non-commercial use; move to **Pro** before you charge students.
 

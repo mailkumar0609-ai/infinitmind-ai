@@ -49,6 +49,25 @@ describe("LLM budget", () => {
   });
 });
 
+describe("LLM dollar budget", () => {
+  it("stops calls when the estimated cost reaches the dollar budget, even below the token budget", async () => {
+    const db = { from: () => ({ select: () => ({ gte: async () => ({ data: [{ purpose: "photo", calls: 4, input_tokens: 1_000_000, output_tokens: 1_000_000 }] }) }) }), rpc: vi.fn() };
+    const inner = { complete: vi.fn(async () => ({ text: "ok", model: "m", inputTokens: 1, outputTokens: 1 })) };
+    const old = { ...process.env };
+    process.env.LLM_PRICE_IN_USD_PER_M = "3";
+    process.env.LLM_PRICE_OUT_USD_PER_M = "15";
+    process.env.LLM_MONTHLY_BUDGET_USD = "10";
+    process.env.LLM_MONTHLY_TOKEN_BUDGET = "50000000";
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await expect(budgetedLLM("photo", db as any, inner).complete({ messages: [] })).rejects.toThrow(/dollar budget/);
+      expect(inner.complete).not.toHaveBeenCalled();
+    } finally {
+      process.env = old;
+    }
+  });
+});
+
 describe("dailyJobProblem", () => {
   const now = new Date("2026-10-30T12:00:00Z");
   it("does not call a new deployment failing", () => {

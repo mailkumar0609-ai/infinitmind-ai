@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { logAdminVisit } from "@/lib/admin/accessLog";
 import { businessDetail, businessSummary, revenueDetail } from "@/lib/admin/business";
+import { spendNow } from "@/lib/llmBudget";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
 export default function BusinessPage() {
@@ -41,7 +42,7 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN"
 async function Business() {
   const admin = await requireAdmin("/admin/business");
   await logAdminVisit(admin.email ?? "unknown", "/admin/business");
-  const [s, d, rev] = await Promise.all([businessSummary(), businessDetail(), revenueDetail()]);
+  const [s, d, rev, spend] = await Promise.all([businessSummary(), businessDetail(), revenueDetail(), spendNow().catch(() => null)]);
   const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const tiles: [string, string | number][] = [
     ["Students", s.students],
@@ -70,6 +71,47 @@ async function Business() {
           </div>
         ))}
       </dl>
+
+      {spend && (
+        <section className={card}>
+          <h2 className="font-semibold">
+            AI spend this month:{" "}
+            {spend.state === "stopped" ? "STOPPED" : spend.state === "warn" ? "close to the limit" : "within budget"}
+          </h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Calls to the AI model stop by themselves when the token budget (or the dollar budget, if set) is reached. Dollars are an estimate from the
+            prices set in Vercel (LLM_PRICE_IN_USD_PER_M, LLM_PRICE_OUT_USD_PER_M, LLM_MONTHLY_BUDGET_USD); check the real bill in your AWS or Anthropic console.
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Share of the monthly AI budget used"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(100, Math.round(spend.pct))}
+            className="h-3 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+          >
+            <div
+              className={`h-full ${spend.state === "stopped" ? "bg-red-600" : spend.state === "warn" ? "bg-amber-500" : "bg-emerald-600"}`}
+              style={{ width: `${Math.min(100, spend.pct)}%` }}
+            />
+          </div>
+          <p className="text-sm tabular-nums">
+            {Math.round(spend.pct)}% used. Tokens: {spend.tokensUsed.toLocaleString("en-IN")} of {spend.tokenBudget.toLocaleString("en-IN")}
+            {spend.usdEstimate !== null && (
+              <>
+                . Estimated cost: ${spend.usdEstimate.toFixed(2)}
+                {spend.usdBudget ? ` of $${spend.usdBudget.toFixed(2)}` : " (no dollar limit set)"}
+              </>
+            )}
+            . Calls: {spend.usage.calls.toLocaleString("en-IN")}.
+          </p>
+          {spend.reason && <p className="text-sm font-medium text-red-700 dark:text-red-400">Stopped: {spend.reason}. Raise the budget in Vercel to continue.</p>}
+          <Table
+            head={["Purpose", "Calls", "Input tokens", "Output tokens"]}
+            rows={spend.usage.byPurpose.map((x) => [x.purpose, x.calls, x.inputTokens.toLocaleString("en-IN"), x.outputTokens.toLocaleString("en-IN")])}
+          />
+        </section>
+      )}
 
       <section className={card}>
         <h2 className="font-semibold">Students</h2>
