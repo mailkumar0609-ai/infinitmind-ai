@@ -152,11 +152,13 @@ async function Today() {
         <GoalCard
           lang={lang}
           goal={goal}
-          needed={stats?.questionsToPrediction ?? 0}
-          next={{ openAttemptId: v.openAttemptId ?? null, testId: m && m.status !== "done" ? (m.testId ?? null) : null }}
+          neededBy={stats?.neededBy ?? {}}
         />
       )}
+      <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
+
       <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "weekStrip", { n: v.week.filter((d) => d.status === "done").length })}</p>
         <div className="flex gap-2" aria-hidden>
           {v.week.map((d) => (
             <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />
@@ -203,7 +205,6 @@ async function Today() {
 
           <QuickActions lang={lang} />
           {stats && <MarksToGain lang={lang} gains={stats.gains} />}
-          <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
       {consent.tracking && (
         <ShareWeek
           lang={lang}

@@ -1,9 +1,8 @@
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { GoalPlan } from "@/lib/agents/goalAgent";
 import { TARGET_MAX, TARGET_MIN } from "@/lib/goal";
-import Link from "next/link";
 import { buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/(student)/tests/actions";
+import { startPredictionTest } from "@/app/(student)/tests/actions";
 import { setTargetScore } from "@/app/(student)/plan/actions";
 
 const TONE: Record<string, string> = {
@@ -17,16 +16,15 @@ const TONE: Record<string, string> = {
 export function GoalCard({
   lang,
   goal,
-  needed = 0,
-  next,
+  neededBy = {},
 }: {
   lang: Lang;
   goal: GoalPlan;
-  /** Answers still needed before the score prediction exists. */
-  needed?: number;
-  /** Where those answers come from: today's mission (resume or start), else the test builder. */
-  next?: { openAttemptId: string | null; testId: string | null };
+  /** Answers still needed per subject before the score prediction exists. */
+  neededBy?: Partial<Record<"physics" | "chemistry" | "biology", number>>;
 }) {
+  const subjects = (["physics", "chemistry", "biology"] as const).map((s) => ({ s, n: neededBy[s] ?? 0 }));
+  const total = subjects.reduce((a, x) => a + x.n, 0);
   const form = (
     <form action={setTargetScore} className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -71,22 +69,21 @@ export function GoalCard({
       </div>
       {goal.status === "no_data" ? (
         <>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, needed > 0 ? "goalNoDataN" : "goalNoData", { t: goal.target ?? 0, n: needed })}</p>
-          {next?.openAttemptId ? (
-            <Link href={`/attempts/${next.openAttemptId}`} className={`${buttonCls} self-start`}>
-              {t(lang, "goalAnswerNow")}
-            </Link>
-          ) : next?.testId ? (
-            <form action={startTest}>
-              <input type="hidden" name="testId" value={next.testId} />
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "goalNeedAnswers", { t: goal.target ?? 0 })}</p>
+          <ul className="grid grid-cols-3 gap-2">
+            {subjects.map(({ s, n }) => (
+              <li key={s} className="rounded-xl bg-zinc-50 p-3 text-center dark:bg-zinc-800/60">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, s)}</p>
+                <p className={`text-lg font-semibold tabular-nums ${n === 0 ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{n === 0 ? "✓" : tf(lang, "goalMore", { n })}</p>
+              </li>
+            ))}
+          </ul>
+          {total > 0 && (
+            <form action={startPredictionTest}>
               <button type="submit" className={`${buttonCls} self-start`}>
-                {t(lang, "goalAnswerNow")}
+                {tf(lang, "goalAnswerN", { n: Math.min(total, 60) })}
               </button>
             </form>
-          ) : (
-            <Link href="/tests/new" className={`${buttonCls} self-start`}>
-              {t(lang, "goalAnswerNow")}
-            </Link>
           )}
         </>
       ) : (

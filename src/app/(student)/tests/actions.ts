@@ -1,5 +1,7 @@
 "use server";
 
+import { predictionSections } from "@/lib/goalTest";
+import { getPrediction } from "@/lib/agent/weeklyMock";
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
@@ -133,6 +135,17 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
 export async function startDiagnostic(): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
   const out = await createBuiltTest(user.id, diagnosticRequest(), profile.preferredLanguage, "diagnostic");
+  if (!out.ok) redirect("/tests/new");
+  await openAttempt(out.testId, user.id);
+}
+
+/** A short test that fills exactly the answers the score prediction still needs, per subject (Goal Agent card). */
+export async function startPredictionTest(): Promise<void> {
+  const { user, profile } = await requireTrackedStudent();
+  const p = await getPrediction();
+  const sections = predictionSections(Object.fromEntries(p.parts.map((x) => [x.group, x.prediction.needed])));
+  if (sections.length === 0) redirect("/today");
+  const out = await createBuiltTest(user.id, { kind: "mock", sections }, profile.preferredLanguage, "diagnostic");
   if (!out.ok) redirect("/tests/new");
   await openAttempt(out.testId, user.id);
 }

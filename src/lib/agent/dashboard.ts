@@ -9,6 +9,8 @@ import { dueCards } from "@/lib/lines/server";
 export interface DashboardStats {
   prediction: { low: number; high: number; max: number } | null;
   questionsToPrediction: number;
+  /** Answers still needed per subject group before the prediction appears (Physics 20, Chemistry 20, Biology 40). */
+  neededBy: Partial<Record<"physics" | "chemistry" | "biology", number>>;
   highYieldShare: number;
   highYieldMastered: number;
   highYieldTotal: number;
@@ -37,6 +39,7 @@ export async function getDashboardStats(studentId: string, tracking: boolean): P
   return {
     prediction: prediction.enoughData ? { low: prediction.low!, high: prediction.high!, max: prediction.maxScore } : null,
     questionsToPrediction: prediction.needed,
+    neededBy: Object.fromEntries((prediction.parts ?? []).map((p) => [p.group, p.prediction.needed])),
     highYieldShare: highYieldShare(tiers),
     highYieldMastered: hy.reduce((a, x) => a + x.mastered, 0),
     highYieldTotal: hy.reduce((a, x) => a + x.total, 0),
