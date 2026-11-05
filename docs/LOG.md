@@ -2104,3 +2104,12 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Not run yet: needs a working Bedrock key (LLM_PROVIDER=bedrock, region eu-north-1 where Claude Opus 5.5 showed in the
   playground) and the model ids. Next: run 2-3 chapters (one per subject) with Sonnet / Opus / Haiku, read a few lessons
   yourself, then set LLM_MODEL. Unsure: approved % alone can hide dull lessons, so the saved JSON must be read.
+
+## 2026-11-05 — Hold-out result page for all subjects (no model calls, no new fitting)
+- `scripts/forecast/holdout_summary.py` reads the leakage-safe backtest files and writes `docs/PREDICTION_RESULTS.md`
+  (Biology, Physics, Chemistry; 2021–25 test years and the 2026 hold-out). Reading the top 25% of NCERT by our ranking
+  covered Biology 44% (random 23-25%), Physics 56-57% (24-25%), Chemistry 35% test / 51% in 2026 (19-22%); top 10 chapters
+  in 2026: Biology 43%, Physics 52%, Chemistry 57%. Test: `test_holdout_summary.py`.
+- Wording follows rule 9 ("high-probability topics"). Unsure: 2026 is a single year, so Chemistry's jump (35% → 51%) may
+  be luck; the figures do not combine subjects, and Botany/Zoology are reported together as Biology.
+- Next: re-run after each `npm run pipeline` (the summary only reads its outputs); add 2027 only after the paper exists.
