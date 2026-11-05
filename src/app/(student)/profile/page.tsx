@@ -170,7 +170,12 @@ async function Profile() {
       <section className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <h2 className="font-semibold">{t(lang, "exportTitle")}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "exportHelp")}</p>
-        <a href="/api/me/export" download className={`${secondaryButtonCls} min-h-11 w-full text-center`}>
+        <a href="/api/me/export" download className={`${secondaryButtonCls} mt-1 w-full sm:w-auto sm:self-start`}>
+          <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
           {t(lang, "exportButton")}
         </a>
       </section>
