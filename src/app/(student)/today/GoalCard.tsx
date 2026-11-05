@@ -1,7 +1,9 @@
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { GoalPlan } from "@/lib/agents/goalAgent";
 import { TARGET_MAX, TARGET_MIN } from "@/lib/goal";
-import { inputCls, secondaryButtonCls } from "@/app/ui";
+import Link from "next/link";
+import { buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
+import { startTest } from "@/app/(student)/tests/actions";
 import { setTargetScore } from "@/app/(student)/plan/actions";
 
 const TONE: Record<string, string> = {
@@ -12,7 +14,19 @@ const TONE: Record<string, string> = {
 };
 
 /** Goal Agent card on Today: set a target score, then see the prediction, the weekly pace and the agent's reason. */
-export function GoalCard({ lang, goal }: { lang: Lang; goal: GoalPlan }) {
+export function GoalCard({
+  lang,
+  goal,
+  needed = 0,
+  next,
+}: {
+  lang: Lang;
+  goal: GoalPlan;
+  /** Answers still needed before the score prediction exists. */
+  needed?: number;
+  /** Where those answers come from: today's mission (resume or start), else the test builder. */
+  next?: { openAttemptId: string | null; testId: string | null };
+}) {
   const form = (
     <form action={setTargetScore} className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -56,7 +70,25 @@ export function GoalCard({ lang, goal }: { lang: Lang; goal: GoalPlan }) {
         {goal.status !== "no_data" && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONE[goal.status]}`}>{t(lang, `goal_${goal.status}` as MsgKey)}</span>}
       </div>
       {goal.status === "no_data" ? (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "goalNoData", { t: goal.target ?? 0 })}</p>
+        <>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, needed > 0 ? "goalNoDataN" : "goalNoData", { t: goal.target ?? 0, n: needed })}</p>
+          {next?.openAttemptId ? (
+            <Link href={`/attempts/${next.openAttemptId}`} className={`${buttonCls} self-start`}>
+              {t(lang, "goalAnswerNow")}
+            </Link>
+          ) : next?.testId ? (
+            <form action={startTest}>
+              <input type="hidden" name="testId" value={next.testId} />
+              <button type="submit" className={`${buttonCls} self-start`}>
+                {t(lang, "goalAnswerNow")}
+              </button>
+            </form>
+          ) : (
+            <Link href="/tests/new" className={`${buttonCls} self-start`}>
+              {t(lang, "goalAnswerNow")}
+            </Link>
+          )}
+        </>
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3">

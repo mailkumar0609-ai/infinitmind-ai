@@ -77,7 +77,14 @@ async function Today() {
         </p>
       )}
 
-      {goal && <GoalCard lang={lang} goal={goal} />}
+      {goal && (
+        <GoalCard
+          lang={lang}
+          goal={goal}
+          needed={stats?.questionsToPrediction ?? 0}
+          next={{ openAttemptId: v.openAttemptId ?? null, testId: m && m.status !== "done" ? (m.testId ?? null) : null }}
+        />
+      )}
 
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">

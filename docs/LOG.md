@@ -2207,3 +2207,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Fix (2026-11-06, from phone screenshots): "1 missions done" wording; the learning path now measures a chapter by
   the student's own answers (share right, last 60 days) like "Your weakest chapters", because concept_mastery counts
   quick guesses at low weight and showed no strength for a chapter answered 3 times. 0–25% on few answers = "Learn".
+- Fix (2026-11-06): goal card without a prediction now says how many answers are needed and has an "Answer them now" button (resume or start today's mission, else the test builder).
