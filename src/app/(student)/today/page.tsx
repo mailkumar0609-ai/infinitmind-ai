@@ -77,15 +77,8 @@ async function Today() {
         </p>
       )}
 
-      {goal && (
-        <GoalCard
-          lang={lang}
-          goal={goal}
-          needed={stats?.questionsToPrediction ?? 0}
-          next={{ openAttemptId: v.openAttemptId ?? null, testId: m && m.status !== "done" ? (m.testId ?? null) : null }}
-        />
-      )}
-
+      {/* 1. One thing to do now */}
+      <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayDoNow")}</h2>
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "needConsentForTests")}{" "}
@@ -106,14 +99,14 @@ async function Today() {
           {m.focus.length > 0 && <p className="text-lg font-semibold leading-snug text-brand-950 md:text-xl dark:text-white">{m.focus.map((f) => f.name).join(" · ")}</p>}
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "missionQuestions", { q: m.questions, t: m.minutes })}</p>
 
-          <div>
-            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t(lang, "whyThis")}</p>
+          <details>
+            <summary className="cursor-pointer text-sm font-semibold text-brand-700 dark:text-brand-300">{t(lang, "whyThis")}</summary>
             <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
               {m.reasons.map((r, i) => (
                 <li key={i}>{tf(lang, r.key as MsgKey, r.vars ?? {})}</li>
               ))}
             </ul>
-          </div>
+          </details>
 
           {m.status === "done" ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -141,12 +134,48 @@ async function Today() {
         </section>
       )}
 
-      {stats && stats.prediction === null && <DiagnosticCard lang={lang} />}
 
-      {path && <PathCard lang={lang} path={path} />}
+      {stats && stats.prediction === null && !m && <DiagnosticCard lang={lang} />}
+      {nudge !== "none" && <WellbeingCard lang={lang} nudge={nudge} />}
+
+      {/* 2. The next step the teacher wants */}
+      {path && (
+        <>
+          <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayNext")}</h2>
+          <PathCard lang={lang} path={path} />
+        </>
+      )}
+
+      {/* 3. Goal and progress */}
+      {consent.tracking && <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayProgress")}</h2>}
+      {goal && (
+        <GoalCard
+          lang={lang}
+          goal={goal}
+          needed={stats?.questionsToPrediction ?? 0}
+          next={{ openAttemptId: v.openAttemptId ?? null, testId: m && m.status !== "done" ? (m.testId ?? null) : null }}
+        />
+      )}
+      <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
+        <div className="flex gap-2" aria-hidden>
+          {v.week.map((d) => (
+            <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />
+          ))}
+        </div>
+      </section>
+
       {review && <WeekCard lang={lang} review={review} />}
       <ExamRulesCard lang={lang} rules={rules} />
 
+      {/* 4. Everything else, folded away */}
+      <details className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <summary className="flex min-h-14 cursor-pointer items-center justify-between px-5 font-semibold text-brand-950 dark:text-white">
+          {t(lang, "todayMore")}
+          <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="flex flex-col gap-6 px-4 pb-5">
+          {stats && stats.prediction === null && m && <DiagnosticCard lang={lang} />}
+          {practice && <PracticeForYou lang={lang} state={practice} />}
       {consent.tracking && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-5 shadow-[0_2px_8px_rgba(14,20,64,0.10)] dark:border-brand-700 dark:bg-brand-950/40">
           <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "agentTitle")}</h2>
@@ -160,10 +189,6 @@ async function Today() {
         </section>
       )}
 
-      {nudge !== "none" && <WellbeingCard lang={lang} nudge={nudge} />}
-
-      {practice && <PracticeForYou lang={lang} state={practice} />}
-
       <Link
         href="/ncert/first"
         className="flex flex-col gap-1 rounded-2xl bg-brand-950 p-5 text-white shadow-[0_2px_8px_rgba(14,20,64,0.18)] hover:bg-brand-900"
@@ -176,12 +201,9 @@ async function Today() {
         <span className="text-xs text-brand-200">{t(lang, "ourWayNote")}</span>
       </Link>
 
-      <QuickActions lang={lang} />
-
-      {stats && <MarksToGain lang={lang} gains={stats.gains} />}
-
-      <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
-
+          <QuickActions lang={lang} />
+          {stats && <MarksToGain lang={lang} gains={stats.gains} />}
+          <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
       {consent.tracking && (
         <ShareWeek
           lang={lang}
@@ -193,14 +215,8 @@ async function Today() {
         />
       )}
 
-      <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
-        <div className="flex gap-2" aria-hidden>
-          {v.week.map((d) => (
-            <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />
-          ))}
         </div>
-      </section>
-
+      </details>
     </Shell>
   );
 }

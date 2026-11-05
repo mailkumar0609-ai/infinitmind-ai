@@ -2208,3 +2208,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   the student's own answers (share right, last 60 days) like "Your weakest chapters", because concept_mastery counts
   quick guesses at low weight and showed no strength for a chapter answered 3 times. 0–25% on few answers = "Learn".
 - Fix (2026-11-06): goal card without a prediction now says how many answers are needed and has an "Answer them now" button (resume or start today's mission, else the test builder).
+- Today page simplified (2026-11-06, founder: "confusing"): four sections in order — Do this now (mission; "Why this" folds), Your next step (learning path), Your goal and progress (goal, week dots, week, exam rules), and More tools folded (practice, agent/coach, AI reading order, quick actions, tiles, share).
