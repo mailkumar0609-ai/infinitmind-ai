@@ -121,3 +121,26 @@ export async function snapshotPredictions(db: SupabaseClient = getSupabaseAdminS
   if (rows.length) await db.from("agent_events").insert(rows);
   return { saved: rows.length };
 }
+
+import { chapterStates, learningPath, type PathStep } from "@/lib/agents/teacher";
+
+/** Teaching Engine path for the chapter costing this student the most marks (else their weakest practised chapter). */
+export async function learningPathFor(studentId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<{ target: string; root: string | null; steps: (PathStep & { name: string })[] } | null> {
+  const [{ data: rows }, { data: concepts }, { data: chapters }, { data: cache }] = await Promise.all([
+    db.from("concept_mastery").select("concept_id, mastery, attempts_count").eq("student_id", studentId),
+    db.from("concepts").select("id, chapter_id"),
+    db.from("chapters").select("id, name_en"),
+    db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
+  ]);
+  const chapterOf = new Map((concepts ?? []).map((c) => [c.id as string, c.chapter_id as string]));
+  const states = chapterStates(
+    (rows ?? []).filter((r) => chapterOf.has(r.concept_id as string)).map((r) => ({ chapterId: chapterOf.get(r.concept_id as string)!, mastery: Number(r.mastery), attempts: Number(r.attempts_count) })),
+  );
+  const gains = ((cache?.payload as PaperPrediction | undefined)?.gains ?? []).filter((g) => g.marks > 0);
+  const weakest = [...states].filter(([, s]) => s.attempts >= 3).sort((a, b) => a[1].mastery - b[1].mastery)[0]?.[0];
+  const target = gains[0]?.chapterId ?? weakest;
+  if (!target) return null;
+  const name = new Map((chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
+  const lp = learningPath(target, states);
+  return { target, root: lp.root, steps: lp.steps.map((s) => ({ ...s, name: name.get(s.chapterId) ?? s.chapterId })) };
+}

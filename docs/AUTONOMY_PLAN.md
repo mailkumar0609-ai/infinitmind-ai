@@ -41,3 +41,10 @@ Goal Agent (target score → strategy) → Study Agent (today's mission) → Mar
 | 6 | Tutor that teaches: report page opens the Socratic tutor on the most important mistake (concept gap first) | report page, `topMistake.ts` | Needs a model key |
 | 7 | Fatigue: accuracy drop late in a sitting → "take a break at m minutes" in the mission | `fatigue.ts` | Needs 15+ answers in and after the first 30 minutes |
 | 8 | Parents: predicted-score change + one supportive tip in the weekly email. Teachers: `/class` join code, class-level figures only, hidden under 5 students, shared items only when 3+ students share them | `notify.ts`, `classes.ts`, `src/app/class` | Yes |
+
+## Phase 5 — Teaching Engine (Nov 6 2026)
+- `src/config/prerequisites.ts`: original NCERT chapter dependency map (all 90 syllabus chapters; tested: real ids,
+  same subject, no cycles).
+- `src/lib/agents/teacher.ts`: root cause (deepest weak foundation behind a weak chapter), stages learn → practice →
+  prove → retain, learning path. The Study Agent puts the root-cause concept first with the reason "X is weak because
+  Y is weak". Today: "Your learning path" card (chain, stages, one next step: NCERT reader or a chapter test).

@@ -2197,3 +2197,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Tests 481 pass; Python tests pass; typecheck, lint, build OK.
 - Unsure / needs data: only 9 students and 238 answers today, so the twin, flags, experiments and fatigue stay quiet
   until real use grows. Teacher/class flow is English only. Privacy notice should mention classes (lawyer item).
+
+## 2026-11-06 — Teaching Engine: root cause, mastery stages, learning path
+- New chapter prerequisite map (config) and `teacher.ts` (tests in `teacher.test.ts`). Study Agent fixes the weakest
+  foundation first; Today shows "Your learning path". Server: `learningPathFor` in `src/lib/agent/goal.ts`.
+- concept_prerequisites table stays empty: the map lives in config (rule 3). Tests 488 pass; typecheck, lint, build OK.
+- Unsure: the map is chapter-level and hand-written from the NCERT order; a data check (do students weak in a
+  prerequisite really do worse on the chapter?) should confirm or prune links once there is enough data.

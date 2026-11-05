@@ -23,7 +23,8 @@ import { ShareWeek } from "./ShareWeek";
 import { PracticeForYou } from "./PracticeForYou";
 import { WellbeingCard } from "./WellbeingCard";
 import { GoalCard } from "./GoalCard";
-import { goalFor, mockRulesFor, weeklyReviewFor } from "@/lib/agent/goal";
+import { goalFor, learningPathFor, mockRulesFor, weeklyReviewFor } from "@/lib/agent/goal";
+import { PathCard } from "./PathCard";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -59,9 +60,9 @@ async function Today() {
   const practice = consent.tracking ? await getPracticeState(user.id, lang, now) : null;
   const nudge = consent.tracking ? await getWellbeingNudge(user.id, now) : "none";
   const goal = consent.tracking ? await goalFor(user.id, now).catch(() => null) : null;
-  const [review, rules] = consent.tracking
-    ? await Promise.all([weeklyReviewFor(user.id, now).catch(() => null), mockRulesFor(user.id).catch(() => [])])
-    : [null, []];
+  const [review, rules, path] = consent.tracking
+    ? await Promise.all([weeklyReviewFor(user.id, now).catch(() => null), mockRulesFor(user.id).catch(() => []), learningPathFor(user.id).catch(() => null)])
+    : [null, [], null];
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -135,6 +136,7 @@ async function Today() {
 
       {stats && stats.prediction === null && <DiagnosticCard lang={lang} />}
 
+      {path && <PathCard lang={lang} path={path} />}
       {review && <WeekCard lang={lang} review={review} />}
       <ExamRulesCard lang={lang} rules={rules} />
 

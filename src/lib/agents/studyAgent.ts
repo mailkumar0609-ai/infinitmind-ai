@@ -24,6 +24,7 @@ import { DEFAULT_MASTERY, type ConceptInfo, type DiagnosisSummary, type MasteryS
 import type { Rng } from "./testBuilder";
 import { NEET_UG_PATTERN, totalQuestions as paperSize } from "@/config/neetPattern";
 import { groupOfChapter, type GoalPlan } from "./goalAgent";
+import { chapterStates, rootCause } from "./teacher";
 
 export type MissionKind = "warmup" | "focus" | "review" | "mock";
 
@@ -207,7 +208,23 @@ export function decideMission(s: AgentState): MissionDecision {
     .slice(0, revise ? REVISE_MAX_REVIEW : MAX_REVIEW)
     .map((r) => r.questionId);
   const studied = ranked.filter((c) => (s.mastery.get(c.conceptId)?.attempts ?? 0) > 0);
-  const focus = pickDistinct(revise && studied.length ? studied : ranked, comeback ? 1 : 2);
+  let focus = pickDistinct(revise && studied.length ? studied : ranked, comeback ? 1 : 2);
+  // Teaching Engine: if the top concept's chapter is weak because a foundation chapter is weak, teach that first.
+  const top = focus[0];
+  if (top) {
+    const states = chapterStates(s.concepts.map((c) => ({ chapterId: c.chapterId, mastery: s.mastery.get(c.id)?.mastery ?? DEFAULT_MASTERY, attempts: s.mastery.get(c.id)?.attempts ?? 0 })));
+    const rc = rootCause(top.chapterId, states);
+    if (rc) {
+      const fix = s.concepts
+        .filter((c) => c.chapterId === rc.root && (s.mastery.get(c.id)?.attempts ?? 0) > 0)
+        .map((c) => ({ conceptId: c.id, chapterId: c.chapterId, name: c.name, mastery: s.mastery.get(c.id)!.mastery, probability: c.probability }))
+        .sort((a, b) => a.mastery - b.mastery || a.conceptId.localeCompare(b.conceptId))[0];
+      if (fix) {
+        focus = [fix, ...focus.filter((f) => f.conceptId !== fix.conceptId)].slice(0, focus.length);
+        reasons.push({ key: "rsRoot", vars: { root: fix.name, target: top.name } });
+      }
+    }
+  }
   for (const c of focus) {
     reasons.push({ key: "rsWeak", vars: { name: c.name, p: pct(c.mastery) } });
     if (c.probability >= HIGH_PROBABILITY) reasons.push({ key: "rsHighProb", vars: { name: c.name } });
