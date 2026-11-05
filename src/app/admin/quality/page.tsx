@@ -75,6 +75,7 @@ async function Quality() {
         {calibration.length === 0 ? (
           <p className="text-sm">No repeat answers yet.</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="text-sm tabular-nums">
             <thead>
               <tr className="text-left text-xs text-zinc-500">
@@ -95,6 +96,7 @@ async function Quality() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
 

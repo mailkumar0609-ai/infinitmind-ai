@@ -15,7 +15,7 @@ export function LegalView({ page, showGrievance }: { page: LegalPage; showGrieva
       ))}
       {showGrievance && (
         <p className="text-sm font-medium">
-          <a className="text-brand-700 underline dark:text-brand-400" href={`mailto:${grievanceEmail()}`}>
+          <a className="inline-flex min-h-11 items-center text-brand-700 underline dark:text-brand-400" href={`mailto:${grievanceEmail()}`}>
             {grievanceEmail()}
           </a>
         </p>
@@ -27,11 +27,11 @@ export function LegalView({ page, showGrievance }: { page: LegalPage; showGrieva
 
 export function LegalLinks() {
   return (
-    <nav className="flex flex-wrap gap-4 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800">
-      <Link href="/terms">Terms</Link>
-      <Link href="/privacy">Privacy</Link>
-      <Link href="/refund">Refunds</Link>
-      <Link href="/contact">Contact</Link>
+    <nav className="flex flex-wrap gap-x-5 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800">
+      <Link href="/terms" className="inline-flex min-h-11 items-center">Terms</Link>
+      <Link href="/privacy" className="inline-flex min-h-11 items-center">Privacy</Link>
+      <Link href="/refund" className="inline-flex min-h-11 items-center">Refunds</Link>
+      <Link href="/contact" className="inline-flex min-h-11 items-center">Contact</Link>
     </nav>
   );
 }

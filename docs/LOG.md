@@ -2129,3 +2129,22 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   The hold-out figures on /demo are hand-copied constants; update them if the pipeline changes the backtest.
 - Next: set the three price/budget env vars in Vercel once the model is chosen; share /demo with the financier; add a
   link to /demo from the home page if you want it public.
+
+## 2026-11-05 — Photo solver: two-symbol formula options; mobile layout audit
+- **Photo solver.** Options such as `kq²/r²`, `GMm/r²`, `mv²/r`, `½mv²`, `\frac{kq^2}{2r}` and `sqrt(2gl)` were never checked
+  (only spaced forms like "k q^2 / r^2" worked). `formula.ts` now reads unicode powers (²), glued letters (kq = k·q), ½ ¼ ¾,
+  LaTeX fractions (always bracketed: `\frac{kq^2}{2r}` = kq²/(2r)), and keeps capital and small letters apart when both appear
+  (G and g, M and m → `<letter>_cap`, applied to the model's working too). Refused on purpose, so nothing wrong is confirmed:
+  typed division followed by glued symbols (`kq²/2r`, `mv/rs`: two readings), and options that contain words ("Both A and B",
+  "only"), or have no maths cue at all. Prompt now says: one letter per symbol, exact capitals, `*` between letters.
+  Tests: formula.test.ts (styles, G/g, refusals) and photoDoubt.test.ts (Coulomb force picks C; ambiguous option never verified).
+- **Mobile audit.** Browser check of all 13 public pages at 320 and 390 px, light and dark: no sideways scroll, no clipped
+  text. Fixed small tap targets (were 15-36 px; now 44 px): footer and legal links, logo link, language switch, home "Sign in",
+  offline "Try again", contact email link, demo Privacy link. Student screens could not be opened here (they need a signed-in
+  account), so they were reviewed in code: test player question palette now 6 columns of 44 px buttons on phones (was 8 × 32 px);
+  submit dialog scrolls on short landscape phones; admin quality table scrolls sideways instead of widening the page.
+- Tests 439 pass; typecheck, lint, build, migrations OK.
+- Unsure: signed-in screens (today, ask, progress, test player) still need a real look on a phone, at 320 px and in dark
+  mode. Inline text links inside sentences stay small (allowed by the WCAG 2.5.8 inline exception).
+- Next: photo-retest on the live site with a two-symbol question (e.g. Coulomb force) once a model key works; open the signed-in
+  screens on a real phone.

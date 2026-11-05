@@ -106,7 +106,7 @@ export default function DemoPage() {
         <Link href="/login" className={buttonCls}>
           Try the real app
         </Link>
-        <Link href="/privacy" className={linkCls}>
+        <Link href="/privacy" className={`${linkCls} inline-flex min-h-11 items-center`}>
           Privacy
         </Link>
       </div>

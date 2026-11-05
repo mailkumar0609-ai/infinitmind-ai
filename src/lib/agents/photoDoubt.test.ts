@@ -225,6 +225,38 @@ describe("formula options (string goes slack at angle theta)", () => {
   });
 });
 
+describe("formula options with two symbols (kq²/r², G M m / r²)", () => {
+  const q = "Q9. Two point charges q and 2q are placed a distance r apart in air. In terms of k, q and r, the magnitude of the force between them is";
+  const opts = [
+    { label: "A", text: "kq²/r²" },
+    { label: "B", text: "kq/r" },
+    { label: "C", text: "2kq²/r²" },
+    { label: "D", text: "kq²/r" },
+  ];
+  const read = JSON.stringify({ readable: true, science: true, kind: "numerical", question: q, options: opts });
+  const good = JSON.stringify({ method: "steps", unit: "", work: [{ text: "Coulomb: F = k q (2q) / r^2", name: "F", expr: "k*q*(2*q)/r^2" }] });
+  const slip = JSON.stringify({ method: "steps", unit: "", work: [{ text: "F = k q q / r^2", name: "F", expr: "k*q*q/r^2" }] });
+
+  it("picks C by substitution", async () => {
+    const llm = stub([read, good]);
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "C", formula: "2kq²/r²" });
+    expect(llm.reqs[1].messages[0].content).toMatch(/formulas in (k, q, r|q, k, r|r, k, q)/);
+  });
+
+  it("a slip (forgot the 2) picks the wrong-looking option only if it truly equals the working", async () => {
+    const llm = stub([read, slip]);
+    // k q² / r² is option A, and it equals the slipped working at every sample, so A is what the working says
+    expect(await solvePhoto(IMG, "en", { llm, tutor })).toMatchObject({ kind: "numerical", matchedOption: "A" });
+  });
+
+  it("an ambiguous option (kq²/2r) is never verified", async () => {
+    const amb = JSON.stringify({ readable: true, science: true, kind: "numerical", question: q, options: [{ label: "A", text: "kq²/2r" }, { label: "B", text: "kq/r" }, { label: "C", text: "2kq²/r²" }, { label: "D", text: "kq²/r" }] });
+    const llm = stub([amb, good, good]);
+    const r = await solvePhoto(IMG, "en", { llm, tutor });
+    expect(r.kind).not.toBe("numerical");
+  });
+});
+
 describe("all NEET option styles reach a checked answer", () => {
   const solve = async (question: string, options: { label: string; text: string }[], reply: object, kind = "numerical") => {
     const llm = stub([JSON.stringify({ readable: true, science: true, kind, question, options }), JSON.stringify(reply)]);

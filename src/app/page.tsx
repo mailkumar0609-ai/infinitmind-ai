@@ -40,7 +40,7 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-5 pb-16 pt-8 md:gap-16 md:px-8 md:pt-12">
         <header className="flex items-center justify-between">
           <Logo size="md" />
-          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/60">
+          <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/60">
             {t("en", "signIn")}
           </Link>
         </header>
@@ -111,9 +111,9 @@ export default function Home() {
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-800">
           <span>© InfiniteMind AI</span>
-          <span className="flex flex-wrap gap-4">
+          <span className="flex flex-wrap gap-x-5">
             {[["/topics", "Chapters"], ["/terms", "Terms"], ["/privacy", "Privacy"], ["/refund", "Refunds"], ["/contact", "Contact"]].map(([href, label]) => (
-              <Link key={href} href={href} className="hover:text-brand-700 dark:hover:text-brand-300">
+              <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-brand-700 dark:hover:text-brand-300">
                 {label}
               </Link>
             ))}

@@ -349,7 +349,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
             {sections.map((s) => (
               <div key={s.subject}>
                 <p className="mb-1 text-xs font-semibold">{subjectName(s.subject)}</p>
-                <div className="grid grid-cols-8 gap-1 md:grid-cols-6">
+                <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 md:grid-cols-6 md:gap-1">
                   {s.indexes.map((i) => {
                     const st = paletteStatus(responses[questions[i].id]);
                     return (
@@ -358,7 +358,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                         type="button"
                         onClick={() => goTo(i)}
                         aria-label={`${t(lang, "questionWord")} ${i + 1}: ${t(lang, PALETTE_LABEL[st])}`}
-                        className={`h-8 rounded border text-xs font-semibold ${PALETTE_CLS[st]} ${i === idx ? "outline outline-2 outline-offset-1 outline-zinc-900 dark:outline-white" : ""}`}
+                        className={`h-11 rounded border text-xs font-semibold md:h-8 ${PALETTE_CLS[st]} ${i === idx ? "outline outline-2 outline-offset-1 outline-zinc-900 dark:outline-white" : ""}`}
                       >
                         {i + 1}
                       </button>
@@ -375,7 +375,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
 
       {confirm && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4">
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-5 dark:bg-zinc-900">
+          <div className="flex max-h-[calc(100dvh-2rem)] w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-lg bg-white p-5 dark:bg-zinc-900">
             <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "submitConfirmTitle")}</h2>
             <ul className="text-sm">
               <li>{t(lang, "palAnswered")}: {counts.answered + counts["answered-marked"]}</li>

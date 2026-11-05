@@ -34,11 +34,11 @@ export function Shell(props: { children: React.ReactNode; title: string; lang: L
     <main className={`page-in mx-auto flex w-full ${wide ? "max-w-3xl" : "max-w-xl"} flex-1 flex-col gap-6 px-4 ${nav ? "pb-28 pt-5 md:mx-0 md:max-w-4xl md:px-10 md:pb-12 md:pt-10 lg:px-14" : "py-10"}`}>
       {!nav && (
         <header className="flex items-center justify-between gap-4">
-          <Link href="/" aria-label={t(lang, "appName")}>
+          <Link href="/" aria-label={t(lang, "appName")} className="inline-flex min-h-11 items-center">
             <Logo size="sm" />
           </Link>
           {langHref && (
-            <Link href={langHref} className={linkCls}>
+            <Link href={langHref} className={`${linkCls} inline-flex min-h-11 items-center`}>
               {t(lang, "switchLang")}
             </Link>
           )}

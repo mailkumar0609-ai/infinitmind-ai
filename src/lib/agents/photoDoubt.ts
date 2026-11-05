@@ -160,7 +160,8 @@ export function solveRequest(t: Transcription, lang: Lang): LLMRequest {
       "SYMBOL ANSWERS: when the options are multiples of a symbol from the question (F/2, 3F/8, 2q, sqrt(2) v), the LAST step is the ratio asked quantity / that symbol, " +
         "worked with ratios only (e.g. qA = 1/2, qB = (1/2 + 1)/2, ratio = qA*qB); unit = the symbol. Never invent values for the symbols.",
       "FORMULA ANSWERS: when the options are formulas in letters from the question (theta, g, l, v0 …), use FORM 1 and keep those letters as names in expr " +
-        "(angles in radians: sin(theta)); never put numbers in for them and never name a step with one of them. The LAST step is the asked quantity in the same letters as the options. " +
+        "(angles in radians: sin(theta)); never put numbers in for them and never name a step with one of them. Write each symbol as one letter, with capital and small letters exactly as in the options " +
+        "(G and g, M and m are different quantities), and put * between letters (k*q^2/r). The LAST step is the asked quantity in the same letters as the options. " +
         "The app checks your result against every option by substitution.",
       "RATIO ANSWERS: when the options are ratios with 3 or more parts (9:3:3:1, 1:2:1), use FORM 1 and add \"ratio\": [names of steps], the parts in the same order as the options.",
       "If a value you need is not in the question or figure, reply {\"method\": \"none\"}.",
