@@ -13,13 +13,15 @@ Goal Agent (target score → strategy) → Study Agent (today's mission) → Mar
   subject weights, mission size (20 → 25 when behind and studying ≥ 3 h), mock gap (7 → 5 days; 4 in the last 60 days).
   The Study Agent uses all of it; reasons appear in the mission's "Why this".
 
-## Phase 2 — next, no model key
-- **Weekly review agent**: every Sunday compares this week's prediction with last week's, says what moved and why,
-  and resets the week's subject focus. Shown on Today and in the weekly email.
-- **Comeback agent**: missed days → shorter missions, a reminder at the student's usual study time, never guilt.
-- **Exam-phase switch**: last 60 days move from learning new chapters to revision and mocks automatically.
-- **Mock analyst**: after each full mock, time per section, guesses, negative marks → next week's rules (e.g. "skip
-  when unsure in Physics").
+## Phase 2 — done, no model key
+- **Weekly Review** `weeklyReview.ts`: "Your week" card on Today (missions, questions, accuracy, predicted score change
+  since the Sunday snapshot, most improved concepts, next week's subject focus). Sunday job saves the snapshot.
+- **Comeback** (in `studyAgent.ts`): 3+ missed days in a row → a 10-question mission on one topic; 1 missed day → 15.
+- **Exam phase** (`goalAgent.ts` phase "revise", last 60 days): only studied concepts, up to 8 old mistakes per
+  mission, a full mock every 4 days.
+- **Mock Analyst** `mockAnalyst.ts`: from the last 3 full mocks → "Your exam rules" card (skip when unsure, stop quick
+  guessing, time sink subject, finish the paper); the top 2 rules are repeated in "Why this" on mock days.
+- Not done: a reminder at the student's usual study time (needs per-student send times; reminders go at one fixed time).
 
 ## Phase 3 — needs a working model key
 - **Tutor agent with tools** (`agentLoop.ts`, `studyTools.ts`): after each test it explains the top 3 mistakes from

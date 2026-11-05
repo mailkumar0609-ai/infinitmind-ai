@@ -56,6 +56,8 @@ export interface GoalPlan {
   focusSubject: SubjectGroup | null;
   missionSize: number;
   mockEveryDays: number;
+  /** "revise" in the last FINAL_STRETCH_DAYS: only studied concepts, more old mistakes, frequent mocks. */
+  phase: "learn" | "revise";
   reasons: GoalReason[];
 }
 
@@ -93,6 +95,7 @@ export function planToGoal(x: GoalInput): GoalPlan {
     focusSubject,
     missionSize: NORMAL_MISSION,
     mockEveryDays: finalStretch ? FINAL_MOCK_DAYS : NORMAL_MOCK_DAYS,
+    phase: (finalStretch ? "revise" : "learn") as GoalPlan["phase"],
   };
   if (finalStretch) reasons.push({ key: "gsFinalStretch", vars: { d: x.daysToExam } });
   if (focusSubject) reasons.push({ key: `gsFocus_${focusSubject}` });

@@ -2175,3 +2175,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Plan for the rest: docs/AUTONOMY_PLAN.md. Tests 455 pass; typecheck, lint, build, migrations OK.
 - Unsure: the mission job reads the stored prediction (refreshed when the student opens Today), so a student who
   never opens Today plans on an older prediction. 15 marks/week as "realistic" is a judgement call; tune with real data.
+
+## 2026-11-06 — Student autonomy phase 2: Weekly Review, Comeback, Exam phase, Mock Analyst
+- New pure agents (tested in `phase2.test.ts`): `mockAnalyst.ts` (exam rules from full mocks), `weeklyReview.ts`
+  (week vs last week, predicted change, most improved, next focus). Study Agent: `comebackDays`, 10-question comeback
+  after 3+ missed days, revision phase (last 60 days: studied concepts only, 8 old mistakes). Goal plan has `phase`.
+- Server `src/lib/agent/goal.ts`: `mockRulesFor`, `weeklyReviewFor`, `snapshotPredictions` (weekly cron, agent "goal",
+  action "week_snapshot"). Today: "Your week" and "Your exam rules" cards; mock-day reasons include the top 2 rules.
+- Tests 464 pass; typecheck, lint, build OK. No migration (agent_events stores the snapshot).
+- Unsure: the first week shows no score change (no snapshot yet). Rule thresholds (40% wrong, 4 guesses, 12-point
+  time gap, 10 blanks) are first guesses; tune with real mock data.

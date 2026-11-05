@@ -25,3 +25,93 @@ export async function goalFor(studentId: string, now = new Date(), db: SupabaseC
     dailyHours: (p?.daily_study_hours as number | null) ?? null,
   });
 }
+
+import { analyseMocks, type MockRule } from "@/lib/agents/mockAnalyst";
+import { reviewWeek, type WeeklyReview, type WeekStats } from "@/lib/agents/weeklyReview";
+import { addDays, indiaDate, weekStart } from "@/lib/agents/studyAgent";
+import type { MarkingResult } from "@/lib/types";
+import type { CoachReport } from "@/lib/agents/coach";
+
+/** A full NEET paper or the Biology half; shorter mock parts are not judged as an exam. */
+const FULL_MOCK_QUESTIONS = 85;
+
+/** Mock Analyst rules from the student's last 3 full mocks. */
+export async function mockRulesFor(studentId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<MockRule[]> {
+  const { data } = await db
+    .from("attempts")
+    .select("result, tests!inner(kind)")
+    .eq("student_id", studentId)
+    .eq("tests.kind", "mock")
+    .not("result", "is", null)
+    .order("submitted_at", { ascending: false })
+    .limit(6);
+  const mocks = (data ?? []).map((a) => a.result as MarkingResult).filter((r) => r.questions.length >= FULL_MOCK_QUESTIONS).slice(0, 3);
+  return analyseMocks(mocks);
+}
+
+/** Weekly Review: this India week (Monday to now) against the week before. */
+export async function weeklyReviewFor(studentId: string, now = new Date(), db: SupabaseClient = getSupabaseAdminServer()): Promise<WeeklyReview> {
+  const start = weekStart(now);
+  const prevStart = addDays(start, -7);
+  const iso = (d: string) => new Date(`${d}T00:00:00+05:30`).toISOString();
+  const [missions, attempts, snap, cache] = await Promise.all([
+    db.from("daily_missions").select("mission_date, status").eq("student_id", studentId).gte("mission_date", prevStart),
+    db.from("attempts").select("submitted_at, result, coach_report").eq("student_id", studentId).not("result", "is", null).gte("submitted_at", iso(prevStart)),
+    db.from("agent_events").select("detail").eq("student_id", studentId).eq("agent", "goal").eq("action", "week_snapshot").lt("created_at", iso(start)).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
+  ]);
+  const stats = (from: string, to: string | null): WeekStats => {
+    const inWeek = (d: string) => d >= from && (to === null || d < to);
+    const done = (missions.data ?? []).filter((m) => m.status === "done" && inWeek(m.mission_date as string)).length;
+    let questions = 0;
+    let correct = 0;
+    for (const a of attempts.data ?? []) {
+      if (!inWeek(indiaDate(new Date(a.submitted_at as string)))) continue;
+      const t = (a.result as MarkingResult).total;
+      questions += t.correct + t.wrong;
+      correct += t.correct;
+    }
+    return { missionsDone: done, questions, correct };
+  };
+  const thisWeek = stats(start, null);
+  const lastWeek = stats(prevStart, start);
+  const changes = (attempts.data ?? [])
+    .filter((a) => indiaDate(new Date(a.submitted_at as string)) >= start)
+    .flatMap((a) => (a.coach_report as CoachReport | null)?.conceptChanges ?? []);
+  // First and last value per concept this week.
+  const span = new Map<string, { before: number; after: number }>();
+  for (const c of changes) {
+    const s = span.get(c.conceptId);
+    span.set(c.conceptId, { before: s ? s.before : c.before, after: c.after });
+  }
+  const { data: names } = span.size
+    ? await db.from("concepts").select("id, name_en").in("id", [...span.keys()])
+    : { data: [] as { id: string; name_en: string }[] };
+  const nameOf = new Map((names ?? []).map((n) => [n.id as string, n.name_en as string]));
+  const pred = (cache.data?.payload as PaperPrediction | undefined) ?? null;
+  const projectedNow = pred && pred.low !== null && pred.high !== null ? Math.round((pred.low + pred.high) / 2) : null;
+  const goal = await goalFor(studentId, now, db).catch(() => null);
+  return reviewWeek({
+    thisWeek,
+    lastWeek: lastWeek.missionsDone || lastWeek.questions ? lastWeek : null,
+    projectedNow,
+    projectedLastWeek: (snap.data?.detail as { projected?: number } | null)?.projected ?? null,
+    changes: [...span].map(([id, v]) => ({ name: nameOf.get(id) ?? id, ...v })),
+    focusNext: goal?.focusSubject ?? null,
+  });
+}
+
+/** Sunday job: save each student's predicted score, so next week's review can show the change. */
+export async function snapshotPredictions(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ saved: number }> {
+  const { data } = await db.from("prediction_cache").select("student_id, payload").limit(5000);
+  const rows = (data ?? [])
+    .map((r) => {
+      const p = r.payload as PaperPrediction;
+      return p && p.low !== null && p.high !== null
+        ? { student_id: r.student_id as string, agent: "goal", action: "week_snapshot", detail: { projected: Math.round((p.low + p.high) / 2), week: weekStart() } }
+        : null;
+    })
+    .filter((r): r is NonNullable<typeof r> => r !== null);
+  if (rows.length) await db.from("agent_events").insert(rows);
+  return { saved: rows.length };
+}

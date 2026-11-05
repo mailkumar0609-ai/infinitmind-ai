@@ -20,7 +20,8 @@ import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
 import { mistakeQueue } from "@/lib/practiceInsights";
-import { goalFor } from "./goal";
+import { goalFor, mockRulesFor } from "./goal";
+import { ruleMessage } from "@/lib/agents/mockAnalyst";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -279,6 +280,11 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     await logEvent(db, studentId, "goal", "plan", { status: goal.status, projected: goal.projected, target: goal.target, perWeek: goal.perWeek, weights: goal.subjectWeight, size: goal.missionSize, mockEvery: goal.mockEveryDays });
   }
   const decision = decideMission(state);
+  // Mock Analyst: on a mock day, remind the student of their own exam rules from earlier mocks.
+  if (decision.kind === "mock") {
+    const rules = await mockRulesFor(studentId, db).catch(() => []);
+    for (const r of rules.slice(0, 2)) decision.reasons.push(ruleMessage(r));
+  }
   const ids = buildQuestionIds(decision, s, seen, lineStatusOf);
   const lineTargets = decision.kind === "mock" ? 0 : unmasteredHighYieldLines(ids, s, lineStatusOf);
   if (lineTargets > 0) decision.reasons.push({ key: "rsLines", vars: { n: lineTargets } });

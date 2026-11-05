@@ -32,6 +32,11 @@ export const SHORT_MISSION_SIZE = 15;
 export const MOCK_EVERY_DAYS = 7;
 export const MISSIONS_BEFORE_FIRST_MOCK = 6;
 export const MAX_REVIEW = 5;
+/** Old mistakes per mission in the revision phase (last weeks before the exam). */
+export const REVISE_MAX_REVIEW = 8;
+/** Missed days in a row that make the next mission a short comeback. */
+export const COMEBACK_AFTER_DAYS = 3;
+export const COMEBACK_SIZE = 10;
 export const REVIEW_DAY_THRESHOLD = 3;
 export const FOCUS_COOLDOWN_DAYS = 2;
 export const VERY_WEAK = 0.3;
@@ -73,7 +78,7 @@ export interface AgentState {
   reviewCandidates: ReviewCandidate[];
   lastCoach: DiagnosisSummary[] | null;
   /** The Goal Agent's strategy (goalAgent.ts): subject weights, mission size and mock gap. Optional. */
-  goal?: Pick<GoalPlan, "subjectWeight" | "missionSize" | "mockEveryDays" | "reasons">;
+  goal?: Pick<GoalPlan, "subjectWeight" | "missionSize" | "mockEveryDays" | "reasons"> & { phase?: GoalPlan["phase"] };
 }
 
 export interface MissionDecision {
@@ -102,6 +107,18 @@ export function weekStart(now: Date = new Date()): string {
   const today = indiaDate(now);
   const dow = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 = Sunday
   return addDays(today, -((dow + 6) % 7));
+}
+
+/** Missed mission days in a row, ending yesterday (a day with a mission that was not done). */
+export function comebackDays(missions: PastMission[], today: string): number {
+  const byDate = new Map(missions.map((m) => [m.date, m.status]));
+  let day = addDays(today, -1);
+  let n = 0;
+  while (byDate.has(day) && byDate.get(day) !== "done") {
+    n++;
+    day = addDays(day, -1);
+  }
+  return n;
 }
 
 /** Consecutive completed missions ending today or yesterday. */
@@ -176,16 +193,21 @@ export function decideMission(s: AgentState): MissionDecision {
     return { kind: "mock", focus: [], reviewIds: [], totalQuestions: paperSize(NEET_UG_PATTERN), reasons };
   }
 
-  const total = missedYesterday ? SHORT_MISSION_SIZE : (s.goal?.missionSize ?? MISSION_SIZE);
-  reasons.push(...(s.goal?.reasons ?? []));
-  if (missedYesterday) reasons.push({ key: "rsWelcomeBack" });
+  const missed = comebackDays(s.missions, s.today);
+  const comeback = missed >= COMEBACK_AFTER_DAYS;
+  const total = comeback ? COMEBACK_SIZE : missedYesterday ? SHORT_MISSION_SIZE : (s.goal?.missionSize ?? MISSION_SIZE);
+  if (!comeback) reasons.push(...(s.goal?.reasons ?? []));
+  if (comeback) reasons.push({ key: "rsComeback", vars: { n: missed } });
+  else if (missedYesterday) reasons.push({ key: "rsWelcomeBack" });
+  const revise = s.goal?.phase === "revise";
 
   const reviewIds = s.reviewCandidates
     .filter((r) => (r.dueOn ? r.dueOn <= s.today : daysBetween(r.wrongOn, s.today) >= 1))
     .sort((a, b) => (a.dueOn ?? a.wrongOn).localeCompare(b.dueOn ?? b.wrongOn) || a.questionId.localeCompare(b.questionId))
-    .slice(0, MAX_REVIEW)
+    .slice(0, revise ? REVISE_MAX_REVIEW : MAX_REVIEW)
     .map((r) => r.questionId);
-  const focus = pickDistinct(ranked, 2);
+  const studied = ranked.filter((c) => (s.mastery.get(c.conceptId)?.attempts ?? 0) > 0);
+  const focus = pickDistinct(revise && studied.length ? studied : ranked, comeback ? 1 : 2);
   for (const c of focus) {
     reasons.push({ key: "rsWeak", vars: { name: c.name, p: pct(c.mastery) } });
     if (c.probability >= HIGH_PROBABILITY) reasons.push({ key: "rsHighProb", vars: { name: c.name } });
