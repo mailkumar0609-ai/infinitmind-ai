@@ -110,37 +110,58 @@ export interface LLMProvider {
   completeWithTools?(req: LLMToolRequest): Promise<LLMToolResponse>;
 }
 
+/** Where Claude is called: Anthropic's own API (default) or Amazon Bedrock with a Bedrock API key (LLM_PROVIDER=bedrock). */
+export interface ClaudeTransport {
+  url(model: string): string;
+  headers: Record<string, string>;
+  /** The request body for this transport (Bedrock takes no "model" field and needs its own anthropic_version). */
+  body(model: string, payload: Record<string, unknown>): Record<string, unknown>;
+}
+
+export function anthropicTransport(apiKey: string): ClaudeTransport {
+  return {
+    url: () => "https://api.anthropic.com/v1/messages",
+    headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    body: (model, payload) => ({ model, ...payload }),
+  };
+}
+
+/** Bedrock InvokeModel with a Bedrock API key (a bearer token, no AWS SDK). `model` is a Bedrock model or inference-profile id. */
+export function bedrockTransport(token: string, region: string): ClaudeTransport {
+  return {
+    url: (model) => `https://bedrock-runtime.${region}.amazonaws.com/model/${encodeURIComponent(model)}/invoke`,
+    headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${token}` },
+    body: (_model, payload) => ({ anthropic_version: "bedrock-2023-05-31", ...payload }),
+  };
+}
+
 class AnthropicProvider implements LLMProvider {
   constructor(
-    private apiKey: string,
+    private transport: ClaudeTransport,
     private defaultModel: string,
   ) {}
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
-    const res = await timedFetch("https://api.anthropic.com/v1/messages", {
+    const model = req.model ?? this.defaultModel;
+    const res = await timedFetch(this.transport.url(model), {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": this.apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: req.model ?? this.defaultModel,
+      headers: this.transport.headers,
+      body: JSON.stringify(this.transport.body(model, {
         max_tokens: req.maxTokens ?? 1024,
         temperature: req.temperature ?? 0.2,
         system: req.system,
         messages: toApiMessages(req.messages),
-      }),
+      })),
     }, req.timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
-      model: string;
+      model?: string;
       content: { type: string; text?: string }[];
       usage: { input_tokens: number; output_tokens: number };
     };
     return {
       text: data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join(""),
-      model: data.model,
+      model: data.model ?? model,
       inputTokens: data.usage.input_tokens,
       outputTokens: data.usage.output_tokens,
     };
@@ -159,21 +180,21 @@ class AnthropicProvider implements LLMProvider {
       for (const c of m.calls ?? []) blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.input });
       return { role: "assistant", content: blocks };
     });
-    const res = await timedFetch("https://api.anthropic.com/v1/messages", {
+    const model = req.model ?? this.defaultModel;
+    const res = await timedFetch(this.transport.url(model), {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": this.apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: req.model ?? this.defaultModel,
+      headers: this.transport.headers,
+      body: JSON.stringify(this.transport.body(model, {
         max_tokens: req.maxTokens ?? 1024,
         temperature: req.temperature ?? 0.2,
         system: req.system,
         messages,
         tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
-      }),
+      })),
     }, req.timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
-      model: string;
+      model?: string;
       stop_reason: string;
       content: { type: string; text?: string; id?: string; name?: string; input?: unknown }[];
       usage: { input_tokens: number; output_tokens: number };
@@ -182,7 +203,7 @@ class AnthropicProvider implements LLMProvider {
       text: data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join(""),
       toolCalls: data.content.filter((c) => c.type === "tool_use").map((c) => ({ id: c.id ?? "", name: c.name ?? "", input: c.input })),
       stopReason: data.stop_reason === "tool_use" ? "tool_use" : data.stop_reason === "end_turn" ? "end" : data.stop_reason === "max_tokens" ? "max_tokens" : "other",
-      model: data.model,
+      model: data.model ?? model,
       inputTokens: data.usage.input_tokens,
       outputTokens: data.usage.output_tokens,
     };
@@ -298,7 +319,15 @@ export function getLLM(): LLMProvider {
     const model = process.env.LLM_MODEL;
     if (!key) throw new Error("ANTHROPIC_API_KEY is not set");
     if (!model) throw new Error("LLM_MODEL is not set");
-    return new AnthropicProvider(key, model);
+    return new AnthropicProvider(anthropicTransport(key), model);
+  }
+  if (provider === "bedrock") {
+    // Bedrock API key (AWS console → Bedrock → API keys). LLM_MODEL = a Bedrock model or inference-profile id.
+    const token = process.env.AWS_BEARER_TOKEN_BEDROCK;
+    const model = process.env.LLM_MODEL;
+    if (!token) throw new Error("AWS_BEARER_TOKEN_BEDROCK is not set");
+    if (!model) throw new Error("LLM_MODEL is not set");
+    return new AnthropicProvider(bedrockTransport(token, process.env.AWS_REGION || "ap-southeast-2"), model);
   }
   if (provider === "gemini") {
     const key = process.env.GEMINI_API_KEY;
@@ -385,6 +414,6 @@ export async function embedTexts(texts: string[], timeoutMs = 8000): Promise<num
 /** True when an LLM provider is configured (the doubt tutor, explanations and the study agent need one). */
 export function llmConfigured(): boolean {
   const provider = process.env.LLM_PROVIDER ?? "anthropic";
-  const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : provider === "gemini" ? process.env.GEMINI_API_KEY : undefined;
+  const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : provider === "gemini" ? process.env.GEMINI_API_KEY : provider === "bedrock" ? process.env.AWS_BEARER_TOKEN_BEDROCK : undefined;
   return Boolean(key && process.env.LLM_MODEL);
 }

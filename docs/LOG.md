@@ -2084,3 +2084,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Tests 418 pass; typecheck, lint, build, migrations OK.
 - Unsure / still hidden by design: wrong model working after one retry, options mixing two symbols (kq²/r), missing data.
   Next: read Vercel logs for `photo doubt unverified <reason>` after a week to find any new pattern.
+
+## 2026-11-05 — Amazon Bedrock as an LLM provider (to use the AWS credit)
+- `src/lib/llm.ts`: `LLM_PROVIDER=bedrock` calls Claude on Amazon Bedrock with a Bedrock API key
+  (`AWS_BEARER_TOKEN_BEDROCK`, region `AWS_REGION`, default ap-southeast-2) through the same Messages format as the
+  Anthropic provider (text, images, tool use). `LLM_MODEL` / `LLM_FAST_MODEL` hold a Bedrock model or inference-profile id.
+  No AWS SDK, no new dependency. Anthropic and Gemini behave as before. Tests: llmBedrock.test.ts.
+- Not yet run against real Bedrock: Claude access on the AWS account is still being set up (use-case form, verification).
+- Next: set the three env vars in Vercel, run one real call, then measure the cost of one lesson against the $100 credit.
+  Unsure: whether AWS credits are charged for Claude on Bedrock (it is a third-party model) - check Billing → Credits after
+  the first calls and stop if it bills the card.
