@@ -20,6 +20,7 @@ import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
 import { mistakeQueue } from "@/lib/practiceInsights";
+import { goalFor } from "./goal";
 
 /**
  * Server side of the Study Agent. Service role (it reads answer-key status and other students' data must never
@@ -271,6 +272,12 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
 
   const s = shared ?? (await loadShared(db));
   const { state, seen, lineStatusOf } = await loadStudent(db, studentId, today, s);
+  // Goal Agent: the student's target score steers subject focus, mission size and mock gap (goalAgent.ts).
+  const goal = await goalFor(studentId, new Date(), db).catch(() => null);
+  if (goal && goal.status !== "no_goal") {
+    state.goal = goal;
+    await logEvent(db, studentId, "goal", "plan", { status: goal.status, projected: goal.projected, target: goal.target, perWeek: goal.perWeek, weights: goal.subjectWeight, size: goal.missionSize, mockEvery: goal.mockEveryDays });
+  }
   const decision = decideMission(state);
   const ids = buildQuestionIds(decision, s, seen, lineStatusOf);
   const lineTargets = decision.kind === "mock" ? 0 : unmasteredHighYieldLines(ids, s, lineStatusOf);

@@ -1,0 +1,81 @@
+import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
+import type { GoalPlan } from "@/lib/agents/goalAgent";
+import { TARGET_MAX, TARGET_MIN } from "@/lib/goal";
+import { inputCls, secondaryButtonCls } from "@/app/ui";
+import { setTargetScore } from "@/app/(student)/plan/actions";
+
+const TONE: Record<string, string> = {
+  ahead: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  on_track: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  behind: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300",
+  stretch: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+};
+
+/** Goal Agent card on Today: set a target score, then see the prediction, the weekly pace and the agent's reason. */
+export function GoalCard({ lang, goal }: { lang: Lang; goal: GoalPlan }) {
+  const form = (
+    <form action={setTargetScore} className="flex flex-wrap items-end gap-2">
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t(lang, "goalLabel")}
+        <input
+          name="target"
+          type="number"
+          inputMode="numeric"
+          min={TARGET_MIN}
+          max={TARGET_MAX}
+          step={1}
+          required
+          defaultValue={goal.target ?? undefined}
+          placeholder="600"
+          className={`${inputCls} w-36`}
+        />
+      </label>
+      <button type="submit" className={secondaryButtonCls}>
+        {t(lang, goal.target ? "goalChange" : "goalSave")}
+      </button>
+    </form>
+  );
+
+  if (goal.status === "no_goal") {
+    return (
+      <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "goalTitle")}</h2>
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "goalHelp")}</p>
+        {form}
+      </section>
+    );
+  }
+
+  const lead = goal.reasons.find((r) => r.key.startsWith("gsA") || r.key.startsWith("gsO") || r.key.startsWith("gsB") || r.key.startsWith("gsS"));
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-brand-950 dark:text-white">
+          {t(lang, "goalTitle")}: {goal.target}
+        </h2>
+        {goal.status !== "no_data" && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONE[goal.status]}`}>{t(lang, `goal_${goal.status}` as MsgKey)}</span>}
+      </div>
+      {goal.status === "no_data" ? (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "goalNoData", { t: goal.target ?? 0 })}</p>
+      ) : (
+        <>
+          <dl className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
+              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "goalProjected")}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{goal.projected}</dd>
+            </div>
+            <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
+              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "goalNeeded")}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">+{goal.perWeek ?? 0}</dd>
+            </div>
+          </dl>
+          {lead && <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{tf(lang, lead.key as MsgKey, lead.vars ?? {})}</p>}
+        </>
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-300">{t(lang, "goalChange")}</summary>
+        <div className="pt-3">{form}</div>
+      </details>
+    </section>
+  );
+}

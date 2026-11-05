@@ -2165,3 +2165,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Fix (2026-11-06): Vercel build failed on `/admin/active` ("unstable value new Date() while prerendering"): the admin banner read
   the month at build time. Banner now renders inside Suspense after `await connection()`. Local builds missed it because they
   have no Supabase env (the spend read failed before reaching the date). Deployed via the Vercel connector.
+
+## 2026-11-06 — Goal Agent (student autonomy, phase 1)
+- New `src/lib/agents/goalAgent.ts` (pure, tested): target score + prediction + marks lost per subject → status, weekly
+  pace, reachable score, subject weights, mission size, mock gap. Study Agent ranks concepts with the weights and uses
+  the size and mock gap; goal reasons show in "Why this". Server: `src/lib/agent/goal.ts`; logged as agent "goal".
+- Today: "Your goal" card (set / change target, predicted now, needed per week, status). Migration 0039
+  `profiles.target_score` (100–720, own row only), applied and locked.
+- Plan for the rest: docs/AUTONOMY_PLAN.md. Tests 455 pass; typecheck, lint, build, migrations OK.
+- Unsure: the mission job reads the stored prediction (refreshed when the student opens Today), so a student who
+  never opens Today plans on an older prediction. 15 marks/week as "realistic" is a judgement call; tune with real data.

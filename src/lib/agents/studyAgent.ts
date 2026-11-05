@@ -23,6 +23,7 @@
 import { DEFAULT_MASTERY, type ConceptInfo, type DiagnosisSummary, type MasteryState } from "./coach";
 import type { Rng } from "./testBuilder";
 import { NEET_UG_PATTERN, totalQuestions as paperSize } from "@/config/neetPattern";
+import { groupOfChapter, type GoalPlan } from "./goalAgent";
 
 export type MissionKind = "warmup" | "focus" | "review" | "mock";
 
@@ -71,6 +72,8 @@ export interface AgentState {
   lastMockDate: string | null;
   reviewCandidates: ReviewCandidate[];
   lastCoach: DiagnosisSummary[] | null;
+  /** The Goal Agent's strategy (goalAgent.ts): subject weights, mission size and mock gap. Optional. */
+  goal?: Pick<GoalPlan, "subjectWeight" | "missionSize" | "mockEveryDays" | "reasons">;
 }
 
 export interface MissionDecision {
@@ -121,7 +124,7 @@ function rankConcepts(s: AgentState): FocusConcept[] {
   return s.concepts
     .map((c) => {
       const mastery = s.mastery.get(c.id)?.mastery ?? DEFAULT_MASTERY;
-      return { conceptId: c.id, chapterId: c.chapterId, name: c.name, mastery, probability: c.probability, priority: c.probability * (1 - mastery) };
+      return { conceptId: c.id, chapterId: c.chapterId, name: c.name, mastery, probability: c.probability, priority: c.probability * (1 - mastery) * (s.goal?.subjectWeight[groupOfChapter(c.chapterId) ?? "biology"] ?? 1) };
     })
     .filter((c) => c.priority > 0)
     .filter((c) => {
@@ -165,14 +168,16 @@ export function decideMission(s: AgentState): MissionDecision {
   }
 
   const mockDue = s.lastMockDate
-    ? daysBetween(s.lastMockDate, s.today) >= MOCK_EVERY_DAYS
+    ? daysBetween(s.lastMockDate, s.today) >= (s.goal?.mockEveryDays ?? MOCK_EVERY_DAYS)
     : doneCount >= MISSIONS_BEFORE_FIRST_MOCK;
   if (mockDue && !missedYesterday) {
+    reasons.push(...(s.goal?.reasons ?? []));
     reasons.push({ key: s.lastMockDate ? "rsMockDue" : "rsFirstMock", vars: { d: s.lastMockDate ? daysBetween(s.lastMockDate, s.today) : 0 } });
     return { kind: "mock", focus: [], reviewIds: [], totalQuestions: paperSize(NEET_UG_PATTERN), reasons };
   }
 
-  const total = missedYesterday ? SHORT_MISSION_SIZE : MISSION_SIZE;
+  const total = missedYesterday ? SHORT_MISSION_SIZE : (s.goal?.missionSize ?? MISSION_SIZE);
+  reasons.push(...(s.goal?.reasons ?? []));
   if (missedYesterday) reasons.push({ key: "rsWelcomeBack" });
 
   const reviewIds = s.reviewCandidates

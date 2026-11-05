@@ -22,6 +22,8 @@ import { DiagnosticCard, MarksToGain, QuickActions, TodayHero } from "./Hero";
 import { ShareWeek } from "./ShareWeek";
 import { PracticeForYou } from "./PracticeForYou";
 import { WellbeingCard } from "./WellbeingCard";
+import { GoalCard } from "./GoalCard";
+import { goalFor } from "@/lib/agent/goal";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
 
@@ -55,6 +57,7 @@ async function Today() {
   const daysToExam = daysLeft(examDate(examYear), now);
   const practice = consent.tracking ? await getPracticeState(user.id, lang, now) : null;
   const nudge = consent.tracking ? await getWellbeingNudge(user.id, now) : "none";
+  const goal = consent.tracking ? await goalFor(user.id, now).catch(() => null) : null;
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -68,6 +71,8 @@ async function Today() {
           </Link>
         </p>
       )}
+
+      {goal && <GoalCard lang={lang} goal={goal} />}
 
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">

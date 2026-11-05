@@ -25,6 +25,7 @@ export interface StudentProfile {
   username: string | null;
   /** Daily study hours the student chose (null = their track's default). */
   dailyStudyHours: number | null;
+  targetScore: number | null;
   isMinor: boolean | null;
   parentalConsentAt: string | null;
   onboarded: boolean;
@@ -51,7 +52,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
   const supabase = await getSupabaseServer();
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, preferred_language, study_stage, target_year, username, daily_study_hours, is_minor, parental_consent_at, onboarded_at, mission_reminders")
+    .select("display_name, preferred_language, study_stage, target_year, username, daily_study_hours, target_score, is_minor, parental_consent_at, onboarded_at, mission_reminders")
     .eq("id", user.id)
     .maybeSingle();
   if (!data) return null;
@@ -62,6 +63,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
     targetYear: data.target_year,
     username: data.username ?? null,
     dailyStudyHours: data.daily_study_hours ?? null,
+    targetScore: data.target_score ?? null,
     isMinor: data.is_minor,
     parentalConsentAt: data.parental_consent_at,
     onboarded: data.onboarded_at !== null,
