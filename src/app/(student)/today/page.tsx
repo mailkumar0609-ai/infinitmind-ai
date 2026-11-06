@@ -44,7 +44,6 @@ export default function TodayPage() {
   );
 }
 
-
 async function Today() {
   const { user, profile } = await requireStudent("/today");
   const lang = profile.preferredLanguage;
@@ -85,9 +84,16 @@ async function Today() {
 
       {showStart && start && <StartCard lang={lang} s={start} />}
 
-      {consent.tracking && <ToolsRow lang={lang} mistakesDue={practice?.due.length ?? 0} hasWeak={(practice?.weak.length ?? 0) > 0} />}
+      {/* 1. The plan to the target, first: where they stand, the next checkpoint, and any change the coordinator made */}
+      {goal && !(showStart && ((goal.status === "no_goal" && !start?.targetSkipped) || goal.status === "no_data")) && (
+        <>
+          <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayPlan")}</h2>
+          <GoalCard lang={lang} goal={goal} neededBy={stats?.neededBy ?? {}} />
+        </>
+      )}
+      {coordinator && !showStart && <CoordinatorCard lang={lang} view={coordinator} />}
 
-      {/* 1. One thing to do now */}
+      {/* 2. One thing to do now */}
       <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayDoNow")}</h2>
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
@@ -107,13 +113,12 @@ async function Today() {
         <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
       )}
       {consent.tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
-      {coordinator && !showStart && <CoordinatorCard lang={lang} view={coordinator} />}
-
+      {consent.tracking && <ToolsRow lang={lang} mistakesDue={practice?.due.length ?? 0} hasWeak={(practice?.weak.length ?? 0) > 0} />}
 
       {stats && stats.prediction === null && !m && <DiagnosticCard lang={lang} />}
       {nudge !== "none" && <WellbeingCard lang={lang} nudge={nudge} />}
 
-      {/* 2. The next step the teacher wants */}
+      {/* 3. The next step the teacher wants */}
       {path && (
         <>
           <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayNext")}</h2>
@@ -121,15 +126,8 @@ async function Today() {
         </>
       )}
 
-      {/* 3. Goal and progress */}
-      {consent.tracking && <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayProgress")}</h2>}
-      {goal && !(showStart && ((goal.status === "no_goal" && !start?.targetSkipped) || goal.status === "no_data")) && (
-        <GoalCard
-          lang={lang}
-          goal={goal}
-          neededBy={stats?.neededBy ?? {}}
-        />
-      )}
+      {/* 4. Progress */}
+      {consent.tracking && <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayProgressOnly")}</h2>}
       <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
 
       <WeekDays lang={lang} week={v.week} />
@@ -137,7 +135,7 @@ async function Today() {
       {review && <WeekCard lang={lang} review={review} />}
       <ExamRulesCard lang={lang} rules={rules} />
 
-      {/* 4. Everything else, folded away */}
+      {/* 5. Everything else, folded away */}
       <details id="more-tools" className="group scroll-mt-20 rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <summary className="flex min-h-14 cursor-pointer items-center justify-between px-5 font-semibold text-brand-950 dark:text-white">
           {t(lang, "todayMore")}

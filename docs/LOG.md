@@ -2565,3 +2565,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - `today/ToolsRow.tsx`: was a sideways-scrolling row (buttons cut off at the phone's edge). Now phones get a 2-column
   grid of equal-height buttons (an odd last one spans both columns, labels wrap, Hindi fits); from `sm` up, one
   wrapping row of pills. Visible keyboard focus, hover state. Checked at 360 px and 1024 px in English and Hindi.
+
+## 2026-11-06 — Today: the plan comes first
+- Order is now: hero → **Your plan** (goal card + any coordinator change) → Do this now (mission, reminders, tools)
+  → next step → Your progress → more tools. Before, the plan sat below the mission, coordinator and path cards.
+- Goal card made compact: predicted / target / needed-per-week tiles, a progress bar, today's update, the dated
+  checkpoints; "where the marks are" and the daily routine fold into one row; full-width "Open your full plan" on
+  phones. The lead sentence shows only when there is no roadmap (it repeated the update). Checked at 360 / 1024 px.

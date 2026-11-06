@@ -93,17 +93,24 @@ export function GoalCard({
         </>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
-              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "goalProjected")}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{goal.projected}</dd>
-            </div>
-            <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
-              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "goalNeeded")}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">+{goal.perWeek ?? 0}</dd>
-            </div>
+          <dl className="grid grid-cols-3 gap-2">
+            {[
+              { k: t(lang, "goalProjected"), v: String(goal.projected ?? "–") },
+              { k: t(lang, "goalTarget"), v: String(goal.target ?? "–") },
+              { k: t(lang, "goalNeeded"), v: `+${goal.perWeek ?? 0}` },
+            ].map((x) => (
+              <div key={x.k} className="flex flex-col justify-between gap-1 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
+                <dt className="text-xs leading-snug text-zinc-600 dark:text-zinc-400">{x.k}</dt>
+                <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{x.v}</dd>
+              </div>
+            ))}
           </dl>
-          {lead && <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{tf(lang, lead.key as MsgKey, lead.vars ?? {})}</p>}
+          {goal.projected !== null && goal.target ? (
+            <div aria-hidden className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.min(100, Math.round((goal.projected / goal.target) * 100))}%` }} />
+            </div>
+          ) : null}
+          {lead && !goal.roadmap && <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{tf(lang, lead.key as MsgKey, lead.vars ?? {})}</p>}
           {goal.roadmap && <PlanSteps lang={lang} goal={goal} rm={goal.roadmap} />}
         </>
       )}
@@ -113,7 +120,7 @@ export function GoalCard({
         </Link>
       )}
       <details>
-        <summary className="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-300">{t(lang, "goalChange")}</summary>
+        <summary className="w-fit cursor-pointer list-none text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300 [&::-webkit-details-marker]:hidden">{t(lang, "goalChange")}</summary>
         <div className="pt-3">{form}</div>
       </details>
     </section>
@@ -130,75 +137,75 @@ const CP: Record<string, string> = {
 
 const day = (lang: Lang, iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
-/** The plan behind the goal: where the marks are, dated checkpoints, and the daily routine. */
+/** The plan behind the goal: dated checkpoints in view; where the marks are and the daily routine folded away. */
 function PlanSteps({ lang, goal, rm }: { lang: Lang; goal: GoalPlan; rm: Roadmap & { names: Record<string, string> } }) {
   return (
-    <div className="flex flex-col gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-      <h3 className="text-base font-semibold text-brand-950 dark:text-white">{tf(lang, "goalPlanTitle", { t: goal.target ?? 0 })}</h3>
+    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+      <h3 className="text-sm font-semibold text-brand-950 dark:text-white">{t(lang, "planCheckpoints")}</h3>
+      <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm leading-relaxed text-brand-950 dark:bg-brand-950/50 dark:text-brand-100">
+        {rm.change
+          ? tf(lang, "planUpdate", { p: goal.projected ?? 0, d: `${rm.change.delta >= 0 ? "+" : ""}${rm.change.delta}`, day: day(lang, rm.change.date) })
+          : tf(lang, "planUpdateFirst", { day: day(lang, rm.start.date), s: rm.start.score })}{" "}
+        {rm.vsLine > 2 ? tf(lang, "planAhead", { n: rm.vsLine }) : rm.vsLine < -2 ? tf(lang, "planBehind", { n: -rm.vsLine, w: goal.perWeek ?? 0 }) : t(lang, "planOnLine")}
+      </p>
+      <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {rm.checkpoints.map((c) => (
+          <li key={c.date} className={`flex flex-col items-center justify-center rounded-xl p-2 text-center ${CP[c.state]}`}>
+            <p className="text-xs opacity-80">{c.state === "exam" ? t(lang, "planExam") : day(lang, c.date)}</p>
+            <p className="text-lg font-semibold tabular-nums">{c.score}</p>
+            {c.state === "met" && <p className="text-[11px] font-semibold">✓ {t(lang, "planMet")}</p>}
+            {c.state === "missed" && <p className="text-[11px] font-semibold">{tf(lang, "planMissed", { n: c.had ?? "–" })}</p>}
+            {c.state === "next" && <p className="text-[11px] font-semibold">{t(lang, "planNext")}</p>}
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "planCheckpointsHelp")}</p>
 
-      {rm.topChapters.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h4 className="text-sm font-semibold">{t(lang, "planWhere")}</h4>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "planWhereHelp")}</p>
-          <ul className="flex flex-wrap gap-2">
-            {rm.bySubject.map((x) => (
-              <li key={x.subject} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 dark:bg-brand-950/60 dark:text-brand-200">
-                {t(lang, x.subject)} {tf(lang, "planMarks", { n: x.marks })}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">{t(lang, "planChapters")}</p>
-          <ol className="flex flex-col divide-y divide-zinc-100 rounded-xl bg-zinc-50 dark:divide-zinc-800 dark:bg-zinc-800/60">
-            {rm.topChapters.map((c) => (
-              <li key={c.chapterId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="min-w-0">{rm.names[c.chapterId] ?? c.chapterId}</span>
-                <span className="flex shrink-0 items-center gap-3">
-                  <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{tf(lang, "planMarks", { n: c.marks })}</span>
-                  <Link href={`/ncert/read/${c.chapterId}`} className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">
-                    {t(lang, "goalPlanRead")}
-                  </Link>
-                </span>
-              </li>
-            ))}
-          </ol>
+      <details className="group rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-brand-700 dark:text-brand-300 [&::-webkit-details-marker]:hidden">
+          {t(lang, "planMore")}
+          <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="flex flex-col gap-4 px-3 pb-3">
+          {rm.topChapters.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <h4 className="text-sm font-semibold">{t(lang, "planWhere")}</h4>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "planWhereHelp")}</p>
+              <ul className="flex flex-wrap gap-2">
+                {rm.bySubject.map((x) => (
+                  <li key={x.subject} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 dark:bg-brand-950/60 dark:text-brand-200">
+                    {t(lang, x.subject)} {tf(lang, "planMarks", { n: x.marks })}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">{t(lang, "planChapters")}</p>
+              <ol className="flex flex-col divide-y divide-zinc-100 rounded-xl bg-zinc-50 dark:divide-zinc-800 dark:bg-zinc-800/60">
+                {rm.topChapters.map((c) => (
+                  <li key={c.chapterId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                    <span className="min-w-0">{rm.names[c.chapterId] ?? c.chapterId}</span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{tf(lang, "planMarks", { n: c.marks })}</span>
+                      <Link href={`/ncert/read/${c.chapterId}`} className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">
+                        {t(lang, "goalPlanRead")}
+                      </Link>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <h4 className="text-sm font-semibold">{t(lang, "planDaily")}</h4>
+            <ul className="list-disc pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <li>{tf(lang, "planDailyMission", { n: goal.missionSize })}</li>
+              <li>{tf(lang, "planDailyMock", { d: goal.mockEveryDays })}</li>
+              {rm.reviseFrom && <li>{tf(lang, "planDailyRevise", { d: day(lang, rm.reviseFrom) })}</li>}
+            </ul>
+          </div>
         </div>
-      )}
+      </details>
 
-      <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold">{t(lang, "planCheckpoints")}</h4>
-        <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-950 dark:bg-brand-950/50 dark:text-brand-100">
-          {rm.change
-            ? tf(lang, "planUpdate", { p: goal.projected ?? 0, d: `${rm.change.delta >= 0 ? "+" : ""}${rm.change.delta}`, day: day(lang, rm.change.date) })
-            : tf(lang, "planUpdateFirst", { day: day(lang, rm.start.date), s: rm.start.score })}{" "}
-          {rm.vsLine > 2
-            ? tf(lang, "planAhead", { n: rm.vsLine })
-            : rm.vsLine < -2
-              ? tf(lang, "planBehind", { n: -rm.vsLine, w: goal.perWeek ?? 0 })
-              : t(lang, "planOnLine")}
-        </p>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "planCheckpointsHelp")}</p>
-        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {rm.checkpoints.map((c) => (
-            <li key={c.date} className={`rounded-xl p-2 text-center ${CP[c.state]}`}>
-              <p className="text-xs opacity-80">{c.state === "exam" ? t(lang, "planExam") : day(lang, c.date)}</p>
-              <p className="text-lg font-semibold tabular-nums">{c.score}</p>
-              {c.state === "met" && <p className="text-[11px] font-semibold">✓ {t(lang, "planMet")}</p>}
-              {c.state === "missed" && <p className="text-[11px] font-semibold">{tf(lang, "planMissed", { n: c.had ?? "–" })}</p>}
-              {c.state === "next" && <p className="text-[11px] font-semibold">{t(lang, "planNext")}</p>}
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <h4 className="text-sm font-semibold">{t(lang, "planDaily")}</h4>
-        <ul className="list-disc pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-          <li>{tf(lang, "planDailyMission", { n: goal.missionSize })}</li>
-          <li>{tf(lang, "planDailyMock", { d: goal.mockEveryDays })}</li>
-          {rm.reviseFrom && <li>{tf(lang, "planDailyRevise", { d: day(lang, rm.reviseFrom) })}</li>}
-        </ul>
-      </div>
-      <Link href="/plan/goal" className={`${buttonCls} self-start`}>
+      <Link href="/plan/goal" className={`${buttonCls} w-full justify-center text-center sm:w-auto sm:self-start`}>
         {t(lang, "goalPlanOpen")}
       </Link>
     </div>
