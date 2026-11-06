@@ -4,6 +4,19 @@ import Link from "next/link";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { startMistakeRevision, startWeakPractice } from "@/app/(student)/tests/actions";
 
+const I = (d: string) => (
+  <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 text-brand-600 dark:text-brand-300" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+const ICON = {
+  redo: I("M3 12a9 9 0 1 0 3-6.7M3 4v5h5"),
+  target: I("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 3.5a.5.5 0 1 0 0 1"),
+  coach: I("M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"),
+  book: I("M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0v16"),
+  grid: I("M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"),
+};
+
 const chip =
   "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-brand-950 hover:border-brand-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white";
 
@@ -22,6 +35,7 @@ export function ToolsRow({ lang, mistakesDue, hasWeak }: { lang: Lang; mistakesD
           <li>
             <form action={startMistakeRevision}>
               <button type="submit" className={chip}>
+                {ICON.redo}
                 {tf(lang, "toolMistakes", { n: mistakesDue })}
               </button>
             </form>
@@ -31,6 +45,7 @@ export function ToolsRow({ lang, mistakesDue, hasWeak }: { lang: Lang; mistakesD
           <li>
             <form action={startWeakPractice}>
               <button type="submit" className={chip}>
+                {ICON.target}
                 {t(lang, "toolWeak")}
               </button>
             </form>
@@ -38,17 +53,20 @@ export function ToolsRow({ lang, mistakesDue, hasWeak }: { lang: Lang; mistakesD
         )}
         <li>
           <button type="button" onClick={openMore} className={chip}>
-            {t(lang, "toolCoach")}
+            {ICON.coach}
+                {t(lang, "toolCoach")}
           </button>
         </li>
         <li>
           <Link href="/notebook" className={chip}>
-            {t(lang, "toolNotebook")}
+            {ICON.book}
+                {t(lang, "toolNotebook")}
           </Link>
         </li>
         <li>
           <button type="button" onClick={openMore} className={chip}>
-            {t(lang, "toolAll")}
+            {ICON.grid}
+                {t(lang, "toolAll")}
           </button>
         </li>
       </ul>

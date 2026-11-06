@@ -93,7 +93,7 @@ export function StartCard({ lang, s }: { lang: Lang; s: StartState }) {
                   {i === 1 && (
                     <form action={startPredictionTest}>
                       <button type="submit" className={buttonCls}>
-                        {tf(lang, "goalAnswerN", { n: Math.min(s.needed, 60) })}
+                        {tf(lang, "goalAnswerN", { n: s.needed })}
                       </button>
                     </form>
                   )}

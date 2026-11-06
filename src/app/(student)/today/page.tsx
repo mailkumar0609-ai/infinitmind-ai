@@ -13,9 +13,8 @@ import { getToday } from "@/lib/agent/today";
 import { getDashboardStats } from "@/lib/agent/dashboard";
 import { DashboardTiles } from "@/app/DashboardTiles";
 import { READ_FOR_NINETY } from "@/lib/lines";
-import { t, tf, type MsgKey } from "@/lib/i18n";
-import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/(student)/tests/actions";
+import { t, tf } from "@/lib/i18n";
+import { Shell, Loading, linkCls, secondaryButtonCls } from "@/app/ui";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
 import { CoachBox } from "@/app/(student)/ask/CoachBox";
 import { examDate, examYearFor } from "@/config/tracks";
@@ -27,7 +26,9 @@ import { GoalCard } from "./GoalCard";
 import { goalFor, learningPathFor, mockRulesFor, startStatus, weeklyReviewFor } from "@/lib/agent/goal";
 import { StartCard, startDone } from "./StartCard";
 import { ToolsRow } from "./ToolsRow";
+import { predictionSections } from "@/lib/goalTest";
 import { PathCard } from "./PathCard";
+import { MissionCard, WeekDays } from "./MissionCard";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -40,13 +41,6 @@ export default function TodayPage() {
   );
 }
 
-const DOT: Record<string, string> = {
-  done: "bg-emerald-600",
-  ready: "bg-zinc-300 dark:bg-zinc-600",
-  started: "bg-amber-500",
-  expired: "bg-red-400",
-  none: "bg-zinc-100 dark:bg-zinc-800",
-};
 
 async function Today() {
   const { user, profile } = await requireStudent("/today");
@@ -68,7 +62,7 @@ async function Today() {
     : [null, [], null];
   const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
   const start = started
-    ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: stats?.questionsToPrediction ?? 0, ...started }
+    ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: predictionSections(stats?.neededBy ?? {}).reduce((a, x) => a + x.questions, 0), ...started }
     : null;
   const showStart = !!start && startDone(start).includes(false);
 
@@ -90,7 +84,7 @@ async function Today() {
       {consent.tracking && <ToolsRow lang={lang} mistakesDue={practice?.due.length ?? 0} hasWeak={(practice?.weak.length ?? 0) > 0} />}
 
       {/* 1. One thing to do now */}
-      <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayDoNow")}</h2>
+      <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayDoNow")}</h2>
       {!consent.tracking ? (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "needConsentForTests")}{" "}
@@ -106,44 +100,7 @@ async function Today() {
           </Link>
         </p>
       ) : (
-        <section id="mission" className="scroll-mt-20 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="self-start rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
-          {m.focus.length > 0 && <p className="text-lg font-semibold leading-snug text-brand-950 md:text-xl dark:text-white">{m.focus.map((f) => f.name).join(" · ")}</p>}
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "missionQuestions", { q: m.questions, t: m.minutes })}</p>
-
-          <details>
-            <summary className="cursor-pointer text-sm font-semibold text-brand-700 dark:text-brand-300">{t(lang, "whyThis")}</summary>
-            <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {m.reasons.map((r, i) => (
-                <li key={i}>{tf(lang, r.key as MsgKey, r.vars ?? {})}</li>
-              ))}
-            </ul>
-          </details>
-
-          {m.status === "done" ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm font-medium">{tf(lang, "missionDone", { s: m.score ?? 0, m: m.maxScore ?? 0 })}</p>
-              {m.attemptId && (
-                <Link href={`/attempts/${m.attemptId}/report`} className={secondaryButtonCls}>
-                  {t(lang, "viewSubmission")}
-                </Link>
-              )}
-            </div>
-          ) : v.openAttemptId ? (
-            <Link href={`/attempts/${v.openAttemptId}`} className={`${buttonCls} self-start`}>
-              {t(lang, "missionResume")}
-            </Link>
-          ) : (
-            m.testId && (
-              <form action={startTest}>
-                <input type="hidden" name="testId" value={m.testId} />
-                <button type="submit" className={`${buttonCls} min-h-11`}>
-                  {t(lang, "missionStart")}
-                </button>
-              </form>
-            )
-          )}
-        </section>
+        <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
       )}
 
 
@@ -153,13 +110,13 @@ async function Today() {
       {/* 2. The next step the teacher wants */}
       {path && (
         <>
-          <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayNext")}</h2>
+          <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayNext")}</h2>
           <PathCard lang={lang} path={path} />
         </>
       )}
 
       {/* 3. Goal and progress */}
-      {consent.tracking && <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayProgress")}</h2>}
+      {consent.tracking && <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "todayProgress")}</h2>}
       {goal && !(showStart && ((goal.status === "no_goal" && !start?.targetSkipped) || goal.status === "no_data")) && (
         <GoalCard
           lang={lang}
@@ -169,26 +126,7 @@ async function Today() {
       )}
       <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
 
-      <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
-          <p>{tf(lang, "weekStrip", { n: v.week.filter((d) => d.status === "done").length })}</p>
-          <p className="flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-              {t(lang, "weekDone")}
-            </span>
-            <span className="flex items-center gap-1">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-red-400" />
-              {t(lang, "weekMissed")}
-            </span>
-          </p>
-        </div>
-        <div className="flex gap-2" aria-hidden>
-          {v.week.map((d) => (
-            <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />
-          ))}
-        </div>
-      </section>
+      <WeekDays lang={lang} week={v.week} />
 
       {review && <WeekCard lang={lang} review={review} />}
       <ExamRulesCard lang={lang} rules={rules} />

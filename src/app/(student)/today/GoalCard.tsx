@@ -3,6 +3,7 @@ import type { GoalPlan } from "@/lib/agents/goalAgent";
 import { TARGET_MAX, TARGET_MIN } from "@/lib/goal";
 import { buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
 import { startPredictionTest } from "@/app/(student)/tests/actions";
+import { predictionSections } from "@/lib/goalTest";
 import { setTargetScore } from "@/app/(student)/plan/actions";
 
 const TONE: Record<string, string> = {
@@ -81,7 +82,7 @@ export function GoalCard({
           {total > 0 && (
             <form action={startPredictionTest}>
               <button type="submit" className={`${buttonCls} self-start`}>
-                {tf(lang, "goalAnswerN", { n: Math.min(total, 60) })}
+                {tf(lang, "goalAnswerN", { n: predictionSections(neededBy).reduce((a, x) => a + x.questions, 0) })}
               </button>
             </form>
           )}
