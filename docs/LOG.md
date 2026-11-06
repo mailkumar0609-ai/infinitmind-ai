@@ -2560,3 +2560,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   questions). Fail → stays draft with the reason, never retried; key never changed. Approved ones are auto_approved
   and join every practice set through the diagram rule (diagrams.ts).
 - Next: Class 12 yields fewer (labels drawn in pictures, OCR is strict); more figures could come from the Exemplar.
+
+## 2026-11-06 — Today tools buttons: responsive and aligned
+- `today/ToolsRow.tsx`: was a sideways-scrolling row (buttons cut off at the phone's edge). Now phones get a 2-column
+  grid of equal-height buttons (an odd last one spans both columns, labels wrap, Hindi fits); from `sm` up, one
+  wrapping row of pills. Visible keyboard focus, hover state. Checked at 360 px and 1024 px in English and Hindi.
