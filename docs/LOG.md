@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Agent council: disagreements in the open, the goal keeps its work
+
+- Founder: agents should flag disagreements, listen to all, adjust and still reach the target. New `src/lib/agents/council.ts`
+  (pure, 11 tests) runs in the 06:00 mission job (missions.ts) after the Study Agent and the coordinator:
+  - Sides: Goal Agent (size for the goal pace, mock when due), wellbeing agent (rest after a long streak, steady work after
+    falling scores, easy return), Study Agent (short after missed days), coordinator (light day, accepted pause/extra mock).
+    The wellbeing agent now changes the mission (before, it only showed a card).
+  - Rules in order: the student's decision wins (pause: no make-up, the Goal Agent re-plans; extra mock stays) → health
+    caps today (rest 12, falling scores 20) → the goal keeps its work: every question cut becomes make-up, repaid +5/day
+    on good days after a done day, max 30/day, capped 60, expires after 14 days; a due mock moves at most 2 days for rest,
+    never dropped.
+  - Memory per student in agent_events council/day (make-up, mock delays, who disagreed, the decision).
+  - The mission card shows "Your agents talked it over" (who wanted what, what won, how it is made up); EN + HI.
+  - Week test: 2 rest days + good days → the week's total equals 7 × the goal size, make-up 0.
+- Focus is not a conflict: plan, coordinator focus, root cause and misconceptions are merged by priority (Study Agent).
+
 ## 2026-11-06 — Proof: does the coordinator help? (fair test, public record)
 
 - Founder: prove the coordinator's changes raise scores, in a way that builds trust. Protocol written first, before any

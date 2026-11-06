@@ -7,7 +7,9 @@ import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
 import {
+  addDays,
   decideMission,
+  MISSION_SIZE,
   indiaDate,
   pickForConcepts,
   type AgentState,
@@ -23,6 +25,8 @@ import { mistakeQueue } from "@/lib/practiceInsights";
 import { goalFor, planFocusFor, mockRulesFor } from "./goal";
 import { activeAdjustments, coordinateDaily } from "./coordinatorServer";
 import { applyToDecision, applyToState, pausesMocks } from "@/lib/agents/coordinator";
+import { EMPTY_MEMORY, mockCall, sizeCall, type CouncilMemory } from "@/lib/agents/council";
+import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { MIN_STUDENT_N, expectedRight, skipInMission, twinBonus, type QuestionStat } from "@/lib/agents/twin";
 import { ruleMessage } from "@/lib/agents/mockAnalyst";
 import { fixSet, topMisconception, FIX_SIZE } from "@/lib/agents/misconceptionAgent";
@@ -344,7 +348,40 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   const adjustments = await activeAdjustments(db, studentId, today).catch(() => []);
   if (pausesMocks(adjustments, today)) state.lastMockDate = today;
   Object.assign(state, applyToState(state, adjustments, today));
-  const decision = applyToDecision(decideMission(state), adjustments, today, totalQuestions(NEET_UG_PATTERN));
+  // Agent council (council.ts): the agents state what they want for today, fixed rules decide, the goal keeps its work.
+  const health = await getWellbeingNudge(studentId, new Date(), db).catch(() => "none" as const);
+  const memory = await councilMemory(db, studentId, today);
+  let raw = decideMission(state);
+  let mockMoved = false;
+  if (raw.kind === "mock") {
+    const studentMock = adjustments.some((x) => x.kind === "extra_mock" && x.startsOn <= today && x.endsOn >= today);
+    const mc = mockCall({ mockDue: true, health, memory, studentMock });
+    if (mc.postpone) {
+      state.lastMockDate = today;
+      raw = decideMission(state);
+      mockMoved = true;
+    }
+    raw.reasons.unshift(...mc.reasons);
+  }
+  const decision = applyToDecision(raw, adjustments, today, totalQuestions(NEET_UG_PATTERN));
+  if (decision.kind !== "warmup") {
+    const keys = decision.reasons.map((r) => r.key);
+    const shortenedBy = keys.includes("rsCoPause") ? "pause" : keys.includes("rsCoLight") ? "light" : keys.includes("rsComeback") || keys.includes("rsWelcomeBack") ? "comeback" : null;
+    const sc = sizeCall({
+      today,
+      size: decision.totalQuestions,
+      kind: decision.kind,
+      goalSize: state.goal?.missionSize ?? MISSION_SIZE,
+      health,
+      shortenedBy,
+      yesterdayDone: state.missions.some((m) => m.date === addDays(today, -1) && m.status === "done"),
+      memory,
+      mockMoved,
+    });
+    decision.totalQuestions = sc.size;
+    decision.reasons.unshift(...sc.reasons);
+    await logEvent(db, studentId, "council", "day", { day: today, memory: sc.memory, health, disagreed: sc.disagreed, size: sc.size, kind: decision.kind });
+  }
   // Mock Analyst: on a mock day, remind the student of their own exam rules from earlier mocks.
   if (decision.kind === "mock") {
     const rules = await mockRulesFor(studentId, db).catch(() => []);
@@ -456,4 +493,11 @@ export async function runDailyAgent(maxStudents = 500): Promise<Record<EnsureOut
   }
   await logEvent(db, null, "study", "daily_run", counts);
   return counts;
+}
+
+/** What the council carried from the last day it ran (make-up owed to the goal, days a mock was moved). */
+async function councilMemory(db: SupabaseClient, studentId: string, today: string): Promise<CouncilMemory> {
+  const { data } = await db.from("agent_events").select("detail").eq("student_id", studentId).eq("agent", "council").eq("action", "day").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const d = data?.detail as { day?: string; memory?: CouncilMemory } | null;
+  return d?.memory && d.day && d.day < today ? { ...EMPTY_MEMORY, ...d.memory } : EMPTY_MEMORY;
 }

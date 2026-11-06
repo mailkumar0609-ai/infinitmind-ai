@@ -64,6 +64,17 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
         )
       )}
 
+      {m.reasons.some((r) => r.key.startsWith("rsCn")) && (
+        <div className="flex flex-col gap-1 rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+          <p className="font-semibold">{t(lang, "councilTitle")}</p>
+          {m.reasons
+            .filter((r) => r.key.startsWith("rsCn"))
+            .map((r, i) => (
+              <p key={i}>{tf(lang, r.key as MsgKey, r.vars ?? {})}</p>
+            ))}
+        </div>
+      )}
+
       {m.reasons.length > 0 && (
         <details className="group border-t border-zinc-100 pt-3 dark:border-zinc-800">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-brand-700 dark:text-brand-300">
@@ -71,7 +82,7 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
             <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
           </summary>
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            {m.reasons.map((r, i) => (
+            {m.reasons.filter((r) => !r.key.startsWith("rsCn")).map((r, i) => (
               <li key={i}>{tf(lang, r.key as MsgKey, r.vars ?? {})}</li>
             ))}
           </ul>
