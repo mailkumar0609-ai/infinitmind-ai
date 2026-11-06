@@ -2,6 +2,12 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Goal card shows the plan to the target
+
+- Founder: "where is the plan made for me to achieve 700?" The goal card only said the goal was steep. New `roadmap()` (goalAgent.ts, pure, 3 tests) shown under the goal on Today as "Your plan to {target}":
+  where the next marks come from (per subject and the 5 chapters worth most, from the predictor's gains, each with a Read link), about-monthly score checkpoints on a straight path from today's prediction to the target (last one = exam day), and the daily routine (mission size, mock gap, date revision-only starts).
+- Next: mark a checkpoint as met/missed once its date passes (needs stored weekly snapshots, already in agent_events).
+
 ## 2026-11-06 — NCERT reader: tables as images, unnumbered maths, figure labels, Hindi chapter link
 
 - **Tables** (`scripts/ncert/figures.py`): every "Table N.N" caption in the 79 PDFs is cut out as an image (pdf `find_tables` under the caption, else a bounded fallback that is rejected when it contains running paragraphs). Shown in place like figures (`t5.1` keys in `ncert_figures.json`, `public/ncert-fig/`). `--tables-only` re-cuts only tables.

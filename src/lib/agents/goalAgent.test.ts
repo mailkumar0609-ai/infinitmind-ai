@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOfChapter, planToGoal, subjectWeights, PUSH_MISSION, NORMAL_MISSION, BEHIND_MOCK_DAYS, FINAL_MOCK_DAYS } from "./goalAgent";
+import { groupOfChapter, planToGoal, roadmap, subjectWeights, PUSH_MISSION, NORMAL_MISSION, BEHIND_MOCK_DAYS, FINAL_MOCK_DAYS } from "./goalAgent";
 
 const pred = { low: 480, high: 540, max: 720 };
 const base = { gains: [], daysToExam: 175, dailyHours: 4 };
@@ -92,5 +92,39 @@ describe("Study Agent follows the Goal Agent", () => {
     const plan = planToGoal({ target: 650, prediction: pred, gains: [], daysToExam: 175, dailyHours: 4 });
     expect(decideMission(state).kind).not.toBe("mock");
     expect(decideMission({ ...state, goal: plan }).kind).toBe("mock");
+  });
+});
+
+describe("roadmap", () => {
+  const today = new Date("2026-11-06T06:00:00Z");
+  const exam = new Date("2027-05-02T06:00:00Z");
+  const plan = planToGoal({ target: 700, prediction: { low: 135, high: 220, max: 720 }, gains: [], daysToExam: 177, dailyHours: null });
+  const gains = [
+    { chapterId: "bio12-ch05", marks: 30.4 },
+    { chapterId: "phy11-ch02", marks: 12 },
+    { chapterId: "bio11-ch08", marks: 22 },
+    { chapterId: "che11-ch04", marks: 0.4 },
+  ];
+  it("dated checkpoints rise from the prediction to the target, ending on the exam day", () => {
+    const r = roadmap(plan, gains, today, exam)!;
+    const s = r.checkpoints.map((c) => c.score);
+    expect(r.checkpoints.at(-1)).toEqual({ date: "2027-05-02", score: 700 });
+    expect(s[0]).toBeGreaterThan(178);
+    for (let i = 1; i < s.length; i++) expect(s[i]).toBeGreaterThanOrEqual(s[i - 1]);
+    expect(r.checkpoints.length).toBeLessThanOrEqual(7);
+  });
+  it("lists where the marks are, biggest first, and when revision starts", () => {
+    const r = roadmap(plan, gains, today, exam)!;
+    expect(r.bySubject).toEqual([
+      { subject: "biology", marks: 52 },
+      { subject: "physics", marks: 12 },
+      { subject: "chemistry", marks: 0 },
+    ].filter((x) => x.marks > 0));
+    expect(r.topChapters.map((c) => c.chapterId)).toEqual(["bio12-ch05", "bio11-ch08", "phy11-ch02"]);
+    expect(r.reviseFrom).toBe("2027-03-03");
+  });
+  it("no goal or no prediction → no roadmap", () => {
+    expect(roadmap({ ...plan, target: null }, gains, today, exam)).toBeNull();
+    expect(roadmap({ ...plan, projected: null }, gains, today, exam)).toBeNull();
   });
 });

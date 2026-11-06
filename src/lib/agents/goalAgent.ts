@@ -134,3 +134,50 @@ export function planToGoal(x: GoalInput): GoalPlan {
     reasons,
   };
 }
+
+export interface Roadmap {
+  /** Score to reach by each date to stay on the path to the target (about monthly, the last one is the exam). */
+  checkpoints: { date: string; score: number }[];
+  /** Marks the student can still win per subject (chapters below the target accuracy). */
+  bySubject: { subject: SubjectGroup; marks: number }[];
+  /** The chapters worth the most marks for this student, biggest first. */
+  topChapters: { chapterId: string; marks: number }[];
+  /** First day of the revision phase (FINAL_STRETCH_DAYS before the exam), null if it has started. */
+  reviseFrom: string | null;
+}
+
+const ROADMAP_STEPS = 6;
+const TOP_CHAPTERS = 5;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * The concrete plan behind a goal: dated score checkpoints on a straight path from today's prediction to the target,
+ * where the missing marks are (by subject and chapter), and when revision starts. Null without a goal or prediction.
+ */
+export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, exam: Date): Roadmap | null {
+  if (plan.target === null || plan.projected === null) return null;
+  const total = Math.max(1, Math.round((exam.getTime() - today.getTime()) / 86_400_000));
+  const step = Math.max(7, Math.round(total / ROADMAP_STEPS));
+  const checkpoints: Roadmap["checkpoints"] = [];
+  for (let d = step; d < total - step / 2; d += step) {
+    const score = Math.round(plan.projected + (Math.max(0, plan.target - plan.projected) * d) / total);
+    checkpoints.push({ date: isoDay(new Date(today.getTime() + d * 86_400_000)), score });
+  }
+  checkpoints.push({ date: isoDay(exam), score: Math.max(plan.target, plan.projected) });
+  const lost: Record<SubjectGroup, number> = { physics: 0, chemistry: 0, biology: 0 };
+  for (const g of gains) {
+    const s = groupOfChapter(g.chapterId);
+    if (s && g.marks > 0) lost[s] += g.marks;
+  }
+  const bySubject = (Object.entries(lost) as [SubjectGroup, number][])
+    .map(([subject, m]) => ({ subject, marks: Math.round(m) }))
+    .filter((x) => x.marks > 0)
+    .sort((a, b) => b.marks - a.marks);
+  const topChapters = gains
+    .filter((g) => g.marks >= 1)
+    .sort((a, b) => b.marks - a.marks || a.chapterId.localeCompare(b.chapterId))
+    .slice(0, TOP_CHAPTERS)
+    .map((g) => ({ chapterId: g.chapterId, marks: Math.round(g.marks) }));
+  const revise = new Date(exam.getTime() - FINAL_STRETCH_DAYS * 86_400_000);
+  return { checkpoints, bySubject, topChapters, reviseFrom: revise > today ? isoDay(revise) : null };
+}
