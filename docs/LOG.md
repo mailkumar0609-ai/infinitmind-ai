@@ -24,6 +24,10 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
   coordinator. Accepting a new target writes target_score.
 - **Today**: "Your coordinator" card after the mission: latest message, changes waiting (Accept / Not now), active
   changes (Undo), and "Tell your coordinator" (e.g. school exams 10–15 Nov).
+- Live test (founder, 16:15): "I have school exams from 10 to 15 November" → the model proposed pause 6 days,
+  10–15 Nov, why school_exams, pending (row checked in the database). Fixed after: the reason it wrote was the code word
+  "school_exams" — `checkAdjustment` now refuses a reason that is not a sentence (the model reads the error and retries),
+  the card hides such reasons, and "You said" strips the student's own quotes.
 - Unsure / next: daily job now ~10 more queries per student (fine for today's numbers; batch if >300 active students).
   The coordinator's own outcomes (did the change help?) are logged in agent_events (coordinator / student_accept …) for
   the next step: measuring whether its changes raise scores.

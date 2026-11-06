@@ -232,7 +232,7 @@ async function runModel(db: SupabaseClient, studentId: string, task: string, lan
             chapterIds: { type: "array", items: { type: "string" }, maxItems: 5 },
             why: { type: "string", enum: ["school_exams", "illness", "other"] },
             starts: { type: "string" },
-            reason: { type: "string", maxLength: 300 },
+            reason: { type: "string", maxLength: 300, description: "One short sentence for the student, e.g. \"Your school exams come first; NEET stays alive with short revision.\"" },
           },
           required: ["kind", "reason"],
           additionalProperties: false,

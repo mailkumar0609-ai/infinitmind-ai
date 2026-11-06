@@ -36,7 +36,7 @@ export function CoordinatorCard({ lang, view }: { lang: Lang; view: CoordinatorV
       <h2 className="text-lg font-semibold text-violet-950 dark:text-violet-100">{t(lang, "coTitle")}</h2>
       {last ? (
         <div className="flex flex-col gap-1">
-          {last.studentText && <p className="text-xs text-violet-900/70 dark:text-violet-200/70">{tf(lang, "coYouSaid", { s: last.studentText })}</p>}
+          {last.studentText && <p className="text-xs text-violet-900/70 dark:text-violet-200/70">{tf(lang, "coYouSaid", { s: last.studentText.replace(/^["“'\s]+|["”'\s]+$/g, "") })}</p>}
           <p className="whitespace-pre-line text-sm leading-relaxed text-violet-950 dark:text-violet-100">
             {last.body ?? tf(lang, (last.msgKey ?? "coHeard") as MsgKey, last.vars)}
           </p>
@@ -50,7 +50,7 @@ export function CoordinatorCard({ lang, view }: { lang: Lang; view: CoordinatorV
           {waiting.map((a) => (
             <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-white p-3 dark:bg-zinc-900">
               <p className="text-sm font-medium">{changeText(lang, a, view.chapterNames)}</p>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">{a.reason}</p>
+              {/\s/.test(a.reason) && <p className="text-xs text-zinc-600 dark:text-zinc-400">{a.reason}</p>}
               <form action={decidePlanChange} className="flex gap-2">
                 <input type="hidden" name="id" value={a.id} />
                 <button name="action" value="accept" className="rounded-full bg-violet-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-violet-800">

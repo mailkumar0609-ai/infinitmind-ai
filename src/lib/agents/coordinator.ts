@@ -95,7 +95,8 @@ const isDate = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{
  */
 export function checkAdjustment(p: Proposal, today: string, knownChapters: Set<string>, starts?: string): CheckedAdjustment | { error: string } {
   const reason = String(p.reason ?? "").trim().slice(0, 300);
-  if (!reason) return { error: "Give a short reason the student will read." };
+  // a sentence for the student, not a code word like "school_exams"
+  if (!/\s/.test(reason) || /^[a-z_]+$/.test(reason)) return { error: "reason must be one short sentence the student will read (not a code word)." };
   const from = starts && isDate(starts) && starts >= today && starts <= addDays(today, 30) ? starts : today;
   const auto = (C.autoApply as readonly string[]).includes(p.kind);
   const days = (max: number) => {

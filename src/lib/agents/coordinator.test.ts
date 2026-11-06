@@ -42,11 +42,11 @@ describe("checkAdjustment: the model can only act inside the limits", () => {
   const known = new Set(["bio12-ch05", "bio11-ch08", "phy11-ch04", "che11-ch04"]);
   const today = "2026-11-06";
   it("small changes start at once; big ones wait for the student", () => {
-    expect(checkAdjustment({ kind: "light_days", days: 2, reason: "Rest" }, today, known)).toMatchObject({ status: "active", startsOn: today, endsOn: "2026-11-07", params: { size: C.lightMissionSize } });
-    expect(checkAdjustment({ kind: "focus_chapters", chapterIds: ["bio12-ch05"], days: 7, reason: "Mock" }, today, known)).toMatchObject({ status: "active", endsOn: "2026-11-12" });
-    expect(checkAdjustment({ kind: "pause", days: 6, why: "school_exams", reason: "Exams" }, today, known, "2026-11-10")).toMatchObject({ status: "pending", startsOn: "2026-11-10", endsOn: "2026-11-15" });
-    expect(checkAdjustment({ kind: "extra_mock", date: "2026-11-09", reason: "Practice" }, today, known)).toMatchObject({ status: "pending", startsOn: "2026-11-09" });
-    expect(checkAdjustment({ kind: "change_target", target: 550, reason: "Realistic" }, today, known)).toMatchObject({ status: "pending", params: { target: 550 } });
+    expect(checkAdjustment({ kind: "light_days", days: 2, reason: "Rest reason here" }, today, known)).toMatchObject({ status: "active", startsOn: today, endsOn: "2026-11-07", params: { size: C.lightMissionSize } });
+    expect(checkAdjustment({ kind: "focus_chapters", chapterIds: ["bio12-ch05"], days: 7, reason: "Mock reason here" }, today, known)).toMatchObject({ status: "active", endsOn: "2026-11-12" });
+    expect(checkAdjustment({ kind: "pause", days: 6, why: "school_exams", reason: "Exams reason here" }, today, known, "2026-11-10")).toMatchObject({ status: "pending", startsOn: "2026-11-10", endsOn: "2026-11-15" });
+    expect(checkAdjustment({ kind: "extra_mock", date: "2026-11-09", reason: "Practice reason here" }, today, known)).toMatchObject({ status: "pending", startsOn: "2026-11-09" });
+    expect(checkAdjustment({ kind: "change_target", target: 550, reason: "Realistic reason here" }, today, known)).toMatchObject({ status: "pending", params: { target: 550 } });
   });
   it("refuses anything outside the limits, with a reason the model can read", () => {
     const bad = [
@@ -58,12 +58,13 @@ describe("checkAdjustment: the model can only act inside the limits", () => {
       checkAdjustment({ kind: "extra_mock", date: today, reason: "x y" }, today, known),
       checkAdjustment({ kind: "change_target", target: 800, reason: "x y" }, today, known),
       checkAdjustment({ kind: "light_days", days: 1, reason: "" }, today, known),
+      checkAdjustment({ kind: "pause", days: 3, why: "school_exams", reason: "school_exams" }, today, known),
     ];
     for (const b of bad) expect(b).toHaveProperty("error");
   });
   it("a start date in the past or far away falls back to today", () => {
-    expect(checkAdjustment({ kind: "light_days", days: 1, reason: "Rest" }, today, known, "2026-10-01")).toMatchObject({ startsOn: today });
-    expect(checkAdjustment({ kind: "light_days", days: 1, reason: "Rest" }, today, known, "2027-03-01")).toMatchObject({ startsOn: today });
+    expect(checkAdjustment({ kind: "light_days", days: 1, reason: "Rest reason here" }, today, known, "2026-10-01")).toMatchObject({ startsOn: today });
+    expect(checkAdjustment({ kind: "light_days", days: 1, reason: "Rest reason here" }, today, known, "2027-03-01")).toMatchObject({ startsOn: today });
   });
 });
 
