@@ -2246,3 +2246,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Physics and Chemistry: their PDFs are not here (ncert.nic.in is blocked from this workspace), so their captions and
   equations are not fixed yet. Equations lose fractions/powers in any text extraction; the real fix is to show the
   equation as a crop of the NCERT page.
+- Reader, part 3 (2026-11-06): Physics and Chemistry. NCERT books downloaded by the founder (8 zips in
+  C:\Projects\infinitmind-ai\data\raw\ncert; ncert.nic.in is blocked from the workspace and from the PC's linked
+  shell). Part-2 books continue numbering (keph2 +7, kech2 +6, leph2 +8, lech2 +5; checked on each first page).
+  - Captions/labels for all 79 chapters in `data/processed/ncert_furniture.json`. Small-print labels are only removed
+    when short (Chemistry prints problems and notes small too).
+  - `scripts/ncert/equations.py`: every numbered display equation "(12.6)" cropped from the page as WebP (watermark
+    removed) → `public/ncert-eq/<chapter>/<n>.webp` (554 images, 2.6 MB) + their PDF text in
+    `data/processed/ncert_equations.json`. `src/lib/ncertEquations.ts` swaps the flattened equation before its number
+    for the image only when the text matches the PDF's (references like "Eq. (12.3)" untouched); images invert in dark mode.
+  - Not covered: un-numbered inline maths (stays as cleaned text), equations whose number shares a line with other
+    text (skipped rather than cropped badly), Chemistry XII units 4–10 (few numbered equations).

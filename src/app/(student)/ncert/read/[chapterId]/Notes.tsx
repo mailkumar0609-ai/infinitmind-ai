@@ -4,6 +4,30 @@ import { STATUS_CLS } from "@/app/ui";
 import { ncertExcerpt } from "@/lib/ncertText";
 import type { NcertTextMode } from "@/config/content";
 import type { NoteLine, NoteSection } from "@/lib/notes";
+import { splitEquations } from "@/lib/ncertEquations";
+
+/** Text with NCERT equation images in place (images are black on white: inverted in dark mode). */
+function Rich({ text, mode }: { text: string; mode: NcertTextMode }) {
+  return (
+    <>
+      {splitEquations(text).map((p, i) =>
+        "t" in p ? (
+          <span key={i}>{ncertExcerpt(p.t, mode)}</span>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={i}
+            src={`/ncert-eq/${p.chapter}/${p.eq}.webp`}
+            alt={`Equation (${p.eq})`}
+            loading="lazy"
+            style={{ width: p.w ? `${Math.round(p.w * 0.74)}px` : undefined }}
+            className="my-2 block h-auto max-w-full rounded-md bg-white p-1 dark:invert"
+          />
+        ),
+      )}
+    </>
+  );
+}
 
 const body = "text-[17px] leading-[1.8] text-zinc-800 dark:text-zinc-200";
 
@@ -25,7 +49,7 @@ function Line({ l, lang, mode, marks }: { l: NoteLine; lang: Lang; mode: NcertTe
   ].join(" ");
   return (
     <span className={cls}>
-      {ncertExcerpt(l.text, mode)}
+      <Rich text={l.text} mode={mode} />
       {l.asked > 0 && <Tag lang={lang} n={l.asked} />}{" "}
     </span>
   );
@@ -70,7 +94,7 @@ export function KeyNotes({ sections, lang, mode, lessons }: { sections: NoteSect
               <li key={l.id} className={`flex gap-3 ${body}`}>
                 <span aria-hidden className={`mt-[0.7em] h-2 w-2 shrink-0 rounded-full ${l.tier === "gold" ? "bg-amber-500" : "bg-brand-500"}`} />
                 <span className={l.tier === "gold" ? "font-medium text-zinc-950 dark:text-white" : ""}>
-                  {ncertExcerpt(l.text.replace(/^\(?([ivx]{1,4}|[a-h]|\d{1,2})\)\s+/, ""), mode)}
+                  <Rich text={l.text.replace(/^\(?([ivx]{1,4}|[a-h]|\d{1,2})\)\s+/, "")} mode={mode} />
                   {l.asked > 0 && <Tag lang={lang} n={l.asked} />}
                 </span>
               </li>

@@ -16,7 +16,7 @@ from pathlib import Path
 import pymupdf
 
 PREFIX = {"kebo1": "bio11", "lebo1": "bio12", "keph1": "phy11", "leph1": "phy12", "kech1": "che11", "lech1": "che12", "keph2": "phy11", "kech2": "che11", "leph2": "phy12", "lech2": "che12"}
-PART2 = {"keph2": 8, "kech2": 7, "leph2": 9, "lech2": 6}  # part-2 books continue the chapter numbering
+PART2 = {"keph2": 7, "kech2": 6, "leph2": 8, "lech2": 5}  # part-2 books continue the chapter numbering (checked against each first page)
 
 
 def chapter_id(name: str) -> str | None:
