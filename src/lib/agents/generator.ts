@@ -238,8 +238,10 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
         "\n</level_examples>"
       : "",
     req.passage.subject === "physics" || req.passage.subject === "chemistry"
-      ? "This is NEET Physics/Chemistry: prefer numerical or multi-step application questions (two or more ideas combined, a value to work out, " +
-        "a common trap in the distractors) over plain recall. A one-line definition question is below NEET level."
+      ? "This is NEET Physics/Chemistry. Make at least two of every three questions NUMERICAL (every option a number with its unit, " +
+        "with \"calc\"): two or more steps, values that need a formula from the passage plus a conversion or a second relation, and " +
+        "distractors that are the results of common slips (a missed factor of 2, a wrong power of ten, the reciprocal). Any non-numerical " +
+        "question must combine two ideas from the passage. A one-line recall or definition question is below NEET level and will be rejected."
       : "",
     "",
     "- Numerical question (every option a number): add \"calc\", one arithmetic expression for the correct option's value " +

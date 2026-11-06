@@ -174,7 +174,9 @@ async function generateNew() {
   for (const s of sections) {
     if (created >= budget || calls >= MAX_CALLS) break;
     const style = GENERATOR_STYLES[s.generated % GENERATOR_STYLES.length];
-    const out = await generateDrafts(null, s.id, style, "medium", Math.min(QUESTIONS_PER_CALL, budget - created));
+    // Physics and Chemistry: hard (NEET numericals); Biology: medium
+    const pc = s.chapterId.startsWith("phy") || s.chapterId.startsWith("che");
+    const out = await generateDrafts(null, s.id, pc ? "direct" : style, pc ? "hard" : "medium", Math.min(QUESTIONS_PER_CALL, budget - created));
     calls++;
     // why drafts were dropped before the gate (shown in the run summary so a systematic problem is visible)
     for (const r of out.rejected ?? []) if (why.length < 6) why.push(`${s.chapterId}: ${r.reason}`.slice(0, 160));
