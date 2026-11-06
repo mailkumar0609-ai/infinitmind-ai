@@ -47,5 +47,10 @@ export async function solveCalculation(q: PastQuestion, llm: LLMProvider): Promi
 /** The text stored and shown: numbered steps (values computed by code) and the answer. */
 export function calculationBody(q: PastQuestion, steps: string[]): string {
   const answer = q.options.find((o) => o.label === q.key)?.text ?? "";
-  return [...steps.map((s, i) => `${i + 1}. ${s}`), `Answer: (${q.key}) ${answer}`].join("\n");
+  // a step that only writes down a given value ("l1 = 50 = 50") is shown once ("l1 = 50")
+  const tidy = (s: string) => s.replace(/= (-?[\d.]+(?:e[+-]?\d+)?) = \1$/i, "= $1");
+  return [...steps.map((s, i) => `${i + 1}. ${tidy(s)}`), `Answer: (${q.key}) ${answer}`].join("\n");
 }
+
+/** Errors from the AI service itself (rate limit, overload, timeout): never recorded against the question. */
+export const TRANSIENT = /\b(429|500|502|503|504)\b|rate.?limit|quota|overload|unavailable|timed? ?out|ETIMEDOUT|ECONNRESET|fetch failed/i;

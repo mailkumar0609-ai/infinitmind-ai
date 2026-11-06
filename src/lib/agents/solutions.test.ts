@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider } from "@/lib/llm";
-import { calculationBody, isCalculation, solveCalculation, type PastQuestion } from "./solutions";
+import { calculationBody, isCalculation, solveCalculation, TRANSIENT, type PastQuestion } from "./solutions";
 
 const fake = (...replies: string[]): LLMProvider & { calls: number } => {
   const llm = {
@@ -59,5 +59,13 @@ describe("solveCalculation: kept only when the code's answer is the official key
 describe("calculationBody", () => {
   it("numbered steps then the answer with its option text", () => {
     expect(calculationBody(q, ["v = u + at: v = 10 + 2*5 = 20"])).toBe("1. v = u + at: v = 10 + 2*5 = 20\nAnswer: (B) 20 m/s");
+    expect(calculationBody(q, ["Initial velocity: u = 10 = 10", "Time: t = 2.5e-3 = 2.5e-3"])).toBe("1. Initial velocity: u = 10\n2. Time: t = 2.5e-3\nAnswer: (B) 20 m/s");
+  });
+});
+
+describe("busy AI service is not the question's fault", () => {
+  it("rate limits and outages stop the run instead of marking the question failed", () => {
+    for (const m of ["LLM request failed: 429 {", "503 Service Unavailable", "rate limit exceeded", "Request timed out", "fetch failed"]) expect(TRANSIENT.test(m)).toBe(true);
+    for (const m of ["code got (C), official key is (B)", "NCERT passages do not support the key", "not verified (no_option)"]) expect(TRANSIENT.test(m)).toBe(false);
   });
 });

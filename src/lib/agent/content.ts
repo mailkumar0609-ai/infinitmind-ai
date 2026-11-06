@@ -1,4 +1,5 @@
 import "server-only";
+import { chapterWeight } from "@/lib/course/server";
 import { llmConfigured } from "@/lib/llm";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { generateDrafts, listSections } from "@/lib/admin/generation";
@@ -134,12 +135,36 @@ async function checkNewCards() {
   return { checked: approved + flagged, approved, flagged };
 }
 
+/** Approved questions per chapter (Physics and Chemistry pages included). */
+async function liveQuestionsByChapter(): Promise<Map<string, number>> {
+  const db = getSupabaseAdminServer();
+  const out = new Map<string, number>();
+  for (let from = 0; ; from += 1000) {
+    const { data } = await db.from("questions").select("chapter_id").eq("status", "approved").not("chapter_id", "is", null).order("id").range(from, from + 999);
+    for (const r of data ?? []) out.set(r.chapter_id as string, (out.get(r.chapter_id as string) ?? 0) + 1);
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+/** Questions a chapter should have per point of NEET weight; below it the chapter is thin. */
+export const LIVE_PER_WEIGHT = 1.5;
+export const THIN_FROM = 1;
+/** How thin a chapter is: 0 when it has enough live questions for how often NEET asks it, larger when thinner. */
+export function thinness(live: number, weight: number): number {
+  const want = weight * LIVE_PER_WEIGHT;
+  return want > live ? Math.round(((want - live) / Math.max(1, want)) * 100) / 10 : 0;
+}
+
 async function generateNew() {
   const budget = QUESTIONS_PER_RUN();
   if (budget === 0 || !llmConfigured()) return { calls: 0, created: 0, live: 0, skipped: "no budget or no API key" };
+  // Thin chapters first: live questions compared with how often NEET asks the chapter (chapterNeed), then the forecast.
+  const liveBy = await liveQuestionsByChapter();
+  const need = (chapterId: string) => thinness(liveBy.get(chapterId) ?? 0, chapterWeight(chapterId));
   const sections = (await listSections())
-    .filter((s) => (s.forecast ?? 0) >= SECTION_FORECAST_MIN && s.generated < TARGET_PER_SECTION)
-    .sort((a, b) => (b.forecast ?? 0) - (a.forecast ?? 0) || a.generated - b.generated);
+    .filter((s) => ((s.forecast ?? 0) >= SECTION_FORECAST_MIN || need(s.chapterId) >= THIN_FROM) && s.generated < TARGET_PER_SECTION)
+    .sort((a, b) => need(b.chapterId) - need(a.chapterId) || (b.forecast ?? 0) - (a.forecast ?? 0) || a.generated - b.generated);
   let calls = 0;
   let created = 0;
   let live = 0;

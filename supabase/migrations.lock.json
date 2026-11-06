@@ -43,5 +43,6 @@
  "0042_coordinator.sql": "d8da4f196570ce389532eb75b2b3a2f5eb2a46b7f881e0a5d4caf59bad72aebe",
  "0043_outreach.sql": "6ffd3a0b935e09de523c87b00803bd43e757489357a133763d36b8908d4cd2b7",
  "0044_outreach_schedule.sql": "d711fa9e757e5cdc1dcf155527cfed43bc6d360c5fc90768d1963a2fa6ea00d3",
- "0045_teach_first.sql": "af5432017b003d4fdec13f8442c9b865f5c91b636d1f2ee03db15287dbed73d3"
+ "0045_teach_first.sql": "af5432017b003d4fdec13f8442c9b865f5c91b636d1f2ee03db15287dbed73d3",
+ "0046_solutions_schedule.sql": "70f2d5efed8e4e3d5e2f6194d38aa755bccef9b733710946eecb27444e52396d"
 }

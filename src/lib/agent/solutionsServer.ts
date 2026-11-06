@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded, monthlyBudget, usageThisMonth } from "@/lib/llmBudget";
-import { calculationBody, isCalculation, solveCalculation, type PastQuestion } from "@/lib/agents/solutions";
+import { calculationBody, isCalculation, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
 import { explainQuestion } from "@/lib/agents/explainer";
 import { fastLLM, sourcesForQuestion } from "@/lib/rag/server";
 import { chapterWeight } from "@/lib/course/server";
@@ -19,6 +19,7 @@ const BUDGET_SHARE = 0.5;
 const RETRY_AFTER_DAYS = 30;
 const DEADLINE_MS = 240_000;
 const MAX_PER_RUN = 40;
+
 
 export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
   const out = { solved: 0, calculation: 0, concept: 0, failed: 0, remaining: 0, stopped: "" };
@@ -97,6 +98,11 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
     } catch (e) {
       if (e instanceof BudgetExceeded) {
         out.stopped = "monthly AI budget reached";
+        break;
+      }
+      // a busy or rate-limited AI service is not the question's fault: stop this run, try again in 10 minutes
+      if (TRANSIENT.test((e as Error).message)) {
+        out.stopped = "AI service busy (rate limit); continues next run";
         break;
       }
       out.failed++;

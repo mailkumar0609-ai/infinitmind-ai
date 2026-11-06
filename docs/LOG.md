@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Physics & Chemistry depth: verified worked solutions, thin chapters first
+
+- Founder chose item 3. Facts first: P 1,706 / C 1,710 live questions (B 2,414); 127 P/C drafts all have real defects
+  (figures, broken formulas) and stay hidden. Real gaps: **no worked solution for any question** (question_explanations
+  empty; Explain only on demand) and thin chapters (Mech. Properties of Solids 13, Fluids 21, Practical Chemistry 10,
+  Redox 31, Magnetism 33). The content agent has written nothing: CONTENT_QUESTIONS_PER_RUN is 0 (DEPLOY.md: keep 0
+  until generated questions have been checked).
+- **Solutions agent** `src/lib/agents/solutions.ts` (7 tests) + `src/lib/agent/solutionsServer.ts` + /api/agent/solutions
+  + pg_cron `solutions-at-night` (migration 0046, every 10 min 23:30–06:30 IST so it never competes with students' AI help):
+  - calculation questions (3+ number options, symbol or formula options): the photo-doubt solver — model writes steps,
+    CODE evaluates every step, every number must be in the question or a standard constant, result must match exactly
+    one option — and it is saved ONLY if that option is the OFFICIAL key (one retry with the code's finding);
+  - concept questions: the NCERT-grounded explainer with its separate second check;
+  - most-asked chapters first; stops at half the month's AI budget; a rate limit / outage ends the run (never counted
+    against the question); a genuine refusal is not retried for 30 days.
+  - First live run (40 questions): 7 saved — checked by hand: potentiometer emf ratio (l1+l2)/(l1−l2) = 3:2, balance
+    length E2·L1/E1 = 60 cm, 10-part wire 50 + 2 = 52 Ω, all correct. 25 "failures" were Gemini 429s (fixed: now
+    transient, records deleted); 8 genuine refusals (NCERT does not support the key, no option matched) stay hidden.
+- **Report**: "Worked solution · ✓ every number calculated by code, answer = official key" or "Why this is the answer · ✓
+  from NCERT, checked twice", open on wrong/skipped questions, no tap and no AI quota; English for now (labelled).
+- **Thin chapters first** in the content agent: `thinness(live, NEET weight)` (2 tests) ranks sections of chapters with
+  too few live questions for how often NEET asks them ahead of the forecast. Generation itself stays OFF until the
+  founder turns it on (CONTENT_QUESTIONS_PER_RUN) — every generated question still passes the strict gate.
+- Next: Hindi solutions; after a week, check the refusal reasons per chapter for anything systematic.
+
 ## 2026-11-06 — Real exam-day practice (exam skills)
 
 - Founder chose item 2. Pure `src/lib/agents/examSkills.ts` (8 tests), server `src/lib/agent/examSkillsServer.ts`.

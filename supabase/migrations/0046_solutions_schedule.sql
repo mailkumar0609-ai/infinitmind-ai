@@ -1,9 +1,10 @@
--- 0046: worked solutions are written ahead of time (src/app/api/agent/solutions) every 10 minutes until every live
--- Physics and Chemistry question has one (the job then finds nothing to do and costs nothing). Same Vault token as the
--- outreach job (0044). At :02, :12, … so it never starts with the hourly outreach run (:05).
+-- 0046: worked solutions are written ahead of time (src/app/api/agent/solutions) every 10 minutes AT NIGHT
+-- (UTC 18:00–00:59 = IST 23:30–06:29), so the batch never competes with students' own AI help during the day; a rate
+-- limit just ends a run and the next one continues. When every live Physics and Chemistry question has a solution the
+-- job finds nothing to do and costs nothing. Same Vault token as the outreach job (0044).
 select cron.schedule(
-  'solutions-every-10-min',
-  '2-59/10 * * * *',
+  'solutions-at-night',
+  '2-59/10 18-23,0 * * *',
   $$
   select net.http_post(
     url := 'https://www.infinitmindai.co.in/api/agent/solutions',
