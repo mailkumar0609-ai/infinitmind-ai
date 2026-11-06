@@ -2,6 +2,28 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Outreach: the agents reach the student at the right moment
+
+- Founder: the part that decides whether the app is fully automated. Pure agent `src/lib/agents/outreach.ts` (11 tests),
+  limits `src/config/outreach.ts`, server `src/lib/agent/outreachServer.ts`, migrations 0043 (push_subscriptions, nudges)
+  and 0044 (pg_cron `outreach-hourly` at :05 → POST /api/agent/nudge with the Bearer from Supabase Vault "nudge_secret";
+  same value NUDGE_SECRET in Vercel). Applied and locked.
+- **Decides per student, every hour**, one message at most: a coordinator change waiting (≥1 h) → the mission not
+  started an hour after the student's usual study hour (median start hour of their last 15 tests, default 17:00) →
+  evening (20:00+) streak of 2+ at risk → a checkpoint ≤5 days away with the prediction >10 behind (every 3 days) →
+  comeback after 3+ inactive days (every 3 days, weekly after 14). Never: 22:00–07:00 IST, more than 2 a day, the same
+  kind twice a day; after 3 unopened in a row at most one every 2 days. Off with the student's reminder switch
+  (mission_reminders) and for anyone who may not be tracked (minors without consent).
+- **Channels**: Web Push (VAPID keys in Vercel; service worker shows it and records the open) to every browser the
+  student turned on; else email for coordinator / checkpoint / comeback only (with the stop link). Android app:
+  `@capacitor/local-notifications` — Today fetches /api/nudge/schedule (next 2 days: mission at the usual hour,
+  evening streak, tomorrow's mission) and replaces them on every open, so a finished mission cancels them; no Firebase.
+  Needs a new APK (mobile/** changed: plugin, POST_NOTIFICATIONS permission via scripts/add_deeplink.py).
+- **One tap**: each message opens the exact place (/today#mission, /today#coordinator, /plan/goal) with ?n=<id>; the
+  open is recorded (nudges.opened_at), which drives the back-off and lets us measure which messages help.
+- Today: "Get reminders at your study time" card (Turn on / Not now for 7 days), then "Reminders are on · Turn off".
+- No message text is stored, only kind + numbers. Push contact is the app URL, not a personal email.
+
 ## 2026-11-06 — Agent council: disagreements in the open, the goal keeps its work
 
 - Founder: agents should flag disagreements, listen to all, adjust and still reach the target. New `src/lib/agents/council.ts`

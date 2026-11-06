@@ -14,3 +14,10 @@ If the app cannot reach the website (no internet at launch), the WebView shows `
 `server.errorPath` in `capacitor.config.json`): an amber "You are offline" bar, a Try again button, and it opens the app
 by itself when the connection returns. While a page is already open, the website's own amber bar and test-saving
 (`src/app/OfflineSupport.tsx`) do the same job. Changing this file or the config needs a new APK (push to `mobile/**`).
+
+## Reminders
+The outreach agent's reminders (`src/lib/agents/outreach.ts`) reach the app as **on-phone notifications**
+(`@capacitor/local-notifications`): when the app opens, Today asks `/api/nudge/schedule` for the next two days'
+reminders (at the time this student usually studies, plus an evening streak reminder) and replaces the old ones, so a
+finished mission cancels them. No Firebase account is needed. Android 13+ asks the student once
+(`POST_NOTIFICATIONS`, added by `scripts/add_deeplink.py`). Needs a new APK (push to `mobile/**`).

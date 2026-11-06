@@ -126,3 +126,42 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+/* Reminders from the outreach agent (src/lib/agents/outreach.ts). A push carries {title, body, url, tag}; the url holds
+ * the reminder id (?n=…) so opening it is recorded (the agent backs off when reminders are ignored). */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try {
+    d = event.data ? event.data.json() : {};
+  } catch {
+    d = {};
+  }
+  event.waitUntil(
+    self.registration.showNotification(d.title || "InfiniteMind AI", {
+      body: d.body || "",
+      tag: d.tag || "reminder",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: d.url || "/today" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "/today", self.location.origin);
+  const id = url.searchParams.get("n");
+  event.waitUntil(
+    (async () => {
+      if (id) await fetch("/api/nudge/open", { method: "POST", body: id }).catch(() => {});
+      url.searchParams.delete("n");
+      const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = all.find((c) => new URL(c.url).origin === self.location.origin);
+      if (open) {
+        await open.focus();
+        return open.navigate(url.href).catch(() => self.clients.openWindow(url.href));
+      }
+      return self.clients.openWindow(url.href);
+    })(),
+  );
+});

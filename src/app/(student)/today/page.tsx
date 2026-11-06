@@ -30,6 +30,7 @@ import { predictionSections } from "@/lib/goalTest";
 import { PathCard } from "./PathCard";
 import { MissionCard, WeekDays } from "./MissionCard";
 import { CoordinatorCard } from "./CoordinatorCard";
+import { Reminders } from "./Reminders";
 import { coordinatorView } from "@/lib/agent/coordinatorServer";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
@@ -105,6 +106,7 @@ async function Today() {
       ) : (
         <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
       )}
+      {consent.tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {coordinator && !showStart && <CoordinatorCard lang={lang} view={coordinator} />}
 
 

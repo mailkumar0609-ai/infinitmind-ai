@@ -19,6 +19,9 @@
       "launchShowDuration": 800,
       "backgroundColor": "#FFFFFF",
       "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#3A5BFF"
     }
   }
 }

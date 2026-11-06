@@ -33,7 +33,7 @@ export function CoordinatorCard({ lang, view }: { lang: Lang; view: CoordinatorV
   const waiting = view.adjustments.filter((a) => a.status === "pending");
   const active = view.adjustments.filter((a) => a.status === "active");
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-5 dark:border-violet-900 dark:bg-violet-950/40">
+    <section id="coordinator" className="scroll-mt-20 flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-5 dark:border-violet-900 dark:bg-violet-950/40">
       <h2 className="text-lg font-semibold text-violet-950 dark:text-violet-100">{t(lang, "coTitle")}</h2>
       {last ? (
         <div className="flex flex-col gap-1">
