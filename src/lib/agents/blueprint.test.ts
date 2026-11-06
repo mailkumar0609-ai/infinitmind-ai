@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blueprint, correctFor, monthlyDates, splitTarget, stagePhases, type BlueprintInput } from "./blueprint";
+import { blueprint, buildPlan, correctFor, monthlyDates, splitTarget, stagePhases, type BlueprintInput } from "./blueprint";
+import { courseStart, planCourse } from "./course";
 
 const parts: BlueprintInput["parts"] = [
   { group: "physics", score: 40, max: 180, questions: 45, accuracy: 0.4 },
@@ -159,4 +160,52 @@ describe("each chapter in one block", () => {
     });
     expect(bp.blocks.map((b) => b.learn.map((c) => c.chapterId))).toEqual([["phy11-ch03", "phy11-ch02"], []]);
   });
+});
+
+describe("every student gets the same kind of plan", () => {
+  const chapters = ["phy11-ch02", "phy12-ch01", "che11-ch02", "che12-ch03", "bio11-ch08", "bio12-ch05"].map((id, i) => ({
+    id,
+    name: id,
+    group: (id.startsWith("phy") ? "physics" : id.startsWith("che") ? "chemistry" : "biology") as "physics" | "chemistry" | "biology",
+    ncertClass: id.includes("11") ? 11 : 12,
+    chapterNo: i + 1,
+    weight: 1 + i,
+  }));
+  const prediction = {
+    enoughData: true,
+    parts: [
+      { group: "physics" as const, prediction: { score: 40, maxScore: 180, accuracy: 0.4 } },
+      { group: "chemistry" as const, prediction: { score: 50, maxScore: 180, accuracy: 0.45 } },
+      { group: "biology" as const, prediction: { score: 88, maxScore: 360, accuracy: 0.5 } },
+    ],
+    chapters: [
+      { chapterId: "bio11-ch08", questions: 4, accuracy: 0.3, answered: 12 },
+      { chapterId: "phy11-ch02", questions: 2, accuracy: 0.35, answered: 8 },
+    ],
+  };
+  const today = "2026-11-06";
+  for (const stage of ["class11", "class12", "dropper"] as const) {
+    const year = stage === "class11" ? 2028 : 2027;
+    const course = planCourse({ stage, examYear: year, start: courseStart(stage, year, today), today, chapters });
+    for (const [label, goal] of [
+      ["with a target", { target: 600, projected: 178, mockEveryDays: 5, missionSize: 25, roadmap: { checkpoints: [{ date: course.examDate, score: 600, state: "exam" }], reviseFrom: null, names: {} } }],
+      ["without a target", { target: null, projected: null, mockEveryDays: 7, missionSize: 20, roadmap: null }],
+      ["with no goal data at all", null],
+    ] as const) {
+      for (const pred of [prediction, null]) {
+        it(`${stage}, ${label}, ${pred ? "with" : "without"} answers`, () => {
+          const r = buildPlan({ stage, today, exam: course.examDate, goal, prediction: pred, course, questionsOf: (g) => (g === "biology" ? 90 : 45) });
+          expect(r.phases.length).toBeGreaterThan(1);
+          expect(r.phases.at(-1)!.key).toBe("last");
+          expect(r.bp.blocks.length).toBeGreaterThan(0);
+          expect(r.bp.blocks.at(-1)!.to).toBe(course.examDate);
+          // the mission always has the course's current chapters to follow while learning
+          if (course.phase === "learn") expect(r.focusNow.learn.length).toBeGreaterThan(0);
+          // a scored plan only with a target and enough answers
+          expect(r.scored).toBe(!!(goal?.target && pred));
+          if (pred && stage !== "class11") expect(r.focusNow.fix.length + r.focusNow.learn.length).toBeGreaterThan(0);
+        });
+      }
+    }
+  }
 });

@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Same plan behaviour for every student
+
+- Checked every case (Class 11 / 12 / dropper × own target / no target / no goal data × with / without answers): 18
+  scenario tests on `buildPlan` (blueprint.test.ts): phases end with the last days, blocks end on the exam, the course's
+  current chapters always feed the mission while learning, a scored plan only with a target and answers.
+- Fixed two gaps: (1) no stage chosen → the mission skipped the plan and the page had no course; both now plan as
+  Class 12 (the page shows the track with a Change link). (2) no target → the page planned for the suggested target but
+  the mission used none, so the weak chapters could differ; `planFocusFor` now uses the same suggested target.
+
 ## 2026-11-06 — The plan drives the daily mission; clearer plan page
 
 - Founder (screenshots): unclear how the plan is taught (open each chapter? automated?), labels "Fix first / Not tested

@@ -202,8 +202,11 @@ export async function planFocusFor(
     db.from("profiles").select("study_stage, target_year, daily_study_hours, created_at").eq("id", studentId).maybeSingle(),
     db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
   ]);
-  if (!p?.study_stage) return null;
-  const stage = p.study_stage as StudyStage;
+  if (!p) return null;
+  // no stage chosen yet → planned as Class 12 (the page says so, with a link to change it)
+  const stage = ((p.study_stage as StudyStage | null) ?? "class12") as StudyStage;
+  // no target → the same suggested target the plan page uses, so the page and the mission pick the same chapters
+  if (!goal || goal.target === null) goal = await goalFor(studentId, new Date(), db, { suggest: true }).catch(() => goal);
   const profile = { studyStage: stage, targetYear: (p.target_year as number | null) ?? null, dailyStudyHours: (p.daily_study_hours as number | null) ?? null };
   const course = await courseFor(db, profile, (p.created_at as string | null) ?? null, "en");
   const now = new Date();

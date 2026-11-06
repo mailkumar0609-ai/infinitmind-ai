@@ -41,7 +41,7 @@ async function GoalPlan() {
   const [goal, pred, course] = await Promise.all([
     consent.tracking ? goalFor(user.id, new Date(), undefined, { suggest: true }).catch(() => null) : null,
     consent.tracking ? getPrediction().catch(() => null) : null,
-    getCourse(user.id, profile, lang).catch(() => null),
+    getCourse(user.id, { ...profile, studyStage: stage }, lang).catch(() => null),
   ]);
   const today = indiaDay(new Date());
   const examYear = examYearFor(stage, profile.targetYear, new Date());
