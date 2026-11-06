@@ -56,7 +56,7 @@ export async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: 
 }
 
 /** The cheaper model for light jobs (fastModel: LLM_FAST_MODEL / LLM_CHECK_MODEL, else LLM_MODEL), budgeted. */
-function fastLLM(purpose: string): LLMProvider {
+export function fastLLM(purpose: string): LLMProvider {
   return budgetedLLM(purpose, getSupabaseAdminServer(), withModel(getLLM(), fastModel()));
 }
 
@@ -350,7 +350,7 @@ interface StoredSource {
   heading: string | null;
 }
 
-async function sourcesForQuestion(questionId: string, stem: string): Promise<Source[]> {
+export async function sourcesForQuestion(questionId: string, stem: string): Promise<Source[]> {
   const db = getSupabaseAdminServer();
   const { data: links } = await db
     .from("question_lines")

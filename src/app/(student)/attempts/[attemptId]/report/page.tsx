@@ -20,6 +20,7 @@ import { detectMisconception } from "@/lib/misconception";
 import { SocraticBox } from "@/app/(student)/ask/SocraticBox";
 import { topMistake } from "@/lib/tests/topMistake";
 import { skillMarks, QUICK_SEC, SINK_SEC, type SkillMarks } from "@/lib/agents/examSkills";
+import { getSupabaseServer } from "@/lib/supabaseServer";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -42,6 +43,8 @@ async function Report({ params }: { params: Params }) {
   if (out.kind === "open") redirect(`/attempts/${attemptId}`);
   const d = out.data;
   const r = d.result;
+  // Worked solutions written ahead of time (solutions agent): the student's language first, else English
+  const sols = await workedSolutions(d.questions.map((q) => q.questionId), lang);
   const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
@@ -223,13 +226,14 @@ async function Report({ params }: { params: Params }) {
       {/* question review */}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "reviewTitle")}</h2>
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
         <ReviewGroup
           lang={lang}
           attemptId={attemptId}
           mode={ncertMode}
+          sols={sols}
           label="reviewOther"
           items={d.questions.filter((q) => q.outcome === "bonus" || q.outcome === "ungraded" || q.outcome === "excluded")}
         />
@@ -296,22 +300,22 @@ function TallyTable(props: { lang: Lang; rows: { key: string; name: string; tall
   );
 }
 
-function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean; attemptId: string; mode: NcertTextMode }) {
-  const { lang, label, items, open, attemptId, mode } = props;
+function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean; attemptId: string; mode: NcertTextMode; sols: Map<string, Solution> }) {
+  const { lang, label, items, open, attemptId, mode, sols } = props;
   if (items.length === 0) return null;
   return (
     <details open={open} className="rounded-md border border-zinc-200 dark:border-zinc-800">
       <summary className="cursor-pointer px-3 py-2 font-medium">{tf(lang, label, { n: items.length })}</summary>
       <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {items.map((q) => (
-          <ReviewItem key={q.questionId} q={q} lang={lang} attemptId={attemptId} mode={mode} />
+          <ReviewItem key={q.questionId} q={q} lang={lang} attemptId={attemptId} mode={mode} sol={sols.get(q.questionId) ?? null} />
         ))}
       </ol>
     </details>
   );
 }
 
-function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode }) {
+function ReviewItem({ q, lang, attemptId, mode, sol }: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode; sol: Solution | null }) {
   const optText = (label: string | null) => q.options.find((o) => o.label === label)?.textEn ?? "";
   const slip =
     q.outcome === "wrong" && q.chosen && typeof q.answer === "string" && q.answer !== "BONUS"
@@ -359,6 +363,20 @@ function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lan
         </p>
       )}
       {slip && <p className="ml-6 rounded bg-amber-50 px-2 py-1 text-xs dark:bg-amber-950/40">{t(lang, `mc_${slip}` as MsgKey)}</p>}
+      {sol && sol.answer === q.answer && (
+        <details open={q.outcome !== "correct"} className="ml-6 rounded-md border border-emerald-200 bg-emerald-50/60 p-2 dark:border-emerald-900 dark:bg-emerald-950/30">
+          <summary className="cursor-pointer text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+            {t(lang, sol.calc ? "solCalcTitle" : "solConceptTitle")} · ✓ {t(lang, sol.calc ? "solCalcChecked" : "solConceptChecked")}
+            {sol.lang !== lang && ` · ${t(lang, "solInEnglish")}`}
+          </summary>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{sol.body}</p>
+          {sol.sources.length > 0 && (
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+              NCERT: {sol.sources.map((x) => `[${x.n}] ${x.heading ?? ""}`).join(" · ")}
+            </p>
+          )}
+        </details>
+      )}
       {q.outcome === "bonus" && <p className="ml-6 text-xs">{t(lang, "bonusNote")}</p>}
       {q.outcome === "ungraded" && <p className="ml-6 text-xs">{t(lang, "ungradedNote")}</p>}
       {q.outcome === "excluded" && <p className="ml-6 text-xs">{t(lang, "excludedNote")}</p>}
@@ -421,4 +439,31 @@ function ExamSkillsCard({ lang, sk }: { lang: Lang; sk: SkillMarks }) {
       </Link>
     </section>
   );
+}
+
+interface Solution {
+  body: string;
+  answer: string;
+  lang: string;
+  calc: boolean;
+  sources: { n: number; heading: string | null }[];
+}
+
+/** Live worked solutions for these questions (RLS: live ones only), in the student's language, else English. */
+async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, Solution>> {
+  const out = new Map<string, Solution>();
+  if (!ids.length) return out;
+  const { data } = await (await getSupabaseServer()).from("question_explanations").select("question_id, lang, answer, body, sources, checked_by").in("question_id", ids).is("withdrawn_at", null);
+  for (const r of data ?? []) {
+    const prev = out.get(r.question_id as string);
+    if (prev && prev.lang === lang) continue;
+    out.set(r.question_id as string, {
+      body: r.body as string,
+      answer: r.answer as string,
+      lang: r.lang as string,
+      calc: String(r.checked_by ?? "").startsWith("code:"),
+      sources: ((r.sources as { n: number; heading: string | null }[]) ?? []).map((x) => ({ n: x.n, heading: x.heading })),
+    });
+  }
+  return out;
 }
