@@ -11,6 +11,8 @@ import {
   checkAdjustment,
   detectEvents,
   rulesResponse,
+  trialArm,
+  trialName,
   type ActiveAdjustment,
   type CheckedAdjustment,
   type CoordinatorEvent,
@@ -49,7 +51,14 @@ async function loadFacts(db: SupabaseClient, studentId: string, now: Date) {
       .order("submitted_at", { ascending: false })
       .limit(4),
     db.from("daily_missions").select("mission_date, status").eq("student_id", studentId).gte("mission_date", addDays(today, -14)),
-    db.from("coordinator_messages").select("event, created_at").eq("student_id", studentId).gte("created_at", new Date(now.getTime() - RECENT_DAYS * 86_400_000).toISOString()),
+    // handled recently = a message, or a trial (a held-out event must not fire again and get the change a day later)
+    db
+      .from("agent_events")
+      .select("detail")
+      .eq("student_id", studentId)
+      .eq("agent", "coordinator")
+      .eq("action", "trial")
+      .gte("created_at", new Date(now.getTime() - RECENT_DAYS * 86_400_000).toISOString()),
     getWellbeingNudge(studentId, now, db).catch(() => "none" as const),
   ]);
   const full = (mocks.data ?? [])
@@ -72,7 +81,7 @@ async function loadFacts(db: SupabaseClient, studentId: string, now: Date) {
     missedCheckpoint: passed.at(-1) ? { date: passed.at(-1)!.date, score: passed.at(-1)!.score, had: passed.at(-1)!.had } : null,
     wellbeing: typeof wellbeing === "string" ? wellbeing : "none",
     goalStatus: goal?.status ?? null,
-    recentEvents: (recent.data ?? []).map((r) => r.event as CoordinatorEvent),
+    recentEvents: (recent.data ?? []).map((r) => (r.detail as { event?: CoordinatorEvent } | null)?.event).filter((e): e is CoordinatorEvent => !!e),
   };
   return { facts, goal, lastMock: full[0]?.r ?? null };
 }
@@ -270,6 +279,12 @@ async function handle(db: SupabaseClient, studentId: string, hit: EventHit, now:
   const focus = await planFocusFor(studentId, c.goal, db).catch(() => null);
   const suggested = c.goal?.reachable ? Math.floor(c.goal.reachable / 10) * 10 : null;
   const known = new Set((await chapterCatalogue(db)).map((x) => x.chapterId));
+  // Evidence: the same weak chapters are recorded for every arm, so the weekly analysis measures both groups alike.
+  const { data: stop } = await db.from("experiment_state").select("winner").eq("name", trialName(hit.event)).maybeSingle();
+  const arm = trialArm(studentId, hit.event, today, stop?.winner === "off");
+  const trial = { event: hit.event, arm, day: today, chapters: (focus?.fix ?? []).slice(0, C.focusChaptersMax), lastMock: c.facts.lastMock, projected: c.facts.projected };
+  await db.from("agent_events").insert({ student_id: studentId, agent: "coordinator", action: "trial", detail: trial });
+  if (arm === "holdout" || arm === "off") return; // the normal plan continues; no extra change, no message
   if (useModel && llmConfigured()) {
     const task = `Event: ${hit.event} ${JSON.stringify(hit.vars)}. Look at the situation and decide what to change, if anything.`;
     const out = await runModel(db, studentId, task, await langOf(db, studentId), c, today).catch(() => null);
@@ -318,6 +333,7 @@ export async function messageCoordinator(studentId: string, text: string, now = 
     return { status: "busy" };
   }
   await save(db, studentId, "student_message", { body: out.answer }, out.proposals, "coordinator", msg);
+  await db.from("agent_events").insert({ student_id: studentId, agent: "coordinator", action: "trial", detail: { event: "student_message", arm: "always", day: indiaDate(now), chapters: [], kinds: out.proposals.map((p) => p.kind), projected: ctx.facts.projected } });
   return { status: "ok" };
 }
 

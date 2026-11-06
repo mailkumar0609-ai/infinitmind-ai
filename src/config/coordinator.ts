@@ -27,4 +27,11 @@ export const COORDINATOR = {
   missedDays: 2,
   /** One proactive coordinator run per student per day at most (student messages use their own daily limit). */
   proactivePerDay: 1,
+  /**
+   * Evidence (docs/COORDINATOR_EVIDENCE.md): for these events, a random share is left to the normal plan with no extra
+   * change (the holdout), so the weekly analysis can compare like with like. Never for a student's own request,
+   * missed days or a burnout warning: those always get help.
+   */
+  holdoutShare: 0.2,
+  holdoutEvents: ["mock_below_plan", "checkpoint_missed"] as const,
 } as const;

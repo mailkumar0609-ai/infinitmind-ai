@@ -13,6 +13,7 @@
  *                     becomes a mock
  * The coordinator never marks, never changes answer keys and never invents scores (CLAUDE.md rules 2 and 5).
  */
+import { createHash } from "node:crypto";
 import { COORDINATOR as C } from "@/config/coordinator";
 
 export type CoordinatorEvent = "mock_below_plan" | "mock_above_plan" | "missed_days" | "checkpoint_missed" | "burnout_conflict" | "student_message";
@@ -225,3 +226,18 @@ export function applyToDecision<D extends DecisionLike>(d: D, adj: ActiveAdjustm
   }
   return d;
 }
+
+/**
+ * The comparison group for the evidence (docs/COORDINATOR_EVIDENCE.md). Holdout-eligible events are split by a hash of
+ * (student, event, day): reproducible and auditable, unrelated to how the student is doing. "always" = never held out.
+ * `stopped`: the weekly analysis found this change hurts (experiment_state winner "off") → no change for anyone.
+ */
+export function trialArm(studentId: string, event: CoordinatorEvent, day: string, stopped = false): "act" | "holdout" | "always" | "off" {
+  if (!(C.holdoutEvents as readonly string[]).includes(event)) return "always";
+  if (stopped) return "off";
+  const h = createHash("sha256").update(`coordinator:${studentId}:${event}:${day}`).digest().readUInt32BE(0) / 2 ** 32;
+  return h < C.holdoutShare ? "holdout" : "act";
+}
+
+/** experiment_state name for one holdout event (the weekly analysis writes winner "off" if the change hurts). */
+export const trialName = (event: CoordinatorEvent) => `coordinator_${event}`;

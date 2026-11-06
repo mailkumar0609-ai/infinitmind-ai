@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Proof: does the coordinator help? (fair test, public record)
+
+- Founder: prove the coordinator's changes raise scores, in a way that builds trust. Protocol written first, before any
+  data: `docs/COORDINATOR_EVIDENCE.md` (measures, thresholds, verdicts fixed; changes only as new dated sections).
+- **Random holdout**: for `mock_below_plan` and `checkpoint_missed`, 20% of events (hash of student, event, day —
+  `trialArm`) get no extra change; the normal plan continues. Never held out: student requests, missed days, burnout.
+  Every event logs a trial (agent_events coordinator/trial: arm, day, the plan's weak chapters, the mock) for both arms;
+  a held-out event counts as handled so it cannot fire again a day later and get treated.
+- **Analysis** `scripts/ml/coordinator_impact.py` (weekly in the pipeline; 6 tests in test_coordinator_impact.py):
+  primary = accuracy on the event's weak chapters, 14 days after vs 28 before (≥5 answers each); also next mock vs the
+  triggering mock (28 days) and missions done in 7 days. Effect act − holdout, 90% bootstrap resampling students.
+  Verdict: collecting (<30 per arm) / helps / hurts / no clear difference; missing outcomes counted per arm.
+- **Safety**: primary "hurts" → experiment_state coordinator_<event> = off → the coordinator stops that change for all.
+- **Public page** `/coordinator-record` (in sitemap; linked from the coordinator card and the forecast record): counts,
+  every measure with both groups, the difference and range, verdict, missing counts, the never-held-out events as plain
+  averages labelled "cannot show cause". Checked on a phone with sample results, then the real empty record restored.
+- Next: nothing to decide until ~30 trials per arm complete their 14-day window.
+
 ## 2026-11-06 — AI coordinator (the agent above the agents)
 
 - Founder: build the AI coordinator first, perfectly. Pure logic `src/lib/agents/coordinator.ts` (10 tests), limits in

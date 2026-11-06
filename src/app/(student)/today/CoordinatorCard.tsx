@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { CoordinatorView } from "@/lib/agent/coordinatorServer";
 import { secondaryButtonCls } from "@/app/ui";
@@ -85,6 +86,9 @@ export function CoordinatorCard({ lang, view }: { lang: Lang; view: CoordinatorV
       )}
 
       <TalkBox lang={lang} />
+      <Link href="/coordinator-record" className="text-xs font-medium text-violet-700 underline-offset-2 hover:underline dark:text-violet-300">
+        {t(lang, "coEvidence")}
+      </Link>
     </section>
   );
 }

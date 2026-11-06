@@ -54,6 +54,9 @@ export default function ForecastRecordPage() {
       <p className="text-sm">
         <Link href="/demo" className={linkCls}>
           See the demo
+        </Link> ·{" "}
+        <Link href="/coordinator-record" className={linkCls}>
+          Does the AI coordinator help?
         </Link>
       </p>
     </Shell>

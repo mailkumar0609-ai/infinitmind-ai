@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COORDINATOR as C } from "@/config/coordinator";
-import { applyToDecision, applyToState, checkAdjustment, detectEvents, pausesMocks, rulesResponse, type ActiveAdjustment, type Facts } from "./coordinator";
+import { applyToDecision, applyToState, checkAdjustment, detectEvents, pausesMocks, rulesResponse, trialArm, type ActiveAdjustment, type Facts } from "./coordinator";
 
 const base: Facts = {
   today: "2026-11-06",
@@ -96,5 +96,19 @@ describe("the mission job applies active changes", () => {
     expect(pausesMocks([adj("pause", {}, "2026-11-01", "2026-11-02")], today)).toBe(false);
     expect(applyToDecision(d, [adj("extra_mock", { date: today }, today, today)], today, 180)).toMatchObject({ kind: "mock", totalQuestions: 180 });
     expect(applyToDecision(d, [], today, 180)).toBe(d);
+  });
+});
+
+describe("trialArm: the fair comparison group", () => {
+  it("about 20% of eligible events are held out, by a fixed hash", () => {
+    let held = 0;
+    for (let i = 0; i < 4000; i++) if (trialArm(`student-${i}`, "mock_below_plan", "2026-11-06") === "holdout") held++;
+    expect(held / 4000).toBeGreaterThan(0.17);
+    expect(held / 4000).toBeLessThan(0.23);
+    expect(trialArm("student-7", "checkpoint_missed", "2026-11-06")).toBe(trialArm("student-7", "checkpoint_missed", "2026-11-06"));
+  });
+  it("a student's request, missed days and burnout are never held out; a stopped change is off", () => {
+    for (const e of ["student_message", "missed_days", "burnout_conflict", "mock_above_plan"] as const) expect(trialArm("s", e, "2026-11-06")).toBe("always");
+    expect(trialArm("s", "mock_below_plan", "2026-11-06", true)).toBe("off");
   });
 });
