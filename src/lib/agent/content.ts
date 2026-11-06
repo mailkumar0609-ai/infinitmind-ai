@@ -18,6 +18,8 @@ import { GATE_VERSION, REPORTS_TO_WITHDRAW, cardRuleProblem, checkCards, healthP
  * Student reports (reportProblem) withdraw an item as soon as REPORTS_TO_WITHDRAW different students report it.
  */
 
+/** Model calls per run at most (each call writes a few questions and runs their checks). */
+const MAX_CALLS = 8;
 const QUESTIONS_PER_RUN = () => Math.max(0, Math.min(15, Number(process.env.CONTENT_QUESTIONS_PER_RUN ?? 6)));
 const CARDS_PER_RUN = 100;
 const CARD_BATCH = 20;
@@ -168,16 +170,22 @@ async function generateNew() {
   let calls = 0;
   let created = 0;
   let live = 0;
+  const why: string[] = [];
   for (const s of sections) {
-    if (created >= budget) break;
+    if (created >= budget || calls >= MAX_CALLS) break;
     const style = GENERATOR_STYLES[s.generated % GENERATOR_STYLES.length];
     const out = await generateDrafts(null, s.id, style, "medium", Math.min(QUESTIONS_PER_CALL, budget - created));
     calls++;
-    if (out.error) break; // a failing model call will fail again this run
+    // why drafts were dropped before the gate (shown in the run summary so a systematic problem is visible)
+    for (const r of out.rejected ?? []) if (why.length < 6) why.push(`${s.chapterId}: ${r.reason}`.slice(0, 160));
+    if (out.error) {
+      why.push(out.error.slice(0, 200));
+      break; // a failing model call will fail again this run
+    }
     created += out.created;
     live += out.autoApproved;
   }
-  return { calls, created, live };
+  return { calls, created, live, why };
 }
 
 /** One run of the Content Agent. Each step runs even if an earlier one failed. */
