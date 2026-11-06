@@ -40,6 +40,21 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
         </ul>
       )}
 
+      {m.teach && m.status !== "done" && !openAttemptId && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/40">
+          <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">{m.teachSeen ? `✓ ${t(lang, "teachSeen")}` : t(lang, "teachTitle")}</p>
+          <ul className="list-disc pl-5 text-sm text-emerald-950 dark:text-emerald-100">
+            {m.teach.lines.length > 0 && <li>{tf(lang, "teachSumLines", { n: m.teach.lines.length })}</li>}
+            {m.teach.example && <li>{t(lang, "teachSumExample")}</li>}
+            {m.teach.trap && <li>{t(lang, "teachSumTrap")}</li>}
+            {m.teach.retest.length > 0 && <li>{tf(lang, "teachSumRetest", { n: m.teach.retest.length })}</li>}
+          </ul>
+          <Link href="/today/learn" className={m.teachSeen ? `${secondaryButtonCls} self-start` : big}>
+            {t(lang, m.teachSeen ? "teachAgain" : "teachOpen")}
+          </Link>
+        </div>
+      )}
+
       {m.status === "done" ? (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/40">
           <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{tf(lang, "missionDone", { s: m.score ?? 0, m: m.maxScore ?? 0 })}</p>
@@ -57,8 +72,8 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
         m.testId && (
           <form action={startTest}>
             <input type="hidden" name="testId" value={m.testId} />
-            <button type="submit" className={big}>
-              {t(lang, "missionStart")}
+            <button type="submit" className={m.teach && !m.teachSeen ? `${secondaryButtonCls} min-h-12 w-full text-base` : big}>
+              {t(lang, m.teach && !m.teachSeen ? "teachSkip" : "missionStart")}
             </button>
           </form>
         )

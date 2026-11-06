@@ -27,6 +27,8 @@ import { activeAdjustments, coordinateDaily } from "./coordinatorServer";
 import { applyToDecision, applyToState, pausesMocks } from "@/lib/agents/coordinator";
 import { EMPTY_MEMORY, mockCall, sizeCall, type CouncilMemory } from "@/lib/agents/council";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
+import { buildTeach, teachHistory, type TeachPayload } from "./teachServer";
+import type { WrongAnswer } from "@/lib/agents/teachFirst";
 import { MIN_STUDENT_N, expectedRight, skipInMission, twinBonus, type QuestionStat } from "@/lib/agents/twin";
 import { ruleMessage } from "@/lib/agents/mockAnalyst";
 import { fixSet, topMisconception, FIX_SIZE } from "@/lib/agents/misconceptionAgent";
@@ -142,7 +144,7 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
     db.from("concept_mastery").select("concept_id, mastery, attempts_count").eq("student_id", studentId),
     db
       .from("daily_missions")
-      .select("mission_date, kind, status, focus, completed_at")
+      .select("mission_date, kind, status, focus, completed_at, teach")
       .eq("student_id", studentId)
       .order("mission_date", { ascending: false })
       .limit(30),
@@ -231,7 +233,14 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
   );
   const { data: ability } = await db.from("student_ability").select("theta, n").eq("student_id", studentId).maybeSingle();
   const theta = ability && Number(ability.n) >= MIN_STUDENT_N ? Number(ability.theta) : null;
-  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf, theta, wrongPicks };
+  // Wrong answers with their chapter and day (teach first: the NCERT lines behind the student's own mistakes).
+  const wrongs: WrongAnswer[] = (attempts.data ?? []).flatMap((a) =>
+    ((a.result as MarkingResult).questions ?? [])
+      .filter((q) => q.outcome === "wrong")
+      .map((q) => ({ questionId: q.questionId, chapterId: q.chapterId, chosen: q.chosen, day: indiaDate(new Date(a.submitted_at as string)) })),
+  );
+  const history = teachHistory((missions.data ?? []).map((m) => ({ mission_date: m.mission_date as string, teach: m.teach })));
+  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf, theta, wrongPicks, wrongs, history };
 }
 
 /** How much the NCERT lines a question tests need work for this student (0 when it has no line or all are mastered). */
@@ -333,7 +342,7 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   // AI coordinator, rules part: missed days, a missed checkpoint, burnout vs push → bounded plan changes before today's mission
   await coordinateDaily(studentId, new Date(), db).catch((e) => console.error(`[coordinator] ${studentId}:`, (e as Error).message));
   const s = shared ?? (await loadShared(db));
-  const { state, seen, lineStatusOf, theta, wrongPicks } = await loadStudent(db, studentId, today, s);
+  const { state, seen, lineStatusOf, theta, wrongPicks, wrongs, history } = await loadStudent(db, studentId, today, s);
   // Goal Agent: the student's target score steers subject focus, mission size and mock gap (goalAgent.ts).
   const goal = await goalFor(studentId, new Date(), db).catch(() => null);
   if (goal && goal.status !== "no_goal") {
@@ -389,12 +398,40 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   }
   let ids = buildQuestionIds(decision, s, seen, lineStatusOf, theta);
   // Misconception agent: the slip this student keeps making → 3 questions that test exactly that slip.
+  let trap: string | null = null;
   if (decision.kind !== "mock" && wrongPicks.length >= 3) {
     const fix = await misconceptionFix(db, wrongPicks, s, seen, new Set(ids)).catch(() => null);
     if (fix && fix.ids.length) {
+      trap = fix.slip;
       ids = [...ids.slice(0, Math.max(0, ids.length - fix.ids.length)), ...fix.ids];
       decision.reasons.push({ key: `rsMiscon_${fix.slip}`, vars: { n: fix.count } });
     }
+  }
+  // Teach first (teachFirst.ts): the NCERT lines behind the student's own mistakes in today's focus chapters, one of
+  // their own wrong answers as a worked example, their trap, and fresh questions re-checking lines taught 3 days ago.
+  let teach: TeachPayload | null = null;
+  if (decision.kind !== "mock" && decision.kind !== "warmup") {
+    const built = await buildTeach(db, {
+      today,
+      focusChapters: decision.focus.map((f) => f.chapterId),
+      wrongs,
+      questionLines: s.questionLines,
+      statusOf: (id) => lineStatusOf.get(id) ?? "unseen",
+      taught: history.taught,
+      retested: history.retested,
+      seen,
+      missionIds: ids,
+      trap,
+    }).catch((e) => {
+      console.error(`[teach] ${studentId}:`, (e as Error).message);
+      return { teach: null, retestIds: [] as string[] };
+    });
+    teach = built.teach;
+    if (built.retestIds.length) {
+      ids = [...ids.slice(0, Math.max(0, ids.length - built.retestIds.length)), ...built.retestIds];
+      decision.reasons.push({ key: "rsRetest", vars: { n: built.retestIds.length } });
+    }
+    if (teach?.lines.length) decision.reasons.push({ key: "rsTeach", vars: { n: teach.lines.length } });
   }
   // Fatigue check: split a long mission when this student's accuracy drops late in a sitting.
   const minutes = decision.kind === "mock" ? NEET_UG_PATTERN.durationMin : Math.round(ids.length * MINUTES_PER_QUESTION);
@@ -438,6 +475,7 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     focus: decision.focus,
     reasons: decision.reasons,
     review_count: decision.reviewIds.length,
+    teach,
   });
   if (e3) {
     // Another request created today's mission first (unique student + date): keep theirs.

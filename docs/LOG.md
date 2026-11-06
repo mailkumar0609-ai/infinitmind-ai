@@ -2,6 +2,27 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Teach first: the mission teaches the student's own mistakes before testing them
+
+- Founder chose item 1 of "what next". Pure `src/lib/agents/teachFirst.ts` (6 tests), server `src/lib/agent/teachServer.ts`,
+  migration 0045 (daily_missions.teach jsonb + teach_seen_at; applied, locked), wired into the 06:00 mission job.
+- Built with every non-mock mission, from approved material only (no LLM, no invented text):
+  - **NCERT lines** behind the student's own wrong answers (last 30 days) in today's focus chapters, most missed then
+    most asked first; with no mistakes there, the most-asked gold/high/core lines not yet mastered. Max 3; a line taught
+    in the last 6 days is not repeated; mastered lines skipped. Each with section, "asked in N NEET papers", "you missed
+    this N times", the approved revision card (Quick check, tap to see the answer) and a Read-the-chapter link.
+  - **Worked example**: the student's newest wrong answer on those lines — approved question, official key, 4 options;
+    their choice in red, the right one in green, and "The answer comes from this NCERT line".
+  - **Trap tip** when the misconception agent found a repeated slip (8 fixed tips: sign, power of ten, ½/2, reciprocal,
+    π, square, NOT/EXCEPT, correct-combination).
+  - **Re-check**: lines taught 3–6 days ago get one fresh, never-seen question each (max 2) inside the mission.
+- Mission card: "Learn first · about 2 minutes" with what is inside and a big Learn first button; Start becomes "Skip to
+  the questions" until it is opened. /today/learn shows the lesson and "Start the questions"; opening it sets
+  teach_seen_at (to measure later whether learning first helps). EN + HI (NCERT lines stay English, as in the book).
+- Checked on the founder's real data (Molecular Basis of Inheritance): lac operon repressor / i gene, RNA polymerase II
+  → hnRNA, chromatin packaging — each behind one of his wrong answers.
+- Next: compare accuracy on taught lines between students who opened Learn first and those who skipped (teach_seen_at).
+
 ## 2026-11-06 — Logo on public pages no longer flashes the sign-in page
 
 - Founder: on /forecast-record (and other public pages) the logo went to the "Sign in" welcome page and then jumped to

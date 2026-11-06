@@ -2,6 +2,7 @@ import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { indiaDate, streak, type FocusConcept, type MissionKind, type PastMission, type Reason } from "@/lib/agents/studyAgent";
 import { ensureTodayMission } from "./missions";
+import type { TeachPayload } from "./teachServer";
 
 export interface TodayView {
   mission: {
@@ -17,6 +18,9 @@ export interface TodayView {
     minutes: number;
     score: number | null;
     maxScore: number | null;
+    /** Teach first: today's short lesson from the student's own mistakes (null when there is nothing to teach). */
+    teach: TeachPayload | null;
+    teachSeen: boolean;
   } | null;
   streak: number;
   week: { date: string; status: PastMission["status"] | "none" }[];
@@ -30,7 +34,7 @@ export async function getToday(studentId: string, tracking: boolean): Promise<To
   const today = indiaDate();
   const { data: rows } = await supabase
     .from("daily_missions")
-    .select("id, mission_date, kind, status, test_id, attempt_id, focus, reasons, review_count, score, max_score, tests(duration_min, test_questions(count))")
+    .select("id, mission_date, kind, status, test_id, attempt_id, focus, reasons, review_count, score, max_score, teach, teach_seen_at, tests(duration_min, test_questions(count))")
     .order("mission_date", { ascending: false })
     .limit(30);
   const missions = rows ?? [];
@@ -62,6 +66,8 @@ export async function getToday(studentId: string, tracking: boolean): Promise<To
           minutes: t?.duration_min ?? 0,
           score: m.score,
           maxScore: m.max_score,
+          teach: (m.teach as TeachPayload | null) ?? null,
+          teachSeen: m.teach_seen_at !== null,
         }
       : null,
     streak: streak(past, today),
