@@ -53,6 +53,18 @@ export function placeEquations(text: string, eqs: Record<string, EqInfo> | undef
     const start = before.at[best.end - k];
     s = `${s.slice(0, start)}${eqToken(tag, chapter, eq.w)} ${s.slice(tagAt + m[0].length).trimStart()}`;
   }
+  // Unnumbered display equations ("u…" keys): their whole PDF text must appear in the line (spacing aside).
+  for (const [key, eq] of Object.entries(eqs)) {
+    if (!key.startsWith("u")) continue;
+    const want = squeeze(eq.text).c;
+    if (want.length < 10 || !want.includes("=")) continue;
+    const line = squeeze(s);
+    const at = line.c.indexOf(want);
+    if (at < 0) continue;
+    const start = line.at[at];
+    const end = line.at[at + want.length - 1] + 1;
+    s = `${s.slice(0, start)}${eqToken(key, chapter, eq.w)} ${s.slice(end).trimStart()}`;
+  }
   return s;
 }
 

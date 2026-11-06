@@ -47,7 +47,27 @@ export const isKey = (l: { tier: string; asked: number; kind: LineKind; text: st
 /** `furniture`: this chapter's figure captions and labels from the PDF (data/processed/ncert_furniture.json). */
 /** Figure numbers a line mentions: "Figure 5.3", "Fig. 12.4 a", "(Figure 4.2b)". */
 export function figureRefs(text: string): string[] {
-  return [...text.matchAll(/Fig(?:ure|s?\.)\s*(\d+\.\d+)\s?([a-h])?\b/g)].map((m) => m[1] + (m[2] ?? ""));
+  const figs = [...text.matchAll(/Fig(?:ure|s?\.)\s*(\d+\.\d+)\s?([a-h])?\b/gi)].map((m) => m[1] + (m[2] ?? "").toLowerCase());
+  const tables = [...text.matchAll(/Table\s*(\d+\.\d+)\s?(?:\(([a-z])\))?/gi)].map((m) => `t${m[1]}${(m[2] ?? "").toLowerCase()}`);
+  return [...figs, ...tables];
+}
+
+/**
+ * A figure's own label words (read from inside its picture in the PDF), removed only from a line that also carries
+ * that figure's caption, i.e. where the PDF extraction spliced the figure into the sentence. Short or numeric labels
+ * are never touched.
+ */
+export function removeFigureLabels(text: string, raw: string, labelsOf: (fig: string) => string[] | undefined): string {
+  const caps = [...raw.matchAll(/(?<!\()Fig(?:ure|\.)\s*(\d+\.\d+)\s?([a-h])?(?!\s*\))/g)].map((m) => m[1] + (m[2] ?? ""));
+  let s = text;
+  for (const f of caps) {
+    for (const l of labelsOf(f) ?? []) {
+      if (l.length < 4 || /^[\d\s.,()-]+$/.test(l) || !/[A-Za-z]{3}/.test(l)) continue;
+      const re = new RegExp(`(?<![\\w-])${l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?![\\w-])\\s*`, "g");
+      s = s.replace(re, "");
+    }
+  }
+  return s.replace(/\s{2,}/g, " ").trim();
 }
 
 export function buildNotes(
@@ -56,6 +76,7 @@ export function buildNotes(
   furniture: string[] = [],
   equations?: { chapter: string; eqs: Record<string, EqInfo> },
   figures: Set<string> = new Set(),
+  labelsOf: (fig: string) => string[] | undefined = () => undefined,
 ): NoteSection[] {
   const shown = new Set<string>();
   const headings = sections.map((s) => s.heading);
@@ -66,7 +87,7 @@ export function buildNotes(
       .map((l, i) => {
         let raw = l.text;
         if (si === 0 && i === 0) raw = stripContents(raw, headings);
-        const text = unspace(cleanLine(removeFurniture(placeEquations(raw, equations?.eqs, equations?.chapter), furniture), ctx), vocab);
+        const text = unspace(cleanLine(removeFigureLabels(removeFurniture(placeEquations(raw, equations?.eqs, equations?.chapter), furniture), raw, labelsOf), ctx), vocab);
         // figures: from the raw line (captions are removed from the text but still say which figure sits here)
         const figs = [...new Set(figureRefs(raw).flatMap((f) => (figures.has(f) ? [f] : figures.has(f.replace(/[a-h]$/, "")) ? [f.replace(/[a-h]$/, "")] : [])))].filter((f) => !shown.has(f));
         figs.forEach((f) => shown.add(f));

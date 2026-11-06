@@ -29,7 +29,7 @@ function Rich({ text, mode }: { text: string; mode: NcertTextMode }) {
   );
 }
 
-export type FigMap = Record<string, { caption: string; w: number; h: number }>;
+export type FigMap = Record<string, { caption: string; w: number; h: number; labels?: string[] }>;
 
 /** An NCERT figure (cut from the page) with its caption; coloured, so it sits on white in dark mode too. */
 export function Figure({ chapter, n, fig }: { chapter: string; n: string; fig: { caption: string; w: number; h: number } }) {

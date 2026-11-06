@@ -10,6 +10,7 @@ import { SaveLesson } from "@/app/SaveLesson";
 import { Shell, Loading, StatusLegend, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { buildNotes } from "@/lib/notes";
+import { hindiChapterPdf } from "@/lib/ncertHindi";
 import furnitureByChapter from "../../../../../../data/processed/ncert_furniture.json";
 import equationsByChapter from "../../../../../../data/processed/ncert_equations.json";
 import figuresByChapter from "../../../../../../data/processed/ncert_figures.json";
@@ -93,7 +94,7 @@ async function Read({ params, searchParams }: { params: Params; searchParams: Se
   const notes = buildNotes(shown, {
     subject: chapterId.startsWith("phy") ? "physics" : chapterId.startsWith("che") ? "chemistry" : "biology",
     chapterTitles: (titles ?? []).map((c) => c.name_en as string),
-  }, (furnitureByChapter as Record<string, string[]>)[chapterId] ?? [], { chapter: chapterId, eqs: (equationsByChapter as Record<string, Record<string, EqInfo>>)[chapterId] ?? {} }, new Set(Object.keys(figs)));
+  }, (furnitureByChapter as Record<string, string[]>)[chapterId] ?? [], { chapter: chapterId, eqs: (equationsByChapter as Record<string, Record<string, EqInfo>>)[chapterId] ?? {} }, new Set(Object.keys(figs)), (f) => figs[f]?.labels);
   const keyCount = notes.reduce((n, s) => n + s.key.length, 0);
   const askedCount = notes.reduce((n, s) => n + s.asked, 0);
   const base = `/ncert/read/${chapterId}`;
@@ -113,6 +114,17 @@ async function Read({ params, searchParams }: { params: Params; searchParams: Se
           </Link>
         </nav>
         <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t(lang, full ? "notesFullHelp" : "notesKeyHelp")}</p>
+        {hindiChapterPdf(chapterId) && (
+          <a
+            href={hindiChapterPdf(chapterId)!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex min-h-11 items-center justify-between gap-3 rounded-2xl border px-4 text-sm font-semibold ${lang === "hi" ? "border-brand-300 bg-brand-50 text-brand-900 dark:border-brand-800 dark:bg-brand-950/40 dark:text-brand-100" : "border-zinc-200 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"}`}
+          >
+            <span lang="hi">हिंदी में यह अध्याय पढ़ें (NCERT की आधिकारिक PDF)</span>
+            <span aria-hidden>↗</span>
+          </a>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <SaveLesson chapterId={chapterId} title={title} lang={lang} />
           {full && (

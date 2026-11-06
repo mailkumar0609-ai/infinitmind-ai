@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from furniture import chapter_id, norm  # noqa: E402
 
 CAP = re.compile(r"^Fig(?:ure|\.)\s*(\d+\.\d+[a-z]?)\b", re.I)
+TCAP = re.compile(r"^Table\s*(\d+\.\d+)\s?(?:\(([a-z])\))?", re.I)
 ZOOM = 2.2
 MAX_W = 900
 
@@ -128,6 +129,58 @@ def figure_box(cap: pymupdf.Rect, els: list[pymupdf.Rect], page: pymupdf.Page) -
     return box
 
 
+def save(page: pymupdf.Page, box: pymupdf.Rect, out: Path, found: dict, key: str, text: str, inner_labels: list[str]) -> None:
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=box)
+    im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+    if im.width > MAX_W:
+        im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out, "WEBP", quality=72, method=6)
+    caption = norm(re.split(r"(?=\b(?:Fig(?:ure|\.)|Table)\s*\d+\.\d+)", text, flags=re.I)[1] if len(re.findall(r"(?:Fig(?:ure|\.)|Table)\s*\d", text, flags=re.I)) > 1 else text)
+    found[key] = {"caption": caption[:200], "w": im.width, "h": im.height, **({"labels": inner_labels} if inner_labels else {})}
+
+
+def table_box(cap: pymupdf.Rect, page: pymupdf.Page, els: list[pymupdf.Rect], blockers: list[pymupdf.Rect]) -> pymupdf.Rect | None:
+    """The table under (or right after) its caption: PyMuPDF's ruled-table finder first, else grow downward."""
+    W = page.rect.width
+    # a caption that sits in one column of a two-column page keeps the table inside that column
+    lo = cap.x0 - 30 if cap.x0 > W / 2 - 20 else 0
+    hi = W / 2 + 30 if cap.x1 < W / 2 + 20 else W
+    els = [e for e in els if e.x0 >= lo and e.x1 <= hi]
+    try:
+        clip = pymupdf.Rect(lo, cap.y0 - 4, hi, min(page.rect.height, cap.y1 + 420))
+        tabs = [pymupdf.Rect(t.bbox) for t in page.find_tables(clip=clip).tables]
+    except (Exception, MemoryError):
+        tabs = []
+    below = [t for t in tabs if t.y0 >= cap.y0 - 4 and t.y0 - cap.y1 < 60 and t.x1 > cap.x0 - 60 and t.x0 < cap.x1 + 60]
+    if below:
+        return min(below, key=lambda t: t.y0)
+    seed = [e for e in els if e.y0 >= cap.y1 - 2 and e.y0 - cap.y1 < 30 and e.x1 > cap.x0 - 120 and e.x0 < cap.x1 + 120]
+    if not seed:
+        return None
+    box = pymupdf.Rect(seed[0])
+    for e in seed[1:]:
+        box |= e
+    for _ in range(80):
+        add = [e for e in els if e not in seed and pymupdf.Rect(box.x0 - 12, box.y0 - 6, box.x1 + 12, box.y1 + 14).intersects(e) and e.y0 >= cap.y1 - 2]
+        add = [e for e in add if not any(pymupdf.Rect(box | e).intersects(b) for b in blockers)]
+        if not add:
+            break
+        for e in add:
+            seed.append(e)
+            box |= e
+    if box.height < 20 or box.width < 60:
+        return None
+    # a table has short cells: two or more lines of running text inside means the crop caught a paragraph
+    long_lines = sum(
+        1
+        for b in page.get_text("dict")["blocks"]
+        for l in b.get("lines", [])
+        if box.contains(pymupdf.Rect(l["bbox"])) and len("".join(sp["text"] for sp in l["spans"]).strip()) > 40
+    )
+    return None if long_lines >= 2 else box
+
+
 def figures(pdf: Path, img_dir: Path, cid: str) -> dict[str, dict]:
     doc = pymupdf.open(pdf)
     body = body_size(doc)
@@ -138,10 +191,21 @@ def figures(pdf: Path, img_dir: Path, cid: str) -> dict[str, dict]:
         els = draws + [r for r in labels(page) if not any(r.intersects(t) for t in blockers)]
         for b in page.get_text("blocks"):
             text = norm(b[4])
+            cap = pymupdf.Rect(b[:4])
+            tm = TCAP.match(text)
+            if tm:
+                key = "t" + tm.group(1) + (tm.group(2) or "").lower()
+                if key in found:
+                    continue
+                tb = table_box(cap, page, els, blockers)
+                if tb:
+                    save(page, tb & page.rect, img_dir / cid / f"{key}.webp", found, key, text, [])
+                continue
+            if TABLES_ONLY:
+                continue
             m = CAP.match(text)
             if not m or m.group(1).lower() in found:
                 continue
-            cap = pymupdf.Rect(b[:4])
             box = figure_box(cap, els, page)
             if not box:
                 continue
@@ -156,17 +220,13 @@ def figures(pdf: Path, img_dir: Path, cid: str) -> dict[str, dict]:
             box = pymupdf.Rect(max(box.x0, art.x0 - 60), max(box.y0, art.y0 - 14), min(box.x1, art.x1 + 60), min(box.y1, art.y1 + 14))
             if box.width < 40 or box.height < 30:
                 continue
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=box)
-            im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
-            if im.width > MAX_W:
-                im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
             num = m.group(1).lower()
-            out = img_dir / cid / f"{num}.webp"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            im.save(out, "WEBP", quality=72, method=6)
-            caption = norm(re.split(r"(?=\bFig(?:ure|\.)\s*\d+\.\d+)", text)[1] if text.count("Fig") > 1 else text)
-            found[num] = {"caption": caption[:200], "w": im.width, "h": im.height}
+            inner = [norm("".join(sp["text"] for sp in l["spans"])) for blk in page.get_text("dict")["blocks"] for l in blk.get("lines", []) if box.contains(pymupdf.Rect(l["bbox"]))]
+            save(page, box, img_dir / cid / f"{num}.webp", found, num, text, [t for t in inner if 2 < len(t) <= 40 and not CAP.match(t)])
     return found
+
+
+TABLES_ONLY = "--tables-only" in sys.argv
 
 
 def main() -> None:
@@ -180,6 +240,12 @@ def main() -> None:
             cid = chapter_id(pdf.name)
             if cid:
                 result[cid] = figures(pdf, img, cid)
+    if TABLES_ONLY and out.exists():
+        old = json.loads(out.read_text(encoding="utf-8"))
+        for cid, items in old.items():
+            for k in [k for k in items if k.startswith("t") and k not in result.get(cid, {})]:
+                (img / cid / f"{k}.webp").unlink(missing_ok=True)  # an old table crop that is now rejected
+            result[cid] = {**{k: v for k, v in items.items() if not k.startswith("t")}, **result.get(cid, {})}
     out.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: len(v) for k, v in result.items()}))
 

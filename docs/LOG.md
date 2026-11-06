@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — NCERT reader: tables as images, unnumbered maths, figure labels, Hindi chapter link
+
+- **Tables** (`scripts/ncert/figures.py`): every "Table N.N" caption in the 79 PDFs is cut out as an image (pdf `find_tables` under the caption, else a bounded fallback that is rejected when it contains running paragraphs). Shown in place like figures (`t5.1` keys in `ncert_figures.json`, `public/ncert-fig/`). `--tables-only` re-cuts only tables.
+- **Unnumbered maths** (`scripts/ncert/equations.py --unnumbered`): Physics/Chemistry display lines that are formulas (≤1 real word, narrow, contains maths) are cropped as `u…` images and placed by matching their squeezed text (≥10 chars, has "="); unmatched ones are simply not shown. 554 numbered + 478 unnumbered.
+- **Leftover figure labels** (`notes.ts removeFigureLabels`): a figure's own labels (harvested from inside its crop) are removed only from the line that holds that figure's caption.
+- **Hindi** (`ncertHindi.ts`): chapter page links to the official Hindi NCERT PDF (`khbo1…`, `lhph2…` etc.), highlighted for Hindi users. Pattern not verified live (ncert.nic.in is blocked from the build machine) — founder to tap once.
+- Next: check a few chapters on the phone; if a table/equation crop looks wrong, note chapter + key and drop it from the JSON.
+
 ## 2026-11-03 — Photo doubts: step-by-step working and circuits solved by code; student checks the reading
 
 - Goal (founder): the app should solve photographed questions, not refuse them. Three causes of "could not verify" fixed:

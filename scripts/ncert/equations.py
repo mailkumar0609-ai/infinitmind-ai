@@ -123,6 +123,61 @@ def equations(pdf: Path, img_dir: Path, cid: str) -> dict[str, dict]:
     return found
 
 
+def unnumbered(pdf: Path, img_dir: Path, cid: str, start: int = 1) -> dict[str, dict]:
+    """Display equations without a number: maths on its own indented line(s), with sentence text above and below."""
+    doc = pymupdf.open(pdf)
+    found: dict[str, dict] = {}
+    n = start
+    for page in doc:
+        ls = lines_of(page)
+        prose_lines = [rr for rr, tt in ls if prose(tt)]
+        used: set[int] = set()
+        mathline = lambda t: bool(MATH.search(t)) and not re.match(r"^[a-z]{3,}[,.]", t) and not t.startswith(("•", "(colour"))
+        for i, (r, t) in enumerate(ls):
+            if i in used or prose(t) or "=" not in t or TAG.match(t) or len(t) < 5 or not mathline(t):
+                continue
+            col = [p for p in prose_lines if p.x0 < r.x1 and p.x1 > r.x0]
+            if not col:
+                continue
+            left = min(p.x0 for p in col)
+            if r.x0 < left + 12:
+                continue
+            # group with neighbouring maths lines (numerators/denominators) just above/below
+            box = pymupdf.Rect(r)
+            group = [i]
+            for j, (r2, t2) in enumerate(ls):
+                if j != i and j not in used and not prose(t2) and not TAG.match(t2) and (mathline(t2) or len(t2.strip()) <= 8) and r2.y1 >= box.y0 - 8 and r2.y0 <= box.y1 + 8 and r2.x1 > box.x0 - 30 and r2.x0 < box.x1 + 30:
+                    box |= r2
+                    group.append(j)
+            # pieces of the same row (the PDF sometimes splits one equation line): join them
+            for j, (r2, t2) in enumerate(ls):
+                if j not in group and j not in used and not TAG.match(t2) and not prose(t2) and abs(r2.y0 - box.y0) < 3 and (0 <= r2.x0 - box.x1 < 25 or 0 <= box.x0 - r2.x1 < 25):
+                    box |= r2
+                    group.append(j)
+            # numbered equations are handled elsewhere: skip if a tag sits on this row
+            if any(TAG.match(tt) and abs(rr.y0 - box.y0) < box.height + 4 and rr.x0 > box.x1 - 5 for rr, tt in ls):
+                continue
+            above = [p for p in col if p.y1 <= box.y0 + 1 and box.y0 - p.y1 < 22]
+            below = [p for p in col if p.y0 >= box.y1 - 1 and p.y0 - box.y1 < 22]
+            if not above or not below or box.height > 70 or box.width > 0.55 * page.rect.width:
+                continue
+            text = norm(" ".join(ls[j][1] for j in sorted(group, key=lambda j: (round(ls[j][0].y0), ls[j][0].x0))))
+            if len(re.sub(r"\s", "", text)) < 8 or sum(1 for w in text.split() if WORD.match(w)) > 1:
+                continue
+            region = pymupdf.Rect(box.x0 - 2, box.y0 - 1, box.x1 + 3, box.y1 + 1)
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=region)
+            im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("L")
+            im = drop_slivers(im).point(lambda v: 255 if v > 185 else v)
+            key = f"u{n}"
+            n += 1
+            out = img_dir / cid / f"{key}.webp"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            im.save(out, "WEBP", quality=80, method=6)
+            found[key] = {"text": text, "w": im.width, "h": im.height}
+            used.update(group)
+    return found
+
+
 def main() -> None:
     a = sys.argv[1:]
     img = Path(a[a.index("--img") + 1])
@@ -133,6 +188,8 @@ def main() -> None:
         cid = chapter_id(pdf.name)
         if cid and cid[:3] in ("phy", "che"):
             result[cid] = equations(pdf, img, cid)
+            if "--unnumbered" in a:
+                result[cid].update(unnumbered(pdf, img, cid))
     out.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: len(v) for k, v in result.items()}))
 

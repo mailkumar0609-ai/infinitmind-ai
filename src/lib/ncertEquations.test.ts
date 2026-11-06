@@ -19,6 +19,11 @@ describe("placeEquations", () => {
     expect(placeEquations("is given by: Ksp = [Mp+]x[Xq– ]y = (xS)x(yS)y (6.44) = xx .", e)).toBe(`is given by: ${eqToken("6.44", "", 1)} = xx .`);
     expect(placeEquations("and S = {Ksp ([H+] + Ka)/Ka}1/2 % (6.46) Thus", e)).toBe(`and ${eqToken("6.46", "", 1)} Thus`);
   });
+  it("places an unnumbered display equation by its full text", () => {
+    const e = { u3: { text: "2SO 2 (g) + O 2 (g) ⇌ 2SO 3 (g); K c = 1.7 × 10 26", w: 9, h: 1 } };
+    expect(placeEquations("For example, 2SO2(g) + O2(g) ⇌ 2SO3(g); Kc = 1.7 × 1026 lies far to the right.", e)).toBe(`For example, ${eqToken("u3", "", 9)} lies far to the right.`);
+    expect(placeEquations("No such maths here.", e)).toBe("No such maths here.");
+  });
   it("splits text and equations for rendering", () => {
     expect(splitEquations(`we get ${eqToken("12.6", "phy11-ch12", 180)} i.e.`)).toEqual([{ t: "we get " }, { eq: "12.6", chapter: "phy11-ch12", w: 180 }, { t: " i.e." }]);
   });

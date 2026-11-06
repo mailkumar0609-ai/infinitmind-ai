@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNotes, figureRefs, splitHeading } from "./notes";
+import { buildNotes, figureRefs, removeFigureLabels, splitHeading } from "./notes";
 
 const ctx = { subject: "biology" as const, chapterTitles: ["Molecular Basis of Inheritance"] };
 const L = (id: string, chunkId: string, text: string, tier = "rest", asked = 0) => ({ id, chunkId, text, tier: tier as never, asked, status: "unseen" as never });
@@ -44,7 +44,7 @@ describe("notes", () => {
 
 describe("figures", () => {
   it("reads figure numbers from a line", () => {
-    expect(figureRefs("as shown (Figure 5.3) and Fig. 12.4 a; Figure 4.2b")).toEqual(["5.3", "12.4a", "4.2b"]);
+    expect(figureRefs("as shown (Figure 5.3) and Fig. 12.4 a; Figure 4.2b, see Table 5.1 and Table 3.6(a)")).toEqual(["5.3", "12.4a", "4.2b", "t5.1", "t3.6a"]);
   });
   it("places each available figure once, at its first mention", () => {
     const [s1, s2] = buildNotes(
@@ -59,5 +59,15 @@ describe("figures", () => {
     );
     expect(s1.figs).toEqual(["5.1"]);
     expect(s2.figs).toEqual(["5.4a"]);
+  });
+});
+
+describe("figure labels", () => {
+  const labels = (f: string) => ({ "7.1": ["Hind limb", "Fore limb", "Eye", "103"] })[f];
+  it("removes a figure's labels only from the line that held its caption", () => {
+    const raw = "On either side of eyes Hind limb a membranous tympanum (ear) receives sound Figure 7.1 External features of frog signals.";
+    const cleaned = "On either side of eyes Hind limb a membranous tympanum (ear) receives sound signals.";
+    expect(removeFigureLabels(cleaned, raw, labels)).toBe("On either side of eyes a membranous tympanum (ear) receives sound signals.");
+    expect(removeFigureLabels("The Hind limb is longer.", "The Hind limb is longer (Figure 7.1).", labels)).toBe("The Hind limb is longer.");
   });
 });
