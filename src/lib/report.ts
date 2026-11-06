@@ -24,6 +24,7 @@ export interface ResponseRow {
   time_taken_sec: number | null;
   confidence: number | null;
   answered_at: string | null;
+  marked_for_review?: boolean | null;
 }
 
 const LABELS = new Set(["A", "B", "C", "D"]);
@@ -68,6 +69,7 @@ export function toMarkingInput(
     ...(r.time_taken_sec != null ? { timeTakenSec: r.time_taken_sec } : {}),
     ...(r.confidence != null ? { confidence: r.confidence } : {}),
     ...(r.answered_at ? { answeredAt: r.answered_at } : {}),
+    ...(r.marked_for_review ? { marked: true } : {}),
   }));
   return { test, responses };
 }

@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Real exam-day practice (exam skills)
+
+- Founder chose item 2. Pure `src/lib/agents/examSkills.ts` (8 tests), server `src/lib/agent/examSkillsServer.ts`.
+- **"Not sure" is now captured**: the player's NEET-style "Mark for review" flag (responses.marked_for_review) flows into
+  marking results as `marked: true` (pass-through only; never used in scoring — marker tests unchanged).
+- **Exam skills card in every report of 45+ questions**: marks the paper had in it from technique alone — wrong answers
+  in under 15 s (each skip saves −1), marked answers that together cost marks, and time sinks (wrong after 3+ min) while
+  questions at the end were blank (≈ marks at the student's own pace and accuracy, labelled as an estimate).
+- **/mock/strategy — your exam-day plan** from the last 3 full mocks: subject order by marks per minute, minutes per
+  subject (170 min shared by the student's own pace + 10 min review) with clock checkpoints from 2 pm, a first-pass
+  move-on limit (1.5 × median seconds on right answers, 45–150 s), attempt-or-skip rule for marked answers from their
+  own hit rate (NEET +4/−1 pays above 20%; we use 25%), and a quick-guess rule. Own odds table (normal / marked / <15 s).
+- **Pace drill**: 20 never-seen-in-30-days questions from chapters with ≥60% accuracy (3+ answers), mixed by chapter,
+  45 s each (15 min) — speed and the move-on habit, not new learning. `createQuestionListTest` takes minutes/question.
+- Mission card on mock days: "Mock today: read your exam-day plan first". EN + HI.
+
 ## 2026-11-06 — Teach first: the mission teaches the student's own mistakes before testing them
 
 - Founder chose item 1 of "what next". Pure `src/lib/agents/teachFirst.ts` (6 tests), server `src/lib/agent/teachServer.ts`,

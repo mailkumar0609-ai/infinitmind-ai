@@ -40,6 +40,12 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
         </ul>
       )}
 
+      {m.kind === "mock" && m.status !== "done" && (
+        <Link href="/mock/strategy" className="rounded-2xl bg-amber-50 p-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-100">
+          {t(lang, "esMockDayLink")}
+        </Link>
+      )}
+
       {m.teach && m.status !== "done" && !openAttemptId && (
         <div className="flex flex-col gap-2 rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/40">
           <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">{m.teachSeen ? `✓ ${t(lang, "teachSeen")}` : t(lang, "teachTitle")}</p>

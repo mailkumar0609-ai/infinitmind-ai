@@ -19,6 +19,7 @@ import { ForgetAttempt } from "@/app/ForgetAttempt";
 import { detectMisconception } from "@/lib/misconception";
 import { SocraticBox } from "@/app/(student)/ask/SocraticBox";
 import { topMistake } from "@/lib/tests/topMistake";
+import { skillMarks, QUICK_SEC, SINK_SEC, type SkillMarks } from "@/lib/agents/examSkills";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -93,6 +94,8 @@ async function Report({ params }: { params: Params }) {
           </Link>
         </section>
       )}
+
+      {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} />}
 
       {/* by subject */}
       <section className="flex flex-col gap-2">
@@ -385,3 +388,37 @@ function ReviewItem({ q, lang, attemptId, mode }: { q: ReviewQuestion; lang: Lan
   );
 }
 
+
+/** Exam skills: shown for papers of 45+ questions (a subject part or more); short chapter tests are not judged as exams. */
+const SKILL_MIN_QUESTIONS = 45;
+
+function ExamSkillsCard({ lang, sk }: { lang: Lang; sk: SkillMarks }) {
+  const rows: { key: MsgKey; vars: Record<string, string | number>; marks: number; est?: boolean }[] = [];
+  if (sk.quickGuesses.count) rows.push({ key: "esQuick", vars: { n: sk.quickGuesses.count, s: QUICK_SEC }, marks: sk.quickGuesses.marks });
+  if (sk.unsure.count) rows.push({ key: sk.unsure.marks > 0 ? "esUnsureLost" : "esUnsureOk", vars: { n: sk.unsure.count, r: sk.unsure.right }, marks: sk.unsure.marks });
+  if (sk.timeSinks.count) rows.push({ key: sk.timeSinks.estMarks ? "esSinks" : "esSinksNoBlank", vars: { n: sk.timeSinks.count, m: sk.timeSinks.minutes, s: Math.round(SINK_SEC / 60), b: sk.timeSinks.blankAtEnd }, marks: sk.timeSinks.estMarks, est: true });
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+      <h2 className="text-lg font-semibold text-amber-950 dark:text-amber-100">{t(lang, "esTitle")}</h2>
+      <p className="text-sm text-amber-950 dark:text-amber-100">{sk.total > 0 ? tf(lang, "esTotal", { n: sk.total }) : t(lang, "esNone")}</p>
+      {rows.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {rows.map((row) => (
+            <li key={row.key} className="flex items-start justify-between gap-3 rounded-xl bg-white p-3 text-sm dark:bg-zinc-900">
+              <span>{tf(lang, row.key, row.vars)}</span>
+              {row.marks > 0 && (
+                <span className="shrink-0 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  {row.est ? "≈" : ""}+{row.marks}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-amber-900 dark:text-amber-200">{t(lang, "esMarkHint")}</p>
+      <Link href="/mock/strategy" className={`${buttonCls} self-start`}>
+        {t(lang, "esStrategyLink")}
+      </Link>
+    </section>
+  );
+}

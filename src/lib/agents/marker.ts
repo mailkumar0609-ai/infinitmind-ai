@@ -183,6 +183,8 @@ export function markTest(
       answer: q.answer,
       timeTakenSec,
       confidence: resp?.confidence ?? null,
+      // passed through for the exam-skills report; never used in scoring
+      ...(resp?.marked ? { marked: true as const } : {}),
     };
     results.push(result);
 

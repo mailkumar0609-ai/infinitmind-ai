@@ -55,7 +55,7 @@ async function loadChapters(_admin: SupabaseClient): Promise<ChapterRow[]> {
 }
 
  /** Approved, usable past-paper and generated questions: shared by every student, cached (cacheLife "minutes"). */
-async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }[]> {
+export async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }[]> {
   "use cache";
   cacheLife("minutes");
   const admin = getSupabaseAdminServer();
@@ -140,7 +140,7 @@ export function diagnosticRequest(): BuildRequest {
  * A test from a fixed list of questions (mistake revision). Only questions that are still approved and usable are
  * kept, in the order given; same daily build limit as other built tests.
  */
-export async function createQuestionListTest(studentId: string, questionIds: string[], title: string): Promise<BuildOutcome> {
+export async function createQuestionListTest(studentId: string, questionIds: string[], title: string, minutesPerQuestion = MINUTES_PER_QUESTION): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", since);
@@ -157,7 +157,7 @@ export async function createQuestionListTest(studentId: string, questionIds: str
       pattern_id: CHAPTER_TEST_PATTERN.id,
       title: `${title} (${ids.length} questions)`,
       created_for: studentId,
-      duration_min: Math.max(1, Math.round(ids.length * MINUTES_PER_QUESTION)),
+      duration_min: Math.max(1, Math.round(ids.length * minutesPerQuestion)),
     })
     .select("id")
     .single();

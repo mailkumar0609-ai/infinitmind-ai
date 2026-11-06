@@ -70,6 +70,8 @@ export interface StudentResponse {
   answeredAt?: string;
   /** Self-reported confidence 0–1 (optional, used by the Coach). */
   confidence?: number;
+  /** The student marked it for review ("not sure"); exam-skills analysis only, never affects marks. */
+  marked?: boolean;
 }
 
 /** excluded = not evaluated under an "answer any N" rule (Section B): neither marks nor max marks. */
@@ -85,6 +87,8 @@ export interface QuestionResult {
   answer: AnswerKey;
   timeTakenSec: number | null;
   confidence: number | null;
+  /** Present (true) when the student marked the question for review; exam-skills analysis only. */
+  marked?: true;
 }
 
 export interface Tally {

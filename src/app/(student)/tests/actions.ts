@@ -1,5 +1,6 @@
 "use server";
 
+import { buildPaceDrill } from "@/lib/agent/examSkillsServer";
 import { predictionSections } from "@/lib/goalTest";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { redirect } from "next/navigation";
@@ -169,5 +170,13 @@ export async function startWeakPractice(): Promise<void> {
   if (state.weak.length === 0) redirect("/tests/new");
   const out = await createBuiltTest(user.id, { kind: "chapter", chapterIds: state.weak.map((w) => w.chapterId), count: 15 }, profile.preferredLanguage);
   if (!out.ok) redirect("/tests/new");
+  await openAttempt(out.testId, user.id);
+}
+
+/** Pace drill (exam skills): 20 questions at 45 seconds each from chapters the student already knows. */
+export async function startPaceDrill(): Promise<void> {
+  const { user } = await requireTrackedStudent();
+  const out = await buildPaceDrill(user.id);
+  if (!out.ok) redirect(`/mock/strategy?drill=${out.error}`);
   await openAttempt(out.testId, user.id);
 }

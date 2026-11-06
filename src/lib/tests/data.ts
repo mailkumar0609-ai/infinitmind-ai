@@ -73,7 +73,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
       .order("position"),
     admin
       .from("responses")
-      .select("question_id, chosen, time_taken_sec, confidence, answered_at")
+      .select("question_id, chosen, time_taken_sec, confidence, answered_at, marked_for_review")
       .eq("attempt_id", a.id),
   ]);
   if (e1 || e2) throw new Error(`Could not load attempt ${a.id} for marking`);
