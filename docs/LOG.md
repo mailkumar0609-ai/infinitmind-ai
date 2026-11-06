@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Question generation switched on (6/day, thin chapters first) and debugged live
+
+- Founder: "tell me to" → CONTENT_QUESTIONS_PER_RUN = 6 in Vercel; /api/agent/content also accepts NUDGE_SECRET so it can
+  be run on demand (pg_net from Supabase). Runs reviewed by hand, fixing what they showed:
+  1. 0 drafts, "not valid JSON": Gemini 2.5 thinking tokens count against maxOutputTokens → `geminiOutputLimit()` adds
+     6,000 tokens of thinking room on top of every caller's visible limit (also fixes cut-off checker / explainer replies).
+  2. Gemini JSON mode returns a bare list → `extractJson` reads the whole reply first and wraps a list (4 shape tests).
+  3. A correct numerical (0.8 N) was blocked by "the correct option's words do not appear in the evidence" — that rule
+     now skips questions with a calc (their value is recomputed by code instead).
+  4. Too easy (recall / comprehension; the level check rejected every one): the generator now sees 3 real NEET
+     questions of the chapter as the LEVEL to match (never to copy; official NTA papers, rule 6), and Physics/Chemistry
+     sections are generated "hard", direct style, at least 2 of 3 numerical with multi-step values and slip-based
+     distractors. MAX_CALLS 8 per run; the run summary lists why drafts were dropped.
+- Last run (phy11-ch09 Fluids): real NEET-type numericals. The gate caught two wrong AI keys by recomputing: Stokes
+  terminal velocity 6.22 cm/s (AI key 7.1) and capillary pressure 2T·cosθ/r = 576 Pa (AI key 720, cos θ forgotten);
+  the checker caught a radius-ratio question that needs the fluid density it never gives. 0 live so far — correct.
+- Gemini 503 "high demand" ends a run early sometimes (transient). Daily run continues at 06:00 IST.
+
 ## 2026-11-06 — Physics & Chemistry depth: verified worked solutions, thin chapters first
 
 - Founder chose item 3. Facts first: P 1,706 / C 1,710 live questions (B 2,414); 127 P/C drafts all have real defects
