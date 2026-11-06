@@ -288,3 +288,12 @@ export const groupOfChapter = (id: string): SubjectGroup =>
 export const OLD_SECTION_B = { blockSize: 50, answeredPerBlock: 45 } as const;
 export const YEAR_MOCK_FROM = 2013;
 export const YEAR_MOCK_MIN_ORIGINAL = 120;
+
+/**
+ * Biology diagram questions, as in the real paper. NEET 2024 had 7 diagram questions in Biology and NEET 2025 had 4
+ * (counted in our bank: has_diagram on the imported papers), about 6 per 90 Biology questions. Every practice set
+ * with Biology (mocks, chapter tests, daily missions, drills) carries them at this rate, at least one once a set has
+ * BIO_DIAGRAM_MIN_SET Biology questions, so reading a figure under time is practised every day, never on its own.
+ */
+export const BIO_DIAGRAM_SHARE = 0.06;
+export const BIO_DIAGRAM_MIN_SET = 5;

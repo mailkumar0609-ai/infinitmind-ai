@@ -11,6 +11,7 @@
  * Later (S14 Coach): weight chapters by the forecast and the student's weak concepts.
  */
 import { subjectOrder, type SubjectId, type SubjectSection } from "@/config/neetPattern";
+import { withDiagrams } from "./diagrams";
 
 export interface PoolQuestion {
   id: string;
@@ -20,6 +21,8 @@ export interface PoolQuestion {
   chapterOrder: number;
   qNo: number | null;
   seen: boolean;
+  /** a Biology question built on a figure (has_diagram): every set carries these at the paper's rate (diagrams.ts) */
+  diagram?: boolean;
 }
 
 export type BuildRequest =
@@ -141,6 +144,14 @@ export function pickQuestions(pool: PoolQuestion[], req: BuildRequest, rng: Rng 
       rng,
     );
   }
+  // Biology diagram questions at the real paper's rate: mocks from any chapter, chapter tests from the chosen ones
+  const allowed = req.kind === "mock" ? pool : pool.filter((q) => new Set(req.chapterIds).has(q.chapterId));
+  const byId = new Map(pool.map((q) => [q.id, q]));
+  picked = withDiagrams(
+    picked.map((q) => q.id),
+    allowed.map((q) => ({ id: q.id, subject: q.subject, chapterId: q.chapterId, diagram: !!q.diagram, seen: q.seen })),
+    { anyChapter: req.kind === "mock" },
+  ).map((id) => byId.get(id)!);
   picked.sort(order);
   return { ids: picked.map((q) => q.id), shortBy: Math.max(0, wanted - picked.length), repeats: picked.filter((q) => q.seen).length };
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { withDiagrams } from "@/lib/agents/diagrams";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { NEET_UG_PATTERN, type SubjectGroup } from "@/config/neetPattern";
@@ -57,6 +58,12 @@ export async function buildPaceDrill(studentId: string, db: SupabaseClient = get
   const lists = [...byChapter.values()];
   const ids: string[] = [];
   for (let i = 0; ids.length < DRILL_QUESTIONS && lists.some((l) => l.length > i); i++) for (const l of lists) if (l[i] && ids.length < DRILL_QUESTIONS) ids.push(l[i]);
+  const drill = withDiagrams(
+    ids,
+    pool.map((q) => ({ id: q.id, subject: q.subject_id, chapterId: q.chapter_id, diagram: q.has_diagram, seen: false })),
+    { anyChapter: !strong.size },
+  );
+  ids.splice(0, ids.length, ...drill);
   if (ids.length < 10) return { ok: false as const, error: "errNotEnough" as const };
   return createQuestionListTest(studentId, ids, "Pace drill", DRILL_MINUTES_PER_QUESTION);
 }

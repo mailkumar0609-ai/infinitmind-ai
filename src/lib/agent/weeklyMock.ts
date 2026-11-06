@@ -43,6 +43,7 @@ export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServ
     chapterId: q.chapterId,
     chapterOrder: s.chapterOrder.get(q.chapterId) ?? 0,
     qNo: q.qNo,
+    diagram: q.diagram,
     seen: used.has(q.id), // "seen" by the whole cohort recently: used only if fresh ones run out
   }));
   const ids = pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;

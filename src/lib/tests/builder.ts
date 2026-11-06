@@ -55,14 +55,14 @@ async function loadChapters(_admin: SupabaseClient): Promise<ChapterRow[]> {
 }
 
  /** Approved, usable past-paper and generated questions: shared by every student, cached (cacheLife "minutes"). */
-export async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }[]> {
+export async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }[]> {
   "use cache";
   cacheLife("minutes");
   const admin = getSupabaseAdminServer();
-  return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string }>((from, to) =>
+  return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }>((from, to) =>
     admin
       .from("questions")
-      .select("id, q_no, subject_id, chapter_id")
+      .select("id, q_no, subject_id, chapter_id, has_diagram")
       .eq("status", "approved")
       .in("subject_id", SUBJECTS)
       .neq("key_status", "disputed")
@@ -98,6 +98,7 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
       chapterOrder: orderOf.get(r.chapter_id)!,
       qNo: r.q_no,
       seen: seen.has(r.id),
+      diagram: r.has_diagram,
     }));
 }
 

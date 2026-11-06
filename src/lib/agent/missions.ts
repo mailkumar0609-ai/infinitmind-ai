@@ -6,6 +6,7 @@ import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, 
 import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
+import { withDiagrams } from "@/lib/agents/diagrams";
 import {
   addDays,
   decideMission,
@@ -63,7 +64,7 @@ async function mayTrack(db: SupabaseClient, studentId: string): Promise<boolean>
 export interface Shared {
   concepts: ConceptInfo[];
   chapterOrder: Map<string, number>;
-  pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null }[];
+  pool: { id: string; subject: SubjectId; chapterId: string; conceptId: string | null; qNo: number | null; diagram: boolean }[];
   /** question → the NCERT lines it tests, with their tier */
   questionLines: Map<string, { lineId: string; tier: Tier }[]>;
   /** Weekly item-response fit per question (scripts/ml/irt_fit.py); empty until there are answers. */
@@ -84,10 +85,10 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
       .eq("target_year", concept.targetYear)
       .in("model_version", [...new Set([...versions, ...FORECAST_MODELS])])
       .limit(5000),
-    pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null }>((f, t) =>
+    pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null; has_diagram: boolean }>((f, t) =>
       db
         .from("questions")
-        .select("id, subject_id, chapter_id, q_no")
+        .select("id, subject_id, chapter_id, q_no, has_diagram")
         .eq("status", "approved")
         .in("subject_id", SUBJECTS)
         .neq("key_status", "disputed")
@@ -134,7 +135,7 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
     questionLines,
     pool: questions
       .filter((q) => live.has(q.chapter_id))
-      .map((q) => ({ id: q.id, subject: q.subject_id, chapterId: q.chapter_id, conceptId: main.get(q.id)?.c ?? null, qNo: q.q_no })),
+      .map((q) => ({ id: q.id, subject: q.subject_id, chapterId: q.chapter_id, conceptId: main.get(q.id)?.c ?? null, qNo: q.q_no, diagram: q.has_diagram })),
   };
 }
 
@@ -269,6 +270,7 @@ function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<s
       chapterOrder: shared.chapterOrder.get(q.chapterId) ?? 0,
       qNo: q.qNo,
       seen: seen.has(q.id),
+      diagram: q.diagram,
     }));
     return pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;
   }
@@ -283,7 +285,12 @@ function buildQuestionIds(decision: MissionDecision, shared: Shared, seen: Set<s
       priority: questionNeed(q.id, shared, lineStatusOf) + twinBonus(theta, shared.questionStats.get(q.id)),
     }));
   const fresh = pickForConcepts(conceptPool, decision.focus, decision.totalQuestions - decision.reviewIds.length, new Set(decision.reviewIds));
-  return [...decision.reviewIds, ...fresh];
+  // Biology diagram questions at the real paper's rate; review items stay as they are
+  return withDiagrams(
+    [...decision.reviewIds, ...fresh],
+    shared.pool.map((q) => ({ id: q.id, subject: q.subject, chapterId: q.chapterId, diagram: q.diagram, seen: seen.has(q.id) })),
+    { keep: new Set(decision.reviewIds), anyChapter: true },
+  );
 }
 
 async function misconceptionFix(db: SupabaseClient, picks: { questionId: string; chosen: string }[], s: Shared, seen: Set<string>, inMission: Set<string>) {

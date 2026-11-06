@@ -2533,3 +2533,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Live check (SQL): 131–176 of 180 per paper are original (2026 re-exam 176, 2026 main 131).
 - Next: student difficulty stats (question_stats n≥5) are still too thin to calibrate; revisit when there are more
   attempts. Unsure: none.
+
+## 2026-11-06 — Biology diagram questions inside every practice set
+- Not a separate practice: every set with Biology now carries diagram questions at the real paper's rate
+  (`BIO_DIAGRAM_SHARE` 0.06 ≈ 5 per 90 Biology; NEET 2024 had 7, 2025 had 4), at least 1 once a set has 5+ Biology
+  questions (`BIO_DIAGRAM_MIN_SET`). Pure rule `src/lib/agents/diagrams.ts` (+ tests): replaces Biology questions in
+  place, same subject (section counts kept), same chapter first, unseen first; review items never replaced.
+- Applied in: built mocks + chapter tests (`pickQuestions`; chapter tests only from the chosen chapters), weekly
+  mock, daily mission (mock and concept sets), pace drill. Year mocks already contain their paper's own figures.
+- Supply: 47 live Biology diagram questions (19 Botany, 28 Zoology), all past-paper. A daily student will start
+  seeing repeats in about 1–2 months. Next: original diagram questions from the extracted NCERT figures, needs a
+  quality gate that checks against the image.
