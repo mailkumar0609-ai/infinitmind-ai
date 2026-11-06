@@ -27,3 +27,10 @@ export async function setTargetScore(fd: FormData): Promise<void> {
   await supabase.from("profiles").update({ target_score: target }).eq("id", user.id);
   refresh();
 }
+
+/** "Skip for now" on the plan card's target step: remembered on this device; the goal can be set any time later. */
+export async function skipTargetScore(): Promise<void> {
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("goal_skip", "1", { maxAge: 365 * 86_400, path: "/", sameSite: "lax", httpOnly: true, secure: true });
+  refresh();
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { TARGET_MAX, TARGET_MIN } from "@/lib/goal";
 import { buttonCls, inputCls } from "@/app/ui";
-import { setTargetScore } from "@/app/(student)/plan/actions";
+import { setTargetScore, skipTargetScore } from "@/app/(student)/plan/actions";
 import { startPredictionTest } from "@/app/(student)/tests/actions";
 
 export interface StartState {
@@ -12,10 +12,12 @@ export interface StartState {
   needed: number;
   missionDone: boolean;
   mockDone: boolean;
+  /** The student chose "Skip for now" on the target step. */
+  targetSkipped?: boolean;
 }
 
 /** Steps done, for hiding the card once the whole loop is running. */
-export const startDone = (s: StartState) => [s.target !== null, s.predicted, s.missionDone, s.mockDone];
+export const startDone = (s: StartState) => [s.target !== null || !!s.targetSkipped, s.predicted, s.missionDone, s.mockDone];
 
 /**
  * First thing a new student sees: the target, what the AI will do for them, and four steps to switch the whole system
@@ -52,11 +54,11 @@ export function StartCard({ lang, s }: { lang: Lang; s: StartState }) {
               aria-hidden
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${done[i] ? "bg-emerald-600 text-white" : i === current ? "bg-brand-600 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
             >
-              {done[i] ? "✓" : i + 1}
+              {done[i] ? (i === 0 && s.target === null ? "–" : "✓") : i + 1}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <p className={`font-medium ${done[i] ? "text-zinc-500 line-through dark:text-zinc-400" : ""}`}>
-                {tf(lang, st.key, st.vars ?? {})}
+                {i === 0 && done[0] && s.target === null ? t(lang, "stTargetSkipped") : tf(lang, st.key, st.vars ?? {})}
                 <span className="sr-only">{done[i] ? ` (${t(lang, "stDone")})` : ""}</span>
               </p>
               {i === current && (
@@ -78,6 +80,13 @@ export function StartCard({ lang, s }: { lang: Lang; s: StartState }) {
                       />
                       <button type="submit" className={buttonCls}>
                         {t(lang, "goalSave")}
+                      </button>
+                    </form>
+                  )}
+                  {i === 0 && (
+                    <form action={skipTargetScore}>
+                      <button type="submit" className="min-h-11 text-sm font-medium text-zinc-600 underline underline-offset-2 hover:text-brand-700 dark:text-zinc-400">
+                        {t(lang, "stSkip")}
                       </button>
                     </form>
                   )}

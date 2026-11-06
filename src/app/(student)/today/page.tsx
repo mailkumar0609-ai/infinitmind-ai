@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 /** AI helpers (photo, coach) can take several model calls. */
 export const maxDuration = 60;
 
@@ -67,7 +68,7 @@ async function Today() {
     : [null, [], null];
   const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
   const start = started
-    ? { target: profile.targetScore, examYear, predicted: !!stats?.prediction, needed: stats?.questionsToPrediction ?? 0, ...started }
+    ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: stats?.questionsToPrediction ?? 0, ...started }
     : null;
   const showStart = !!start && startDone(start).includes(false);
 
@@ -159,7 +160,7 @@ async function Today() {
 
       {/* 3. Goal and progress */}
       {consent.tracking && <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayProgress")}</h2>}
-      {goal && !(showStart && (goal.status === "no_goal" || goal.status === "no_data")) && (
+      {goal && !(showStart && ((goal.status === "no_goal" && !start?.targetSkipped) || goal.status === "no_data")) && (
         <GoalCard
           lang={lang}
           goal={goal}
