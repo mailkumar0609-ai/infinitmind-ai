@@ -277,3 +277,14 @@ export const isChapterId = (v: string): boolean => CHAPTER_ID_RE.test(v);
 /** Subject group of an NCERT chapter, line or section id (bio… / phy… / che…). */
 export const groupOfChapter = (id: string): SubjectGroup =>
   id.startsWith("phy") ? "physics" : id.startsWith("che") ? "chemistry" : "biology";
+
+/**
+ * Real-paper mocks (year mocks): a past NEET/AIPMT paper taken in today's pattern.
+ * 2021–2024 papers had 200 questions in blocks of 50 per subject (Section A 35 + Section B 15, answer any 10 of B),
+ * i.e. 45 answered per block. In a year mock the first 45 of each 50-block are kept (Section A + the first 10 of B),
+ * which is exactly today's 45 per subject. Papers from YEAR_MOCK_FROM on are offered (180-question NEET era); a paper
+ * is offered only when at least YEAR_MOCK_MIN_ORIGINAL of its own questions are live (the rest are filled).
+ */
+export const OLD_SECTION_B = { blockSize: 50, answeredPerBlock: 45 } as const;
+export const YEAR_MOCK_FROM = 2013;
+export const YEAR_MOCK_MIN_ORIGINAL = 120;

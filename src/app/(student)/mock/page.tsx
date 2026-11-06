@@ -4,21 +4,24 @@ import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getMockView } from "@/lib/agent/weeklyMock";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
-import { startTest } from "@/app/(student)/tests/actions";
+import { startTest, startYearMock } from "@/app/(student)/tests/actions";
+import { yearMockOptions, yearMockScores } from "@/lib/agent/yearMockServer";
+import { RANK_YEAR } from "@/config/neetRank";
 
-export default function MockPage() {
+export default function MockPage({ searchParams }: { searchParams: Promise<{ ym?: string }> }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Mock />
+      <Mock searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Mock() {
-  const { profile } = await requireStudent("/mock");
+async function Mock({ searchParams }: { searchParams: Promise<{ ym?: string }> }) {
+  const { user, profile } = await requireStudent("/mock");
+  const { ym } = await searchParams;
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
-  const v = await getMockView();
+  const [v, years, scores] = await Promise.all([getMockView(), yearMockOptions().catch(() => []), consent.tracking ? yearMockScores(user.id).catch(() => new Map()) : Promise.resolve(new Map())]);
   const closes = v.closesAt
     ? new Date(Date.parse(v.closesAt) - 1000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
     : "";
@@ -62,6 +65,41 @@ async function Mock() {
           </form>
         )}
       </section>
+
+
+      {years.length > 0 && (
+        <section id="papers" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "ymTitle")}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "ymHelp", { year: RANK_YEAR })}</p>
+          {ym && <p className="text-sm text-red-700 dark:text-red-400">{t(lang, ym === "errBuildLimit" ? "errBuildLimit" : "ymNone")}</p>}
+          <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+            {years.map((y) => {
+              const done = scores.get(y.title);
+              return (
+                <li key={y.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="flex flex-col">
+                    <span className="font-semibold">{y.name}</span>
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400">{y.filled === 0 ? t(lang, "ymAllOriginal") : tf(lang, "ymFilled", { o: y.original, f: y.filled })}</span>
+                    {done && (
+                      <Link href={`/attempts/${done.attemptId}/report`} className={`${linkCls} text-xs`}>
+                        {tf(lang, "ymBest", { s: done.score })}
+                      </Link>
+                    )}
+                  </div>
+                  {consent.tracking && (
+                    <form action={startYearMock}>
+                      <input type="hidden" name="source" value={y.key} />
+                      <button type="submit" className={done ? secondaryButtonCls : buttonCls}>
+                        {t(lang, done ? "ymRetake" : "ymStart")}
+                      </button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {v.histogram.length > 0 && (
         <section className="flex flex-col gap-2">

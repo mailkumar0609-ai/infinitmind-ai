@@ -2520,3 +2520,16 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   Uses PyMuPDF's bbox log (get_drawings ran out of memory on heavy Biology pages). Random samples checked by eye
   (12/12 clean on the final run). Reader shows each figure once, after the paragraph that first mentions it (Full text)
   or at the end of its section (Key notes). Few figures: bio11-ch01, phy11-ch01, che12-ch07 (mostly tables there).
+
+## 2026-11-06 — Real-paper mocks (year mocks)
+- New: `/mock` lists "Real NEET papers, as in the exam": one past sitting (NEET 2013 – 2026 re-exam, 15 papers) in
+  today's pattern (45 P, 45 C, 90 B, 180 min, +4/−1), in the paper's printed order. A real paper has the real exam's
+  difficulty and topic mix, so the score maps straight to the NEET {RANK_YEAR} rank card in the report.
+- Pure builder `src/lib/agents/yearMock.ts` (+ tests): 2021–2024 200-question papers keep Section A + first 10 of
+  Section B per subject (`OLD_SECTION_B` in config); non-live questions are replaced by a live past-paper question from
+  the SAME chapter, nearest year; never-extracted slots from the same subject group, nearest year. Fills counted and
+  named in the test title and the list ("N from this paper; M replaced").
+- Server `src/lib/agent/yearMockServer.ts`; action `startYearMock`; a retake reuses the student's same test.
+- Live check (SQL): 131–176 of 180 per paper are original (2026 re-exam 176, 2026 main 131).
+- Next: student difficulty stats (question_stats n≥5) are still too thin to calibrate; revisit when there are more
+  attempts. Unsure: none.

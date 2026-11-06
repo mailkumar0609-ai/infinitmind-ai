@@ -1,6 +1,7 @@
 "use server";
 
 import { buildPaceDrill } from "@/lib/agent/examSkillsServer";
+import { yearMockTest } from "@/lib/agent/yearMockServer";
 import { predictionSections } from "@/lib/goalTest";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { redirect } from "next/navigation";
@@ -178,5 +179,15 @@ export async function startPaceDrill(): Promise<void> {
   const { user } = await requireTrackedStudent();
   const out = await buildPaceDrill(user.id);
   if (!out.ok) redirect(`/mock/strategy?drill=${out.error}`);
+  await openAttempt(out.testId, user.id);
+}
+
+/** A real past paper in today's NEET pattern (year mock): reuse or build the student's test, then open it. */
+export async function startYearMock(fd: FormData): Promise<void> {
+  const key = String(fd.get("source") ?? "");
+  if (!/^\d{4}_[A-Za-z-]+_[a-z0-9]+$/.test(key)) redirect("/mock");
+  const { user } = await requireTrackedStudent();
+  const out = await yearMockTest(user.id, key);
+  if (!out.ok) redirect(`/mock?ym=${out.error}#papers`);
   await openAttempt(out.testId, user.id);
 }
