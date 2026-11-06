@@ -6,7 +6,13 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 
 - Founder: "where is the plan made for me to achieve 700?" The goal card only said the goal was steep. New `roadmap()` (goalAgent.ts, pure, 3 tests) shown under the goal on Today as "Your plan to {target}":
   where the next marks come from (per subject and the 5 chapters worth most, from the predictor's gains, each with a Read link), about-monthly score checkpoints on a straight path from today's prediction to the target (last one = exam day), and the daily routine (mission size, mock gap, date revision-only starts).
-- Next: mark a checkpoint as met/missed once its date passes (needs stored weekly snapshots, already in agent_events).
+- Same day, founder: "the planner should update every day according to performance". The roadmap now uses each morning's
+  prediction logged by the daily mission job (agent_events goal/plan, 06:00 IST cron) as the score history: the plan starts
+  on the first day with the current target (a new target = new plan); checkpoint dates stay fixed; passed checkpoints are
+  marked met/missed against the start line with the score the student had; the ones ahead are re-drawn daily from today's
+  prediction; a "Today's update" line shows the change since the last day and ahead/behind the plan. 5 roadmap tests.
+- Unsure: the prediction only refreshes when the student opens Today, so a student who skips the app has the same score
+  logged each morning (correct: no new answers).
 
 ## 2026-11-06 — NCERT reader: tables as images, unnumbered maths, figure labels, Hindi chapter link
 

@@ -135,9 +135,35 @@ export function planToGoal(x: GoalInput): GoalPlan {
   };
 }
 
+export type CheckpointState = "met" | "missed" | "next" | "future" | "exam";
+
+export interface Checkpoint {
+  date: string;
+  score: number;
+  state: CheckpointState;
+  /** For a passed checkpoint: the predicted score the student had on that date (null if no record). */
+  had: number | null;
+}
+
+/** One day's predicted score, logged by the daily mission job (agent_events goal/plan). */
+export interface DayScore {
+  date: string;
+  projected: number;
+  target: number;
+}
+
 export interface Roadmap {
-  /** Score to reach by each date to stay on the path to the target (about monthly, the last one is the exam). */
-  checkpoints: { date: string; score: number }[];
+  /** Where this plan started: the first day with the current target, or today. */
+  start: { date: string; score: number };
+  /**
+   * About monthly, the last one is the exam. Dates are fixed from the start; passed ones are judged against the
+   * original line (met / missed); the ones ahead are re-drawn every day from today's prediction to the target.
+   */
+  checkpoints: Checkpoint[];
+  /** Today's prediction against the original plan line: positive = ahead, negative = behind. */
+  vsLine: number;
+  /** Change since the last logged day before today (null without one). */
+  change: { from: number; date: string; delta: number } | null;
   /** Marks the student can still win per subject (chapters below the target accuracy). */
   bySubject: { subject: SubjectGroup; marks: number }[];
   /** The chapters worth the most marks for this student, biggest first. */
@@ -148,22 +174,58 @@ export interface Roadmap {
 
 const ROADMAP_STEPS = 6;
 const TOP_CHAPTERS = 5;
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+/** India calendar day of an instant (YYYY-MM-DD). */
+export const indiaDay = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+const dayNo = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+const dayIso = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 
 /**
- * The concrete plan behind a goal: dated score checkpoints on a straight path from today's prediction to the target,
- * where the missing marks are (by subject and chapter), and when revision starts. Null without a goal or prediction.
+ * The concrete plan behind a goal, updated every day from the student's own results.
+ *   start        the first logged day with the current target (a new target starts a new plan)
+ *   checkpoints  dates fixed from the start; passed ones met/missed against the start line; the rest re-drawn
+ *                from today's prediction, so the plan always shows what is needed from here
+ *   vsLine       ahead/behind the start line today; change = movement since the last logged day
+ * Plus where the missing marks are (subject, chapter) and when revision starts. Null without a goal or prediction.
  */
-export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, exam: Date): Roadmap | null {
+export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, exam: Date, history: DayScore[] = []): Roadmap | null {
   if (plan.target === null || plan.projected === null) return null;
-  const total = Math.max(1, Math.round((exam.getTime() - today.getTime()) / 86_400_000));
+  const target = plan.target;
+  const now = indiaDay(today);
+  const t0 = dayNo(now);
+  const tE = dayNo(indiaDay(exam));
+  const past = history.filter((h) => h.date < now).sort((a, b) => a.date.localeCompare(b.date));
+  let k = past.length;
+  while (k > 0 && past[k - 1].target === target) k--;
+  const run = past.slice(k);
+  const start = run.length ? { date: run[0].date, score: run[0].projected } : { date: now, score: plan.projected };
+  const tS = dayNo(start.date);
+  const total = Math.max(1, tE - tS);
+  const line = (d: number) => start.score + ((target - start.score) * (d - tS)) / total;
+  const ahead = Math.max(1, tE - t0);
+  const redrawn = (d: number) => plan.projected! + ((target - plan.projected!) * (d - t0)) / ahead;
+  const hadOn = (date: string) => {
+    let v: number | null = null;
+    for (const h of run) if (h.date <= date) v = h.projected;
+    return v;
+  };
+
   const step = Math.max(7, Math.round(total / ROADMAP_STEPS));
-  const checkpoints: Roadmap["checkpoints"] = [];
-  for (let d = step; d < total - step / 2; d += step) {
-    const score = Math.round(plan.projected + (Math.max(0, plan.target - plan.projected) * d) / total);
-    checkpoints.push({ date: isoDay(new Date(today.getTime() + d * 86_400_000)), score });
+  const checkpoints: Checkpoint[] = [];
+  let nextSet = false;
+  for (let d = tS + step; d < tE - step / 2; d += step) {
+    const date = dayIso(d);
+    if (d < t0) {
+      const score = Math.round(line(d));
+      const had = hadOn(date);
+      checkpoints.push({ date, score, had, state: had !== null && had >= score ? "met" : "missed" });
+    } else {
+      checkpoints.push({ date, score: Math.round(Math.max(plan.projected, redrawn(d))), had: null, state: nextSet ? "future" : "next" });
+      nextSet = true;
+    }
   }
-  checkpoints.push({ date: isoDay(exam), score: Math.max(plan.target, plan.projected) });
+  checkpoints.push({ date: dayIso(tE), score: Math.max(target, plan.projected), had: null, state: "exam" });
+
+  const prev = past.at(-1);
   const lost: Record<SubjectGroup, number> = { physics: 0, chemistry: 0, biology: 0 };
   for (const g of gains) {
     const s = groupOfChapter(g.chapterId);
@@ -178,6 +240,14 @@ export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, 
     .sort((a, b) => b.marks - a.marks || a.chapterId.localeCompare(b.chapterId))
     .slice(0, TOP_CHAPTERS)
     .map((g) => ({ chapterId: g.chapterId, marks: Math.round(g.marks) }));
-  const revise = new Date(exam.getTime() - FINAL_STRETCH_DAYS * 86_400_000);
-  return { checkpoints, bySubject, topChapters, reviseFrom: revise > today ? isoDay(revise) : null };
+  const revise = tE - FINAL_STRETCH_DAYS;
+  return {
+    start,
+    checkpoints,
+    vsLine: Math.round(plan.projected - line(t0)),
+    change: prev ? { from: prev.projected, date: prev.date, delta: plan.projected - prev.projected } : null,
+    bySubject,
+    topChapters,
+    reviseFrom: revise > t0 ? dayIso(revise) : null,
+  };
 }

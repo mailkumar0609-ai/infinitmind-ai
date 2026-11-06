@@ -112,11 +112,18 @@ export function GoalCard({
   );
 }
 
+const CP: Record<string, string> = {
+  met: "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200",
+  missed: "bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-200",
+  next: "bg-white ring-2 ring-brand-500 dark:bg-zinc-900",
+  future: "bg-zinc-50 dark:bg-zinc-800/60",
+  exam: "bg-brand-900 text-white dark:bg-brand-700",
+};
+
 const day = (lang: Lang, iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
 /** The plan behind the goal: where the marks are, dated checkpoints, and the daily routine. */
 function PlanSteps({ lang, goal, rm }: { lang: Lang; goal: GoalPlan; rm: Roadmap & { names: Record<string, string> } }) {
-  const last = rm.checkpoints.length - 1;
   return (
     <div className="flex flex-col gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
       <h3 className="text-base font-semibold text-brand-950 dark:text-white">{tf(lang, "goalPlanTitle", { t: goal.target ?? 0 })}</h3>
@@ -151,12 +158,25 @@ function PlanSteps({ lang, goal, rm }: { lang: Lang; goal: GoalPlan; rm: Roadmap
 
       <div className="flex flex-col gap-2">
         <h4 className="text-sm font-semibold">{t(lang, "planCheckpoints")}</h4>
+        <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-950 dark:bg-brand-950/50 dark:text-brand-100">
+          {rm.change
+            ? tf(lang, "planUpdate", { p: goal.projected ?? 0, d: `${rm.change.delta >= 0 ? "+" : ""}${rm.change.delta}`, day: day(lang, rm.change.date) })
+            : tf(lang, "planUpdateFirst", { day: day(lang, rm.start.date), s: rm.start.score })}{" "}
+          {rm.vsLine > 2
+            ? tf(lang, "planAhead", { n: rm.vsLine })
+            : rm.vsLine < -2
+              ? tf(lang, "planBehind", { n: -rm.vsLine, w: goal.perWeek ?? 0 })
+              : t(lang, "planOnLine")}
+        </p>
         <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "planCheckpointsHelp")}</p>
         <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {rm.checkpoints.map((c, i) => (
-            <li key={c.date} className={`rounded-xl p-2 text-center ${i === last ? "bg-brand-900 text-white dark:bg-brand-700" : "bg-zinc-50 dark:bg-zinc-800/60"}`}>
-              <p className={`text-xs ${i === last ? "text-brand-100" : "text-zinc-600 dark:text-zinc-400"}`}>{i === last ? t(lang, "planExam") : day(lang, c.date)}</p>
+          {rm.checkpoints.map((c) => (
+            <li key={c.date} className={`rounded-xl p-2 text-center ${CP[c.state]}`}>
+              <p className="text-xs opacity-80">{c.state === "exam" ? t(lang, "planExam") : day(lang, c.date)}</p>
               <p className="text-lg font-semibold tabular-nums">{c.score}</p>
+              {c.state === "met" && <p className="text-[11px] font-semibold">✓ {t(lang, "planMet")}</p>}
+              {c.state === "missed" && <p className="text-[11px] font-semibold">{tf(lang, "planMissed", { n: c.had ?? "–" })}</p>}
+              {c.state === "next" && <p className="text-[11px] font-semibold">{t(lang, "planNext")}</p>}
             </li>
           ))}
         </ol>

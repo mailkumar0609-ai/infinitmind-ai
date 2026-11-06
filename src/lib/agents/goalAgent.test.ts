@@ -108,7 +108,7 @@ describe("roadmap", () => {
   it("dated checkpoints rise from the prediction to the target, ending on the exam day", () => {
     const r = roadmap(plan, gains, today, exam)!;
     const s = r.checkpoints.map((c) => c.score);
-    expect(r.checkpoints.at(-1)).toEqual({ date: "2027-05-02", score: 700 });
+    expect(r.checkpoints.at(-1)).toMatchObject({ date: "2027-05-02", score: 700, state: "exam" });
     expect(s[0]).toBeGreaterThan(178);
     for (let i = 1; i < s.length; i++) expect(s[i]).toBeGreaterThanOrEqual(s[i - 1]);
     expect(r.checkpoints.length).toBeLessThanOrEqual(7);
@@ -122,6 +122,37 @@ describe("roadmap", () => {
     ].filter((x) => x.marks > 0));
     expect(r.topChapters.map((c) => c.chapterId)).toEqual(["bio12-ch05", "bio11-ch08", "phy11-ch02"]);
     expect(r.reviseFrom).toBe("2027-03-03");
+  });
+  it("passed checkpoints are judged on the start line; the ones ahead are re-drawn from today", () => {
+    // plan started 70 days ago at 150 with target 700; old target 500 before that is a different plan
+    const h = [
+      { date: "2026-08-20", projected: 120, target: 500 },
+      { date: "2026-08-28", projected: 150, target: 700 },
+      { date: "2026-09-25", projected: 200, target: 700 },
+      { date: "2026-10-23", projected: 230, target: 700 },
+      { date: "2026-11-05", projected: 170, target: 700 },
+    ];
+    const r = roadmap(plan, gains, today, exam, h)!;
+    expect(r.start).toEqual({ date: "2026-08-28", score: 150 });
+    const passed = r.checkpoints.filter((c) => c.state === "met" || c.state === "missed");
+    // first checkpoint 8 Oct (every 41 days): line 150 + 550·41/247 ≈ 241, the student had 200 → missed
+    expect(passed).toEqual([{ date: "2026-10-08", score: 241, had: 200, state: "missed" }]);
+    const met = roadmap(plan, gains, today, exam, h.map((x) => (x.date === "2026-09-25" ? { ...x, projected: 260 } : x)))!;
+    expect(met.checkpoints[0]).toMatchObject({ state: "met", had: 260 });
+    expect(r.checkpoints.filter((c) => c.state === "next")).toHaveLength(1);
+    expect(r.checkpoints.at(-1)!.state).toBe("exam");
+    expect(r.vsLine).toBeLessThan(0);
+    expect(r.change).toEqual({ from: 170, date: "2026-11-05", delta: 8 });
+    // the next checkpoint is on the line from today's 178 to 700, not on the old line
+    const next = r.checkpoints.find((c) => c.state === "next")!;
+    const d = (Date.parse(next.date) - Date.parse("2026-11-06")) / 86_400_000;
+    expect(next.score).toBe(Math.round(178 + ((700 - 178) * d) / 177));
+  });
+  it("a new target starts a new plan from today", () => {
+    const r = roadmap(plan, gains, today, exam, [{ date: "2026-11-01", projected: 160, target: 600 }])!;
+    expect(r.start).toEqual({ date: "2026-11-06", score: 178 });
+    expect(r.checkpoints.some((c) => c.state === "met" || c.state === "missed")).toBe(false);
+    expect(r.vsLine).toBe(0);
   });
   it("no goal or no prediction → no roadmap", () => {
     expect(roadmap({ ...plan, target: null }, gains, today, exam)).toBeNull();

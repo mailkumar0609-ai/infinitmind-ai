@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { examDate, examYearFor } from "@/config/tracks";
-import { planToGoal, roadmap, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
+import { indiaDay, planToGoal, roadmap, type DayScore, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
 import type { PaperPrediction } from "@/lib/agents/predictor";
 import { armsFor } from "@/lib/experiments";
 
@@ -15,11 +15,21 @@ export async function goalFor(
   now = new Date(),
   db: SupabaseClient = getSupabaseAdminServer(),
 ): Promise<GoalPlan & { arms: Record<string, string>; roadmap: (Roadmap & { names: Record<string, string> }) | null }> {
-  const [{ data: p }, { data: cache }, { data: decided }, { data: chapters }] = await Promise.all([
+  const [{ data: p }, { data: cache }, { data: decided }, { data: chapters }, { data: logged }] = await Promise.all([
     db.from("profiles").select("target_score, daily_study_hours, study_stage, target_year").eq("id", studentId).maybeSingle(),
     db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
     db.from("experiment_state").select("name, winner"),
     db.from("chapters").select("id, name_en"),
+    // the daily mission job logs each morning's prediction (goal/plan): the plan's score history
+    db
+      .from("agent_events")
+      .select("created_at, detail")
+      .eq("student_id", studentId)
+      .eq("agent", "goal")
+      .eq("action", "plan")
+      .gte("created_at", new Date(now.getTime() - 400 * 86_400_000).toISOString())
+      .order("created_at", { ascending: true })
+      .limit(500),
   ]);
   const { arms, values } = armsFor(studentId, Object.fromEntries((decided ?? []).map((d) => [d.name as string, d.winner as string | null])));
   const pred = (cache?.payload as PaperPrediction | undefined) ?? null;
@@ -35,7 +45,12 @@ export async function goalFor(
     behindMissionSize: values.behind_mission_size,
     behindMockDays: values.behind_mock_days,
   });
-  const rm = roadmap(plan, gains, now, examDate(year));
+  const byDay = new Map<string, DayScore>();
+  for (const e of logged ?? []) {
+    const d = e.detail as { projected?: number | null; target?: number | null } | null;
+    if (typeof d?.projected === "number" && typeof d?.target === "number") byDay.set(indiaDay(new Date(e.created_at as string)), { date: indiaDay(new Date(e.created_at as string)), projected: d.projected, target: d.target });
+  }
+  const rm = roadmap(plan, gains, now, examDate(year), [...byDay.values()]);
   const names = Object.fromEntries((chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
   return { ...plan, arms, roadmap: rm && { ...rm, names } };
 }
