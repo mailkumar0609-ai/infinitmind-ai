@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Logo on public pages no longer flashes the sign-in page
+
+- Founder: on /forecast-record (and other public pages) the logo went to the "Sign in" welcome page and then jumped to
+  Today, which looked like a logout. Cause: `/` rendered for visitors first and redirected signed-in students only after
+  its Suspense part checked the session. Fix in `src/proxy.ts`: a request for `/` with a session is redirected to
+  `/today` before rendering (refreshed cookies copied onto the redirect); /today still sends unfinished setups to
+  /onboarding. Nobody was ever signed out.
+
 ## 2026-11-06 — Outreach: the agents reach the student at the right moment
 
 - Founder: the part that decides whether the app is fully automated. Pure agent `src/lib/agents/outreach.ts` (11 tests),

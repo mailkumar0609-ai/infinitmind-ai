@@ -49,6 +49,14 @@ export async function proxy(request: NextRequest) {
     login.searchParams.set("next", path);
     return NextResponse.redirect(login);
   }
+  // A signed-in student opening the welcome page (e.g. the logo on a public page) goes straight to Today, before
+  // anything is drawn: no flash of the "Sign in" page that looks like being logged out. Today sends a student who has
+  // not finished setup to /onboarding. Refreshed sign-in cookies travel with the redirect.
+  if (data.session && path === "/") {
+    const today = NextResponse.redirect(new URL("/today", request.url));
+    response.cookies.getAll().forEach((c) => today.cookies.set(c));
+    return today;
+  }
   return response;
 }
 
