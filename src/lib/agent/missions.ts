@@ -2,7 +2,7 @@ import "server-only";
 import { pageAll } from "@/lib/db/pageAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, totalQuestions, type SubjectId } from "@/config/neetPattern";
 import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
@@ -21,6 +21,8 @@ import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatu
 import { activeModels, modelVersions } from "@/lib/models";
 import { mistakeQueue } from "@/lib/practiceInsights";
 import { goalFor, planFocusFor, mockRulesFor } from "./goal";
+import { activeAdjustments, coordinateDaily } from "./coordinatorServer";
+import { applyToDecision, applyToState, pausesMocks } from "@/lib/agents/coordinator";
 import { MIN_STUDENT_N, expectedRight, skipInMission, twinBonus, type QuestionStat } from "@/lib/agents/twin";
 import { ruleMessage } from "@/lib/agents/mockAnalyst";
 import { fixSet, topMisconception, FIX_SIZE } from "@/lib/agents/misconceptionAgent";
@@ -324,6 +326,8 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   // Yesterday's unfinished missions expire, so "missed yesterday" is visible to the agent and the student.
   await db.from("daily_missions").update({ status: "expired" }).eq("student_id", studentId).lt("mission_date", today).in("status", ["ready", "started"]);
 
+  // AI coordinator, rules part: missed days, a missed checkpoint, burnout vs push → bounded plan changes before today's mission
+  await coordinateDaily(studentId, new Date(), db).catch((e) => console.error(`[coordinator] ${studentId}:`, (e as Error).message));
   const s = shared ?? (await loadShared(db));
   const { state, seen, lineStatusOf, theta, wrongPicks } = await loadStudent(db, studentId, today, s);
   // Goal Agent: the student's target score steers subject focus, mission size and mock gap (goalAgent.ts).
@@ -336,7 +340,11 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   // chapters lead the mission.
   const planFocus = await planFocusFor(studentId, goal, db).catch(() => null);
   if (planFocus) state.plan = planFocus;
-  const decision = decideMission(state);
+  // the coordinator's active changes: focus chapters lead; a pause blocks mocks; light days / pauses shorten; extra mock day
+  const adjustments = await activeAdjustments(db, studentId, today).catch(() => []);
+  if (pausesMocks(adjustments, today)) state.lastMockDate = today;
+  Object.assign(state, applyToState(state, adjustments, today));
+  const decision = applyToDecision(decideMission(state), adjustments, today, totalQuestions(NEET_UG_PATTERN));
   // Mock Analyst: on a mock day, remind the student of their own exam rules from earlier mocks.
   if (decision.kind === "mock") {
     const rules = await mockRulesFor(studentId, db).catch(() => []);

@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — AI coordinator (the agent above the agents)
+
+- Founder: build the AI coordinator first, perfectly. Pure logic `src/lib/agents/coordinator.ts` (10 tests), limits in
+  `src/config/coordinator.ts`, server `src/lib/agent/coordinatorServer.ts`, migration 0042 (applied, locked):
+  `plan_adjustments` (light_days, focus_chapters, extra_mock, pause, change_target; pending/active/declined/undone/done)
+  and `coordinator_messages` (event, AI text or message key + vars, student text). Students read own rows (RLS);
+  writes only via the server.
+- **Events** (`detectEvents`, from the other agents' outputs): full mock ≥30 below the plan line or ≥40 below the last
+  mock; ≥40 above the line; ≥2 missed days; a checkpoint missed in the last 3 days; burnout warning while the goal is
+  stretch/behind; a student message. No repeat of an event within 4 days.
+- **Decisions**: the model (agent loop, tools get_situation / get_last_test / find_chapters / propose_change) may only
+  propose changes that `checkAdjustment` accepts (light days ≤3 at 10 questions; focus ≤3 real chapter ids ≤7 days;
+  pause ≤7 days; extra mock within 7 days; target 200–720). Light days and focus start at once (Undo); pause, extra mock
+  and a new target wait for Accept. Without a model, `rulesResponse` makes the same bounded changes.
+- **When it runs**: after every submitted test (`after()` in tests/data.ts, model, max 1 proactive run/day); in the 06:00
+  mission job before the mission (rules: missed days, checkpoint, burnout); when the student writes (model, daily AI
+  agent limit).
+- **Effect**: the mission job applies active changes — focus chapters lead (as the plan's fix list), a pause blocks mocks
+  and shortens missions, light days shorten, an accepted extra mock day becomes a mock; "Why this mission" names the
+  coordinator. Accepting a new target writes target_score.
+- **Today**: "Your coordinator" card after the mission: latest message, changes waiting (Accept / Not now), active
+  changes (Undo), and "Tell your coordinator" (e.g. school exams 10–15 Nov).
+- Unsure / next: daily job now ~10 more queries per student (fine for today's numbers; batch if >300 active students).
+  The coordinator's own outcomes (did the change help?) are logged in agent_events (coordinator / student_accept …) for
+  the next step: measuring whether its changes raise scores.
+
 ## 2026-11-06 — Same plan behaviour for every student
 
 - Checked every case (Class 11 / 12 / dropper × own target / no target / no goal data × with / without answers): 18

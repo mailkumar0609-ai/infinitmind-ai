@@ -29,6 +29,8 @@ import { ToolsRow } from "./ToolsRow";
 import { predictionSections } from "@/lib/goalTest";
 import { PathCard } from "./PathCard";
 import { MissionCard, WeekDays } from "./MissionCard";
+import { CoordinatorCard } from "./CoordinatorCard";
+import { coordinatorView } from "@/lib/agent/coordinatorServer";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -61,6 +63,7 @@ async function Today() {
     ? await Promise.all([weeklyReviewFor(user.id, now).catch(() => null), mockRulesFor(user.id).catch(() => []), learningPathFor(user.id).catch(() => null)])
     : [null, [], null];
   const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
+  const coordinator = consent.tracking ? await coordinatorView(user.id, now).catch(() => null) : null;
   const start = started
     ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: predictionSections(stats?.neededBy ?? {}).reduce((a, x) => a + x.questions, 0), ...started }
     : null;
@@ -102,6 +105,7 @@ async function Today() {
       ) : (
         <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
       )}
+      {coordinator && !showStart && <CoordinatorCard lang={lang} view={coordinator} />}
 
 
       {stats && stats.prediction === null && !m && <DiagnosticCard lang={lang} />}

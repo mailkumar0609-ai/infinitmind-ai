@@ -6,6 +6,8 @@ import type { CoachReport } from "@/lib/agents/coach";
 import { applyCoach } from "./coach";
 import { completeMission } from "@/lib/agent/missions";
 import { recordMockResult } from "@/lib/agent/weeklyMock";
+import { coordinateAfterTest } from "@/lib/agent/coordinatorServer";
+import { after } from "next/server";
 import { MARKER_VERSION, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
 import { deadlineOf, isOptionLabel, type PlayerResponse } from "@/lib/player";
 import type { MarkingResult, OptionLabel } from "@/lib/types";
@@ -117,6 +119,13 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
       await recordMockResult(admin, studentId, a.id, a.test_id, result, submittedAt);
     } catch (e) {
       console.error(`[weekly-mock] attempt ${a.id}:`, (e as Error).message);
+    }
+    // AI coordinator: after the response is sent, check for a mock far from the plan (and other events)
+    const coordinate = () => coordinateAfterTest(studentId).catch((e) => console.error(`[coordinator] attempt ${a.id}:`, (e as Error).message));
+    try {
+      after(coordinate);
+    } catch {
+      void coordinate(); // outside a request (scripts, tests)
     }
   }
   return true;

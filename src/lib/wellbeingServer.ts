@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { indiaDate } from "@/lib/agents/studyAgent";
 import { wellbeingNudge, type ActivityDay, type TestScore, type WellbeingNudge } from "@/lib/agents/wellbeing";
@@ -7,8 +8,9 @@ import type { MarkingResult } from "@/lib/types";
 const WINDOW_DAYS = 21;
 
 /** The student's own activity and test scores, run through the burnout rules. Nothing leaves the server. */
-export async function getWellbeingNudge(studentId: string, now = new Date()): Promise<WellbeingNudge> {
-  const supabase = await getSupabaseServer();
+export async function getWellbeingNudge(studentId: string, now = new Date(), db?: SupabaseClient): Promise<WellbeingNudge> {
+  // the page reads as the student; the coordinator passes the service role (always filtered by this student id)
+  const supabase = db ?? (await getSupabaseServer());
   const since = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
   const [attempts, ai] = await Promise.all([
     supabase.from("attempts").select("started_at, submitted_at, result").eq("student_id", studentId).gte("started_at", since).limit(500),

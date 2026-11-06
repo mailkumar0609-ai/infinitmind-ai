@@ -45,7 +45,7 @@ export async function isUnlimitedTester(db: ReturnType<typeof getSupabaseAdminSe
   return yes;
 }
 
-async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" }> {
+export async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" }> {
   const db = getSupabaseAdminServer();
   if (await isUnlimitedTester(db, studentId)) return { ok: true, plan: "pro" };
   const { plan } = await getPlanState(db, studentId);
