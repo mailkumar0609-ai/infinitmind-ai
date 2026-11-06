@@ -66,3 +66,16 @@ body {
   to { transform: translateX(300%); }
 }
 .nav-progress { animation: nav-progress 900ms ease-in-out infinite; }
+
+/* Headings, buttons and other emphasised text use Sora (self-hosted, same as the logo) so their weight is the same on
+   every phone: some Android makers' system fonts have no semi-bold and would show these as regular text.
+   Devanagari falls back to the system Devanagari fonts. Body text stays on the phone's own font. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-semibold,
+  .font-bold {
+    font-family: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  }
+}
