@@ -84,6 +84,18 @@ export function subjectWeights(gains: GoalInput["gains"]): Record<SubjectGroup, 
   return w;
 }
 
+/**
+ * A target for a student who has not set one: what their own answers make reachable at the realistic pace
+ * (REALISTIC_GAIN_PER_WEEK), rounded down to 10. Null without a prediction.
+ */
+export function suggestTarget(prediction: GoalInput["prediction"], daysToExam: number): number | null {
+  if (!prediction) return null;
+  const projected = Math.round((prediction.low + prediction.high) / 2);
+  const weeks = Math.max(1, Math.round(daysToExam / 7));
+  const reachable = Math.min(prediction.max, projected + REALISTIC_GAIN_PER_WEEK * weeks);
+  return Math.max(projected, Math.floor(reachable / 10) * 10);
+}
+
 export function planToGoal(x: GoalInput): GoalPlan {
   const weeksLeft = Math.max(1, Math.round(x.daysToExam / 7));
   const finalStretch = x.daysToExam <= FINAL_STRETCH_DAYS;

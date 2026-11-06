@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blueprint, correctFor, splitTarget, type BlueprintInput } from "./blueprint";
+import { blueprint, correctFor, monthlyDates, splitTarget, stagePhases, type BlueprintInput } from "./blueprint";
 
 const parts: BlueprintInput["parts"] = [
   { group: "physics", score: 40, max: 180, questions: 45, accuracy: 0.4 },
@@ -86,5 +86,56 @@ describe("blueprint", () => {
     // Kinetics is still ahead in the course, so it is learnt there, not in the fix list
     expect(bp.blocks[0].fix.map((c) => c.chapterId)).toEqual(["bio12-ch05", "bio11-ch08"].sort((a, b) => (bp.chapters.findIndex((c) => c.chapterId === a) - bp.chapters.findIndex((c) => c.chapterId === b))));
     expect(bp.blocks.at(-1)!.learn).toEqual([]);
+  });
+});
+
+describe("stagePhases", () => {
+  const exam = "2027-05-02";
+  it("Class 12: learn → boards → sprint → last days, cut at today", () => {
+    const p = stagePhases("class12", "2026-11-06", exam, "2027-02-16");
+    expect(p.map((x) => [x.key, x.from, x.to])).toEqual([
+      ["c12_learn", "2026-11-06", "2027-02-15"],
+      ["boards", "2027-02-15", "2027-04-04"],
+      ["sprint", "2027-04-04", "2027-04-25"],
+      ["last", "2027-04-25", exam],
+    ]);
+    expect(p.find((x) => x.key === "boards")!.mockEveryDays).toBeNull();
+  });
+  it("Class 11: Class 11 with school, then Class 12, boards, sprint", () => {
+    const p = stagePhases("class11", "2026-11-06", "2028-05-07", "2028-02-07");
+    expect(p.map((x) => x.key)).toEqual(["c11_school11", "c11_school12", "boards", "sprint", "last"]);
+    expect(p[0].to).toBe("2027-03-31");
+    expect(p[2]).toMatchObject({ from: "2028-02-15", to: "2028-04-04" });
+  });
+  it("Dropper: rebuild (at least 30 days) → full syllabus → revision → last days", () => {
+    const p = stagePhases("dropper", "2026-11-06", exam, "2027-03-03");
+    expect(p.map((x) => x.key)).toEqual(["d_rebuild", "d_cover", "d_revise", "last"]);
+    expect(p[0].from).toBe("2026-11-06");
+    expect(p[1].from).toBe(p[0].to);
+    expect(p[2]).toMatchObject({ from: "2027-03-03", to: "2027-04-25" });
+  });
+  it("a phase already over is left out", () => {
+    expect(stagePhases("class12", "2027-03-01", exam, "2027-02-16").map((x) => x.key)).toEqual(["boards", "sprint", "last"]);
+  });
+});
+
+describe("plan without a target", () => {
+  it("monthly blocks with no score, still filled from the course", () => {
+    const dates = monthlyDates("2026-11-06", "2027-05-02");
+    expect(dates.at(-1)).toEqual({ date: "2027-05-02", score: null });
+    const bp = blueprint({
+      target: null,
+      parts: [],
+      chapters: [],
+      slots: [{ chapterId: "phy12-ch01", name: "Electric Charges", group: "physics", kind: "learn", start: "2026-11-10", end: "2026-11-25" }],
+      checkpoints: dates,
+      today: "2026-11-06",
+      revisionStart: "2027-02-16",
+      mockEveryDays: 14,
+      revisionMockEveryDays: 4,
+      questionsPerDay: 20,
+    });
+    expect(bp.subjects).toEqual([]);
+    expect(bp.blocks[0]).toMatchObject({ score: null, learn: [{ chapterId: "phy12-ch01" }] });
   });
 });

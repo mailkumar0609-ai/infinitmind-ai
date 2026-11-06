@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { TRACKS, examDate, examYearFor, type StudyStage } from "@/config/tracks";
-import { indiaDay, planToGoal, roadmap, type DayScore, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
+import { indiaDay, planToGoal, roadmap, suggestTarget, type DayScore, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
 import type { PaperPrediction } from "@/lib/agents/predictor";
 import { armsFor } from "@/lib/experiments";
 
@@ -14,7 +14,9 @@ export async function goalFor(
   studentId: string,
   now = new Date(),
   db: SupabaseClient = getSupabaseAdminServer(),
-): Promise<GoalPlan & { arms: Record<string, string>; roadmap: (Roadmap & { names: Record<string, string> }) | null }> {
+  /** suggest: without a target, plan for suggestTarget() (the full plan page); missions never use it. */
+  opts: { suggest?: boolean } = {},
+): Promise<GoalPlan & { arms: Record<string, string>; roadmap: (Roadmap & { names: Record<string, string> }) | null; suggested: boolean }> {
   const [{ data: p }, { data: cache }, { data: decided }, { data: chapters }, { data: logged }] = await Promise.all([
     db.from("profiles").select("target_score, daily_study_hours, study_stage, target_year").eq("id", studentId).maybeSingle(),
     db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
@@ -36,9 +38,12 @@ export async function goalFor(
   const year = examYearFor(p?.study_stage ?? "class12", p?.target_year ?? null, now);
   const daysToExam = Math.max(0, Math.ceil((examDate(year).getTime() - now.getTime()) / 86_400_000));
   const gains = (pred?.gains ?? []).map((g) => ({ chapterId: g.chapterId, marks: g.marks }));
+  const prediction = pred && pred.low !== null && pred.high !== null ? { low: pred.low, high: pred.high, max: pred.maxScore } : null;
+  const own = (p?.target_score as number | null) ?? null;
+  const suggested = own === null && !!opts.suggest ? suggestTarget(prediction, daysToExam) : null;
   const plan = planToGoal({
-    target: (p?.target_score as number | null) ?? null,
-    prediction: pred && pred.low !== null && pred.high !== null ? { low: pred.low, high: pred.high, max: pred.maxScore } : null,
+    target: own ?? suggested,
+    prediction,
     gains,
     daysToExam,
     dailyHours: (p?.daily_study_hours as number | null) ?? null,
@@ -52,7 +57,7 @@ export async function goalFor(
   }
   const rm = roadmap(plan, gains, now, examDate(year), [...byDay.values()], TRACKS[(p?.study_stage as StudyStage | null) ?? "class12"]?.revisionDays);
   const names = Object.fromEntries((chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
-  return { ...plan, arms, roadmap: rm && { ...rm, names } };
+  return { ...plan, arms, roadmap: rm && { ...rm, names }, suggested: suggested !== null };
 }
 
 import { analyseMocks, type MockRule } from "@/lib/agents/mockAnalyst";

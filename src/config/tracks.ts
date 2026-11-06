@@ -64,3 +64,15 @@ export function examYearFor(stage: StudyStage, targetYear: number | null, today:
   if (targetYear && examDate(targetYear) > today) return targetYear;
   return stage === "class11" ? next + 1 : next;
 }
+
+/**
+ * Class 12 board exams (CBSE and most state boards): usually mid-February to early April of the NEET year. Tentative,
+ * shown as such; the plan keeps NEET work light in this window and runs a revision sprint after it.
+ */
+export const BOARD_EXAMS = { from: "02-15", to: "04-04" } as const;
+/** The school year (Class 11 syllabus) ends on this day, then Class 12 starts. */
+export const SCHOOL_YEAR_END = "03-31";
+/** Final days before the exam: no new work, light mocks only. */
+export const LAST_DAYS = 7;
+/** Dropper: share of the learning window spent first on rebuilding the weakest high-weight chapters. */
+export const DROPPER_REBUILD_SHARE = 0.3;

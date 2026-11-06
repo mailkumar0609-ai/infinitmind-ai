@@ -2,6 +2,24 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Full plan for every student: no target, Class 11, Class 12, dropper
+
+- `/plan/goal` now works for everyone (linked from every state of the Today goal card):
+  - **No target**: `suggestTarget()` (goalAgent.ts) = what the student's own answers make reachable at 15 marks/week,
+    rounded down to 10; the plan is built for it and says so, with "Make {t} my target" (one tap) or choose another.
+    Only the plan page suggests; the daily missions still use the student's own target only.
+  - **No prediction yet / no tracking consent**: a syllabus-and-dates plan (monthly blocks from the course calendar, no
+    scores) with the short per-subject test to add score targets.
+  - **Your year at a glance** by stage (`stagePhases`, config `BOARD_EXAMS` 15 Feb–4 Apr tentative, `SCHOOL_YEAR_END`,
+    `LAST_DAYS` 7, `DROPPER_REBUILD_SHARE` 0.3): Class 11 = Class 11 with school → Class 12 + weekly Class 11 revision →
+    boards → sprint → last days; Class 12 = finish Class 12 + revise Class 11 → boards (no mocks, one short mission a day)
+    → sprint; Dropper = rebuild weakest high-weight chapters (≥30 days) → full syllabus test-led → revision rounds → last
+    days. Each phase: dates, 3 concrete actions with the student's hours, mock gap from the track.
+  - Track line (stage, NEET year and approximate date, hours/day) with a link to change it.
+- Fixed exam timing text: NEET is 3 hours (config durationMin 180), 2–5 pm.
+- 9 new tests (phases per stage, phase cut at today, target-less blueprint, suggestTarget).
+- Unsure: board exam window is the usual CBSE window, not this year's announced dates; state boards differ.
+
 ## 2026-11-06 — Full plan to the target score (/plan/goal)
 
 - Founder: the plan to 700 must be comprehensive, realistic and authentic, better than coaching. New Goal blueprint agent

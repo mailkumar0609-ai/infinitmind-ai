@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupOfChapter, planToGoal, roadmap, subjectWeights, PUSH_MISSION, NORMAL_MISSION, BEHIND_MOCK_DAYS, FINAL_MOCK_DAYS } from "./goalAgent";
+import { groupOfChapter, planToGoal, roadmap, suggestTarget, subjectWeights, PUSH_MISSION, NORMAL_MISSION, BEHIND_MOCK_DAYS, FINAL_MOCK_DAYS } from "./goalAgent";
 
 const pred = { low: 480, high: 540, max: 720 };
 const base = { gains: [], daysToExam: 175, dailyHours: 4 };
@@ -157,5 +157,14 @@ describe("roadmap", () => {
   it("no goal or no prediction → no roadmap", () => {
     expect(roadmap({ ...plan, target: null }, gains, today, exam)).toBeNull();
     expect(roadmap({ ...plan, projected: null }, gains, today, exam)).toBeNull();
+  });
+});
+
+describe("suggestTarget", () => {
+  it("what is reachable at the realistic pace, rounded down to 10", () => {
+    // projected 178, 25 weeks × 15 = +375 → 553 → 550
+    expect(suggestTarget({ low: 135, high: 220, max: 720 }, 177)).toBe(550);
+    expect(suggestTarget({ low: 600, high: 700, max: 720 }, 177)).toBe(720);
+    expect(suggestTarget(null, 100)).toBeNull();
   });
 });

@@ -56,6 +56,9 @@ export function GoalCard({
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "goalTitle")}</h2>
         <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "goalHelp")}</p>
         {form}
+        <Link href="/plan/goal" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">
+          {t(lang, "goalPlanNoTarget")}
+        </Link>
       </section>
     );
   }
@@ -103,6 +106,11 @@ export function GoalCard({
           {lead && <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{tf(lang, lead.key as MsgKey, lead.vars ?? {})}</p>}
           {goal.roadmap && <PlanSteps lang={lang} goal={goal} rm={goal.roadmap} />}
         </>
+      )}
+      {goal.status === "no_data" && (
+        <Link href="/plan/goal" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300">
+          {t(lang, "goalPlanOpen")}
+        </Link>
       )}
       <details>
         <summary className="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-300">{t(lang, "goalChange")}</summary>

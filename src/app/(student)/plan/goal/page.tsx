@@ -4,11 +4,13 @@ import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { goalFor } from "@/lib/agent/goal";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { getCourse } from "@/lib/course/server";
-import { blueprint, correctFor, type Block, type ChapterStatus } from "@/lib/agents/blueprint";
+import { blueprint, correctFor, monthlyDates, stagePhases, type Block, type ChapterStatus, type Phase } from "@/lib/agents/blueprint";
 import { indiaDay } from "@/lib/agents/goalAgent";
 import { partQuestions } from "@/lib/agents/predictor";
 import { rankForScore, roundRank } from "@/lib/rank/estimate";
-import { TRACKS } from "@/config/tracks";
+import { TRACKS, examDate, examYearFor } from "@/config/tracks";
+import { setTargetScore } from "@/app/(student)/plan/actions";
+import { startPredictionTest } from "@/app/(student)/tests/actions";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
 
@@ -35,44 +37,81 @@ async function GoalPlan() {
   const { user, profile } = await requireStudent("/plan/goal");
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
-  const [goal, pred, course] = consent.tracking ? await Promise.all([goalFor(user.id), getPrediction(), getCourse(user.id, profile, lang)]) : [null, null, null];
-  const rm = goal?.roadmap ?? null;
-
-  if (!goal || !rm || goal.target === null || goal.projected === null || !pred?.enoughData) {
-    return (
-      <Shell nav title={t(lang, "bpTitleShort")} lang={lang}>
-        <section className={card}>
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "bpNeedData")}</p>
-          <Link href="/today" className={`${buttonCls} self-start`}>
-            {t(lang, "bpBackToday")}
-          </Link>
-        </section>
-      </Shell>
-    );
-  }
-
-  const target = goal.target;
-  const names = new Map<string, string>([...Object.entries(rm.names), ...(course?.slots ?? []).map((s) => [s.chapterId, s.name] as [string, string])]);
   const stage = profile.studyStage ?? "class12";
+  const [goal, pred, course] = await Promise.all([
+    consent.tracking ? goalFor(user.id, new Date(), undefined, { suggest: true }).catch(() => null) : null,
+    consent.tracking ? getPrediction().catch(() => null) : null,
+    getCourse(user.id, profile, lang).catch(() => null),
+  ]);
+  const rm = goal?.roadmap ?? null;
+  const today = indiaDay(new Date());
+  const examYear = examYearFor(stage, profile.targetYear, new Date());
+  const exam = course?.examDate ?? indiaDay(examDate(examYear));
+  const revisionStart = course?.revisionStart ?? rm?.reviseFrom ?? today;
+  const phases = stagePhases(stage, today, exam, revisionStart);
+  const scored = !!(goal && rm && goal.target !== null && goal.projected !== null && pred?.enoughData);
+  const target = scored ? goal!.target : null;
+  const names = new Map<string, string>([...Object.entries(rm?.names ?? {}), ...(course?.slots ?? []).map((s) => [s.chapterId, s.name] as [string, string])]);
   const bp = blueprint({
     target,
-    parts: pred.parts.map((p) => ({ group: p.group, score: p.prediction.score ?? 0, max: p.prediction.maxScore, questions: partQuestions(p.group), accuracy: p.prediction.accuracy })),
-    chapters: (pred.chapters ?? []).map((c) => ({ ...c, name: names.get(c.chapterId) ?? c.chapterId, group: pred.parts.find((p) => c.chapterId.startsWith(p.group.slice(0, 3)))?.group ?? "biology" })),
+    parts: scored ? pred!.parts.map((p) => ({ group: p.group, score: p.prediction.score ?? 0, max: p.prediction.maxScore, questions: partQuestions(p.group), accuracy: p.prediction.accuracy })) : [],
+    chapters: (pred?.chapters ?? []).map((c) => ({ ...c, name: names.get(c.chapterId) ?? c.chapterId, group: pred!.parts.find((p) => c.chapterId.startsWith(p.group.slice(0, 3)))?.group ?? "biology" })),
     slots: course?.slots ?? [],
-    checkpoints: rm.checkpoints.filter((c) => c.state !== "met" && c.state !== "missed"),
-    today: indiaDay(new Date()),
-    revisionStart: course?.revisionStart ?? rm.reviseFrom ?? indiaDay(new Date()),
-    mockEveryDays: goal.mockEveryDays,
+    checkpoints: scored ? rm!.checkpoints.filter((c) => c.state !== "met" && c.state !== "missed") : monthlyDates(today, exam),
+    today,
+    revisionStart,
+    mockEveryDays: goal?.mockEveryDays ?? TRACKS[stage].mockEveryDays,
     revisionMockEveryDays: TRACKS[stage].finalMockEveryDays,
-    questionsPerDay: goal.missionSize,
+    questionsPerDay: goal?.missionSize ?? course?.daily.questions ?? 20,
   });
-  const rank = rankForScore(target);
+  const rank = target !== null ? rankForScore(target) : null;
   const allQ = bp.subjects.reduce((a, s) => a + s.questions, 0);
   const daily = course?.daily;
+  const hours = profile.dailyStudyHours ?? TRACKS[stage].dailyHours;
+  const stageKey = stage === "class11" ? "stageClass11" : stage === "class12" ? "stageClass12" : "stageDropper";
 
   return (
-    <Shell nav title={tf(lang, "goalPlanTitle", { t: target })} lang={lang} wide>
-      {/* 1. Where you stand, honestly */}
+    <Shell nav title={target !== null ? tf(lang, "goalPlanTitle", { t: target }) : t(lang, "bpTitleShort")} lang={lang} wide>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        {tf(lang, "bpTrack", { s: t(lang, stageKey), y: examYear, d: day(lang, exam), h: hours })}{" "}
+        <Link href="/profile" className={linkCls}>
+          {t(lang, "bpTrackChange")}
+        </Link>
+      </p>
+
+      {goal?.suggested && target !== null && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
+          <p className="text-sm text-brand-950 dark:text-brand-100">{tf(lang, "bpSuggested", { t: target, p: goal.projected ?? 0 })}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <form action={setTargetScore}>
+              <input type="hidden" name="target" value={target} />
+              <button type="submit" className={buttonCls}>
+                {tf(lang, "bpSuggestedSet", { t: target })}
+              </button>
+            </form>
+            <Link href="/today" className={linkCls}>
+              {t(lang, "bpSuggestedOther")}
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {!scored && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
+          <p className="text-sm text-brand-950 dark:text-brand-100">{t(lang, consent.tracking ? "bpNoScore" : "bpNoTracking")}</p>
+          {consent.tracking && (
+            <form action={startPredictionTest}>
+              <button type="submit" className={buttonCls}>
+                {t(lang, "bpNoScoreTest")}
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+
+      <Phases lang={lang} phases={phases} hours={hours} />
+
+      {scored && goal && target !== null && (
       <section className="flex flex-col gap-3 rounded-2xl bg-brand-950 p-5 text-white">
         <dl className="grid grid-cols-3 gap-3">
           <div>
@@ -97,8 +136,10 @@ async function GoalPlan() {
               : tf(lang, "bpHonestOk", { t: target, w: goal.perWeek ?? 0 })}
         </p>
       </section>
+      )}
 
       {/* 2. What the target means on exam day */}
+      {target !== null && bp.subjects.length > 0 && (
       <section className={card}>
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{tf(lang, "bpExamDay", { t: target })}</h2>
         <div className="overflow-x-auto">
@@ -134,6 +175,7 @@ async function GoalPlan() {
           {tf(lang, "bpMarking", { t: target, c: correctFor(target, allQ), n: allQ, b: Math.ceil(target / 4) })}
         </p>
       </section>
+      )}
 
       {/* 3. Month by month */}
       <section className="flex flex-col gap-3">
@@ -141,7 +183,7 @@ async function GoalPlan() {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "bpRoadHelp")}</p>
         <ol className="flex flex-col gap-3">
           {bp.blocks.map((b, i) => (
-            <BlockCard key={b.to} lang={lang} b={b} n={i + 1} mockGap={b.phase === "revision" ? TRACKS[stage].finalMockEveryDays : goal.mockEveryDays} />
+            <BlockCard key={b.to} lang={lang} b={b} n={i + 1} mockGap={b.phase === "revision" ? TRACKS[stage].finalMockEveryDays : (goal?.mockEveryDays ?? TRACKS[stage].mockEveryDays)} />
           ))}
         </ol>
       </section>
@@ -151,10 +193,10 @@ async function GoalPlan() {
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bpDaily")}</h2>
         <ul className="list-disc pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
           {daily && <li>{tf(lang, "bpDailyLearn", { m: daily.learnMinutes })}</li>}
-          <li>{tf(lang, "bpDailyMission", { n: goal.missionSize })}</li>
+          <li>{tf(lang, "bpDailyMission", { n: goal?.missionSize ?? daily?.questions ?? 20 })}</li>
           {daily && <li>{tf(lang, "bpDailyPractice", { m: daily.practiceMinutes })}</li>}
           <li>{t(lang, "bpDailyMistakes")}</li>
-          <li>{tf(lang, "bpDailyMock", { d: goal.mockEveryDays })}</li>
+          <li>{tf(lang, "bpDailyMock", { d: goal?.mockEveryDays ?? TRACKS[stage].mockEveryDays })}</li>
           <li>{t(lang, "bpDailySleep")}</li>
         </ul>
         <Link href="/plan" className={linkCls}>
@@ -163,6 +205,7 @@ async function GoalPlan() {
       </section>
 
       {/* 5. Chapter targets */}
+      {bp.chapters.length > 0 && (
       <section className={card}>
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bpChapters")}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "bpChaptersHelp")}</p>
@@ -170,7 +213,7 @@ async function GoalPlan() {
           const list = bp.chapters.filter((c) => c.group === s.group);
           const fix = list.filter((c) => c.status === "fix").length;
           return (
-            <details key={s.group} open={s.group === bp.subjects.slice().sort((a, b) => b.target - b.now - (a.target - a.now))[0].group} className="rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <details key={s.group} open={s.group === bp.subjects.slice().sort((a, b) => b.target - b.now - (a.target - a.now))[0]?.group} className="rounded-xl border border-zinc-200 dark:border-zinc-800">
               <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">
                 {t(lang, s.group)} · {tf(lang, "bpChapterCount", { n: list.length, f: fix, a: pct(s.accuracyNeeded) })}
               </summary>
@@ -210,12 +253,14 @@ async function GoalPlan() {
           );
         })}
       </section>
+      )}
 
       {/* 6. How this plan is made */}
       <section className={card}>
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bpHow")}</h2>
         <ul className="list-disc pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-          <li>{tf(lang, "bpHowAnswers", { n: pred.answered })}</li>
+          {pred?.enoughData && <li>{tf(lang, "bpHowAnswers", { n: pred.answered })}</li>}
+          <li>{t(lang, "bpHowStage")}</li>
           <li>{t(lang, "bpHowWeight")}</li>
           <li>{t(lang, "bpHowRank")}</li>
           <li>{t(lang, "bpHowDaily")}</li>
@@ -237,9 +282,11 @@ function BlockCard({ lang, b, n, mockGap }: { lang: Lang; b: Block; n: number; m
         </h3>
         <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900 dark:bg-brand-950/60 dark:text-brand-200">{tag}</span>
       </div>
-      <p className="text-sm">
-        {tf(lang, "bpBlockTarget", { d: day(lang, b.to) })} <span className="text-xl font-semibold tabular-nums">{b.score}</span>
-      </p>
+      {b.score !== null && (
+        <p className="text-sm">
+          {tf(lang, "bpBlockTarget", { d: day(lang, b.to) })} <span className="text-xl font-semibold tabular-nums">{b.score}</span>
+        </p>
+      )}
       {b.learn.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "bpBlockLearn")}</p>
@@ -272,5 +319,36 @@ function BlockCard({ lang, b, n, mockGap }: { lang: Lang; b: Block; n: number; m
       {b.phase === "revision" && <p className="text-sm text-zinc-700 dark:text-zinc-300">{b.final ? t(lang, "bpFinalHow") : tf(lang, "bpRevisionHow", { d: mockGap })}</p>}
       <p className="text-xs text-zinc-600 dark:text-zinc-400">{tf(lang, "bpBlockLoad", { q: b.questions, m: b.mocks })}</p>
     </li>
+  );
+}
+
+const PHASE_BULLETS: Record<Phase["key"], number> = { c11_school11: 3, c11_school12: 3, c12_learn: 3, boards: 3, sprint: 3, d_rebuild: 3, d_cover: 3, d_revise: 3, last: 3 };
+
+/** The year at a glance for this student's stage (stagePhases): dates, hours, mock gap and what to do. */
+function Phases({ lang, phases, hours }: { lang: Lang; phases: Phase[]; hours: number }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bpYear")}</h2>
+      <ol className="flex flex-col gap-3">
+        {phases.map((p, i) => (
+          <li key={p.key} className={card}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-semibold">
+                {i + 1}. {t(lang, `bpPh_${p.key}` as MsgKey)}
+              </h3>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                {day(lang, p.from)} – {day(lang, p.to)}
+              </span>
+            </div>
+            <ul className="list-disc pl-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              {Array.from({ length: PHASE_BULLETS[p.key] }, (_, k) => (
+                <li key={k}>{tf(lang, `bpPh_${p.key}_${k + 1}` as MsgKey, { h: hours })}</li>
+              ))}
+            </ul>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{p.mockEveryDays ? tf(lang, "bpPhMock", { d: p.mockEveryDays }) : t(lang, "bpPhNoMock")}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

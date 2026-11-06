@@ -12,17 +12,19 @@
  *             to reach by the block's end; blocks after the revision start are revision rounds
  */
 import type { SubjectGroup } from "@/config/neetPattern";
+import { BOARD_EXAMS, DROPPER_REBUILD_SHARE, LAST_DAYS, SCHOOL_YEAR_END, TRACKS, type StudyStage } from "@/config/tracks";
 import type { CourseSlot } from "./course";
 
 export type ChapterStatus = "strong" | "build" | "fix" | "new";
 
 export interface BlueprintInput {
-  target: number;
+  /** Null: no target yet (a syllabus-only plan, no score targets). */
+  target: number | null;
   parts: { group: SubjectGroup; score: number; max: number; questions: number; accuracy: number | null }[];
   chapters: { chapterId: string; name: string; group: SubjectGroup; questions: number; accuracy: number; answered: number }[];
   slots: CourseSlot[];
-  /** Score checkpoints from today on (roadmap), the last one on the exam day. */
-  checkpoints: { date: string; score: number }[];
+  /** Score checkpoints from today on (roadmap), the last one on the exam day; score null without a target. */
+  checkpoints: { date: string; score: number | null }[];
   today: string;
   revisionStart: string;
   mockEveryDays: number;
@@ -58,8 +60,8 @@ export interface Block {
   from: string;
   to: string;
   phase: "learn" | "revision";
-  /** Score to reach by `to` (the checkpoint). */
-  score: number;
+  /** Score to reach by `to` (the checkpoint); null without a target. */
+  score: number | null;
   learn: { chapterId: string; name: string; group: SubjectGroup }[];
   fix: { chapterId: string; name: string; group: SubjectGroup; marks: number }[];
   mocks: number;
@@ -80,6 +82,8 @@ export const NEW_BELOW = 3;
 export const BUILD_FROM = 0.6;
 /** Weak chapters to fix in one learning block, at most. */
 export const FIX_PER_BLOCK = 4;
+/** Chapter accuracy aimed at when the student has no target yet (the predictor's TARGET_ACC). */
+export const DEFAULT_GOAL_ACC = 0.85;
 const DAY = 86_400_000;
 const dayNo = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY);
 
@@ -105,8 +109,9 @@ export function splitTarget(target: number, parts: BlueprintInput["parts"]): Rec
 }
 
 export function blueprint(x: BlueprintInput): Blueprint {
-  const split = splitTarget(x.target, x.parts);
-  const subjects: SubjectTarget[] = x.parts.map((p) => {
+  const target = x.target;
+  const split = target === null ? null : splitTarget(target, x.parts);
+  const subjects: SubjectTarget[] = !split ? [] : x.parts.map((p) => {
     const c = correctFor(split[p.group], p.questions);
     return { group: p.group, now: p.score, target: split[p.group], max: p.max, questions: p.questions, correctNeeded: c, accuracyNeeded: c / p.questions, accuracyNow: p.accuracy };
   });
@@ -114,7 +119,7 @@ export function blueprint(x: BlueprintInput): Blueprint {
 
   const chapters: ChapterTarget[] = x.chapters
     .map((c) => {
-      const goal = need.get(c.group) ?? 0.85;
+      const goal = need.get(c.group) ?? DEFAULT_GOAL_ACC;
       const status: ChapterStatus = c.answered < NEW_BELOW ? "new" : c.accuracy >= goal ? "strong" : c.accuracy >= BUILD_FROM ? "build" : "fix";
       return { ...c, status, marks: Math.round(c.questions * 5 * Math.max(0, goal - c.accuracy)) };
     })
@@ -163,4 +168,60 @@ export function blueprint(x: BlueprintInput): Blueprint {
     }
   }
   return { subjects, chapters, blocks };
+}
+
+/** Monthly dates from today to the exam (the exam is the last), for a plan without score checkpoints. */
+export function monthlyDates(today: string, exam: string, every = 30): { date: string; score: null }[] {
+  const out: { date: string; score: null }[] = [];
+  for (let d = dayNo(today) + every; d < dayNo(exam) - every / 2; d += every) out.push({ date: new Date(d * DAY).toISOString().slice(0, 10), score: null });
+  out.push({ date: exam, score: null });
+  return out;
+}
+
+export type PhaseKey = "c11_school11" | "c11_school12" | "c12_learn" | "boards" | "sprint" | "d_rebuild" | "d_cover" | "d_revise" | "last";
+
+export interface Phase {
+  key: PhaseKey;
+  from: string;
+  to: string;
+  /** Days between full mocks in this phase (null: no full mocks, e.g. board exams). */
+  mockEveryDays: number | null;
+}
+
+/**
+ * The student's year at a glance, by study stage (config: TRACKS, BOARD_EXAMS, SCHOOL_YEAR_END):
+ *   Class 11  Class 11 syllabus with school → Class 12 syllabus + weekly Class 11 revision → board exams → sprint → last days
+ *   Class 12  finish Class 12 and revise Class 11 → board exams → sprint → last days
+ *   Dropper   rebuild the weakest high-weight chapters → full syllabus, test-led → revision rounds → last days
+ * Phases are cut at today; a phase already over is left out.
+ */
+export function stagePhases(stage: StudyStage, today: string, exam: string, revisionStart: string): Phase[] {
+  const t = TRACKS[stage];
+  const year = Number(exam.slice(0, 4));
+  const last = new Date((dayNo(exam) - LAST_DAYS) * DAY).toISOString().slice(0, 10);
+  const boardsFrom = `${year}-${BOARD_EXAMS.from}`;
+  const boardsTo = `${year}-${BOARD_EXAMS.to}`;
+  const raw: Phase[] = [];
+  const add = (key: PhaseKey, from: string, to: string, mock: number | null) => {
+    if (to > from) raw.push({ key, from, to, mockEveryDays: mock });
+  };
+  if (stage === "dropper") {
+    const learnFrom = today < revisionStart ? today : revisionStart;
+    const cut = new Date(Math.round(dayNo(learnFrom) + Math.max(30, (dayNo(revisionStart) - dayNo(learnFrom)) * DROPPER_REBUILD_SHARE)) * DAY).toISOString().slice(0, 10);
+    add("d_rebuild", learnFrom, cut < revisionStart ? cut : revisionStart, t.mockEveryDays);
+    add("d_cover", cut, revisionStart, t.mockEveryDays);
+    add("d_revise", revisionStart, last, t.finalMockEveryDays);
+  } else {
+    if (stage === "class11") {
+      const schoolEnd = `${year - 1}-${SCHOOL_YEAR_END}`;
+      add("c11_school11", "0000-01-01", schoolEnd, t.mockEveryDays);
+      add("c11_school12", schoolEnd, boardsFrom, t.mockEveryDays);
+    } else {
+      add("c12_learn", "0000-01-01", boardsFrom, t.mockEveryDays);
+    }
+    add("boards", boardsFrom, boardsTo, null);
+    add("sprint", boardsTo, last, t.finalMockEveryDays);
+  }
+  add("last", last, exam, null);
+  return raw.filter((p) => p.to > today).map((p) => ({ ...p, from: p.from < today ? today : p.from }));
 }
