@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNotes, splitHeading } from "./notes";
+import { buildNotes, figureRefs, splitHeading } from "./notes";
 
 const ctx = { subject: "biology" as const, chapterTitles: ["Molecular Basis of Inheritance"] };
 const L = (id: string, chunkId: string, text: string, tier = "rest", asked = 0) => ({ id, chunkId, text, tier: tier as never, asked, status: "unseen" as never });
@@ -39,5 +39,25 @@ describe("notes", () => {
     expect(s.blocks[3].lines[0].text).toBe("The DNA is long.");
     expect(s.key.map((k) => k.id)).toEqual(["a", "b", "d"]);
     expect(s.asked).toBe(3);
+  });
+});
+
+describe("figures", () => {
+  it("reads figure numbers from a line", () => {
+    expect(figureRefs("as shown (Figure 5.3) and Fig. 12.4 a; Figure 4.2b")).toEqual(["5.3", "12.4a", "4.2b"]);
+  });
+  it("places each available figure once, at its first mention", () => {
+    const [s1, s2] = buildNotes(
+      [
+        { sectionId: "a", heading: "1.1 A", lines: [L("x", "p1", "See the free Figure 5.1 A Polynucleotide chain phosphate end (Figure 5.1)."), L("y", "p1", "Also Figure 9.9 which has no picture.")] },
+        { sectionId: "b", heading: "1.2 B", lines: [L("z", "p1", "Again (Figure 5.1) and Figure 5.4 a.")] },
+      ],
+      ctx,
+      [],
+      undefined,
+      new Set(["5.1", "5.4a"]),
+    );
+    expect(s1.figs).toEqual(["5.1"]);
+    expect(s2.figs).toEqual(["5.4a"]);
   });
 });

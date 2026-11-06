@@ -12,6 +12,8 @@ import type { LineStatus } from "@/lib/lines";
 
 export interface NoteLine {
   id: string;
+  /** NCERT figures this line points to, shown after its paragraph (first mention in the chapter only). */
+  figs?: string[];
   text: string;
   kind: LineKind;
   tier: string;
@@ -29,6 +31,8 @@ export interface NoteSection {
   blocks: NoteBlock[];
   key: NoteLine[];
   asked: number;
+  /** Figures first mentioned in this section, in order. */
+  figs: string[];
 }
 
 /** "5.1.1 Structure of Polynucleotide Chain" → { number: "5.1.1", title: "Structure of …" } */
@@ -41,7 +45,19 @@ export const isKey = (l: { tier: string; asked: number; kind: LineKind; text: st
   (l.tier === "gold" || l.tier === "high" || l.asked > 0) && (l.kind === "text" || l.kind === "list") && !/:\s*$/.test(l.text); // a lead-in ("…as follows:") is not a point
 
 /** `furniture`: this chapter's figure captions and labels from the PDF (data/processed/ncert_furniture.json). */
-export function buildNotes(sections: ReadingSection[], ctx: CleanContext, furniture: string[] = [], equations?: { chapter: string; eqs: Record<string, EqInfo> }): NoteSection[] {
+/** Figure numbers a line mentions: "Figure 5.3", "Fig. 12.4 a", "(Figure 4.2b)". */
+export function figureRefs(text: string): string[] {
+  return [...text.matchAll(/Fig(?:ure|s?\.)\s*(\d+\.\d+)\s?([a-h])?\b/g)].map((m) => m[1] + (m[2] ?? ""));
+}
+
+export function buildNotes(
+  sections: ReadingSection[],
+  ctx: CleanContext,
+  furniture: string[] = [],
+  equations?: { chapter: string; eqs: Record<string, EqInfo> },
+  figures: Set<string> = new Set(),
+): NoteSection[] {
+  const shown = new Set<string>();
   const headings = sections.map((s) => s.heading);
   // The chapter's own words, for re-joining letter-spaced words.
   const vocab = new Set(sections.flatMap((s) => s.lines.flatMap((l) => l.text.toLowerCase().match(/[a-z]{2,}/g) ?? [])));
@@ -51,7 +67,10 @@ export function buildNotes(sections: ReadingSection[], ctx: CleanContext, furnit
         let raw = l.text;
         if (si === 0 && i === 0) raw = stripContents(raw, headings);
         const text = unspace(cleanLine(removeFurniture(placeEquations(raw, equations?.eqs, equations?.chapter), furniture), ctx), vocab);
-        return { id: l.id, chunkId: l.chunkId ?? s.sectionId, text, kind: lineKind(text), tier: l.tier, asked: l.asked, status: l.status };
+        // figures: from the raw line (captions are removed from the text but still say which figure sits here)
+        const figs = [...new Set(figureRefs(raw).flatMap((f) => (figures.has(f) ? [f] : figures.has(f.replace(/[a-h]$/, "")) ? [f.replace(/[a-h]$/, "")] : [])))].filter((f) => !shown.has(f));
+        figs.forEach((f) => shown.add(f));
+        return { id: l.id, chunkId: l.chunkId ?? s.sectionId, text, kind: lineKind(text), tier: l.tier, asked: l.asked, status: l.status, figs };
       })
       .filter((l) => l.text.length > 0 && l.kind !== "toc");
     const blocks: NoteBlock[] = [];
@@ -66,6 +85,6 @@ export function buildNotes(sections: ReadingSection[], ctx: CleanContext, furnit
       chunk = l.chunkId;
     }
     const { number, title } = splitHeading(s.heading);
-    return { id: s.sectionId, number, title, blocks, key: lines.filter(isKey), asked: lines.filter((l) => l.asked > 0).length };
+    return { id: s.sectionId, number, title, blocks, key: lines.filter(isKey), asked: lines.filter((l) => l.asked > 0).length, figs: lines.flatMap((l) => l.figs ?? []) };
   });
 }

@@ -29,6 +29,20 @@ function Rich({ text, mode }: { text: string; mode: NcertTextMode }) {
   );
 }
 
+export type FigMap = Record<string, { caption: string; w: number; h: number }>;
+
+/** An NCERT figure (cut from the page) with its caption; coloured, so it sits on white in dark mode too. */
+export function Figure({ chapter, n, fig }: { chapter: string; n: string; fig: { caption: string; w: number; h: number } }) {
+  return (
+    <figure className="flex flex-col items-center gap-2 rounded-2xl bg-white p-3 ring-1 ring-zinc-200 dark:ring-zinc-700">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/ncert-fig/${chapter}/${n}.webp`} alt={fig.caption} width={fig.w} height={fig.h} loading="lazy" className="h-auto w-full max-w-[560px]" />
+      {/* the printed caption is usually part of the picture; keep the text for screen readers */}
+      <figcaption className="sr-only">{fig.caption}</figcaption>
+    </figure>
+  );
+}
+
 const body = "text-[17px] leading-[1.8] text-zinc-800 dark:text-zinc-200";
 
 function Tag({ lang, n }: { lang: Lang; n: number }) {
@@ -81,8 +95,8 @@ function SectionHead({ s, lang, lesson }: { s: NoteSection; lang: Lang; lesson: 
 const card = "scroll-mt-20 flex flex-col gap-4 rounded-3xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.05)] md:p-7 dark:border-zinc-800 dark:bg-zinc-900";
 
 /** Key notes: the exam-relevant lines of each section as bullets. */
-export function KeyNotes({ sections, lang, mode, lessons }: { sections: NoteSection[]; lang: Lang; mode: NcertTextMode; lessons: Set<string> }) {
-  const withKey = sections.filter((s) => s.key.length > 0);
+export function KeyNotes({ sections, lang, mode, lessons, chapter, figs }: { sections: NoteSection[]; lang: Lang; mode: NcertTextMode; lessons: Set<string>; chapter: string; figs: FigMap }) {
+  const withKey = sections.filter((s) => s.key.length > 0 || s.figs.length > 0);
   const skipped = sections.length - withKey.length;
   return (
     <>
@@ -100,6 +114,7 @@ export function KeyNotes({ sections, lang, mode, lessons }: { sections: NoteSect
               </li>
             ))}
           </ul>
+          {s.figs.map((f) => figs[f] && <Figure key={f} chapter={chapter} n={f} fig={figs[f]} />)}
         </section>
       ))}
       {skipped > 0 && <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "notesSkipped", { n: skipped })}</p>}
@@ -108,14 +123,14 @@ export function KeyNotes({ sections, lang, mode, lessons }: { sections: NoteSect
 }
 
 /** Full NCERT text: book paragraphs, lists and "think" questions, cleaned. */
-export function FullText({ sections, lang, mode, marks, lessons }: { sections: NoteSection[]; lang: Lang; mode: NcertTextMode; marks: boolean; lessons: Set<string> }) {
+export function FullText({ sections, lang, mode, marks, lessons, chapter, figs }: { sections: NoteSection[]; lang: Lang; mode: NcertTextMode; marks: boolean; lessons: Set<string>; chapter: string; figs: FigMap }) {
   return (
     <>
       {sections.map((s) => (
         <section key={s.id} id={`s-${s.id}`} className={card}>
           <SectionHead s={s} lang={lang} lesson={lessons.has(s.id)} />
           <div className="flex flex-col gap-4">
-            {s.blocks.map((b, i) =>
+            {s.blocks.map((b, i) => [
               b.kind === "question" ? (
                 <aside key={i} className="flex gap-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4 dark:border-brand-900 dark:bg-brand-950/40">
                   <span aria-hidden className="font-[Sora,system-ui,sans-serif] text-sm font-semibold text-brand-700 dark:text-brand-300">
@@ -142,7 +157,8 @@ export function FullText({ sections, lang, mode, marks, lessons }: { sections: N
                   ))}
                 </p>
               ),
-            )}
+              ...b.lines.flatMap((l) => l.figs ?? []).map((f) => figs[f] && <Figure key={`f${f}`} chapter={chapter} n={f} fig={figs[f]} />),
+            ])}
           </div>
         </section>
       ))}

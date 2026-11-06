@@ -2257,3 +2257,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
     for the image only when the text matches the PDF's (references like "Eq. (12.3)" untouched); images invert in dark mode.
   - Not covered: un-numbered inline maths (stays as cleaned text), equations whose number shares a line with other
     text (skipped rather than cropped badly), Chemistry XII units 4–10 (few numbered equations).
+- Reader, part 4 (2026-11-06): NCERT figures. `scripts/ncert/figures.py` crops every captioned figure (796 across 79
+  chapters, 14 MB WebP in `public/ncert-fig/`, index `data/processed/ncert_figures.json`): drawing/picture shapes near
+  the caption grown into one cluster with their labels, never over body text, header band ignored, ≥3 shapes required.
+  Uses PyMuPDF's bbox log (get_drawings ran out of memory on heavy Biology pages). Random samples checked by eye
+  (12/12 clean on the final run). Reader shows each figure once, after the paragraph that first mentions it (Full text)
+  or at the end of its section (Key notes). Few figures: bio11-ch01, phy11-ch01, che12-ch07 (mostly tables there).
