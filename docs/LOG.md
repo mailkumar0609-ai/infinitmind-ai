@@ -2222,3 +2222,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Plan card step 1 has "Skip for now" (cookie goal_skip, this device): the step shows "skipped" and the card moves on; the goal card then appears in "Your goal and progress" so the target can be set later. Weekly jobs confirmed scheduled: Vercel /api/agent/weekly Sunday 18:30 IST (parent emails + prediction snapshot), GitHub pipeline Monday 02:00 IST (difficulty fit, distractor tags, experiments, forecast record).
 - Today visual redesign (2026-11-06, founder: "organised and beautiful"): mission is the one bold card (`MissionCard.tsx`: kind badge + time, up to 2 topics + "n more", full-width Start, folded reasons); sentence-case section headings instead of all-caps labels; tool chips with icons; even tile grid; last 7 days as day circles with ✓, missed and today ring (`WeekDays`). Step 2 text and button now show the same number (questions in the one test). Checked at 390 px light and dark.
 - Font fix (2026-11-06, vivo phone screenshot): headings/buttons looked regular because the phone's system font has no semi-bold. h1–h3, .font-semibold and .font-bold now use self-hosted Sora (400/600/700, as in the logo); body text stays on the system font (Hindi unaffected).
+
+## 2026-11-06 — NCERT reader rebuilt: cleaned text, Key notes and Full text
+- Founder: reading pages "look messed up" (most important part of the app). Causes found in the data (25,418 lines):
+  running heads inside sentences, "Reprint 2026-27", lost powers (3 × 109), units (m2/s2), formulas (3H2), PDF
+  arrows (5' à3', DNAàRNA), the contents list glued to the first sentence, and each section shown as one paragraph
+  with a coloured background on every sentence.
+- `src/lib/ncertClean.ts` (display-only, never adds words; 10 tests on real lines) and `src/lib/notes.ts` (paragraphs,
+  list points, "Think" questions, key points = gold/high/asked lines minus lead-ins; tests).
+- Reader `/ncert/read/[chapterId]`: opens on **Key notes** (bullets per section, amber = asked most, "Asked n×"),
+  switch to **Full NCERT text** (book paragraphs, lists, Think boxes, gold lines highlighted), contents with jump
+  links, progress colours only when asked for (`?marks=1`). Sora headings, 17px/1.8 body, max width 3xl.
+- Not fixed (needs a per-line repair pass, e.g. the two-check AI rule once a model key works): figure captions spliced
+  mid-sentence ("…a free Figure 5.1 A Polynucleotide chain phosphate…"), margin labels ("Central dogma In some
+  viruses…"), letter-spaced words ("h e l i x"), broken equations in Physics/Chemistry.

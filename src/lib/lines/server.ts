@@ -297,6 +297,8 @@ export async function checkCard(studentId: string, cardId: string, given: string
 
 export interface ReadingLine {
   id: string;
+  /** The NCERT paragraph the line belongs to (reader keeps paragraph breaks). */
+  chunkId?: string;
   text: string;
   tier: Tier;
   asked: number;
@@ -363,7 +365,7 @@ export async function chapterLines(chapterId: string): Promise<ReadingSection[]>
       heading: (chunkOrder.get(l.chunk_id)?.heading as string) ?? l.section_id,
       lines: [],
     };
-    sec.lines.push({ id: l.id, text: l.text, tier: l.tier, asked: l.asked, status: lineStatus(states.get(l.id), now) });
+    sec.lines.push({ id: l.id, chunkId: l.chunk_id, text: l.text, tier: l.tier, asked: l.asked, status: lineStatus(states.get(l.id), now) });
     sections.set(l.section_id, sec);
   }
   return [...sections.values()];
