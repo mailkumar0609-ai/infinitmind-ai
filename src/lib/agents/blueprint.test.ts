@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blueprint, buildPlan, correctFor, monthlyDates, splitTarget, stagePhases, type BlueprintInput } from "./blueprint";
+import { blueprint, buildPlan, correctFor, monthlyDates, splitTarget, stagePhases, type BlueprintInput, type PlanSources } from "./blueprint";
 import { courseStart, planCourse } from "./course";
 
 const parts: BlueprintInput["parts"] = [
@@ -187,11 +187,12 @@ describe("every student gets the same kind of plan", () => {
   for (const stage of ["class11", "class12", "dropper"] as const) {
     const year = stage === "class11" ? 2028 : 2027;
     const course = planCourse({ stage, examYear: year, start: courseStart(stage, year, today), today, chapters });
-    for (const [label, goal] of [
+    const goals: [string, PlanSources["goal"]][] = [
       ["with a target", { target: 600, projected: 178, mockEveryDays: 5, missionSize: 25, roadmap: { checkpoints: [{ date: course.examDate, score: 600, state: "exam" }], reviseFrom: null, names: {} } }],
       ["without a target", { target: null, projected: null, mockEveryDays: 7, missionSize: 20, roadmap: null }],
       ["with no goal data at all", null],
-    ] as const) {
+    ];
+    for (const [label, goal] of goals) {
       for (const pred of [prediction, null]) {
         it(`${stage}, ${label}, ${pred ? "with" : "without"} answers`, () => {
           const r = buildPlan({ stage, today, exam: course.examDate, goal, prediction: pred, course, questionsOf: (g) => (g === "biology" ? 90 : 45) });
