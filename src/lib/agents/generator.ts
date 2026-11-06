@@ -272,8 +272,10 @@ export async function generateQuestions(req: GenerateRequest, llm: LLMProvider =
   try {
     const parsed = extractJson(reply.text) as { questions?: unknown };
     raw = Array.isArray(parsed.questions) ? parsed.questions : [];
-  } catch {
-    rejected.push({ stem: "", reason: "the model's reply was not valid JSON" });
+  } catch (e) {
+    // what came back, briefly, so a systematic problem (cut off, wrong shape, escaping) is visible in the run summary
+    const t = reply.text;
+    rejected.push({ stem: "", reason: `the model's reply was not valid JSON (${(e as Error).message.slice(0, 60)}; ${t.length} chars; starts ${JSON.stringify(t.slice(0, 50))}; ends ${JSON.stringify(t.slice(-40))})` });
   }
 
   const ok: RawDraft[] = [];
