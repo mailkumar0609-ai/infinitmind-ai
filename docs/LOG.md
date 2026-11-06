@@ -2210,3 +2210,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Fix (2026-11-06): goal card without a prediction now says how many answers are needed and has an "Answer them now" button (resume or start today's mission, else the test builder).
 - Today page simplified (2026-11-06, founder: "confusing"): four sections in order — Do this now (mission; "Why this" folds), Your next step (learning path), Your goal and progress (goal, week dots, week, exam rules), and More tools folded (practice, agent/coach, AI reading order, quick actions, tiles, share).
 - Goal flow fix (2026-11-06, founder test: 15 Biology answers, card still said "20 more from today's mission"): the prediction needs answers in every subject (Physics 20, Chemistry 20, Biology 40), so a Biology mission could not complete it. Goal card now shows what is still needed per subject and "Answer these N now" builds a test of exactly those (`startPredictionTest`, `src/lib/goalTest.ts`). Progress section now shows the score/streak/coverage tiles and "Missions done this week: n of 7".
+- First-run clarity (2026-11-06, founder: new students see no clear target or what the app does):
+  onboarding asks an optional target score (migration 0041 insert grant, applied, locked) and adults now land on
+  /today (was /profile; minors still go to /profile for parental consent). Today opens with "Your plan: {target} in
+  NEET {year}" (`StartCard.tsx`): what the AI does, 4 steps (target → predicted score → first mission → weekly
+  mock) with a progress bar and one button on the current step; hidden once all 4 are done; the goal card is not
+  repeated while it shows. A tools row right under it (`ToolsRow.tsx`: revise mistakes, weak chapters, study coach,
+  notebook, all tools — opens and scrolls to the folded "More tools") so tools are reachable without scrolling.

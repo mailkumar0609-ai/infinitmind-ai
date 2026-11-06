@@ -88,7 +88,7 @@ describe("form validation", () => {
     const r = parseOnboarding(form(adult), "asha@example.in", NOW);
     expect(r).toEqual({
       ok: true,
-      data: { displayName: "Asha", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null },
+      data: { displayName: "Asha", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null, targetScore: null },
     });
   });
 
@@ -177,5 +177,22 @@ describe("parent declaration (migration 0025)", () => {
     expect(m.text.split("https://app/consent/TOKEN").length - 1).toBe(2);
     expect(m.text).toContain("2026-10-25");
     expect(m.text.indexOf(t("en", "parentConfirmTitle"))).toBeLessThan(m.text.indexOf(t("hi", "parentConfirmTitle")));
+  });
+});
+
+describe("onboarding target score", () => {
+  it("keeps a valid target and drops a bad one without blocking sign-up", async () => {
+    const { parseOnboarding } = await import("./validation/profile");
+    const base = { displayName: "Asha", preferredLanguage: "en", studyStage: "class12", targetYear: "2027", age: "adult", privacy: "on" };
+    const fd = (o: Record<string, string>) => {
+      const f = new FormData();
+      for (const [k, v] of Object.entries(o)) f.set(k, v);
+      return f;
+    };
+    const now = new Date("2026-11-06T00:00:00Z");
+    const good = parseOnboarding(fd({ ...base, targetScore: "620" }), "a@b.in", now);
+    expect(good.ok && good.data.targetScore).toBe(620);
+    const bad = parseOnboarding(fd({ ...base, targetScore: "9999" }), "a@b.in", now);
+    expect(bad.ok && bad.data.targetScore).toBeNull();
   });
 });

@@ -32,13 +32,14 @@ export async function saveOnboarding(_prev: OnboardingState, fd: FormData): Prom
     preferred_language: d.preferredLanguage,
     study_stage: d.studyStage,
     target_year: d.targetYear,
+    ...(d.targetScore ? { target_score: d.targetScore } : {}),
     is_minor: d.isMinor,
     onboarded_at: new Date().toISOString(),
   });
   if (error) {
     // Already onboarded (double submit or back button): just go to the profile.
     const { data: existing } = await supabase.from("profiles").select("onboarded_at").eq("id", user.id).maybeSingle();
-    if (existing?.onboarded_at) redirect("/profile");
+    if (existing?.onboarded_at) redirect("/today");
     return { error: "errSave" };
   }
 
@@ -50,6 +51,7 @@ export async function saveOnboarding(_prev: OnboardingState, fd: FormData): Prom
       studentName: d.displayName,
       lang: d.preferredLanguage,
     });
+    redirect("/profile"); // a minor waits for the parent's consent there
   }
-  redirect("/profile");
+  redirect("/today");
 }

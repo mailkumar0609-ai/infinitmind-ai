@@ -1,3 +1,4 @@
+import { parseTargetScore } from "@/lib/goal";
 /** Server-side validation for sign-in, onboarding and profile forms. Never trust the client. */
 import { z } from "zod";
 import type { MsgKey } from "@/lib/i18n";
@@ -41,6 +42,7 @@ export interface OnboardingInput {
   preferredLanguage: "en" | "hi";
   studyStage: (typeof STUDY_STAGES)[number];
   targetYear: number;
+  targetScore: number | null;
   isMinor: boolean;
   parentEmail: string | null;
   parentName: string | null;
@@ -74,7 +76,9 @@ export function parseOnboarding(fd: FormData, studentEmail: string, now: Date): 
     const pn = field(fd, "parentName").trim().replace(/[<>]/g, "").slice(0, 60);
     parentName = pn === "" ? null : pn;
   }
-  return { ok: true, data: { ...base.data, isMinor, parentEmail, parentName } };
+  // Optional target score (Goal Agent); a bad value is dropped, never blocks signing up.
+  const target = parseTargetScore(fd.get("targetScore"));
+  return { ok: true, data: { ...base.data, isMinor, parentEmail, parentName, targetScore: target ?? null } };
 }
 
 export interface ProfileUpdateInput {

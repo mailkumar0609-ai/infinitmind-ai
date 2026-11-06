@@ -148,3 +148,12 @@ export async function learningPathFor(studentId: string, db: SupabaseClient = ge
   const lp = learningPath(target, states);
   return { target, root: lp.root, steps: lp.steps.map((s) => ({ ...s, name: name.get(s.chapterId) ?? s.chapterId })) };
 }
+
+/** For the "Your plan" getting-started card: has the student ever finished a daily mission / a mock? */
+export async function startStatus(studentId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<{ missionDone: boolean; mockDone: boolean }> {
+  const [m, k] = await Promise.all([
+    db.from("daily_missions").select("id", { count: "exact", head: true }).eq("student_id", studentId).eq("status", "done"),
+    db.from("attempts").select("id, tests!inner(kind)", { count: "exact", head: true }).eq("student_id", studentId).eq("tests.kind", "mock").not("result", "is", null),
+  ]);
+  return { missionDone: (m.count ?? 0) > 0, mockDone: (k.count ?? 0) > 0 };
+}

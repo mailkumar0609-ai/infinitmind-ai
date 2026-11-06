@@ -23,7 +23,9 @@ import { ShareWeek } from "./ShareWeek";
 import { PracticeForYou } from "./PracticeForYou";
 import { WellbeingCard } from "./WellbeingCard";
 import { GoalCard } from "./GoalCard";
-import { goalFor, learningPathFor, mockRulesFor, weeklyReviewFor } from "@/lib/agent/goal";
+import { goalFor, learningPathFor, mockRulesFor, startStatus, weeklyReviewFor } from "@/lib/agent/goal";
+import { StartCard, startDone } from "./StartCard";
+import { ToolsRow } from "./ToolsRow";
 import { PathCard } from "./PathCard";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
@@ -63,6 +65,11 @@ async function Today() {
   const [review, rules, path] = consent.tracking
     ? await Promise.all([weeklyReviewFor(user.id, now).catch(() => null), mockRulesFor(user.id).catch(() => []), learningPathFor(user.id).catch(() => null)])
     : [null, [], null];
+  const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
+  const start = started
+    ? { target: profile.targetScore, examYear, predicted: !!stats?.prediction, needed: stats?.questionsToPrediction ?? 0, ...started }
+    : null;
+  const showStart = !!start && startDone(start).includes(false);
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -76,6 +83,10 @@ async function Today() {
           </Link>
         </p>
       )}
+
+      {showStart && start && <StartCard lang={lang} s={start} />}
+
+      {consent.tracking && <ToolsRow lang={lang} mistakesDue={practice?.due.length ?? 0} hasWeak={(practice?.weak.length ?? 0) > 0} />}
 
       {/* 1. One thing to do now */}
       <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayDoNow")}</h2>
@@ -94,7 +105,7 @@ async function Today() {
           </Link>
         </p>
       ) : (
-        <section className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section id="mission" className="scroll-mt-20 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] md:p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <p className="self-start rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">{t(lang, `mk_${m.kind}` as MsgKey)}</p>
           {m.focus.length > 0 && <p className="text-lg font-semibold leading-snug text-brand-950 md:text-xl dark:text-white">{m.focus.map((f) => f.name).join(" · ")}</p>}
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "missionQuestions", { q: m.questions, t: m.minutes })}</p>
@@ -148,7 +159,7 @@ async function Today() {
 
       {/* 3. Goal and progress */}
       {consent.tracking && <h2 className="mt-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{t(lang, "todayProgress")}</h2>}
-      {goal && (
+      {goal && !(showStart && (goal.status === "no_goal" || goal.status === "no_data")) && (
         <GoalCard
           lang={lang}
           goal={goal}
@@ -170,7 +181,7 @@ async function Today() {
       <ExamRulesCard lang={lang} rules={rules} />
 
       {/* 4. Everything else, folded away */}
-      <details className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <details id="more-tools" className="group scroll-mt-20 rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <summary className="flex min-h-14 cursor-pointer items-center justify-between px-5 font-semibold text-brand-950 dark:text-white">
           {t(lang, "todayMore")}
           <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>

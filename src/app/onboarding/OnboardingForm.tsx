@@ -45,6 +45,12 @@ export function OnboardingForm({ lang, years }: { lang: Lang; years: number[] })
         </select>
       </label>
 
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t(lang, "obTargetScore")}
+        <input name="targetScore" type="number" inputMode="numeric" min={100} max={720} step={1} placeholder="600" className={inputCls} />
+        <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "obTargetScoreHelp")}</span>
+      </label>
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t(lang, "ageLabel")}</legend>
         <label className="flex items-center gap-2 text-sm">
