@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from diagram_questions import in_chapter, ocr_lines, has_letter_marks, is_term, match_options, merge_lines, pick_sets, single_options  # noqa: E402
+from diagram_questions import usable, in_chapter, ocr_lines, has_letter_marks, is_term, match_options, merge_lines, pick_sets, single_options  # noqa: E402
 
 # a label on two lines becomes one; a hyphen break is joined without a space
 m = merge_lines([("Inner", (10, 10, 40, 20)), ("membrane", (8, 22, 50, 32)), ("Cris-", (100, 10, 130, 20)), ("tae", (100, 22, 120, 32)), ("Matrix", (10, 80, 40, 90))])
@@ -45,4 +45,6 @@ lines = ocr_lines(tsv, 30)
 assert lines == [("Outer integument", (10.0, 20.0, 105.0, 30.0), 88.0)], lines
 assert in_chapter("Outer  integument", "the outer integument covers") and not in_chapter("0uter integument", "the outer integument covers")
 assert not in_chapter("nfundibulum", "the infundibulum is") and not in_chapter("Spermat", "spermatid")
+assert not is_term("membrane") and not is_term("that has") and not is_term("CITRIC ACID CYCLE") and is_term("PPLO")
+assert not usable(["Seed coat", "Cotyledon", "Cotyledons", "Hilum"]) and usable(["Seed coat", "Cotyledon", "Hilum", "Radicle"])
 print("ok")

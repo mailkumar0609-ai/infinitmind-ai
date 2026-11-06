@@ -4,7 +4,8 @@ The figure is cut from the NCERT PDF exactly as scripts/ncert/figures.py does. I
 their positions) are painted out, and four of them get the letters A, B, C, D in the same place, so each leader line
 still points to the same part. The answer key is therefore NCERT's own labelling, read from the PDF: never guessed
 and never written by an AI (CLAUDE.md rule 5). Each question is saved as a DRAFT; it goes live only after the
-server's image checks pass (src/lib/agents/diagramGate.ts, rule 4).
+server's image checks pass (src/lib/agents/diagramGate.ts, rule 4). The server adds new ones from
+src/data/ncertDiagramQuestions.json by itself (src/lib/agent/diagramServer.ts).
 
 Two kinds, alternating per label set:
   match   "Identify the parts labelled A, B, C and D": four rows of A–D names, three of them the real names swapped
@@ -62,6 +63,10 @@ def merge_lines(lines: list[tuple[str, tuple[float, float, float, float]]]) -> l
 def is_term(text: str) -> bool:
     """A label naming a part: words only (no numbers, units, panel marks like "(a)"), at most four words."""
     words = text.split()
+    # NCERT labels start with a capital; a lowercase start is a fragment of a longer label ("membrane", "that has");
+    # several words in capitals are a title inside the figure ("CITRIC ACID CYCLE"), not a part
+    if not text[:1].isupper() or (len(words) > 1 and text.isupper()):
+        return False
     return bool(TERM.match(text)) and len(words) <= 4 and text.lower() not in NOT_LABEL and sum(c.isalpha() for c in text) >= 4
 
 
@@ -75,7 +80,12 @@ def pick_sets(terms: list[tuple[str, tuple[float, float, float, float]]], max_se
     seen: dict[str, int] = {}
     for t, _ in terms:
         seen[t.lower()] = seen.get(t.lower(), 0) + 1
-    unique = [x for x in terms if seen[x[0].lower()] == 1]  # a name printed twice is ambiguous
+    stem = lambda t: re.sub(r"(es|s)$", "", t.lower())  # noqa: E731
+    stems: dict[str, int] = {}
+    for t, _ in terms:
+        stems[stem(t)] = stems.get(stem(t), 0) + 1
+    # a name printed twice ("Cotyledon" / "Cotyledons") is ambiguous: neither is used
+    unique = [x for x in terms if seen[x[0].lower()] == 1 and stems[stem(x[0])] == 1]
     unique.sort(key=lambda x: (round(x[1][1] / 40), x[1][0]))
     # letters must stand apart: centres at least MIN_GAP line heights from every other label (else "C" and "D" touch)
     def centre(b):
@@ -94,6 +104,12 @@ def pick_sets(terms: list[tuple[str, tuple[float, float, float, float]]], max_se
             step = len(chunk) / 4
             sets.append([chunk[int(k * step)] for k in range(4)])
     return sets
+
+
+def usable(names: list[str]) -> bool:
+    """A finished label set: every name a term and no two names the same word in singular and plural."""
+    st = [re.sub(r"(es|s)$", "", n.lower()) for n in names]
+    return all(is_term(n) for n in names) and len(set(st)) == len(st)
 
 
 def seed(*parts: str) -> int:
@@ -237,7 +253,7 @@ def questions(pdf: Path, img_dir: Path, cid: str) -> list[dict]:
                 sure = [(t, b) for t, b, c in read if c >= OCR_SURE]
                 terms = [x for x in merge_lines(sure) if is_term(x[0]) and in_chapter(x[0], chapter_text)]
             caption = norm(re.sub(r"^Fig(?:ure|\.)\s*\d+\.\d+[a-z]?\s*[:.]?\s*", "", text, flags=re.I))[:160]
-            for k, chosen in enumerate(pick_sets(terms)):
+            for k, chosen in enumerate([c for c in pick_sets(terms) if usable([t for t, _ in c])]):
                 qid = f"ncertfig-{cid}-{num}-{k + 1}"
                 names = [t for t, _ in chosen]
                 w, h = render(page, box, merged, chosen, img_dir / f"{qid}.webp")
@@ -283,6 +299,10 @@ def main() -> None:
             if cid and cid.startswith("bio"):
                 rows += questions(pdf, img, cid)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    # the server loads new questions from this copy as drafts (src/lib/agent/diagramServer.ts); it is bundled with the
+    # server code, never served publicly (it holds the keys)
+    keep = ["id", "chapter_id", "stem_en", "stem_hi", "options", "answer", "labels", "diagram_path", "ncert_ref", "caption"]
+    Path("src/data/ncertDiagramQuestions.json").write_text(json.dumps([{k: r[k] for k in keep} for r in rows], ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"questions": len(rows), "figures": len({(r["chapter_id"], r["figure"]) for r in rows})}))
 
 

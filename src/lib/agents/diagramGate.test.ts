@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider } from "@/lib/llm";
-import { gateDiagram, type DiagramQ } from "./diagramGate";
+import { gateDiagram, labelExplanation, type DiagramQ } from "./diagramGate";
 
 const fake = (...replies: string[]) => {
   let i = 0;
@@ -28,5 +28,13 @@ describe("gateDiagram: live only when a blind solve and a strict image check bot
       expect(r.pass).toBe(false);
     }
     expect((await gateDiagram(q, [], fake('{"answer":"A"}'), fake("no"))).pass).toBe(false);
+  });
+});
+
+describe("labelExplanation", () => {
+  it("names NCERT's labels for each letter", () => {
+    expect(labelExplanation({ ncert_ref: "NCERT Biology Class 11, chapter 8, Figure 8.5", caption: "Mitochondrion", labels: { A: "Matrix", B: "Cristae" } })).toBe(
+      "As labelled in NCERT Biology Class 11, chapter 8, Figure 8.5 (Mitochondrion): A – Matrix, B – Cristae.",
+    );
   });
 });

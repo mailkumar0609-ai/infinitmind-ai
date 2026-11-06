@@ -2544,3 +2544,19 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Supply: 47 live Biology diagram questions (19 Botany, 28 Zoology), all past-paper. A daily student will start
   seeing repeats in about 1–2 months. Next: original diagram questions from the extracted NCERT figures, needs a
   quality gate that checks against the image.
+
+## 2026-11-06 — Original Biology diagram questions from NCERT figures
+- `scripts/ncert/diagram_questions.py` (+ tests): cuts each NCERT Biology figure as figures.py does, paints out every
+  label and letters four of them A–D in place (leader lines unchanged), NEET style: "Identify the parts labelled A, B,
+  C and D" (four rows, three are swaps) or "the part labelled C is". KEY = NCERT's own label at that position, read from
+  the PDF text (Class 11) or by tesseract OCR for labels drawn into pictures (Class 12), an OCR'd label kept only when
+  read with ≥80 confidence AND used word-for-word in the chapter's NCERT text. Skips flow charts (few shapes), figures
+  that already use letters, fragments/titles, repeated or singular/plural names, letters too close together.
+- 47 questions (45 figures: 37 Class 11, 10 Class 12) → `public/ncert-dq/` (1.3 MB) and `src/data/ncertDiagramQuestions.json`
+  (bundled server-side only: holds keys). Reviewed every label set; spot-checked images.
+- Go-live (rule 4): night job `/api/agent/diagrams` (pg_cron 0047, IST 23:35–06:35 every 10 min) first adds new rows as
+  drafts, then `diagramGate.ts`: blind solve with the image must equal the key, then a separate strict image check
+  (letters legible, one part each, no answer text left in the picture, key correct, NEET level vs 3 real NEET diagram
+  questions). Fail → stays draft with the reason, never retried; key never changed. Approved ones are auto_approved
+  and join every practice set through the diagram rule (diagrams.ts).
+- Next: Class 12 yields fewer (labels drawn in pictures, OCR is strict); more figures could come from the Exemplar.

@@ -84,3 +84,8 @@ export async function gateDiagram(q: DiagramQ, real: RealExample[], solver: LLMP
   if (a !== q.key) return { pass: false, why: a ? `blind solver chose (${a}), key is (${q.key})` : "blind solver gave no answer" };
   return strictCheck(q, real, checker);
 }
+
+/** The explanation stored with the question: NCERT's own labels for the four letters. */
+export function labelExplanation(q: { ncert_ref: string; caption: string; labels: Record<string, string> }): string {
+  return `As labelled in ${q.ncert_ref} (${q.caption}): ${Object.entries(q.labels).map(([k, v]) => `${k} – ${v}`).join(", ")}.`;
+}

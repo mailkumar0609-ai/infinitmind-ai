@@ -4,7 +4,8 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded, monthlyBudget, usageThisMonth } from "@/lib/llmBudget";
 import { siteUrl } from "@/lib/publicTopics";
-import { gateDiagram, type DiagramQ, type RealExample } from "@/lib/agents/diagramGate";
+import { gateDiagram, labelExplanation, type DiagramQ, type RealExample } from "@/lib/agents/diagramGate";
+import generated from "@/data/ncertDiagramQuestions.json";
 import { TRANSIENT } from "@/lib/agents/solutions";
 import { fastLLM } from "@/lib/rag/server";
 
@@ -21,8 +22,45 @@ const LABELS = ["A", "B", "C", "D"] as const;
 
 type Opt = { question_id: string; label: string; text_en: string };
 
+type NewQ = { id: string; chapter_id: string; stem_en: string; stem_hi: string; options: Record<string, string>; answer: string; labels: Record<string, string>; diagram_path: string; ncert_ref: string; caption: string };
+
+/** Adds questions from the generator's file that are not in the bank yet, as drafts (current-syllabus chapters only). */
+export async function loadNewDiagramQuestions(db: SupabaseClient, rows: NewQ[] = generated as NewQ[]): Promise<number> {
+  if (!rows.length) return 0;
+  const { data: have } = await db.from("questions").select("id").in("id", rows.map((r) => r.id));
+  const known = new Set((have ?? []).map((r) => r.id as string));
+  const fresh = rows.filter((r) => !known.has(r.id));
+  if (!fresh.length) return 0;
+  const { data: ch } = await db.from("chapters").select("id, subject_id").in("id", [...new Set(fresh.map((r) => r.chapter_id))]).eq("in_current_syllabus", true);
+  const subject = new Map((ch ?? []).map((c) => [c.id as string, c.subject_id as string]));
+  const add = fresh.filter((r) => subject.has(r.chapter_id));
+  if (!add.length) return 0;
+  const { error } = await db.from("questions").insert(
+    add.map((r) => ({
+      id: r.id,
+      source: "generated",
+      subject_id: subject.get(r.chapter_id),
+      chapter_id: r.chapter_id,
+      stem_en: r.stem_en,
+      stem_hi: r.stem_hi,
+      style: "diagram",
+      answer: r.answer,
+      answer_source: "NCERT figure labels (read from the NCERT PDF)",
+      explanation_en: labelExplanation(r),
+      ncert_ref: r.ncert_ref,
+      has_diagram: true,
+      diagram_path: r.diagram_path,
+      status: "draft",
+    })),
+  );
+  if (error) throw new Error(`could not add diagram questions: ${error.message}`);
+  await db.from("question_options").insert(add.flatMap((r) => Object.entries(r.options).map(([label, text_en]) => ({ question_id: r.id, label, text_en }))));
+  return add.length;
+}
+
 export async function runDiagramGate(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
-  const out = { approved: 0, kept: 0, remaining: 0, stopped: "" };
+  const out = { added: 0, approved: 0, kept: 0, remaining: 0, stopped: "" };
+  out.added = await loadNewDiagramQuestions(db);
   if (!llmConfigured()) return { ...out, stopped: "no AI model configured" };
   const used = await usageThisMonth(db);
   if (used.inputTokens + used.outputTokens > monthlyBudget() * BUDGET_SHARE) return { ...out, stopped: "half of this month's AI budget is used; students come first" };
