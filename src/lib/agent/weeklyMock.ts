@@ -187,7 +187,8 @@ export async function getPrediction(): Promise<PaperPrediction & { chapterNames:
   const chapterNames = new Map((catalogue.chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
 
   // Reuse the stored prediction while the student has submitted nothing new (predictionIsFresh, see the rule's tests).
-  if (user && predictionIsFresh(stored ? { computedAt: stored.computed_at as string, latestAttemptAt: (stored.latest_attempt_at as string | null) ?? null } : null, latestAt, Date.now())) {
+  // a cached payload from before per-chapter data (2026-11-06) is recomputed once
+  if (user && Array.isArray((stored?.payload as PaperPrediction | undefined)?.chapters) && predictionIsFresh(stored ? { computedAt: stored.computed_at as string, latestAttemptAt: (stored.latest_attempt_at as string | null) ?? null } : null, latestAt, Date.now())) {
     return { ...(stored!.payload as PaperPrediction), chapterNames };
   }
 

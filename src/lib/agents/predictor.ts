@@ -40,6 +40,8 @@ export interface Prediction {
   high: number | null;
   maxScore: number;
   gains: { chapterId: string; marks: number; accuracy: number; answered: number }[];
+  /** Every forecast chapter: expected questions in the paper, the student's (shrunk) accuracy, answers seen. */
+  chapters: { chapterId: string; questions: number; accuracy: number; answered: number }[];
   /** Answered questions still needed before this prediction is made (0 once there is enough data). */
   needed: number;
 }
@@ -98,6 +100,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
     high: null,
     maxScore,
     gains: [],
+    chapters: [],
     needed: Math.max(0, minAnswered - answered),
     mean: 0,
     variance: 0,
@@ -112,6 +115,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
   let mean = 0;
   let variance = 0;
   const gains: Prediction["gains"] = [];
+  const chapters: Prediction["chapters"] = [];
   for (const [chapterId, raw] of chapterWeights) {
     const w = (raw / totalW) * questions;
     const c = per.get(chapterId) ?? { answered: 0, correct: 0 };
@@ -120,6 +124,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
     mean += n * (correctMarks * acc + wrongMarks * (1 - acc));
     variance += n * span * span * acc * (1 - acc); // exam-day luck
     variance += (n * span) ** 2 * ((acc * (1 - acc)) / (c.answered + SHRINK + 1)); // not knowing acc exactly
+    chapters.push({ chapterId, questions: Math.round(w * 10) / 10, accuracy: Math.round(acc * 1000) / 1000, answered: c.answered });
     if (acc < TARGET_ACC) gains.push({ chapterId, marks: n * span * (TARGET_ACC - acc), accuracy: acc, answered: c.answered });
   }
   const sd = Math.sqrt(variance);
@@ -136,6 +141,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
     low: clamp(round5(mean - Z90 * sd)),
     high: clamp(round5(mean + Z90 * sd)),
     maxScore,
+    chapters,
     gains: gains
       .sort((a, b) => b.marks - a.marks)
       .slice(0, 3)
@@ -201,6 +207,7 @@ export function predictPaper(
       .sort((a, b) => b.marks - a.marks)
       .slice(0, 3),
     needed: parts.reduce((n, p) => n + p.part.needed, 0),
-    parts: parts.map((p) => ({ group: p.group, prediction: strip(p.part) })),
+    chapters: parts.flatMap((p) => p.part.chapters),
+    parts: parts.map((p) => ({ group: p.group, prediction: { ...strip(p.part), chapters: [] } })),
   };
 }

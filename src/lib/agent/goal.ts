@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { examDate, examYearFor } from "@/config/tracks";
+import { TRACKS, examDate, examYearFor, type StudyStage } from "@/config/tracks";
 import { indiaDay, planToGoal, roadmap, type DayScore, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
 import type { PaperPrediction } from "@/lib/agents/predictor";
 import { armsFor } from "@/lib/experiments";
@@ -50,7 +50,7 @@ export async function goalFor(
     const d = e.detail as { projected?: number | null; target?: number | null } | null;
     if (typeof d?.projected === "number" && typeof d?.target === "number") byDay.set(indiaDay(new Date(e.created_at as string)), { date: indiaDay(new Date(e.created_at as string)), projected: d.projected, target: d.target });
   }
-  const rm = roadmap(plan, gains, now, examDate(year), [...byDay.values()]);
+  const rm = roadmap(plan, gains, now, examDate(year), [...byDay.values()], TRACKS[(p?.study_stage as StudyStage | null) ?? "class12"]?.revisionDays);
   const names = Object.fromEntries((chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
   return { ...plan, arms, roadmap: rm && { ...rm, names } };
 }

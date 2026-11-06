@@ -2,6 +2,26 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — Full plan to the target score (/plan/goal)
+
+- Founder: the plan to 700 must be comprehensive, realistic and authentic, better than coaching. New Goal blueprint agent
+  (`src/lib/agents/blueprint.ts`, pure, 8 tests) and page `/plan/goal` (button "Open your full plan" on the Today goal card):
+  1. Honest header: predicted now, target, reachable at a strong pace (15 marks/week), the target's AIR in NTA's NEET 2026
+     distribution (`rankForScore`), and a plain statement whether the target is a stretch.
+  2. What the target means on exam day: target split over subjects by room to grow (`splitTarget`, adds up exactly), right
+     answers needed with all attempted (4c − (n − c) = score, `correctFor`: 700 → 176 of 180), accuracy now → needed, and
+     the "no wrong answers" figure (⌈score/4⌉) so skipping beats guessing.
+  3. Month by month: blocks between the dated checkpoints (roadmap): new chapters from the course calendar (course.ts), weak
+     chapters already studied to fix (most marks first, 4 per block), questions and mocks per block, score to reach;
+     blocks after the track's revision start are numbered revision rounds, the last is the final stretch.
+  4. Every day: reading/practice minutes (course), mission size and mock gap (Goal Agent), mistakes first, sleep.
+  5. Chapter targets per subject: expected questions in the paper, the student's accuracy, status (strong/almost/fix/new)
+     against the subject's needed accuracy, marks to win, Read link.
+  6. How the plan is made (sources; a plan, not a promise).
+- Predictor now returns every chapter (`chapters`: expected questions, shrunk accuracy, answers) — a cached payload without it
+  is recomputed once. Roadmap's revision date now uses the student's track (class 12: 75 days, dropper: 60).
+- Next: a weekly hours check (chapters left vs hours available) once study-hours data is reliable.
+
 ## 2026-11-06 — Goal card shows the plan to the target
 
 - Founder: "where is the plan made for me to achieve 700?" The goal card only said the goal was steep. New `roadmap()` (goalAgent.ts, pure, 3 tests) shown under the goal on Today as "Your plan to {target}":

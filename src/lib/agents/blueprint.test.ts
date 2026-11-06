@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { blueprint, correctFor, splitTarget, type BlueprintInput } from "./blueprint";
+
+const parts: BlueprintInput["parts"] = [
+  { group: "physics", score: 40, max: 180, questions: 45, accuracy: 0.4 },
+  { group: "chemistry", score: 50, max: 180, questions: 45, accuracy: 0.45 },
+  { group: "biology", score: 88, max: 360, questions: 90, accuracy: 0.5 },
+];
+
+describe("NEET marking", () => {
+  it("right answers needed when everything is attempted (+4 / −1)", () => {
+    expect(correctFor(700, 180)).toBe(176); // 4·176 − 4 = 700
+    expect(correctFor(720, 180)).toBe(180);
+    expect(correctFor(600, 180)).toBe(156); // 4·156 − 24 = 600
+    expect(correctFor(-50, 45)).toBe(0);
+  });
+});
+
+describe("splitTarget", () => {
+  it("adds up to the target and gives more to the subject with more room", () => {
+    const s = splitTarget(700, parts);
+    expect(s.physics + s.chemistry + s.biology).toBe(700);
+    expect(s.biology).toBeGreaterThan(s.physics);
+    expect(s.physics).toBeLessThanOrEqual(180);
+    expect(s.biology).toBeLessThanOrEqual(360);
+  });
+  it("a target below the prediction scales the parts down", () => {
+    const s = splitTarget(89, parts);
+    expect(s.physics + s.chemistry + s.biology).toBe(89);
+  });
+});
+
+describe("blueprint", () => {
+  const x: BlueprintInput = {
+    target: 700,
+    parts,
+    chapters: [
+      { chapterId: "bio11-ch08", name: "Cell", group: "biology", questions: 4, accuracy: 0.3, answered: 12 },
+      { chapterId: "bio12-ch05", name: "Molecular Basis", group: "biology", questions: 6, accuracy: 0.7, answered: 10 },
+      { chapterId: "bio12-ch10", name: "Microbes", group: "biology", questions: 2, accuracy: 0.99, answered: 9 },
+      { chapterId: "phy11-ch02", name: "Motion in a Straight Line", group: "physics", questions: 2, accuracy: 0.5, answered: 1 },
+      { chapterId: "che12-ch03", name: "Kinetics", group: "chemistry", questions: 3, accuracy: 0.4, answered: 8 },
+    ],
+    slots: [
+      { chapterId: "che12-ch03", name: "Kinetics", group: "chemistry", kind: "learn", start: "2026-11-20", end: "2026-12-05" },
+      { chapterId: "bio12-ch05", name: "Molecular Basis", group: "biology", kind: "learn", start: "2026-06-01", end: "2026-06-20" },
+    ],
+    checkpoints: [
+      { date: "2026-12-06", score: 265 },
+      { date: "2027-01-05", score: 350 },
+      { date: "2027-03-15", score: 560 },
+      { date: "2027-05-02", score: 700 },
+    ],
+    today: "2026-11-06",
+    revisionStart: "2027-02-16",
+    mockEveryDays: 5,
+    revisionMockEveryDays: 2,
+    questionsPerDay: 25,
+  };
+  const bp = blueprint(x);
+
+  it("subject targets say what the exam needs", () => {
+    const bio = bp.subjects.find((s) => s.group === "biology")!;
+    expect(bio.correctNeeded).toBe(correctFor(bio.target, 90));
+    expect(bio.accuracyNeeded).toBeCloseTo(bio.correctNeeded / 90);
+  });
+  it("chapter status and marks at stake, biggest first", () => {
+    const st = Object.fromEntries(bp.chapters.map((c) => [c.chapterId, c.status]));
+    expect(st).toEqual({ "bio11-ch08": "fix", "bio12-ch05": "build", "bio12-ch10": "strong", "phy11-ch02": "new", "che12-ch03": "fix" });
+    expect(bp.chapters[0].marks).toBeGreaterThanOrEqual(bp.chapters[1].marks);
+    expect(bp.chapters.find((c) => c.chapterId === "bio12-ch10")!.marks).toBe(0);
+  });
+  it("blocks run between checkpoints; revision blocks are numbered rounds; the last is the final stretch", () => {
+    expect(bp.blocks.map((b) => [b.from, b.to, b.phase, b.round])).toEqual([
+      ["2026-11-06", "2026-12-06", "learn", null],
+      ["2026-12-06", "2027-01-05", "learn", null],
+      ["2027-01-05", "2027-03-15", "learn", null],
+      ["2027-03-15", "2027-05-02", "revision", 1],
+    ]);
+    expect(bp.blocks.at(-1)!.final).toBe(true);
+    expect(bp.blocks[0].mocks).toBe(6);
+    expect(bp.blocks[0].questions).toBe(30 * 25);
+  });
+  it("new chapters come from the course calendar; studied weak chapters are fixed early, most marks first", () => {
+    expect(bp.blocks[0].learn.map((c) => c.chapterId)).toEqual(["che12-ch03"]);
+    // Kinetics is still ahead in the course, so it is learnt there, not in the fix list
+    expect(bp.blocks[0].fix.map((c) => c.chapterId)).toEqual(["bio12-ch05", "bio11-ch08"].sort((a, b) => (bp.chapters.findIndex((c) => c.chapterId === a) - bp.chapters.findIndex((c) => c.chapterId === b))));
+    expect(bp.blocks.at(-1)!.learn).toEqual([]);
+  });
+});

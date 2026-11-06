@@ -190,6 +190,9 @@ function PlanSteps({ lang, goal, rm }: { lang: Lang; goal: GoalPlan; rm: Roadmap
           {rm.reviseFrom && <li>{tf(lang, "planDailyRevise", { d: day(lang, rm.reviseFrom) })}</li>}
         </ul>
       </div>
+      <Link href="/plan/goal" className={`${buttonCls} self-start`}>
+        {t(lang, "goalPlanOpen")}
+      </Link>
     </div>
   );
 }

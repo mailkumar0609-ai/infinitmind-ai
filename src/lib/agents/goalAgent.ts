@@ -168,7 +168,7 @@ export interface Roadmap {
   bySubject: { subject: SubjectGroup; marks: number }[];
   /** The chapters worth the most marks for this student, biggest first. */
   topChapters: { chapterId: string; marks: number }[];
-  /** First day of the revision phase (FINAL_STRETCH_DAYS before the exam), null if it has started. */
+  /** First day of the revision phase (the track's revision days before the exam), null if it has started. */
   reviseFrom: string | null;
 }
 
@@ -187,7 +187,7 @@ const dayIso = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10
  *   vsLine       ahead/behind the start line today; change = movement since the last logged day
  * Plus where the missing marks are (subject, chapter) and when revision starts. Null without a goal or prediction.
  */
-export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, exam: Date, history: DayScore[] = []): Roadmap | null {
+export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, exam: Date, history: DayScore[] = [], revisionDays = FINAL_STRETCH_DAYS): Roadmap | null {
   if (plan.target === null || plan.projected === null) return null;
   const target = plan.target;
   const now = indiaDay(today);
@@ -240,7 +240,7 @@ export function roadmap(plan: GoalPlan, gains: GoalInput["gains"], today: Date, 
     .sort((a, b) => b.marks - a.marks || a.chapterId.localeCompare(b.chapterId))
     .slice(0, TOP_CHAPTERS)
     .map((g) => ({ chapterId: g.chapterId, marks: Math.round(g.marks) }));
-  const revise = tE - FINAL_STRETCH_DAYS;
+  const revise = tE - revisionDays;
   return {
     start,
     checkpoints,
