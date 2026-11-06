@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanLine, lineKind, stripContents, type CleanContext } from "./ncertClean";
+import { cleanLine, lineKind, removeFurniture, stripContents, unspace, type CleanContext } from "./ncertClean";
 
 const bio: CleanContext = {
   subject: "biology",
@@ -60,5 +60,32 @@ describe("arrows and contents", () => {
     const t = "CHAPTER 5 MOLECULAR BASIS OF INHERITANCE 5.1 The DNA 5.2 The Search for Genetic Material 5.10 DNA Fingerprinting In the previous chapter, you have learnt the inheritance patterns.";
     expect(stripContents(t, ["5.1 The DNA", "5.2 The Search for Genetic Material", "5.10 DNA Fingerprinting"])).toBe("In the previous chapter, you have learnt the inheritance patterns.");
     expect(stripContents("DNA is a polymer.", ["5.1 The DNA"])).toBe("DNA is a polymer.");
+  });
+});
+
+describe("figure captions and labels from the PDF", () => {
+  const ph = ["Figure 5.1 A Polynucleotide chain", "Figure 5.2 Double stranded polynucleotide chain", "Figure 5.3 DNA double helix", "Figure 5.4a Nucleosome", "Figure 5.4b EM picture - ‘Beads-on-String’", "Central dogma"];
+  it("removes captions joined into a sentence, keeps bracketed references", () => {
+    expect(removeFurniture("A polymer thus formed has at one end a free Figure 5.1 A Polynucleotide chain phosphate moiety at 5' -end.", ph)).toBe("A polymer thus formed has at one end a free phosphate moiety at 5' -end.");
+    expect(removeFurniture("there are roughly 10 bp in each Figure 5.2 Double stranded polynucleotide chain Figure 5.3 DNA double helix turn.", ph)).toBe("there are roughly 10 bp in each turn.");
+    expect(removeFurniture("In prokaryotes, such as, E. coli, though they do Figure 5.4a Nucleosome not have a defined nucleus.", ph)).toBe("In prokaryotes, such as, E. coli, though they do not have a defined nucleus.");
+    expect(removeFurniture("Both carry positive charges Figure 5.4b EM picture - ‘Beads-on-String’ in their side chains.", ph)).toBe("Both carry positive charges in their side chains.");
+    expect(removeFurniture("This confers stability (Figure 5.3).", ph)).toBe("This confers stability (Figure 5.3).");
+  });
+  it("removes the rest of a split caption and the figure's labels next to it", () => {
+    const f = ["Figure 8.2 Diagram showing comparison of", "eukaryotic cell with other organisms", "Figure 2.1 Bacteria of different shapes", "Cocci Bacilli Spirilla", "Spore Flagellum"];
+    expect(removeFurniture("No organelles, like the ones in Figure 8.2 Diagram showing comparison of eukaryotic cell with other eukaryotes, are found in prokaryotic cells except organisms for ribosomes.", f)).toBe(
+      "No organelles, like the ones in eukaryotes, are found in prokaryotic cells except for ribosomes.",
+    );
+    expect(removeFurniture("Flagellum Spore Cocci Bacilli Figure 2.1 Bacteria of different shapes Though the bacterial structure is very simple.", f)).toBe("Though the bacterial structure is very simple.");
+  });
+  it("removes a label only where it breaks a sentence", () => {
+    expect(removeFurniture("Central dogma In some viruses the flow of information is in reverse direction.", ph)).toBe("In some viruses the flow of information is in reverse direction.");
+    expect(removeFurniture("Francis Crick proposed the Central dogma in molecular biology.", ph)).toBe("Francis Crick proposed the Central dogma in molecular biology.");
+  });
+  it("re-joins letter-spaced words with the chapter's own words", () => {
+    const vocab = new Set(["the", "distance", "between", "helix", "is", "approximately"]);
+    expect(unspace("Consequently, the distance between a bp in a h e l i x i s approximately 0.34 nm.", vocab)).toBe("Consequently, the distance between a bp in a helix is approximately 0.34 nm.");
+    expect(unspace("x y z q w", vocab)).toBe("x y z q w");
   });
 });

@@ -10,6 +10,7 @@ import { SaveLesson } from "@/app/SaveLesson";
 import { Shell, Loading, StatusLegend, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
 import { buildNotes } from "@/lib/notes";
+import furnitureByChapter from "../../../../../../data/processed/ncert_furniture.json";
 import { Contents, FullText, KeyNotes } from "./Notes";
 import { NcertSource } from "../../NcertSource";
 import type { Lang } from "@/lib/i18n";
@@ -88,7 +89,7 @@ async function Read({ params, searchParams }: { params: Params; searchParams: Se
   const notes = buildNotes(shown, {
     subject: chapterId.startsWith("phy") ? "physics" : chapterId.startsWith("che") ? "chemistry" : "biology",
     chapterTitles: (titles ?? []).map((c) => c.name_en as string),
-  });
+  }, (furnitureByChapter as Record<string, string[]>)[chapterId] ?? []);
   const keyCount = notes.reduce((n, s) => n + s.key.length, 0);
   const askedCount = notes.reduce((n, s) => n + s.asked, 0);
   const base = `/ncert/read/${chapterId}`;

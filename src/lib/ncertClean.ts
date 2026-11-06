@@ -40,6 +40,7 @@ export interface CleanContext {
   subject: "physics" | "chemistry" | "biology";
 }
 
+const STOP = new Set("the and of in on to a an is are was for with by from at as or its it this that these those other".split(" "));
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Running heads: chapter titles and subject names printed in capitals at the page top, joined into the text. */
@@ -83,6 +84,91 @@ export function stripContents(text: string, sectionHeadings: string[]): string {
   const lastHead = [...sectionHeadings].filter((h) => text.includes(h)).sort((a, b) => text.lastIndexOf(b) - text.lastIndexOf(a))[0];
   if (!lastHead) return text;
   return text.slice(text.lastIndexOf(lastHead) + lastHead.length).trim();
+}
+
+/**
+ * Removes figure captions and figure/margin labels that the PDF extraction joined into a sentence. `phrases` come from
+ * the PDF itself (scripts/ncert/furniture.py: text printed smaller than the body). Captions ("Figure 5.1 A
+ * Polynucleotide chain") are removed wherever they sit inside a line, except a reference in brackets. Other labels
+ * ("Central dogma") are removed only where they break a sentence: at the start of the line or after a lower-case
+ * word, AND followed by a capital letter; the same words inside a real sentence stay.
+ */
+export function removeFurniture(text: string, phrases: string[]): string {
+  const M = "\u0000"; // where a caption was taken out
+  const pats = phrases.filter((p) => p.length >= 3).map((p) => ({ p, re: esc(p).replace(/\s+/g, "\\s+").replace(/['’]/g, "['’]") }));
+  let s = text;
+  for (const { p, re } of pats) {
+    if (!s.includes(p.split(" ")[0])) continue;
+    if (/^(Fig(ure|\.)|Table)\s*\d/.test(p)) s = s.replace(new RegExp(`(?<!\\()\\s*${re}(?![\\w])`, "g"), ` ${M} `);
+  }
+  // Pieces of the same figure printed in small type right next to a removed caption: the rest of a long caption
+  // (matched word by word, its last words may land a little later in the line) and the figure's labels (any order).
+  if (s.includes(M)) {
+    const small = phrases.filter((p) => !/^(Fig(ure|\.)|Table)\s*\d/.test(p) && /[A-Za-z]{3}/.test(p));
+    const labelWords = new Set(small.filter((p) => p.split(" ").length <= 4).flatMap((p) => p.split(" ")).filter((w) => w.length >= 3 && !STOP.has(w.toLowerCase())));
+    for (let guard = 0, changed = true; changed && guard < 20; guard++) {
+      changed = false;
+      for (const p of small) {
+        const w = p.split(" ");
+        for (let k = w.length; k >= Math.min(2, w.length); k--) {
+          const head = esc(w.slice(0, k).join(" ")).replace(/\s+/g, "\\s+");
+          const after = new RegExp(`${M}\\s*${head}(?![\\w])`);
+          if (after.test(s)) {
+            s = s.replace(after, M);
+            const rest = w.slice(k).join(" ");
+            if (rest && rest.split(" ").length <= 2) s = s.replace(new RegExp(`(?<=[a-z]\\s)${esc(rest)}\\s(?=[a-z])`), "");
+            changed = true;
+            break;
+          }
+          const tail = esc(w.slice(w.length - k).join(" ")).replace(/\s+/g, "\\s+");
+          const before = new RegExp(`(?<![\\w])${tail}\\s*${M}`);
+          if (before.test(s)) {
+            s = s.replace(before, M);
+            changed = true;
+            break;
+          }
+        }
+      }
+      // single label words (Flagellum, Spore, Cocci …) right before or after the caption
+      const next = s
+        .replace(new RegExp(`(?<![\\w])([A-Za-z][\\w-]+)\\s*${M}`, "g"), (m, word: string) => (labelWords.has(word) ? M : m))
+        .replace(new RegExp(`${M}\\s*([A-Z][\\w-]+)(?![\\w])`, "g"), (m, word: string) => (labelWords.has(word) ? M : m));
+      if (next !== s) {
+        s = next;
+        changed = true;
+      }
+    }
+  }
+  s = s.replace(new RegExp(`\\s*${M}\\s*`, "g"), " ");
+  // Labels elsewhere: only where they break a sentence (line start or after a lower-case word, then a capital).
+  for (const { p, re } of pats) {
+    if (/^(Fig(ure|\.)|Table)\s*\d/.test(p) || !/[A-Za-z]{4}/.test(p) || p.split(" ").length > 8 || !s.includes(p.split(" ")[0])) continue;
+    s = s.replace(new RegExp(`(^|(?<=[a-z,;]\\s))${re}\\s+(?=[A-Z])`, "g"), "");
+  }
+  return s.replace(/\s{2,}/g, " ").trim();
+}
+
+/**
+ * Re-joins words the PDF letter-spaced ("a h e l i x i s" → "a helix is") using the chapter's own words: runs of 4+
+ * single letters are split into the longest known words; a run that cannot be split fully is left as it was.
+ */
+export function unspace(text: string, vocab: Set<string>): string {
+  return text.replace(/\b(?:[A-Za-z] ){3,}[A-Za-z]\b/g, (run) => {
+    const letters = run.replace(/ /g, "");
+    const lower = letters.toLowerCase();
+    const best: (string[] | null)[] = Array(lower.length + 1).fill(null);
+    best[0] = [];
+    for (let i = 1; i <= lower.length; i++) {
+      for (let j = Math.max(0, i - 20); j < i; j++) {
+        const w = lower.slice(j, i);
+        if (best[j] && (vocab.has(w) || (w.length === 1 && /[ai]/.test(w)))) {
+          const cand = [...best[j]!, letters.slice(j, i)];
+          if (!best[i] || cand.length < best[i]!.length) best[i] = cand;
+        }
+      }
+    }
+    return best[lower.length] ? best[lower.length]!.join(" ") : run;
+  });
 }
 
 export type LineKind = "text" | "list" | "question" | "toc";

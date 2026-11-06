@@ -5,7 +5,7 @@
  *                NEET has asked, as clean bullets (no reader questions, no contents lines)
  * Text is cleaned with src/lib/ncertClean.ts.
  */
-import { cleanLine, lineKind, stripContents, type CleanContext, type LineKind } from "@/lib/ncertClean";
+import { cleanLine, lineKind, removeFurniture, stripContents, unspace, type CleanContext, type LineKind } from "@/lib/ncertClean";
 import type { ReadingSection } from "@/lib/lines/server";
 import type { LineStatus } from "@/lib/lines";
 
@@ -39,14 +39,17 @@ export function splitHeading(h: string): { number: string; title: string } {
 export const isKey = (l: { tier: string; asked: number; kind: LineKind; text: string }) =>
   (l.tier === "gold" || l.tier === "high" || l.asked > 0) && (l.kind === "text" || l.kind === "list") && !/:\s*$/.test(l.text); // a lead-in ("…as follows:") is not a point
 
-export function buildNotes(sections: ReadingSection[], ctx: CleanContext): NoteSection[] {
+/** `furniture`: this chapter's figure captions and labels from the PDF (data/processed/ncert_furniture.json). */
+export function buildNotes(sections: ReadingSection[], ctx: CleanContext, furniture: string[] = []): NoteSection[] {
   const headings = sections.map((s) => s.heading);
+  // The chapter's own words, for re-joining letter-spaced words.
+  const vocab = new Set(sections.flatMap((s) => s.lines.flatMap((l) => l.text.toLowerCase().match(/[a-z]{2,}/g) ?? [])));
   return sections.map((s, si) => {
     const lines: (NoteLine & { chunkId: string })[] = s.lines
       .map((l, i) => {
         let raw = l.text;
         if (si === 0 && i === 0) raw = stripContents(raw, headings);
-        const text = cleanLine(raw, ctx);
+        const text = unspace(cleanLine(removeFurniture(raw, furniture), ctx), vocab);
         return { id: l.id, chunkId: l.chunkId ?? s.sectionId, text, kind: lineKind(text), tier: l.tier, asked: l.asked, status: l.status };
       })
       .filter((l) => l.text.length > 0 && l.kind !== "toc");

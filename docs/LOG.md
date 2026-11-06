@@ -2236,3 +2236,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Not fixed (needs a per-line repair pass, e.g. the two-check AI rule once a model key works): figure captions spliced
   mid-sentence ("…a free Figure 5.1 A Polynucleotide chain phosphate…"), margin labels ("Central dogma In some
   viruses…"), letter-spaced words ("h e l i x"), broken equations in Physics/Chemistry.
+- Reader, part 2 (2026-11-06): figure captions and figure/margin labels now removed using the PDFs themselves:
+  `scripts/ncert/furniture.py` lists every text printed smaller than the body (captions, labels) per chapter →
+  `data/processed/ncert_furniture.json` (Biology XI + XII, 34 chapters; PDFs from the earlier extraction). The reader
+  removes captions inside sentences, the rest of split captions and label words next to them, labels that break a
+  sentence (capital after), and re-joins letter-spaced words from the chapter's own words. Check on 25 random real
+  Biology lines with spliced captions: 25/25 caption-free, ~20 read exactly as the book; a few labels between ordinary
+  words remain on purpose (removing them by rule could delete real text).
+- Physics and Chemistry: their PDFs are not here (ncert.nic.in is blocked from this workspace), so their captions and
+  equations are not fixed yet. Equations lose fractions/powers in any text extraction; the real fix is to show the
+  equation as a crop of the NCERT page.
