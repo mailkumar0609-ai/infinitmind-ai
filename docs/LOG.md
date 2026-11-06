@@ -2218,3 +2218,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   repeated while it shows. A tools row right under it (`ToolsRow.tsx`: revise mistakes, weak chapters, study coach,
   notebook, all tools — opens and scrolls to the folded "More tools") so tools are reachable without scrolling.
 - Polish after a phone-width render (2026-11-06): tool chips no longer wrap (one line, sideways scroll); the top banner drops its "solve N more questions" line while the plan card shows (no duplicate message). Checked light and dark at 390 px.
+- Polish (2026-11-06, phone check of a new account): streak tile says "0 days"/"1 day" (was "day(s)"); the 7-dot strip is the last 7 days, now labelled so and with a done/missed colour key (red dots were unexplained).

@@ -169,7 +169,19 @@ async function Today() {
       <DashboardTiles lang={lang} streak={v.streak} stats={stats} />
 
       <section className="flex flex-col gap-2" aria-label={t(lang, "tileStreak")}>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "weekStrip", { n: v.week.filter((d) => d.status === "done").length })}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p>{tf(lang, "weekStrip", { n: v.week.filter((d) => d.status === "done").length })}</p>
+          <p className="flex items-center gap-3 text-xs">
+            <span className="flex items-center gap-1">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              {t(lang, "weekDone")}
+            </span>
+            <span className="flex items-center gap-1">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-red-400" />
+              {t(lang, "weekMissed")}
+            </span>
+          </p>
+        </div>
         <div className="flex gap-2" aria-hidden>
           {v.week.map((d) => (
             <span key={d.date} title={`${d.date}: ${d.status}`} className={`h-3 flex-1 rounded ${DOT[d.status]}`} />

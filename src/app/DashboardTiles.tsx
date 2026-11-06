@@ -8,7 +8,7 @@ export function DashboardTiles({ lang, streak, stats }: { lang: Lang; streak?: n
   const pct = Math.round(stats.highYieldShare * 100);
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {streak !== undefined && <Tile href="/today" label={t(lang, "tileStreak")} value={tf(lang, "tileDays", { n: streak })} tone={streak > 0 ? "good" : "default"} />}
+      {streak !== undefined && <Tile href="/today" label={t(lang, "tileStreak")} value={streak === 1 ? t(lang, "tileDay1") : tf(lang, "tileDays", { n: streak })} tone={streak > 0 ? "good" : "default"} />}
       <Tile
         href="/predict"
         label={t(lang, "tilePredicted")}
