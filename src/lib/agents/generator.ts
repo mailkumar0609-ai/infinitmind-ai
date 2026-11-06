@@ -163,6 +163,14 @@ type RawDraft = z.infer<typeof draftSchema>;
 
 /** First JSON object in a model reply (models sometimes add text or ``` fences around it). */
 export function extractJson(text: string): unknown {
+  // the whole reply first (JSON mode, or a reply in a ```json fence); a bare list becomes { questions: [...] }
+  const whole = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    const v = JSON.parse(whole);
+    return Array.isArray(v) ? { questions: v } : v;
+  } catch {
+    // fall through: an object somewhere inside other text
+  }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("no JSON object in the reply");

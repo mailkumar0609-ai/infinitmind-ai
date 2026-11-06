@@ -165,3 +165,13 @@ describe("Exemplar style examples", () => {
     expect(r.rejected[0].reason).toBe("too close to an existing question");
   });
 });
+
+describe("extractJson reads every reply shape the models send", async () => {
+  const { extractJson } = await import("./generator");
+  it("an object, a fenced object, a bare list (Gemini JSON mode), an object inside text", () => {
+    expect(extractJson('{"questions":[{"a":1}]}')).toEqual({ questions: [{ a: 1 }] });
+    expect(extractJson('```json\n{"answers":["A"]}\n```')).toEqual({ answers: ["A"] });
+    expect(extractJson('[\n  {"stem": "x"},\n  {"stem": "y"}\n]')).toEqual({ questions: [{ stem: "x" }, { stem: "y" }] });
+    expect(extractJson('Here you go: {"answers":["B"]} done')).toEqual({ answers: ["B"] });
+  });
+});
