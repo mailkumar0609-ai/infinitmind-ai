@@ -159,6 +159,7 @@ export async function generateDrafts(
       count,
       existingStems: existing.map((e) => e.stem_en),
       styleExamples: pickStyleExamples(pool, style, p.id),
+      levelExamples: await realExamples(db, p.chapter_id).catch(() => []),
     }, budgetedLLM("generate", db));
   } catch (e) {
     return { created: 0, autoApproved: 0, rejected: [], error: `The model call failed: ${(e as Error).message.slice(0, 300)}` };

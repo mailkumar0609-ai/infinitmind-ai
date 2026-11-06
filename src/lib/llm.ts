@@ -242,6 +242,14 @@ interface GeminiReply {
   modelVersion?: string;
 }
 
+/**
+ * Gemini 2.5 models "think" before answering and those hidden tokens count against maxOutputTokens, so a caller asking
+ * for a 60-token verdict could get an empty or cut-off reply. The caller's number is the size of the VISIBLE reply;
+ * this adds room for thinking on top. Billing is by tokens actually used, so short answers stay cheap.
+ */
+export const GEMINI_THINKING_ROOM = 6000;
+export const geminiOutputLimit = (visible: number | undefined) => (visible ?? 1024) + GEMINI_THINKING_ROOM;
+
 /** Google Gemini (generativelanguage.googleapis.com). LLM_PROVIDER=gemini, GEMINI_API_KEY, LLM_MODEL (e.g. a Flash model). */
 class GeminiProvider implements LLMProvider {
   constructor(
@@ -264,7 +272,7 @@ class GeminiProvider implements LLMProvider {
     const data = await this.call(model, {
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents: toGeminiContents(req.messages),
-      generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
+      generationConfig: { maxOutputTokens: geminiOutputLimit(req.maxTokens), temperature: req.temperature ?? 0.2 },
     }, req.timeoutMs);
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     return {
@@ -294,7 +302,7 @@ class GeminiProvider implements LLMProvider {
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents,
       tools: [{ functionDeclarations: req.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.inputSchema) })) }],
-      generationConfig: { maxOutputTokens: req.maxTokens ?? 1024, temperature: req.temperature ?? 0.2 },
+      generationConfig: { maxOutputTokens: geminiOutputLimit(req.maxTokens), temperature: req.temperature ?? 0.2 },
     }, req.timeoutMs);
     const cand = data.candidates?.[0];
     const parts = cand?.content?.parts ?? [];

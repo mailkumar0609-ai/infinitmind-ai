@@ -53,6 +53,8 @@ export interface GenerateRequest {
   existingStems: string[];
   /** Official NCERT Exemplar questions of the same chapter, shown for style only (see pickStyleExamples). */
   styleExamples?: StyleExample[];
+  /** Recent real NEET questions of the same chapter (official NTA papers): the LEVEL to match, never to copy. */
+  levelExamples?: { year: number | null; stem: string; options: Record<string, string> }[];
 }
 
 export interface StyleExample {
@@ -218,6 +220,19 @@ export function buildPrompt(req: GenerateRequest): { system: string; user: strin
         examples +
         "\n</style_examples>"
       : "",
+    (req.levelExamples ?? []).length
+      ? "Real NEET questions from this chapter (official papers), for LEVEL ONLY: your questions must be at least this hard — " +
+        "same depth of reasoning, same kind of numbers and traps. Never copy, reword or reuse them:\n<level_examples>\n" +
+        (req.levelExamples ?? [])
+          .slice(0, 3)
+          .map((e, i) => `NEET ${e.year ?? ""} (${i + 1}). ${e.stem.slice(0, 600)}\n${LABELS.map((l) => `(${l}) ${e.options[l] ?? ""}`).join("\n")}`)
+          .join("\n\n") +
+        "\n</level_examples>"
+      : "",
+    req.passage.subject === "physics" || req.passage.subject === "chemistry"
+      ? "This is NEET Physics/Chemistry: prefer numerical or multi-step application questions (two or more ideas combined, a value to work out, " +
+        "a common trap in the distractors) over plain recall. A one-line definition question is below NEET level."
+      : "",
     "",
     "- Numerical question (every option a number): add \"calc\", one arithmetic expression for the correct option's value " +
       "(numbers, + - * / ^, parentheses, sqrt, ln, log10, exp, sin/cos/tan in degrees, pi); code recomputes it. Omit calc otherwise.",
@@ -248,7 +263,7 @@ function solverPrompt(passage: SourcePassage, drafts: RawDraft[]): { system: str
 export async function generateQuestions(req: GenerateRequest, llm: LLMProvider = getLLM()): Promise<GenerateResult> {
   const count = Math.max(1, Math.min(MAX_PER_REQUEST, Math.floor(req.count)));
   const { system, user } = buildPrompt({ ...req, count });
-  const reply = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 900 * count + 400, temperature: 0.7 });
+  const reply = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 3000 * count + 2000, temperature: 0.7 });
   let inputTokens = reply.inputTokens;
   let outputTokens = reply.outputTokens;
 
