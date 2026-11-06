@@ -2217,3 +2217,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   mock) with a progress bar and one button on the current step; hidden once all 4 are done; the goal card is not
   repeated while it shows. A tools row right under it (`ToolsRow.tsx`: revise mistakes, weak chapters, study coach,
   notebook, all tools — opens and scrolls to the folded "More tools") so tools are reachable without scrolling.
+- Polish after a phone-width render (2026-11-06): tool chips no longer wrap (one line, sideways scroll); the top banner drops its "solve N more questions" line while the plan card shows (no duplicate message). Checked light and dark at 390 px.

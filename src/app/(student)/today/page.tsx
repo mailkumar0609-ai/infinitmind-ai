@@ -73,7 +73,7 @@ async function Today() {
 
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
-      <TodayHero lang={lang} name={profile.displayName ?? ""} daysToExam={daysToExam} examYear={examYear} stats={stats} now={now} />
+      <TodayHero lang={lang} name={profile.displayName ?? ""} daysToExam={daysToExam} examYear={examYear} stats={stats} now={now} quiet={showStart} />
 
       {trialLeft !== null && trialLeft <= TRIAL_WARN_DAYS && (
         <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm dark:border-brand-800 dark:bg-brand-950/40">

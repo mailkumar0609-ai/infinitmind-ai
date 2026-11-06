@@ -5,7 +5,7 @@ import { t, tf, type Lang } from "@/lib/i18n";
 import { startMistakeRevision, startWeakPractice } from "@/app/(student)/tests/actions";
 
 const chip =
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-brand-950 hover:border-brand-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white";
+  "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-brand-950 hover:border-brand-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white";
 
 /** Tools in reach at the top of Today (a sideways-scrolling row), so nothing useful hides at the bottom. */
 export function ToolsRow({ lang, mistakesDue, hasWeak }: { lang: Lang; mistakesDue: number; hasWeak: boolean }) {
@@ -17,7 +17,7 @@ export function ToolsRow({ lang, mistakesDue, hasWeak }: { lang: Lang; mistakesD
   };
   return (
     <nav aria-label={t(lang, "toolsTitle")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
-      <ul className="flex gap-2">
+      <ul className="flex w-max gap-2 pb-1">
         {mistakesDue > 0 && (
           <li>
             <form action={startMistakeRevision}>

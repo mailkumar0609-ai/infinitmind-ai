@@ -13,8 +13,8 @@ function greetingKey(now: Date): MsgKey {
 }
 
 /** First thing a student sees after signing in: who they are, how long to NEET, and what the app knows about them. */
-export function TodayHero(props: { lang: Lang; name: string; daysToExam: number; examYear: number; stats: DashboardStats | null; now: Date }) {
-  const { lang, name, daysToExam, examYear, stats, now } = props;
+export function TodayHero(props: { lang: Lang; name: string; daysToExam: number; examYear: number; stats: DashboardStats | null; now: Date; quiet?: boolean }) {
+  const { lang, name, daysToExam, examYear, stats, now, quiet } = props;
   const first = name.trim().split(/\s+/)[0] ?? "";
   return (
     <section className="relative overflow-hidden rounded-3xl bg-[#0E1440] p-6 text-white shadow-[0_8px_30px_rgba(14,20,64,0.18)] md:p-8">
@@ -34,10 +34,11 @@ export function TodayHero(props: { lang: Lang; name: string; daysToExam: number;
           </p>
           {stats.prediction.max === 720 && <RankLine lang={lang} low={stats.prediction.low} high={stats.prediction.high} tone="dark" />}
         </div>
-      ) : (
+      ) : quiet ? null : (
         <p className="relative mt-4 max-w-md text-base leading-relaxed">{tf(lang, "heroPredictSoon", { n: stats?.questionsToPrediction ?? 0 })}</p>
       )}
-      <p className="relative mt-1 text-sm text-[#B9C1E6]">{t(lang, "heroTagline")}</p>
+      {/* While the plan card shows, it explains the next step; the banner stays short. */}
+      {!quiet && <p className="relative mt-1 text-sm text-[#B9C1E6]">{t(lang, "heroTagline")}</p>}
     </section>
   );
 }
