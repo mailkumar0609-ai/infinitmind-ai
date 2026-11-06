@@ -80,3 +80,28 @@ describe("teaching engine", () => {
     expect(d.reasons.find((r) => r.key === "rsRoot")?.vars).toMatchObject({ root: "Vectors", target: "Newton's laws" });
   });
 });
+
+describe("the daily mission follows the full plan", () => {
+  it("this block's weak chapter leads, and the mission says why", () => {
+    const s: AgentState = {
+      today: "2026-11-10",
+      concepts: [
+        { id: "a", chapterId: "bio11-ch02", name: "Kingdom Monera", probability: 0.9 },
+        { id: "b", chapterId: "bio12-ch05", name: "DNA replication", probability: 0.6 },
+      ],
+      mastery: new Map([
+        ["a", { mastery: 0.3, attempts: 6 }],
+        ["b", { mastery: 0.3, attempts: 6 }],
+      ]),
+      missions: [],
+      lastMockDate: "2026-11-09",
+      reviewCandidates: [],
+      lastCoach: null,
+      plan: { learn: [], fix: ["bio12-ch05"] },
+    };
+    const d = decideMission(s);
+    expect(d.focus[0].conceptId).toBe("b");
+    expect(d.reasons.some((r) => r.key === "rsPlanFix")).toBe(true);
+    expect(decideMission({ ...s, plan: undefined }).focus[0].conceptId).toBe("a");
+  });
+});

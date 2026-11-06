@@ -139,3 +139,24 @@ describe("plan without a target", () => {
     expect(bp.blocks[0]).toMatchObject({ score: null, learn: [{ chapterId: "phy12-ch01" }] });
   });
 });
+
+describe("each chapter in one block", () => {
+  it("a chapter across a block boundary is listed only where it starts (or today, if under way)", () => {
+    const bp = blueprint({
+      target: null,
+      parts: [],
+      chapters: [],
+      slots: [
+        { chapterId: "phy11-ch03", name: "Motion in a Plane", group: "physics", kind: "learn", start: "2026-11-30", end: "2026-12-12" },
+        { chapterId: "phy11-ch02", name: "Motion in a Straight Line", group: "physics", kind: "learn", start: "2026-10-28", end: "2026-11-10" },
+      ],
+      checkpoints: [{ date: "2026-12-06", score: null }, { date: "2027-01-05", score: null }],
+      today: "2026-11-06",
+      revisionStart: "2027-02-16",
+      mockEveryDays: 14,
+      revisionMockEveryDays: 4,
+      questionsPerDay: 20,
+    });
+    expect(bp.blocks.map((b) => b.learn.map((c) => c.chapterId))).toEqual([["phy11-ch03", "phy11-ch02"], []]);
+  });
+});

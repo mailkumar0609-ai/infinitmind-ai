@@ -5,6 +5,9 @@ import { TRACKS, examDate, examYearFor, type StudyStage } from "@/config/tracks"
 import { indiaDay, planToGoal, roadmap, suggestTarget, type DayScore, type GoalPlan, type Roadmap } from "@/lib/agents/goalAgent";
 import type { PaperPrediction } from "@/lib/agents/predictor";
 import { armsFor } from "@/lib/experiments";
+import { buildPlan } from "@/lib/agents/blueprint";
+import { partQuestions } from "@/lib/agents/predictor";
+import { courseFor } from "@/lib/course/server";
 
 /**
  * Server side of the Goal Agent: reads ONE student's target, study hours, exam year and their stored score prediction
@@ -184,4 +187,27 @@ export async function startStatus(studentId: string, db: SupabaseClient = getSup
     db.from("attempts").select("id, tests!inner(kind)", { count: "exact", head: true }).eq("student_id", studentId).eq("tests.kind", "mock").not("result", "is", null),
   ]);
   return { missionDone: (m.count ?? 0) > 0, mockDone: (k.count ?? 0) > 0 };
+}
+
+/**
+ * The full plan's current focus for the daily mission job (service role): builds the same plan as /plan/goal from the
+ * stored prediction, the Goal Agent's plan and the course, and returns the chapters of the current block.
+ */
+export async function planFocusFor(
+  studentId: string,
+  goal: Awaited<ReturnType<typeof goalFor>> | null,
+  db: SupabaseClient = getSupabaseAdminServer(),
+): Promise<{ learn: string[]; fix: string[] } | null> {
+  const [{ data: p }, { data: cache }] = await Promise.all([
+    db.from("profiles").select("study_stage, target_year, daily_study_hours, created_at").eq("id", studentId).maybeSingle(),
+    db.from("prediction_cache").select("payload").eq("student_id", studentId).maybeSingle(),
+  ]);
+  if (!p?.study_stage) return null;
+  const stage = p.study_stage as StudyStage;
+  const profile = { studyStage: stage, targetYear: (p.target_year as number | null) ?? null, dailyStudyHours: (p.daily_study_hours as number | null) ?? null };
+  const course = await courseFor(db, profile, (p.created_at as string | null) ?? null, "en");
+  const now = new Date();
+  const exam = course?.examDate ?? indiaDay(examDate(examYearFor(stage, profile.targetYear, now)));
+  const { focusNow } = buildPlan({ stage, today: indiaDay(now), exam, goal, prediction: (cache?.payload as PaperPrediction | undefined) ?? null, course, questionsOf: partQuestions });
+  return focusNow;
 }

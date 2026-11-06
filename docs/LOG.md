@@ -2,6 +2,22 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-06 — The plan drives the daily mission; clearer plan page
+
+- Founder (screenshots): unclear how the plan is taught (open each chapter? automated?), labels "Fix first / Not tested
+  yet / Learn + fix" unclear, chapters repeated across blocks.
+- **Automated now**: `buildPlan()` (blueprint.ts) is the one builder for the page and the 06:00 mission job
+  (`planFocusFor` in agent/goal.ts, course via new `courseFor(db, …)`). Its current block — the course's chapter in each
+  subject + this block's weak chapters — is passed to the Study Agent (`AgentState.plan`); their concepts get ×2 (fix)
+  / ×1.5 (course) priority, and the mission's "why" says "Your plan: … is in this month's weak chapters" or "… the chapter
+  your course is on now". Works with or without a target. Test in teacher.test.ts.
+- **Page**: "How this plan runs every day" box (agent builds the mission at 6:00; Start on Today; Read a new chapter first;
+  answers move chapters off the fix list; mocks come by themselves) + "Right now your agent works on: …" + button.
+  Labels: Weak: fix (<60%) / Getting there / Target reached / Not tested yet (<3 answers), with a legend; block tag
+  "New + weak chapters".
+- **Bug fixed**: a course chapter spanning two blocks was listed in both; now only in the block where it starts (or today).
+- Before this, missions ignored the course calendar entirely (only forecast × weakness × subject weight).
+
 ## 2026-11-06 — Full plan for every student: no target, Class 11, Class 12, dropper
 
 - `/plan/goal` now works for everyone (linked from every state of the Today goal card):

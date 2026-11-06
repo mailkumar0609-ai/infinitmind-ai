@@ -20,7 +20,7 @@ import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
 import { mistakeQueue } from "@/lib/practiceInsights";
-import { goalFor, mockRulesFor } from "./goal";
+import { goalFor, planFocusFor, mockRulesFor } from "./goal";
 import { MIN_STUDENT_N, expectedRight, skipInMission, twinBonus, type QuestionStat } from "@/lib/agents/twin";
 import { ruleMessage } from "@/lib/agents/mockAnalyst";
 import { fixSet, topMisconception, FIX_SIZE } from "@/lib/agents/misconceptionAgent";
@@ -332,6 +332,10 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     state.goal = goal;
     await logEvent(db, studentId, "goal", "plan", { status: goal.status, projected: goal.projected, target: goal.target, perWeek: goal.perWeek, weights: goal.subjectWeight, size: goal.missionSize, mockEvery: goal.mockEveryDays, arms: goal.arms });
   }
+  // Full plan (/plan/goal), with or without a target: the course's chapter in each subject and this block's weak
+  // chapters lead the mission.
+  const planFocus = await planFocusFor(studentId, goal, db).catch(() => null);
+  if (planFocus) state.plan = planFocus;
   const decision = decideMission(state);
   // Mock Analyst: on a mock day, remind the student of their own exam rules from earlier mocks.
   if (decision.kind === "mock") {

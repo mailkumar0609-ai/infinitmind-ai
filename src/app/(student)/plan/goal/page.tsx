@@ -4,7 +4,7 @@ import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { goalFor } from "@/lib/agent/goal";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { getCourse } from "@/lib/course/server";
-import { blueprint, correctFor, monthlyDates, stagePhases, type Block, type ChapterStatus, type Phase } from "@/lib/agents/blueprint";
+import { buildPlan, correctFor, type Block, type ChapterStatus, type Phase } from "@/lib/agents/blueprint";
 import { indiaDay } from "@/lib/agents/goalAgent";
 import { partQuestions } from "@/lib/agents/predictor";
 import { rankForScore, roundRank } from "@/lib/rank/estimate";
@@ -43,27 +43,10 @@ async function GoalPlan() {
     consent.tracking ? getPrediction().catch(() => null) : null,
     getCourse(user.id, profile, lang).catch(() => null),
   ]);
-  const rm = goal?.roadmap ?? null;
   const today = indiaDay(new Date());
   const examYear = examYearFor(stage, profile.targetYear, new Date());
   const exam = course?.examDate ?? indiaDay(examDate(examYear));
-  const revisionStart = course?.revisionStart ?? rm?.reviseFrom ?? today;
-  const phases = stagePhases(stage, today, exam, revisionStart);
-  const scored = !!(goal && rm && goal.target !== null && goal.projected !== null && pred?.enoughData);
-  const target = scored ? goal!.target : null;
-  const names = new Map<string, string>([...Object.entries(rm?.names ?? {}), ...(course?.slots ?? []).map((s) => [s.chapterId, s.name] as [string, string])]);
-  const bp = blueprint({
-    target,
-    parts: scored ? pred!.parts.map((p) => ({ group: p.group, score: p.prediction.score ?? 0, max: p.prediction.maxScore, questions: partQuestions(p.group), accuracy: p.prediction.accuracy })) : [],
-    chapters: (pred?.chapters ?? []).map((c) => ({ ...c, name: names.get(c.chapterId) ?? c.chapterId, group: pred!.parts.find((p) => c.chapterId.startsWith(p.group.slice(0, 3)))?.group ?? "biology" })),
-    slots: course?.slots ?? [],
-    checkpoints: scored ? rm!.checkpoints.filter((c) => c.state !== "met" && c.state !== "missed") : monthlyDates(today, exam),
-    today,
-    revisionStart,
-    mockEveryDays: goal?.mockEveryDays ?? TRACKS[stage].mockEveryDays,
-    revisionMockEveryDays: TRACKS[stage].finalMockEveryDays,
-    questionsPerDay: goal?.missionSize ?? course?.daily.questions ?? 20,
-  });
+  const { bp, scored, target, phases, focusNow } = buildPlan({ stage, today, exam, goal, prediction: pred, course, questionsOf: partQuestions });
   const rank = target !== null ? rankForScore(target) : null;
   const allQ = bp.subjects.reduce((a, s) => a + s.questions, 0);
   const daily = course?.daily;
@@ -78,6 +61,24 @@ async function GoalPlan() {
           {t(lang, "bpTrackChange")}
         </Link>
       </p>
+
+      <section className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/40">
+        <h2 className="text-lg font-semibold text-emerald-950 dark:text-emerald-100">{t(lang, "bpAuto")}</h2>
+        <ol className="list-decimal pl-5 text-sm leading-relaxed text-emerald-950 dark:text-emerald-100">
+          <li>{t(lang, "bpAuto_1")}</li>
+          <li>{t(lang, "bpAuto_2")}</li>
+          <li>{t(lang, "bpAuto_3")}</li>
+          <li>{t(lang, "bpAuto_4")}</li>
+        </ol>
+        {focusNow.learn.length + focusNow.fix.length > 0 && (
+          <p className="text-sm font-medium text-emerald-950 dark:text-emerald-100">
+            {tf(lang, "bpAutoNow", { c: [...new Set([...focusNow.learn, ...focusNow.fix])].map((id) => bp.chapters.find((c) => c.chapterId === id)?.name ?? bp.blocks[0]?.learn.find((c) => c.chapterId === id)?.name ?? id).join(", ") })}
+          </p>
+        )}
+        <Link href="/today" className={`${buttonCls} self-start`}>
+          {t(lang, "bpAutoGo")}
+        </Link>
+      </section>
 
       {goal?.suggested && target !== null && (
         <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 dark:border-brand-800 dark:bg-brand-950/40">
@@ -209,6 +210,7 @@ async function GoalPlan() {
       <section className={card}>
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bpChapters")}</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "bpChaptersHelp")}</p>
+        <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{t(lang, "bpLegend")}</p>
         {bp.subjects.map((s) => {
           const list = bp.chapters.filter((c) => c.group === s.group);
           const fix = list.filter((c) => c.status === "fix").length;

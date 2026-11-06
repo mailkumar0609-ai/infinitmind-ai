@@ -135,8 +135,13 @@ export function blueprint(x: BlueprintInput): Blueprint {
     const to = dayNo(cp.date);
     const days = Math.max(1, to - from);
     const phase = from >= rev ? "revision" : "learn";
+    // each chapter once: in the block where it starts (a chapter already under way counts from today)
     const learn = x.slots
-      .filter((s) => dayNo(s.start) <= to && dayNo(s.end) >= from && dayNo(s.start) < rev)
+      .filter((s) => dayNo(s.end) >= t0 && dayNo(s.start) < rev)
+      .filter((s) => {
+        const d = Math.max(dayNo(s.start), t0);
+        return d >= from && (d < to || (i === cps.length - 1 && d <= to));
+      })
       .map((s) => ({ chapterId: s.chapterId, name: s.name, group: s.group }));
     blocks.push({
       from: new Date(from * DAY).toISOString().slice(0, 10),
@@ -224,4 +229,57 @@ export function stagePhases(stage: StudyStage, today: string, exam: string, revi
   }
   add("last", last, exam, null);
   return raw.filter((p) => p.to > today).map((p) => ({ ...p, from: p.from < today ? today : p.from }));
+}
+
+/** What the shared builder needs: the Goal Agent's plan, the stored prediction and the course (any may be missing). */
+export interface PlanSources {
+  stage: StudyStage;
+  today: string;
+  exam: string;
+  goal: {
+    target: number | null;
+    projected: number | null;
+    mockEveryDays: number;
+    missionSize: number;
+    roadmap: { checkpoints: { date: string; score: number; state: string }[]; reviseFrom: string | null; names: Record<string, string> } | null;
+  } | null;
+  prediction: {
+    enoughData: boolean;
+    parts: { group: SubjectGroup; prediction: { score: number | null; maxScore: number; accuracy: number | null } }[];
+    chapters?: { chapterId: string; questions: number; accuracy: number; answered: number }[];
+  } | null;
+  course: { revisionStart: string; slots: CourseSlot[]; daily: { questions: number }; now: { current: CourseSlot | null }[] } | null;
+  questionsOf: (g: SubjectGroup) => number;
+}
+
+const GROUP_BY_PREFIX: Record<string, SubjectGroup> = { phy: "physics", che: "chemistry", bio: "biology" };
+
+/** The one place the full plan is built: the /plan/goal page shows it, the daily mission job follows its current block. */
+export function buildPlan(x: PlanSources) {
+  const rm = x.goal?.roadmap ?? null;
+  const revisionStart = x.course?.revisionStart ?? rm?.reviseFrom ?? x.today;
+  const scored = !!(x.goal && rm && x.goal.target !== null && x.goal.projected !== null && x.prediction?.enoughData);
+  const target = scored ? x.goal!.target : null;
+  const names = new Map<string, string>([...Object.entries(rm?.names ?? {}), ...(x.course?.slots ?? []).map((s) => [s.chapterId, s.name] as [string, string])]);
+  const t = TRACKS[x.stage];
+  const bp = blueprint({
+    target,
+    parts: scored
+      ? x.prediction!.parts.map((p) => ({ group: p.group, score: p.prediction.score ?? 0, max: p.prediction.maxScore, questions: x.questionsOf(p.group), accuracy: p.prediction.accuracy }))
+      : [],
+    chapters: (x.prediction?.chapters ?? []).map((c) => ({ ...c, name: names.get(c.chapterId) ?? c.chapterId, group: GROUP_BY_PREFIX[c.chapterId.slice(0, 3)] ?? "biology" })),
+    slots: x.course?.slots ?? [],
+    checkpoints: scored ? rm!.checkpoints.filter((c) => c.state !== "met" && c.state !== "missed") : monthlyDates(x.today, x.exam),
+    today: x.today,
+    revisionStart,
+    mockEveryDays: x.goal?.mockEveryDays ?? t.mockEveryDays,
+    revisionMockEveryDays: t.finalMockEveryDays,
+    questionsPerDay: x.goal?.missionSize ?? x.course?.daily.questions ?? 20,
+  });
+  // what the daily mission works on now: the course's chapter in each subject + this block's weak chapters
+  const focusNow = {
+    learn: (x.course?.now ?? []).map((n) => n.current?.chapterId).filter((id): id is string => !!id),
+    fix: (bp.blocks[0]?.fix ?? []).map((c) => c.chapterId),
+  };
+  return { bp, scored, target, revisionStart, phases: stagePhases(x.stage, x.today, x.exam, revisionStart), focusNow };
 }

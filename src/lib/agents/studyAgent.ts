@@ -80,7 +80,13 @@ export interface AgentState {
   lastCoach: DiagnosisSummary[] | null;
   /** The Goal Agent's strategy (goalAgent.ts): subject weights, mission size and mock gap. Optional. */
   goal?: Pick<GoalPlan, "subjectWeight" | "missionSize" | "mockEveryDays" | "reasons"> & { phase?: GoalPlan["phase"] };
+  /** The full plan's current block (blueprint.ts buildPlan): the course's chapter in each subject and the weak
+   * chapters to fix this block. Their concepts are ranked higher so the daily mission follows the plan. */
+  plan?: { learn: string[]; fix: string[] };
 }
+
+export const PLAN_FIX_BOOST = 2;
+export const PLAN_LEARN_BOOST = 1.5;
 
 export interface MissionDecision {
   kind: MissionKind;
@@ -142,7 +148,8 @@ function rankConcepts(s: AgentState): FocusConcept[] {
   return s.concepts
     .map((c) => {
       const mastery = s.mastery.get(c.id)?.mastery ?? DEFAULT_MASTERY;
-      return { conceptId: c.id, chapterId: c.chapterId, name: c.name, mastery, probability: c.probability, priority: c.probability * (1 - mastery) * (s.goal?.subjectWeight[groupOfChapter(c.chapterId) ?? "biology"] ?? 1) };
+      const boost = s.plan?.fix.includes(c.chapterId) ? PLAN_FIX_BOOST : s.plan?.learn.includes(c.chapterId) ? PLAN_LEARN_BOOST : 1;
+      return { conceptId: c.id, chapterId: c.chapterId, name: c.name, mastery, probability: c.probability, priority: c.probability * (1 - mastery) * (s.goal?.subjectWeight[groupOfChapter(c.chapterId) ?? "biology"] ?? 1) * boost };
     })
     .filter((c) => c.priority > 0)
     .filter((c) => {
@@ -225,6 +232,9 @@ export function decideMission(s: AgentState): MissionDecision {
       }
     }
   }
+  const lead = focus[0];
+  if (lead && s.plan?.fix.includes(lead.chapterId)) reasons.push({ key: "rsPlanFix", vars: { name: lead.name } });
+  else if (lead && s.plan?.learn.includes(lead.chapterId)) reasons.push({ key: "rsPlanLearn", vars: { name: lead.name } });
   for (const c of focus) {
     reasons.push({ key: "rsWeak", vars: { name: c.name, p: pct(c.mastery) } });
     if (c.probability >= HIGH_PROBABILITY) reasons.push({ key: "rsHighProb", vars: { name: c.name } });
