@@ -37,6 +37,8 @@ export interface LLMRequest {
   model?: string;
   /** Give up after this long (default 25 s); counts as "busy" (isOverloaded). */
   timeoutMs?: number;
+  /** The reply must be one JSON object (providers that support it enforce valid JSON). */
+  json?: boolean;
 }
 
 export interface LLMResponse {
@@ -272,7 +274,7 @@ class GeminiProvider implements LLMProvider {
     const data = await this.call(model, {
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents: toGeminiContents(req.messages),
-      generationConfig: { maxOutputTokens: geminiOutputLimit(req.maxTokens), temperature: req.temperature ?? 0.2 },
+      generationConfig: { maxOutputTokens: geminiOutputLimit(req.maxTokens), temperature: req.temperature ?? 0.2, ...(req.json ? { responseMimeType: "application/json" } : {}) },
     }, req.timeoutMs);
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     return {

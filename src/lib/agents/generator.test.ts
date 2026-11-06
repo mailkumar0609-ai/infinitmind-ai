@@ -98,6 +98,12 @@ describe("generateQuestions", () => {
       fake([JSON.stringify({ questions: [{ ...good, options: { ...good.options, B: "Centrosome" } }] }), '{"answers":["B"]}']),
     );
     expect(unrelated.drafts[0].warnings).toEqual(["The correct option's words do not appear in the evidence."]);
+    // a numerical carries a calc that code recomputes: its value ("0.8 N") need not appear in the NCERT evidence
+    const numeric = await generateQuestions(
+      req({ count: 1 }),
+      fake([JSON.stringify({ questions: [{ ...good, options: { ...good.options, B: "Centrosome" }, calc: "800*0.2*5e-4*10" }] }), '{"answers":["B"]}']),
+    );
+    expect(numeric.drafts[0].warnings).toEqual([]);
     expect(r.rejected.map((x) => x.reason)).toEqual([
       "evidence is not copied from the NCERT passage",
       "two options are the same",

@@ -263,7 +263,7 @@ function solverPrompt(passage: SourcePassage, drafts: RawDraft[]): { system: str
 export async function generateQuestions(req: GenerateRequest, llm: LLMProvider = getLLM()): Promise<GenerateResult> {
   const count = Math.max(1, Math.min(MAX_PER_REQUEST, Math.floor(req.count)));
   const { system, user } = buildPrompt({ ...req, count });
-  const reply = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 3000 * count + 2000, temperature: 0.7 });
+  const reply = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 3000 * count + 2000, temperature: 0.7, json: true });
   let inputTokens = reply.inputTokens;
   let outputTokens = reply.outputTokens;
 
@@ -307,7 +307,8 @@ export async function generateQuestions(req: GenerateRequest, llm: LLMProvider =
     const warnings: string[] = [];
     if (solver[i] === null) warnings.push("Independent check did not answer this question.");
     else if (solver[i] !== d.answer) warnings.push(`Independent check chose ${solver[i]}, not ${d.answer}.`);
-    if (req.style === "direct" && !sharesWord(d.options[d.answer], d.evidence)) {
+    // a numerical's answer ("0.8 N") is never written in NCERT: its value is recomputed by code instead (strictGate)
+    if (req.style === "direct" && !d.calc && !sharesWord(d.options[d.answer], d.evidence)) {
       warnings.push("The correct option's words do not appear in the evidence.");
     }
     return {
