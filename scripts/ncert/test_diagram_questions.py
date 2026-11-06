@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from diagram_questions import has_letter_marks, is_term, match_options, merge_lines, pick_sets, single_options  # noqa: E402
+from diagram_questions import in_chapter, ocr_lines, has_letter_marks, is_term, match_options, merge_lines, pick_sets, single_options  # noqa: E402
 
 # a label on two lines becomes one; a hyphen break is joined without a space
 m = merge_lines([("Inner", (10, 10, 40, 20)), ("membrane", (8, 22, 50, 32)), ("Cris-", (100, 10, 130, 20)), ("tae", (100, 22, 120, 32)), ("Matrix", (10, 80, 40, 90))])
@@ -35,4 +35,14 @@ assert len(keys) >= 3  # the key is not always the same letter
 # single: the asked part's real name is the key
 opts, k = single_options(names, 2, 777)
 assert dict(zip("ABCD", opts))[k] == "Outer membrane" and sorted(opts) == sorted(names)
+# OCR: words grouped into lines with the weakest confidence; low-confidence lines dropped
+tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n" + "\n".join([
+    "5\t1\t1\t1\t1\t1\t10\t20\t30\t10\t95\tOuter",
+    "5\t1\t1\t1\t1\t2\t45\t20\t60\t10\t88\tintegument",
+    "5\t1\t2\t1\t1\t1\t200\t90\t40\t10\t20\tx#",
+])
+lines = ocr_lines(tsv, 30)
+assert lines == [("Outer integument", (10.0, 20.0, 105.0, 30.0), 88.0)], lines
+assert in_chapter("Outer  integument", "the outer integument covers") and not in_chapter("0uter integument", "the outer integument covers")
+assert not in_chapter("nfundibulum", "the infundibulum is") and not in_chapter("Spermat", "spermatid")
 print("ok")

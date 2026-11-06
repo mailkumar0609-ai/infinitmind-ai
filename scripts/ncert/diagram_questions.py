@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import subprocess
 import json
 import re
 import sys
@@ -30,11 +31,14 @@ from furniture import chapter_id, norm  # noqa: E402
 
 LETTERS = "ABCD"
 TERM = re.compile(r"^[A-Za-z][A-Za-z\-’'/ ]{2,34}$")
-NOT_LABEL = {"figure", "fig", "diagrammatic", "representation", "showing", "and", "the", "of", "in", "with"}
+NOT_LABEL = {"figure", "fig", "diagrammatic", "representation", "showing", "and", "the", "of", "in", "with", "days", "day", "time", "week", "weeks", "level", "levels", "concentration"}
 MAX_SETS = 2
 MIN_GAP = 1.6
 # a structure drawing (many shapes or a photo), not a flow chart whose boxes ARE the labels
 MIN_SHAPES = 25
+OCR_SURE = 80
+# a word read with less confidence than this is probably shading, not a label: left as drawn
+OCR_HIDE = 60
 CLASS = {"bio11": "11", "bio12": "12"}
 
 
@@ -111,6 +115,47 @@ def single_options(names: list[str], asked: int, s: int) -> tuple[list[str], str
     return [names[i] for i in order], LETTERS[order.index(asked)]
 
 
+def ocr_lines(tsv: str, min_conf: float) -> list[tuple[str, tuple[float, float, float, float], float]]:
+    """Tesseract TSV → text lines with pixel boxes and the lowest word confidence in the line."""
+    lines: dict[tuple, list] = {}
+    for row in tsv.splitlines()[1:]:
+        c = row.split("\t")
+        if len(c) < 12 or not c[11].strip():
+            continue
+        conf = float(c[10])
+        if conf < 0:
+            continue
+        k = (c[2], c[3], c[4])
+        x, y, w, h = map(float, c[6:10])
+        lines.setdefault(k, []).append((c[11].strip(), x, y, x + w, y + h, conf))
+    out = []
+    for ws in lines.values():
+        ws.sort(key=lambda w: w[1])
+        text = norm(" ".join(w[0] for w in ws))
+        conf = min(w[5] for w in ws)
+        if conf >= min_conf:
+            out.append((text, (min(w[1] for w in ws), min(w[2] for w in ws), max(w[3] for w in ws), max(w[4] for w in ws)), conf))
+    return out
+
+
+def in_chapter(term: str, chapter_text: str) -> bool:
+    """An OCR'd label is trusted only if NCERT's own chapter text uses the same words (catches misreads)."""
+    return re.search(r"(?<![a-z])" + re.escape(re.sub(r"\s+", " ", term.lower())) + r"(?![a-z])", chapter_text) is not None
+
+
+OCR_ZOOM = 3.0
+
+
+def ocr_labels(page: pymupdf.Page, box: pymupdf.Rect) -> list[tuple[str, tuple[float, float, float, float], float]]:
+    """Labels printed inside a picture (no PDF text): read by tesseract, boxes returned in PDF coordinates."""
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(OCR_ZOOM, OCR_ZOOM), clip=box)
+    try:
+        tsv = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "11", "tsv"], input=pix.tobytes("png"), capture_output=True, timeout=60).stdout.decode("utf-8", "ignore")
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [(t, (box.x0 + b[0] / OCR_ZOOM, box.y0 + b[1] / OCR_ZOOM, box.x0 + b[2] / OCR_ZOOM, box.y0 + b[3] / OCR_ZOOM), c) for t, b, c in ocr_lines(tsv, 30)]
+
+
 # ── PDF work ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def font(size: int):
     for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"):
@@ -142,6 +187,7 @@ def render(page: pymupdf.Page, box: pymupdf.Rect, hide: list[tuple], letter: lis
 def questions(pdf: Path, img_dir: Path, cid: str) -> list[dict]:
     doc = pymupdf.open(pdf)
     body = body_size(doc)
+    chapter_text = re.sub(r"\s+", " ", " ".join(p.get_text() for p in doc).lower())
     done: set[str] = set()
     out: list[dict] = []
     for page in doc:
@@ -175,12 +221,21 @@ def questions(pdf: Path, img_dir: Path, cid: str) -> list[dict]:
                 if box.intersects(pymupdf.Rect(l["bbox"])) and "".join(sp["text"] for sp in l["spans"]).strip()
             ]
             touching = [r for r in touching if not CAP.match(r[0])]
-            if not touching or has_letter_marks([t for t, _ in touching]):
+            if has_letter_marks([t for t, _ in touching]) or (not touching and not photo):
                 continue
             # every label touching the crop is painted out (one cut by the edge would still give a name away);
             # only labels wholly inside can be lettered
             merged = merge_lines(touching)
             terms = [x for x in merge_lines([r for r in touching if box.contains(pymupdf.Rect(r[1]))]) if is_term(x[0])]
+            if len(terms) < 4 and photo:
+                # labels drawn into the picture itself: OCR; hide everything read, letter only confident words
+                # that NCERT's chapter text also uses
+                read = ocr_labels(page, box)
+                if has_letter_marks([t for t, _, _ in read]):
+                    continue
+                merged = merge_lines(touching + [(t, b) for t, b, c in read if c >= OCR_HIDE and sum(ch.isalpha() for ch in t) >= 3])
+                sure = [(t, b) for t, b, c in read if c >= OCR_SURE]
+                terms = [x for x in merge_lines(sure) if is_term(x[0]) and in_chapter(x[0], chapter_text)]
             caption = norm(re.sub(r"^Fig(?:ure|\.)\s*\d+\.\d+[a-z]?\s*[:.]?\s*", "", text, flags=re.I))[:160]
             for k, chosen in enumerate(pick_sets(terms)):
                 qid = f"ncertfig-{cid}-{num}-{k + 1}"
