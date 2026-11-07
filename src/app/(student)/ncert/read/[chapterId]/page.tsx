@@ -114,6 +114,10 @@ async function Read({ params, searchParams }: { params: Params; searchParams: Se
           </Link>
         </nav>
         <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t(lang, full ? "notesFullHelp" : "notesKeyHelp")}</p>
+        <Link href={`/ncert/sheet/${chapterId}`} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-brand-300 bg-brand-50 px-4 text-sm font-semibold text-brand-900 dark:border-brand-800 dark:bg-brand-950/40 dark:text-brand-100">
+          <span>{t(lang, "sheetOpen")}</span>
+          <span aria-hidden>→</span>
+        </Link>
         {hindiChapterPdf(chapterId) && (
           <a
             href={hindiChapterPdf(chapterId)!}

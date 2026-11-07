@@ -2682,3 +2682,20 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   2 days later with another question; wrong again → failed. Skipped missions put the follow-up back in the queue.
 - Missions: added after the memory checks (not on mock days), protected from replacement, reason `rsDoubt` (EN/HI);
   `completeMission` marks follow-ups answered in any test.
+
+## 2026-11-07 — Three agents: NTA updates watcher, mock post-mortem, revision sheets
+- **NTA updates watcher** (`agents/ntaWatch.ts` + `agent/ntaServer.ts`, tested; table `nta_notices` + pg_cron 09:05
+  and 17:05 IST, migration 0053; route `/api/agent/nta`). Reads neet.nta.nic.in; keeps PDF links on government hosts
+  only; date from the file name; classifies (registration, correction, city, admit card, exam, answer key, result,
+  syllabus important; advisory, press releases, refunds listed only). First run learns what is there (no flood).
+  New important notices: one push to students with reminders on; a "Official NTA update" card on Today (14 days) with
+  the official PDF. An unreadable page or zero notices fails the job, which the Watchdog reports.
+  Not done: reading dates out of the PDFs into the plan (needs PDF parsing; the card links the official PDF instead).
+- **Mock post-mortem** (`agents/postMortem.ts`, tested; `agent/postMortemServer.ts`; page `/mock/review/[attemptId]`,
+  linked from reports of tests with ≥ 45 questions). The 10 mistakes worth the most marks to win back (wrong = 5 at
+  stake, blank = 4; winnable from question_stats p when n ≥ 5, else by kind): careless, easy skip, time sink (> 180 s),
+  concept gap, blind guess (< 15 s), each with why, the NCERT passage, the full explanation link; "Retry similar
+  questions" builds a test of one new question per mistake on the same NCERT line (1.5 min each).
+- **Revision sheets** (`agents/revisionSheet.ts`, tested; page `/ncert/sheet/[chapterId]`, linked from the reader):
+  most-asked lines (gold/high, times asked, last year; ✓ when known), the student's weak lines (wrong last or recall
+  < 80%), quick-recall cards (approved line_cards). Print / Save as PDF with print styles. Respects NCERT_TEXT_MODE.
