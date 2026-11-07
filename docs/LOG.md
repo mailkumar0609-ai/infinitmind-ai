@@ -2790,3 +2790,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   checker now runs one call at a time with a retry, and a lesson whose checks could not run is retried, not filed.
   Rerun: bio12-ch05-s5.5.3 (Transcription in eukaryotes) approved through all gates (5 points, worked example, trap,
   3 NEET-level checks), 8 AI calls. First lesson in the library.
+- Teaching layer: `src/lib/agents/teachingLayer.ts` (+test), table `lesson_teaching` (0059). For each approved lesson,
+  an everyday analogy and a step-by-step version of every point, only from the lesson's sources, each fact-checked
+  (lesson.ts factCheckRequest); failed variants dropped; live when half the points keep one. Built first in each
+  `/api/agent/lessons` run (2 calls).
+- Class player (AI teacher phase 1): `/teach/[sectionId]` (`/class` is the teachers' class feature). Opening (asked n×
+  in NEET, the section's top slip from `chapter_traps`), one point at a time with "Explain it differently" (analogy →
+  steps), worked example, "where NEET students slip" (lesson trap + section misunderstandings), check one question at
+  a time with instant feedback and a re-teach of the closest point on a miss; device voice (hi-IN / en-IN, free).
+  Hindi via translations. "▶ Start the class" button on the lesson page. Nothing saved yet (marked in browser).
+- Next: save class results into mastery/memory; link classes from Today/plan; realtime voice later.

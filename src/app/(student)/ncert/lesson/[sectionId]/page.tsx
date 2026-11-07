@@ -68,6 +68,9 @@ async function Lesson({ params }: { params: Params }) {
   const mode = ncertTextMode();
   return (
     <Shell nav title={title} lang={lang}>
+      <Link href={`/teach/${sectionId}`} className="inline-flex min-h-11 items-center justify-center self-start rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
+        {t(lang, "classStart")}
+      </Link>
       {lang === "hi" && <p className="text-xs text-zinc-500">{t(lang, "lessonEnglishOnly")}</p>}
       <section className="flex flex-col gap-2" lang="en">
         <h2 className="font-semibold">{t(lang, "lessonIdea")}</h2>

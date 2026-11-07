@@ -7,7 +7,8 @@ import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import { chapterWeight } from "@/lib/course/server";
 import { pageAll } from "@/lib/db/pageAll";
-import { buildLesson, LESSON_PROMPT_VERSION } from "@/lib/agents/lesson";
+import { buildLesson, factCheckRequest, parseFacts, LESSON_PROMPT_VERSION, type LessonContent, type LessonSource } from "@/lib/agents/lesson";
+import { layerReady, parseVariants, TEACHING_VERSION, variantsRequest } from "@/lib/agents/teachingLayer";
 import { loadJobs } from "@/lib/lessons/jobs";
 
 /**
@@ -69,6 +70,9 @@ function oneAtATime(inner: LLMProvider, tag: string): LLMProvider {
 export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ section: string | null; status: string; reasons?: string[] }> {
   if (allowance() - (await callsToday(db, PURPOSES)) < MAX_CALLS_PER_LESSON) return { section: null, status: "night allowance used" };
   if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
+  // an approved lesson without its teaching layer comes first (2 calls, and it makes that lesson ready for class)
+  const layer = await buildNextTeachingLayer(db).catch((e) => ({ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 120)}` }));
+  if (layer.section) return layer;
   const next = await nextSection(db);
   if (!next) return { section: null, status: "all sections written" };
   const job = (await loadJobs(db, next.chapterId, next.sectionId))[0];
@@ -92,4 +96,28 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
     // busy or out of quota: nothing saved, the section is tried again on a later run
     return { section: next.sectionId, status: `stopped: ${(e as Error).message.slice(0, 120)}` };
   }
+}
+
+/** The teaching layer (teachingLayer.ts) for the next approved lesson that has none: 1 writer call + 1 fact check. */
+export async function buildNextTeachingLayer(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ section: string | null; status: string }> {
+  const { data: lessons } = await db.from("lessons").select("id, section_id, content, sources").eq("status", "approved").eq("lang", "en").is("withdrawn_at", null).limit(500);
+  const { data: done } = await db.from("lesson_teaching").select("lesson_id").eq("version", TEACHING_VERSION);
+  const have = new Set((done ?? []).map((d) => d.lesson_id as string));
+  const l = (lessons ?? []).find((x) => !have.has(x.id as string));
+  if (!l) return { section: null, status: "all layers written" };
+  const content = l.content as LessonContent;
+  const sources = l.sources as LessonSource[];
+  const { data: sec } = await db.from("ncert_sections").select("section_no, title_en").eq("id", l.section_id).maybeSingle();
+  const writer = budgetedLLM("lesson", db, getLLM());
+  const checker = fastLLM("lesson-check");
+  const reply = await writer.complete(variantsRequest(`${sec?.section_no ?? ""} ${sec?.title_en ?? ""}`.trim(), content.idea, sources));
+  const drafts = parseVariants(reply.text, content.idea.length, sources);
+  const verdicts = drafts.length ? parseFacts((await checker.complete(factCheckRequest(sources, drafts))).text, drafts.length) : [];
+  const kept = drafts.filter((_, i) => verdicts[i]?.ok === true);
+  const ok = layerReady(kept, content.idea.length);
+  await db.from("lesson_teaching").upsert(
+    { lesson_id: l.id, version: TEACHING_VERSION, status: ok ? "approved" : "failed", variants: ok ? kept : null, why: ok ? null : `${kept.length} of ${drafts.length} variants passed`, model: reply.model ?? null },
+    { onConflict: "lesson_id" },
+  );
+  return { section: l.section_id as string, status: ok ? `teaching layer approved (${kept.length} variants)` : "teaching layer failed" };
 }
