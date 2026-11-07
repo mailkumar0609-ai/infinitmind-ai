@@ -2735,3 +2735,13 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - A line that needs a figure we don't have is left out (`needs_figure`); "(a) to (c)" lines without a figure are left out; lost-symbol lines like "ΔtŽ" are caught as garbled.
 - Printed sheet no longer repeats the chapter title in the header.
 - Next: check a printed sheet for phy11-ch03 after the v2 sheet is generated.
+
+## 2026-11-07 — Physics and Chemistry symbols fixed in sheets, Learn first and the reader
+- `formatScience` / `fixPdfSymbols` (`ncertClean.ts`), used by the reader and, with the line id, by `cleanLine` in `ncertLineQuality.ts`:
+  ® and ¾® → →, ¢ → ′, ´ → ×, ɵi/ˆk/iˆ → î/k̂, powers of ten (also "~10–7"), units incl. K⁻¹, formulas (not Physics),
+  ions (Cu²⁺, SO₄²⁻, NO₃⁻, e⁻; bonds like "CH₂– CH₃" left alone), complexes [Zn(NH₃)₄]²⁺, electron configurations 1s²2s²2p⁶;
+  ⊳ margin marks, bullets and footnote stars removed.
+- Lines dropped when symbols can't be recovered: dingbats/control chars (✒0), lone hats, integrals, "v2 = u2 + 2as"
+  (power vs subscript unknown), pasted "EXAMPLE 1.5"/"Problem 7.10", fill-in blanks.
+- Audit over all 25,418 NCERT lines: ~1,100 shown lines now read correctly. Sheet version → sheet-v3 so AI parts regenerate from clean input.
+- Unsure: some organic reaction-scheme lines (OCR junk like "–C25") still pass; can't be fixed from text.

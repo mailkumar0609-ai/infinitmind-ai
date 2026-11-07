@@ -44,7 +44,7 @@ export function buildSheet(input: { lines: SheetLine[]; states: Map<string, Line
   // only lines that read as a fact on their own: no flattened equations, questions, captions, worked examples,
   // or lines that lean on the one before ("It is …", "So …")
   const figures = input.figures ?? new Set<string>();
-  const lines = input.lines.filter((l) => usableLine(l.text, { alone: true, figures })).map((l) => ({ ...l, text: cleanLine(l.text), figures: figureRefs(l.text).filter((f) => figures.has(f)) }));
+  const lines = input.lines.filter((l) => usableLine(l.text, { alone: true, figures })).map((l) => ({ ...l, text: cleanLine(l.text, l.id), figures: figureRefs(l.text).filter((f) => figures.has(f)) }));
   const top = lines
     .filter((l) => l.asked > 0 || l.tier === "gold" || l.tier === "high")
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.asked - a.asked || (b.lastAsked ?? 0) - (a.lastAsked ?? 0) || a.sectionId.localeCompare(b.sectionId) || a.seq - b.seq)

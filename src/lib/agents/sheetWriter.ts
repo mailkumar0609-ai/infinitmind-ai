@@ -11,7 +11,7 @@
 import type { LLMProvider, LLMRequest } from "@/lib/llm";
 import { extractJson } from "./generator";
 
-export const SHEET_PROMPT_VERSION = "sheet-v2"; // v2: only clean NCERT lines go in (ncertLineQuality.ts)
+export const SHEET_PROMPT_VERSION = "sheet-v3"; // v2: only clean NCERT lines go in (ncertLineQuality.ts)
 export const SHEET_MIN = { summary: 3, facts: 5 } as const;
 export const SHEET_MAX_LINES = 40;
 

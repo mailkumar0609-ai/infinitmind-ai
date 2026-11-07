@@ -67,3 +67,31 @@ describe("figures", () => {
     expect(lineIssue("In Fig. 3.18(c), ΔtŽ 0 and the average acceleration becomes the instantaneous acceleration.")).toBe("garbled_math");
   });
 });
+
+describe("symbols the PDF lost, put back", () => {
+  it("fixes arrows, ×, primes, unit vectors and powers", () => {
+    expect(cleanLine("In the limit ∆t ® 0, the line P1P2 becomes tangent to the curve.", "phy11-ch02-x")).toBe("In the limit ∆t → 0, the line P1P2 becomes tangent to the curve.");
+    expect(cleanLine("The moon is at a distance of 3.84 ´ 105 km from the earth.", "phy11-ch07-x")).toBe("The moon is at a distance of 3.84 × 10⁵ km from the earth.");
+    expect(cleanLine("unit vectors along the axes are ɵi, ɵj and ˆk, and iˆ is along x.", "phy11-ch03-x")).toBe("unit vectors along the axes are î, ĵ and k̂, and î is along x.");
+    expect(cleanLine("The unit of specific heat capacity is J kg–1 K–1.", "phy11-ch10-x")).toBe("The unit of specific heat capacity is J kg⁻¹ K⁻¹.");
+    expect(cleanLine("water has small amounts of ions (~10–7M) of each kind.", "che12-ch02-x")).toBe("water has small amounts of ions (~10⁻⁷M) of each kind.");
+  });
+  it("writes chemistry the way the book prints it", () => {
+    expect(cleanLine("Zn(s) + Cu2+(aq) ® Zn2+ (aq) + Cu(s) and 2H2O + 2F2 → O2", "che12-ch02-x")).toBe("Zn(s) + Cu²⁺(aq) → Zn²⁺ (aq) + Cu(s) and 2H₂O + 2F₂ → O₂");
+    expect(cleanLine("anions (e.g., Cl–, NO3 –, SO42–, NH4+) and OH– ions with 4e– here", "che11-ch06-x")).toBe("anions (e.g., Cl⁻, NO₃⁻, SO₄²⁻, NH₄⁺) and OH⁻ ions with 4e⁻ here");
+    expect(cleanLine("The electronic configuration of Li is 1s22s1 and of Ne is 1s22s22p6.", "che11-ch02-x")).toBe("The electronic configuration of Li is 1s²2s¹ and of Ne is 1s²2s²2p⁶.");
+    expect(cleanLine("Ammonia forms a complex with it to give [Zn(NH3)4]2+.", "che11-x")).toBe("Ammonia forms a complex with it to give [Zn(NH₃)₄]²⁺.");
+    expect(cleanLine("chain CH3 – CH – CH2– CH2 – CH3 has bonds; R¢ differs.", "che11-ch08-x")).toBe("chain CH₃ – CH – CH₂– CH₂ – CH₃ has bonds; R′ differs.");
+  });
+  it("never writes formulas in Physics", () => {
+    expect(cleanLine("The charges q1 and C2 are at rest here.", "phy12-ch01-x")).toBe("The charges q1 and C2 are at rest here.");
+  });
+  it("drops lines whose symbols cannot be recovered", () => {
+    expect(lineIssue("the displacement current is id (= ✒0 (d✂E/dt)) in the gap here.")).toBe("garbled_math");
+    expect(lineIssue("If ˆ ˆ ˆ,, i j k do not occur in cyclic order, the product is negative.")).toBe("garbled_math");
+    expect(lineIssue("The equations of motion give v2 = u2 + 2as for constant acceleration.")).toBe("garbled_math");
+    expect(lineIssue("Physics EXAMPLE 1.5 In the same way, the force on q1 due to q3 is given.")).toBe("example");
+    expect(lineIssue("Quartz is extensively used as a piezoelectric material, it contains ___________.")).toBe("question");
+  });
+});
+

@@ -4,6 +4,8 @@
  * figure captions, and lines cut at "…in Eq.". Those stay in the reader (with the equation images) but are never shown
  * alone or given to the AI as a fact. Pure and tested on real lines.
  */
+import { formatScience, subjectOfId } from "@/lib/ncertClean";
+
 export type LineIssue = "garbled_math" | "question" | "caption" | "example" | "cut_off" | "too_short" | "too_long" | "needs_context" | "needs_figure";
 
 const PRIVATE_OR_BOX = /[-�■□]/;
@@ -15,9 +17,12 @@ export function figureRefs(text: string): string[] {
   return [...new Set([...text.matchAll(/\bfig(?:ure)?s?\.?\s*(\d+\.\d+)/gi)].map((m) => m[1]))];
 }
 
-/** Display clean-up: stray markdown asterisks, list numbers left at the end ("… diamagnetic. 2."), spacing. */
-export function cleanLine(raw: string): string {
-  return raw
+/**
+ * Display clean-up: stray markdown asterisks, list numbers left at the end ("… diamagnetic. 2."), spacing. With the
+ * line's (or chapter's) id, also the symbols: arrows, primes, ×, unit vectors, powers of ten, units, formulas, ions.
+ */
+export function cleanLine(raw: string, id?: string): string {
+  return (id ? formatScience(raw, subjectOfId(id)) : raw)
     .replace(/\*\*/g, "")
     .replace(/\s+\d{1,2}\.\s*$/, "")
     .replace(/\s+([.,;:])/g, "$1")
@@ -34,6 +39,17 @@ export function lineIssue(raw: string, opts: { alone?: boolean; figures?: Set<st
   const words = text.split(" ");
   if (words.length < 5) return "too_short";
   if (words.length > 55) return "too_long";
+  // control characters and dingbats are symbols the PDF lost ("id (= ✒0 (d✂E/dt))"); "R¢¢¢¢¢¢" is a broken formula
+  if (/[\u0080-\u009F\u2700-\u27BF∫]|¢{3,}/.test(text)) return "garbled_math";
+  // a unit-vector hat left on its own ("ˆ ˆ ˆ,, i j k", "Qq r ˆ"): the vector it belongs to is lost
+  if (/(^|[\s,])ˆ(?=[\s,.]|$)/.test(text)) return "garbled_math";
+  // a worked example or exercise pasted into the text ("… EXAMPLE 1.5 In the same way …", "Problem 7.10 …")
+  if (/\b(example|problem)\s+\d+\.\d+\b/i.test(text)) return "example";
+  // a structural formula drawn with lines ("CH3CH2CHCH2 _ CH3"); a blank to fill ("contains ___.") is a question
+  if (/_{3,}/.test(text)) return "question";
+  if (/(^|\s)_(\s|$)/.test(text)) return "garbled_math";
+  // a flattened power or subscript next to = or + ("v2 = u2 + 2as", "x0 = 0"): v², v₀ or v_2 cannot be told apart
+  if (/(?:^|[\s(])[A-Za-zθωλφ][0-9](?=\s*[=+])|[=+]\s*[A-Za-zθωλφ][0-9](?=[\s),.;]|$)/.test(text)) return "garbled_math";
   if (PRIVATE_OR_BOX.test(text) || OPERATORS_TOUCH.test(text) || EQ_NUMBER_START.test(text)) return "garbled_math";
   // a flattened equation: many one-letter tokens (symbols scattered from a formula)
   const singles = words.filter((w) => /^[A-Za-zθµαβγλπσωΔ∆]$/.test(w) && !/^(a|A|I)$/.test(w)).length;

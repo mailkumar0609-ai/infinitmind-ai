@@ -24,7 +24,7 @@ async function sourceLines(db: SupabaseClient, chapterId: string): Promise<Sheet
   const rows = (data ?? []) as { id: string; text: string; tier: string; asked: number; chunk_id: string; seq: number }[];
   const picked = rows
     .filter((r) => usableLine(r.text))
-    .map((r) => ({ ...r, text: cleanLine(r.text) }))
+    .map((r) => ({ ...r, text: cleanLine(r.text, r.id) }))
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.asked - a.asked || a.chunk_id.localeCompare(b.chunk_id) || a.seq - b.seq)
     .slice(0, SHEET_MAX_LINES)
     // back into book order, so the summary can follow the chapter

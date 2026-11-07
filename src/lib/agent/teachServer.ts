@@ -61,7 +61,7 @@ export async function buildTeach(
   if (focus.length) {
     const { data: rows } = await db.from("ncert_lines").select("id, chapter_id, tier, asked, text, section_id").in("chapter_id", focus).in("tier", ["gold", "high", "core"]).limit(4000);
     // only lines that read as a fact on their own (no flattened equations, questions, captions or worked examples)
-    for (const r of rows ?? []) if (usableLine(r.text as string)) facts.set(r.id as string, { chapterId: r.chapter_id as string, tier: r.tier as Tier, asked: Number(r.asked), text: cleanLine(r.text as string), section_id: r.section_id as string });
+    for (const r of rows ?? []) if (usableLine(r.text as string)) facts.set(r.id as string, { chapterId: r.chapter_id as string, tier: r.tier as Tier, asked: Number(r.asked), text: cleanLine(r.text as string, r.id as string), section_id: r.section_id as string });
     picked = pickTeachLines({
       today: x.today,
       focusChapters: focus,
