@@ -80,8 +80,8 @@ export async function sendMissionReminders(db: SupabaseClient = getSupabaseAdmin
         todayUrl: `${appUrl()}/today`,
         unsubscribeUrl: unsubscribeUrl(appUrl(), "student", studentId),
       });
-      const { ok } = await sendEmail(mail);
-      if (!ok) throw new Error("email provider refused the message");
+      const { ok, error } = await sendEmail(mail);
+      if (!ok) throw new Error(`email not sent: ${maskEmails(error ?? "unknown error")}`);
       await logEvent(db, studentId, "notify", "reminder_sent", { date: today });
       counts.sent++;
     } catch (e) {
@@ -139,7 +139,7 @@ export async function sendParentReports(db: SupabaseClient = getSupabaseAdminSer
         }),
       );
       const review = await weeklyReviewFor(studentId, now, db).catch(() => null);
-      const { ok } = await sendEmail(
+      const { ok, error } = await sendEmail(
         parentWeeklyEmail({
           to: c.parent_email as string,
           lang,
@@ -151,7 +151,7 @@ export async function sendParentReports(db: SupabaseClient = getSupabaseAdminSer
           tip: review ? parentTip(review.verdict, lang) : null,
         }),
       );
-      if (!ok) throw new Error("email provider refused the message");
+      if (!ok) throw new Error(`email not sent: ${maskEmails(error ?? "unknown error")}`);
       await logEvent(db, studentId, "notify", "parent_report_sent", { tests: summary.tests, missionsDone: summary.missionsDone });
       counts.sent++;
     } catch (e) {
@@ -173,4 +173,9 @@ export async function unsubscribe(kind: UnsubscribeKind, id: string): Promise<bo
   const studentId = kind === "student" ? id : ((data[0] as { student_id: string }).student_id ?? null);
   await logEvent(db, studentId, "notify", kind === "student" ? "reminders_off" : "parent_report_off", {});
   return true;
+}
+
+/** The mail server's own error, kept for the log with any e-mail address hidden. */
+export function maskEmails(text: string): string {
+  return text.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "***@***").slice(0, 200);
 }

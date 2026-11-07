@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, BudgetExceeded, monthlyBudget, usageThisMonth } from "@/lib/llmBudget";
+import { budgetedLLM, BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { calculationBody, isCalculation, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
 import { explainQuestion } from "@/lib/agents/explainer";
 import { fastLLM, sourcesForQuestion } from "@/lib/rag/server";
@@ -64,6 +64,10 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
   const llm = budgetedLLM("solutions", db, getLLM());
   for (const q of todo.slice(0, MAX_PER_RUN)) {
     if (Date.now() - started > DEADLINE_MS) break;
+    if (!(await nightCallsLeft(db))) {
+      out.stopped = "tonight's AI allowance is used (the rest of the day's quota is kept for students); continues tomorrow night";
+      break;
+    }
     const { data: opts } = await db.from("question_options").select("label, text_en").eq("question_id", q.id).order("label");
     const options = ((opts ?? []) as { label: string; text_en: string }[]).map((o) => ({ label: o.label, text: o.text_en }));
     const pq: PastQuestion = { stem: q.stem_en, options, key: q.answer };

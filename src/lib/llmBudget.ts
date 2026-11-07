@@ -60,6 +60,30 @@ export async function tokensThisMonth(db: SupabaseClient = getSupabaseAdminServe
   return u.inputTokens + u.outputTokens;
 }
 
+/**
+ * Night jobs (worked solutions, diagram checks) share one daily allowance of AI calls, so they never use up the AI
+ * provider's daily quota (Gemini's free tier resets at 1:30 pm IST) and students' daytime AI and the morning question
+ * writer always have calls left. NIGHT_AI_CALLS overrides the default.
+ */
+export const NIGHT_PURPOSES = ["solutions", "solutions-check", "diagram-gate", "diagram-check"];
+export const DEFAULT_NIGHT_AI_CALLS = 120;
+export const nightAllowance = () => {
+  const n = Number(process.env.NIGHT_AI_CALLS);
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_NIGHT_AI_CALLS;
+};
+
+/** AI calls made today (India date) for the given purposes. */
+export async function callsToday(db: SupabaseClient, purposes: string[], now = new Date()): Promise<number> {
+  const day = new Date(now.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  const { data } = await db.from("llm_usage").select("calls").eq("day", day).in("purpose", purposes);
+  return (data ?? []).reduce((a, r) => a + (r.calls as number), 0);
+}
+
+/** True while the night jobs may still call the AI today. */
+export async function nightCallsLeft(db: SupabaseClient, now = new Date()): Promise<boolean> {
+  return (await callsToday(db, NIGHT_PURPOSES, now)) < nightAllowance();
+}
+
 /** This month's spend against both budgets (tokens, and dollars when prices and a dollar budget are set). */
 export async function spendNow(db: SupabaseClient = getSupabaseAdminServer()): Promise<SpendStatus & { usage: MonthUsage }> {
   const usage = await usageThisMonth(db);

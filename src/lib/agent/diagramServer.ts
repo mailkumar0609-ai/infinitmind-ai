@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, BudgetExceeded, monthlyBudget, usageThisMonth } from "@/lib/llmBudget";
+import { budgetedLLM, BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { siteUrl } from "@/lib/publicTopics";
 import { gateDiagram, labelExplanation, type DiagramQ, type RealExample } from "@/lib/agents/diagramGate";
 import generated from "@/data/ncertDiagramQuestions.json";
@@ -98,6 +98,10 @@ export async function runDiagramGate(db: SupabaseClient = getSupabaseAdminServer
   const checker = fastLLM("diagram-check");
   for (const q of rows.slice(0, MAX_PER_RUN)) {
     if (Date.now() - started > DEADLINE_MS) break;
+    if (!(await nightCallsLeft(db))) {
+      out.stopped = "tonight's AI allowance is used (the rest of the day's quota is kept for students); continues tomorrow night";
+      break;
+    }
     try {
       const res = await fetch(`${siteUrl()}/${q.diagram_path.replace(/^\/+/, "")}`);
       if (!res.ok) {

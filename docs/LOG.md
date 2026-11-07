@@ -2586,3 +2586,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Same day: welcome is now a swipe slider (native scroll-snap). Phones: swipe left/right with a "Swipe to see more"
   hint, no Next button; wider screens: Back / Next. The slider's height follows the slide in view; the action buttons
   sit at the end of the last slide. Fixed: buttons hidden under the bottom tab bar (page now keeps room for it).
+
+## 2026-11-07 — Overnight check of the automation, and two fixes
+- Checked (pg_cron + agent_runs + agent_events): every scheduled call fired and answered 200. Daily job 06:49: 5
+  missions, weekly mock. Coordinator: 4 students with missed days → 2 light days (rules). Diagram gate: 39 of 47
+  NCERT-figure questions approved, 8 kept as drafts (blind solver disagreed / letters unclear). Solutions: 59 saved,
+  231 refused by the checks (136 "NCERT does not support the key", rest code could not verify) — working as designed.
+- Problem 1: the solutions job made 263 AI calls by 06:30 and used up Gemini's free daily quota → the 06:49 question
+  writer got 429 "exceeded your current quota" (students' daytime AI would too, until the 13:30 IST reset).
+  Fix: night jobs share a daily allowance (`NIGHT_AI_CALLS`, default 120, `llmBudget.ts`) and run only after midnight
+  IST (migration 0049), so the cap applies per night.
+- Problem 2: mission reminder e-mails have failed every day since 31 Oct (SMTP provider refused; the real reason was
+  thrown away). Fix: the event now stores the mail server's error with addresses masked. Next run 06:49 tomorrow shows
+  the cause. Likely the Gmail app password (SMTP_PASS) was revoked/changed — founder to check. The same SMTP sends
+  parental-consent e-mails.
