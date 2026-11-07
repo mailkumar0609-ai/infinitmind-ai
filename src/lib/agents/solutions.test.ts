@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider } from "@/lib/llm";
-import { calculationBody, isCalculation, solveCalculation, TRANSIENT, type PastQuestion } from "./solutions";
+import { calculationBody, isCalculation, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "./solutions";
+import { explainRequest } from "./explainer";
 
 const fake = (...replies: string[]): LLMProvider & { calls: number } => {
   const llm = {
@@ -67,5 +68,34 @@ describe("busy AI service is not the question's fault", () => {
   it("rate limits and outages stop the run instead of marking the question failed", () => {
     for (const m of ["LLM request failed: 429 {", "503 Service Unavailable", "rate limit exceeded", "Request timed out", "fetch failed"]) expect(TRANSIENT.test(m)).toBe(true);
     for (const m of ["code got (C), official key is (B)", "NCERT passages do not support the key", "not verified (no_option)"]) expect(TRANSIENT.test(m)).toBe(false);
+  });
+});
+
+describe("retrying held-back questions under newer checks", () => {
+  it("old failures get one more try; current-version failures and key disagreements stay blocked", () => {
+    const { blocked, retry } = partitionFailures(
+      [
+        { q: "a", why: "NCERT passages do not support the key" },
+        { q: "b", why: "not verified (no_value)" },
+        { q: "c", why: "code got (C), official key is (B)" },
+        { q: "d", why: "NCERT passages do not support the key", v: 2 },
+        { q: "e", why: "second check did not agree" },
+        { q: "e", why: "second check did not agree", v: 2 },
+      ],
+      2,
+    );
+    expect([...retry].sort()).toEqual(["a", "b"]);
+    expect([...blocked].sort()).toEqual(["c", "d", "e"]);
+  });
+});
+
+describe("explanations may use OpenStax only as a credited extra", () => {
+  const q = { stem: "x", options: { A: "a", B: "b", C: "c", D: "d" }, answer: "A" };
+  const ncert = { n: 1, chunkId: "c1", chapterId: "ch", heading: null, text: "NCERT text" };
+  it("the 'prefer NCERT' rule is added only when a Beyond NCERT passage is given", () => {
+    expect(explainRequest(q, [ncert], "en").system).not.toContain("OpenStax");
+    const r = explainRequest(q, [ncert, { ...ncert, n: 2, chunkId: "d1", credit: "OpenStax Chemistry 2e. Download for free at https://openstax.org", url: "https://openstax.org" }], "en");
+    expect(r.system).toContain("Prefer NCERT");
+    expect(r.messages[0].content).toContain("[2] Beyond NCERT");
   });
 });

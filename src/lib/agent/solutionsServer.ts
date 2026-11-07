@@ -3,9 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
-import { calculationBody, isCalculation, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
+import { calculationBody, isCalculation, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
 import { explainQuestion } from "@/lib/agents/explainer";
-import { fastLLM, sourcesForQuestion } from "@/lib/rag/server";
+import { fastLLM, solutionSources } from "@/lib/rag/server";
 import { chapterWeight } from "@/lib/course/server";
 
 /**
@@ -19,6 +19,13 @@ const BUDGET_SHARE = 0.5;
 const RETRY_AFTER_DAYS = 30;
 const DEADLINE_MS = 240_000;
 const MAX_PER_RUN = 40;
+/**
+ * Version of the checks. A failure recorded under an older version is tried once more under the new one:
+ * v2 (7 Nov 2026) gives concept questions wider evidence (more NCERT passages, a search on the options too, and
+ * credited OpenStax passages) and calculation retries the stronger model (LLM_STRONG_MODEL) when one is set.
+ * "code got (X), official key is (Y)" is never retried: the key is never changed (rule 5).
+ */
+const CHECKS_VERSION = 2;
 
 
 export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
@@ -55,7 +62,7 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
     .eq("action", "failed")
     .gte("created_at", new Date(Date.now() - RETRY_AFTER_DAYS * 86_400_000).toISOString())
     .limit(10000);
-  const failed = new Set((failedRows ?? []).map((r) => (r.detail as { q?: string })?.q).filter(Boolean) as string[]);
+  const { blocked: failed, retry } = partitionFailures((failedRows ?? []).map((r) => r.detail as { q?: string; why?: string; v?: number }), CHECKS_VERSION);
   const todo = all
     .filter((q) => !done.has(q.id) && !failed.has(q.id))
     .sort((a, b) => chapterWeight(b.chapter_id ?? "") - chapterWeight(a.chapter_id ?? "") || (b.paper_id ?? "").localeCompare(a.paper_id ?? "") || a.id.localeCompare(b.id));
@@ -77,20 +84,20 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
       let checkedBy: string;
       let sources: unknown[] = [];
       if (isCalculation(pq)) {
-        const r = await solveCalculation(pq, llm);
+        const r = await solveCalculation(pq, llm, retry.has(q.id) ? process.env.LLM_STRONG_MODEL || undefined : undefined);
         if (!r.ok) throw new Error(r.why);
         body = calculationBody(pq, r.steps);
         checkedBy = "code: every step calculated, numbers from the question, result = official key";
         out.calculation++;
       } else {
-        const src = await sourcesForQuestion(q.id, q.stem_en);
-        if (!src.length) throw new Error("no NCERT passage linked");
+        const src = await solutionSources(q.id, q.stem_en, options.map((o) => o.text).join(" "), q.chapter_id);
+        if (!src.length) throw new Error("no NCERT passage found");
         const r = await explainQuestion({ stem: q.stem_en, options: Object.fromEntries(options.map((o) => [o.label, o.text])), answer: q.answer }, src, "en", { llm, checker: fastLLM("solutions-check") });
         if (r.outcome.kind !== "answer" || !r.checked) throw new Error(r.outcome.kind !== "answer" ? "NCERT passages do not support the key" : "second check did not agree");
         const cited = new Set(r.outcome.cited);
         body = r.outcome.text;
-        sources = src.filter((s) => cited.has(s.n)).map((s) => ({ n: s.n, chunkId: s.chunkId, chapterId: s.chapterId, heading: s.heading }));
-        checkedBy = "second model check against the cited NCERT passages";
+        sources = src.filter((s) => cited.has(s.n)).map((s) => ({ n: s.n, chunkId: s.chunkId, chapterId: s.chapterId, heading: s.heading, ...(s.credit ? { credit: s.credit, url: s.url } : {}) }));
+        checkedBy = src.some((s) => s.credit && cited.has(s.n)) ? "second model check against the cited NCERT and OpenStax passages" : "second model check against the cited NCERT passages";
         out.concept++;
       }
       await db.from("question_explanations").upsert(
@@ -111,7 +118,7 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
       }
       out.failed++;
       out.remaining--;
-      await db.from("agent_events").insert({ student_id: null, agent: "solutions", action: "failed", detail: { q: q.id, why: (e as Error).message.slice(0, 200) } });
+      await db.from("agent_events").insert({ student_id: null, agent: "solutions", action: "failed", detail: { q: q.id, why: (e as Error).message.slice(0, 200), v: CHECKS_VERSION } });
     }
   }
   return out;

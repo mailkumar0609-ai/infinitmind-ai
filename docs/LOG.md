@@ -2600,3 +2600,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   thrown away). Fix: the event now stores the mail server's error with addresses masked. Next run 06:49 tomorrow shows
   the cause. Likely the Gmail app password (SMTP_PASS) was revoked/changed — founder to check. The same SMTP sends
   parental-consent e-mails.
+
+## 2026-11-07 — Worked solutions: wider evidence and one retry for the 187 held back
+- Concept questions failed mostly because the explainer saw only 3 linked NCERT passages (136 "NCERT does not support
+  the key": 87 Chemistry, 49 Physics). New `solutionSources()` (rag/server.ts): linked passages + NCERT search on the
+  question AND its options (same chapter first, then all NCERT), up to 6, plus up to 3 credited OpenStax passages
+  (rule 6). The explainer prefers NCERT (rule added only when an OpenStax passage is present); the separate second
+  check is unchanged. Saved sources keep the OpenStax credit/link; the report fetches their text from depth_passages.
+- Calculations: a question that failed before is retried once; with `LLM_STRONG_MODEL` set (not set now) the retry
+  uses that model. Code still recomputes every step and the result must equal the official key.
+- Retry rule `partitionFailures()` (solutions.ts, tested): failures under checks v1 are retried once under v2;
+  "code got (X), official key is (Y)" never (rule 5). Runs inside the 120-calls-a-night allowance (~2 nights).
+- The 5 key disagreements, checked by hand: 4 keys correct (AI erred; 2 depend on a figure). One looks wrong in our
+  data: 2009_AIPMT_prelims_X_q22 (wire 12 Ω/m, circle r = 10 cm, between diametric points): physics gives 0.6π Ω
+  = (D); our key says (A) 3 Ω. Not changed (rule 5) — founder to check against the official key.

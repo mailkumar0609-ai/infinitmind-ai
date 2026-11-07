@@ -29,9 +29,9 @@ export function isCalculation(q: PastQuestion): boolean {
 
 export type SolveResult = { ok: true; steps: string[]; unit: string } | { ok: false; why: string };
 
-export async function solveCalculation(q: PastQuestion, llm: LLMProvider): Promise<SolveResult> {
+export async function solveCalculation(q: PastQuestion, llm: LLMProvider, model?: string): Promise<SolveResult> {
   const t: Transcription = { readable: true, science: true, kind: "numerical", question: q.stem, options: q.options };
-  const req = solveRequest(t, "en");
+  const req = { ...solveRequest(t, "en"), ...(model ? { model } : {}) };
   const first = (await llm.complete(req)).text;
   let out = verifySolution(first, t);
   if (out.kind !== "numerical" && out.problem) {
@@ -50,6 +50,23 @@ export function calculationBody(q: PastQuestion, steps: string[]): string {
   // a step that only writes down a given value ("l1 = 50 = 50") is shown once ("l1 = 50")
   const tidy = (s: string) => s.replace(/= (-?[\d.]+(?:e[+-]?\d+)?) = \1$/i, "= $1");
   return [...steps.map((s, i) => `${i + 1}. ${tidy(s)}`), `Answer: (${q.key}) ${answer}`].join("\n");
+}
+
+/**
+ * Which earlier failures block a question and which get one more try under newer checks: a failure recorded under
+ * the current checks version blocks; an older one is retried once; "code got (X), official key is (Y)" always blocks
+ * (the official key is never changed, rule 5).
+ */
+export function partitionFailures(rows: { q?: string; why?: string; v?: number }[], version: number): { blocked: Set<string>; retry: Set<string> } {
+  const blocked = new Set<string>();
+  const retry = new Set<string>();
+  for (const d of rows) {
+    if (!d?.q) continue;
+    if ((d.v ?? 1) >= version || d.why?.startsWith("code got")) blocked.add(d.q);
+    else retry.add(d.q);
+  }
+  for (const q of blocked) retry.delete(q);
+  return { blocked, retry };
 }
 
 /** Errors from the AI service itself (rate limit, overload, timeout): never recorded against the question. */

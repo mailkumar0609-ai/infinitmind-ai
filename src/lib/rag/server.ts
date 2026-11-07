@@ -12,7 +12,7 @@ import { searchPassages } from "./retrieve";
 import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
 import type { DepthPassage } from "@/lib/agents/grounded";
 import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
-import { numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
+import { addDepthSources, numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
 import { cleanHistory, socraticTurn, type SocraticOutcome } from "@/lib/agents/socratic";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, readPhoto, solveTranscription, solvePhoto, transcriptionFromEdit, type PhotoOutcome, type Transcription } from "@/lib/agents/photoDoubt";
 import type { BankCandidate } from "@/lib/agents/questionMatch";
@@ -348,6 +348,35 @@ interface StoredSource {
   chunkId: string;
   chapterId: string;
   heading: string | null;
+  /** Beyond-NCERT (OpenStax) passage: its credit line and link are shown with it (rule 6) */
+  credit?: string;
+  url?: string;
+}
+
+/** NCERT passages given to the written-solutions explainer (more than the 3 a student's "Explain" uses). */
+export const SOLUTION_NCERT_SOURCES = 6;
+
+/**
+ * Evidence for a written worked solution (solutions job): the NCERT passages already linked to the question, then a
+ * keyword + meaning search of NCERT on the question AND its options (same chapter first, then all of NCERT), up to
+ * SOLUTION_NCERT_SOURCES; then up to 3 Beyond-NCERT passages (OpenStax, allowed by rule 6, credited). The explainer
+ * prefers NCERT and the separate second check judges the explanation against exactly these passages.
+ */
+export async function solutionSources(questionId: string, stem: string, optionsText: string, chapterId: string | null): Promise<Source[]> {
+  const db = getSupabaseAdminServer();
+  const linked = await sourcesForQuestion(questionId, stem);
+  const query = `${stem} ${optionsText}`.replace(/\s+/g, " ").trim();
+  const [inChapter, everywhere] = await Promise.all([
+    chapterId ? searchPassages(db, query, { chapter: chapterId, limit: 4, meaningQuery: stem }) : Promise.resolve([]),
+    searchPassages(db, query, { limit: 6, meaningQuery: stem }),
+  ]);
+  const rows = [
+    ...linked.map((s) => ({ chunkId: s.chunkId, chapterId: s.chapterId, heading: s.heading, text: s.text })),
+    ...[...inChapter, ...everywhere].map((p) => ({ chunkId: p.id, chapterId: p.chapterId, heading: p.heading, text: p.content })),
+  ];
+  const ncert = numberSources(rows, SOLUTION_NCERT_SOURCES);
+  const depth = await depthSearch(db)(query);
+  return addDepthSources(ncert, depth);
 }
 
 export async function sourcesForQuestion(questionId: string, stem: string): Promise<Source[]> {
@@ -385,9 +414,14 @@ export async function sourcesForQuestion(questionId: string, stem: string): Prom
 }
 
 async function sourcesWithText(stored: StoredSource[], lang: Lang): Promise<ShownSource[]> {
-  const ids = stored.map((s) => s.chunkId);
-  const { data } = ids.length ? await getSupabaseAdminServer().from("ncert_chunks").select("id, content").in("id", ids) : { data: [] };
-  const text = new Map((data ?? []).map((c) => [c.id as string, c.content as string]));
+  const ids = stored.filter((s) => !s.credit).map((s) => s.chunkId);
+  const depthIds = stored.filter((s) => s.credit).map((s) => s.chunkId);
+  const db = getSupabaseAdminServer();
+  const [{ data }, { data: depth }] = await Promise.all([
+    ids.length ? db.from("ncert_chunks").select("id, content").in("id", ids) : Promise.resolve({ data: [] }),
+    depthIds.length ? db.from("depth_passages").select("id, content").in("id", depthIds) : Promise.resolve({ data: [] }),
+  ]);
+  const text = new Map([...(data ?? []), ...(depth ?? [])].map((c) => [c.id as string, c.content as string]));
   return withNames(stored.map((s) => ({ ...s, text: text.get(s.chunkId) ?? "" })), lang);
 }
 
