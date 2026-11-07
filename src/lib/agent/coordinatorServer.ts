@@ -9,6 +9,7 @@ import { matchChapters } from "@/lib/agents/studyTools";
 import {
   addDays,
   checkAdjustment,
+  intentFromMessage,
   detectEvents,
   rulesResponse,
   trialArm,
@@ -322,16 +323,22 @@ export type CoordinatorReply = { status: "ok" | "off" | "busy" | "invalid" };
 export async function messageCoordinator(studentId: string, text: string, now = new Date(), db: SupabaseClient = getSupabaseAdminServer()): Promise<CoordinatorReply> {
   const msg = text.replace(/\s+/g, " ").trim();
   if (msg.length < 3 || msg.length > 500) return { status: "invalid" };
-  if (!llmConfigured()) {
-    await save(db, studentId, "student_message", { msgKey: "coHeardOff" }, [], "rules", msg);
-    return { status: "off" };
-  }
+  // without the AI (off, busy, out of quota) the common situations are still handled by rules
+  const byRules = async (fallback: "coHeardOff" | "coBusy"): Promise<CoordinatorReply> => {
+    const intent = intentFromMessage(msg);
+    if (!intent) {
+      await save(db, studentId, "student_message", { msgKey: fallback }, [], "rules", msg);
+      return { status: fallback === "coBusy" ? "busy" : "off" };
+    }
+    const today = indiaDate(now);
+    const adj = intent.proposals.map((p) => checkAdjustment(p, today, new Set())).filter((x): x is CheckedAdjustment => !("error" in x));
+    await save(db, studentId, "student_message", { msgKey: intent.msgKey }, adj, "rules", msg);
+    return { status: "ok" };
+  };
+  if (!llmConfigured()) return byRules("coHeardOff");
   const ctx = await loadFacts(db, studentId, now);
   const out = await runModel(db, studentId, `The student says: "${msg}"`, await langOf(db, studentId), ctx, indiaDate(now)).catch(() => null);
-  if (!out) {
-    await save(db, studentId, "student_message", { msgKey: "coBusy" }, [], "rules", msg);
-    return { status: "busy" };
-  }
+  if (!out) return byRules("coBusy");
   await save(db, studentId, "student_message", { body: out.answer }, out.proposals, "coordinator", msg);
   await db.from("agent_events").insert({ student_id: studentId, agent: "coordinator", action: "trial", detail: { event: "student_message", arm: "always", day: indiaDate(now), chapters: [], kinds: out.proposals.map((p) => p.kind), projected: ctx.facts.projected } });
   return { status: "ok" };

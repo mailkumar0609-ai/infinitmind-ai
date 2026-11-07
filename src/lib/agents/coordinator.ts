@@ -180,6 +180,26 @@ export function rulesResponse(hit: EventHit, weakChapters: string[], suggestedTa
   }
 }
 
+/**
+ * When the AI cannot answer (switched off, busy, out of quota), the common things a student tells the coordinator are
+ * still understood by these rules, in English, Hindi and Hinglish: illness → a 3-day pause (they accept it), school
+ * exams → a 6-day pause (they accept it), away from home → a 3-day pause, tired / stressed → 2 light days at once.
+ * Anything else: null (the "try again" reply). Order matters: illness first (a sick student may also mention exams).
+ */
+export function intentFromMessage(text: string): { msgKey: string; proposals: Proposal[] } | null {
+  const t = ` ${text.toLowerCase()} `;
+  const has = (re: RegExp) => re.test(t);
+  if (has(/\b(ill|sick|fever|unwell|not well|cold|cough|flu|hospital|injur(ed|y)|headache|migraine|vomit|dengue|typhoid|malaria|covid|bimar|bukhar|tabiyat|tabiyat|tabeeyat)\w*|बीमार|बुखार|तबियत|तबीयत|अस्पताल|सर्दी|खांसी/))
+    return { msgKey: "coIll", proposals: [{ kind: "pause", days: 3, why: "illness", reason: "Rest comes first; the plan catches up after you are well." }] };
+  if (has(/\b(unit tests?|pre-?boards?|class tests?)\b|\b(school|board|half.?yearly|annual|term|practical)\b[^.]{0,30}\b(exams?|tests?|papers?)\b|\b(exams?|tests?) (at|in) school\b|pariksha|परीक्षा|एग्जाम|इम्तिहान/))
+    return { msgKey: "coSchool", proposals: [{ kind: "pause", days: 6, why: "school_exams", reason: "School exams first; short revision keeps NEET topics fresh." }] };
+  if (has(/\b(travel(l?ing)?|trip|wedding|marriage|shaadi|shadi|function|festival|out of town|going home|village)\b|शादी|यात्रा|त्योहार|गाँव|गांव/))
+    return { msgKey: "coAway", proposals: [{ kind: "pause", days: 3, why: "other", reason: "Short revision only while you are away." }] };
+  if (has(/\b(tired|exhausted|stress(ed)?|burn(t|ed)? ?out|overwhelmed|anxious|sad|low|demotivated|thak|thaka|thaki)\w*|थक|तनाव|परेशान/))
+    return { msgKey: "coTired", proposals: [{ kind: "light_days", days: 2, reason: "Two short days so you can rest and keep the habit." }] };
+  return null;
+}
+
 /** An adjustment as the mission job reads it. */
 export interface ActiveAdjustment {
   kind: AdjustmentKind;

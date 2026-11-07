@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COORDINATOR as C } from "@/config/coordinator";
-import { applyToDecision, applyToState, checkAdjustment, detectEvents, pausesMocks, rulesResponse, trialArm, type ActiveAdjustment, type Facts } from "./coordinator";
+import { applyToDecision, applyToState, checkAdjustment, detectEvents, intentFromMessage, pausesMocks, rulesResponse, trialArm, type ActiveAdjustment, type Facts } from "./coordinator";
 
 const base: Facts = {
   today: "2026-11-06",
@@ -110,5 +110,24 @@ describe("trialArm: the fair comparison group", () => {
   it("a student's request, missed days and burnout are never held out; a stopped change is off", () => {
     for (const e of ["student_message", "missed_days", "burnout_conflict", "mock_above_plan"] as const) expect(trialArm("s", e, "2026-11-06")).toBe("always");
     expect(trialArm("s", "mock_below_plan", "2026-11-06", true)).toBe("off");
+  });
+});
+
+describe("intentFromMessage: common messages are understood without the AI", () => {
+  const k = (s: string) => intentFromMessage(s)?.proposals[0];
+  it("illness → a 3-day pause the student accepts (English, Hinglish, Hindi)", () => {
+    for (const s of ["today i am ill", "I have fever", "not well today", "mujhe bukhar hai", "मैं बीमार हूँ", "tabiyat kharab hai"]) expect(k(s), s).toMatchObject({ kind: "pause", days: 3, why: "illness" });
+  });
+  it("school exams → a 6-day pause; a NEET mock test is not a school exam", () => {
+    for (const s of ["school exams from 10 to 15 Nov", "my pre-board exams start monday", "unit test next week", "कल से परीक्षा है"]) expect(k(s), s).toMatchObject({ kind: "pause", days: 6, why: "school_exams" });
+    expect(intentFromMessage("the mock test was hard")).toBeNull();
+  });
+  it("away → 3-day pause; tired → 2 light days at once; anything else → null", () => {
+    expect(k("going to a wedding this weekend")).toMatchObject({ kind: "pause", why: "other" });
+    expect(k("feeling very tired and stressed")).toMatchObject({ kind: "light_days", days: 2 });
+    expect(intentFromMessage("what is my rank?")).toBeNull();
+  });
+  it("every proposal passes the coordinator's own checks", () => {
+    for (const s of ["ill", "school exams", "wedding", "tired"]) for (const p of intentFromMessage(s)!.proposals) expect("error" in checkAdjustment(p, "2026-11-07", new Set())).toBe(false);
   });
 });

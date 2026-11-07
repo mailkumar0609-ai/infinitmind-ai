@@ -2614,3 +2614,11 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - The 5 key disagreements, checked by hand: 4 keys correct (AI erred; 2 depend on a figure). One looks wrong in our
   data: 2009_AIPMT_prelims_X_q22 (wire 12 Ω/m, circle r = 10 cm, between diametric points): physics gives 0.6π Ω
   = (D); our key says (A) 3 Ω. Not changed (rule 5) — founder to check against the official key.
+
+## 2026-11-07 — Coordinator understands common messages without the AI
+- Found: the founder's "today i am ill" (12:39) got "I could not think this through" twice: replies to typed messages
+  needed the AI, and Gemini's free daily quota was used up (resets ~13:30 IST).
+- `intentFromMessage()` (coordinator.ts, tested): English / Hindi / Hinglish rules for illness → 3-day pause (accept),
+  school exams → 6-day pause (accept; a NEET mock test is not a school exam), away → 3-day pause (accept), tired /
+  stressed → 2 light days at once. Used when the AI is off, busy or out of quota; the AI still answers everything
+  when it can. Other messages keep the "try again" reply. New EN/HI texts coIll, coSchool, coAway, coTired.
