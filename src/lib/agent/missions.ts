@@ -6,6 +6,7 @@ import { CHAPTER_TEST_PATTERN, MINUTES_PER_QUESTION, NEET_UG_PATTERN, SUBJECTS, 
 import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
+import { memoryCount, memoryPicks, withMemoryChecks } from "@/lib/agents/memory";
 import { withDiagrams } from "@/lib/agents/diagrams";
 import {
   addDays,
@@ -241,7 +242,8 @@ async function loadStudent(db: SupabaseClient, studentId: string, today: string,
       .map((q) => ({ questionId: q.questionId, chapterId: q.chapterId, chosen: q.chosen, day: indiaDate(new Date(a.submitted_at as string)) })),
   );
   const history = teachHistory((missions.data ?? []).map((m) => ({ mission_date: m.mission_date as string, teach: m.teach })));
-  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf, theta, wrongPicks, wrongs, history };
+  const lineStateOf = new Map(lineRows.map((r) => [r.line_id, stateFromRow(r)]));
+  return { state, seen: new Set(answered.map((r) => r.question_id)), lineStatusOf, lineStateOf, theta, wrongPicks, wrongs, history };
 }
 
 /** How much the NCERT lines a question tests need work for this student (0 when it has no line or all are mastered). */
@@ -349,7 +351,7 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   // AI coordinator, rules part: missed days, a missed checkpoint, burnout vs push → bounded plan changes before today's mission
   await coordinateDaily(studentId, new Date(), db).catch((e) => console.error(`[coordinator] ${studentId}:`, (e as Error).message));
   const s = shared ?? (await loadShared(db));
-  const { state, seen, lineStatusOf, theta, wrongPicks, wrongs, history } = await loadStudent(db, studentId, today, s);
+  const { state, seen, lineStatusOf, lineStateOf, theta, wrongPicks, wrongs, history } = await loadStudent(db, studentId, today, s);
   // Goal Agent: the student's target score steers subject focus, mission size and mock gap (goalAgent.ts).
   const goal = await goalFor(studentId, new Date(), db).catch(() => null);
   if (goal && goal.status !== "no_goal") {
@@ -404,6 +406,8 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     for (const r of rules.slice(0, 2)) decision.reasons.push(ruleMessage(r));
   }
   let ids = buildQuestionIds(decision, s, seen, lineStatusOf, theta);
+  // questions other agents put in on purpose: never replaced by the memory checks
+  const protect = new Set<string>(decision.reviewIds);
   // Misconception agent: the slip this student keeps making → 3 questions that test exactly that slip.
   let trap: string | null = null;
   if (decision.kind !== "mock" && wrongPicks.length >= 3) {
@@ -411,6 +415,7 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     if (fix && fix.ids.length) {
       trap = fix.slip;
       ids = [...ids.slice(0, Math.max(0, ids.length - fix.ids.length)), ...fix.ids];
+      for (const id of fix.ids) protect.add(id);
       decision.reasons.push({ key: `rsMiscon_${fix.slip}`, vars: { n: fix.count } });
     }
   }
@@ -436,9 +441,27 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     teach = built.teach;
     if (built.retestIds.length) {
       ids = [...ids.slice(0, Math.max(0, ids.length - built.retestIds.length)), ...built.retestIds];
+      for (const id of built.retestIds) protect.add(id);
       decision.reasons.push({ key: "rsRetest", vars: { n: built.retestIds.length } });
     }
     if (teach?.lines.length) decision.reasons.push({ key: "rsTeach", vars: { n: teach.lines.length } });
+  }
+  // Memory agent (memory.ts): the NCERT lines this student practised and is closest to forgetting come back as a few
+  // questions, just before they fade; the answers push each fact's next review further out.
+  if (decision.kind !== "mock") {
+    const picks = memoryPicks({
+      now: new Date(),
+      count: memoryCount(ids.length, { daysToExam: state.goal?.phase === "revise" ? 0 : null }),
+      lines: lineStateOf,
+      questionLines: s.questionLines,
+      seen,
+      inMission: new Set(ids),
+    });
+    if (picks.length) {
+      ids = withMemoryChecks(ids, picks.map((p) => p.questionId), protect);
+      decision.reasons.push({ key: "rsMemory", vars: { n: picks.length } });
+      await logEvent(db, studentId, "memory", "checks", { date: today, picks });
+    }
   }
   // Fatigue check: split a long mission when this student's accuracy drops late in a sitting.
   const minutes = decision.kind === "mock" ? NEET_UG_PATTERN.durationMin : Math.round(ids.length * MINUTES_PER_QUESTION);

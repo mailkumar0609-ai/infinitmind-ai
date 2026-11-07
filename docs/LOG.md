@@ -2658,3 +2658,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   run (`run_daily`, from before).
 - Watchdog reports the switches ("E-mail is down: reminders go by push only", "AI saver is on until 1:30 pm").
 - Decided NOT to give students the parent-consent link to forward (they could approve themselves; DPDP).
+
+## 2026-11-07 — Memory agent: memory checks in every daily mission
+- Found: the memory model (line_mastery: stability, due date; migration 0019) was updated by every answer, but nothing
+  brought due lines back: 36 of 55 practised lines were past due.
+- `src/lib/agents/memory.ts` (pure, tested) + `src/config/memory.ts`: lines already practised (reps > 0) with predicted
+  recall < 90% (0.9^(t/S)), ranked by NEET tier weight × (1 − recall); for each, an approved question linked to the line
+  (unseen first, one per line, never already in the mission). Count: 20% of the mission (2–5), 1 on light days or
+  missions ≤ 10, 30% (max 8) in the revise phase. `withMemoryChecks` keeps the mission size and never replaces review,
+  misconception or re-check questions. The answers update the memory model as before, so each fact returns later.
+- Wired in `ensureTodayMission` (not on mock days); reason `rsMemory` (EN/HI) on the mission card; `agent_events`
+  memory/checks logs the picks with their recall (for checking the model later against memory_calibration).
