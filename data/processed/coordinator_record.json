@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-11-06",
+  "updatedAt": "2026-11-07",
   "minPerArm": 30,
   "holdoutShare": 0.2,
   "trials": {
     "act": 0,
     "holdout": 0,
-    "always": 0,
+    "always": 4,
     "off": 0,
-    "waiting": 0
+    "waiting": 4
   },
   "rows": [
     {

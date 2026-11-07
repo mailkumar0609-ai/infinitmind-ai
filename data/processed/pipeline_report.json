@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-11-06T14:25:29+00:00",
+ "generated_at": "2026-11-07T17:07:42+00:00",
  "ok": true,
  "stages": {
   "tests": {
-   "files": 29,
+   "files": 30,
    "failed": []
   }
  },
@@ -49,7 +49,7 @@
     "section_baseline": 0.3041,
     "challenger": 0.4205,
     "champion": 0.4205,
-    "setter": 0.3752
+    "setter": 0.386
    },
    "promoted": false
   },
@@ -281,7 +281,7 @@
     "section_baseline": 0.3484,
     "challenger": 0.4635,
     "champion": 0.4861,
-    "setter": 0.4425
+    "setter": 0.4365
    },
    "promoted": false
   },
@@ -308,7 +308,7 @@
   "chemistry_paragraph": {
    "version": "para-hot-v1-chemistry",
    "target_year": 2027,
-   "rows": 667,
+   "rows": 669,
    "file": "data/processed/paragraph_plan_chemistry.jsonl",
    "test_years": [
     2022,
@@ -321,13 +321,13 @@
     "in_list": 0.7218,
     "within_25": 0.4855,
     "within_50": 0.7218,
-    "listed_share_of_ncert": 47.278
+    "listed_share_of_ncert": 47.402
    },
    "by_year": [
     {
      "year": 2022,
      "questions": 32,
-     "listed_share_of_ncert": 45.54,
+     "listed_share_of_ncert": 45.67,
      "in_list": 0.53125,
      "within_25": 0.4375,
      "within_50": 0.53125
@@ -335,7 +335,7 @@
     {
      "year": 2023,
      "questions": 32,
-     "listed_share_of_ncert": 46.76,
+     "listed_share_of_ncert": 46.88,
      "in_list": 0.75,
      "within_25": 0.46875,
      "within_50": 0.75
@@ -343,7 +343,7 @@
     {
      "year": 2024,
      "questions": 43,
-     "listed_share_of_ncert": 47.38,
+     "listed_share_of_ncert": 47.5,
      "in_list": 0.7906976744186046,
      "within_25": 0.5348837209302325,
      "within_50": 0.7906976744186046
@@ -351,7 +351,7 @@
     {
      "year": 2025,
      "questions": 37,
-     "listed_share_of_ncert": 48.03,
+     "listed_share_of_ncert": 48.15,
      "in_list": 0.7567567567567568,
      "within_25": 0.4864864864864865,
      "within_50": 0.7567567567567568
@@ -359,7 +359,7 @@
     {
      "year": 2026,
      "questions": 82,
-     "listed_share_of_ncert": 48.68,
+     "listed_share_of_ncert": 48.81,
      "in_list": 0.7804878048780488,
      "within_25": 0.5,
      "within_50": 0.7804878048780488
@@ -411,7 +411,7 @@
   {
    "name": "chemistry_hot paragraphs hold most questions",
    "ok": true,
-   "detail": "0.7218 of questions in 667 paragraphs"
+   "detail": "0.7218 of questions in 669 paragraphs"
   },
   {
    "name": "forecasts are for the next exam",

@@ -14,7 +14,7 @@
    "section_baseline": 0.3041,
    "challenger": 0.4205,
    "champion": 0.4205,
-   "setter": 0.3752
+   "setter": 0.386
   }
  },
  "section": {
@@ -100,7 +100,7 @@
    "section_baseline": 0.3484,
    "challenger": 0.4635,
    "champion": 0.4861,
-   "setter": 0.4425
+   "setter": 0.4365
   }
  },
  "chemistry_section": {
@@ -125,7 +125,7 @@
    "in_list": 0.7218,
    "within_25": 0.4855,
    "within_50": 0.7218,
-   "listed_share_of_ncert": 47.278
+   "listed_share_of_ncert": 47.402
   }
  }
 }
