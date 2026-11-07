@@ -33,6 +33,8 @@ import { MissionCard, WeekDays } from "./MissionCard";
 import { CoordinatorCard } from "./CoordinatorCard";
 import { Reminders } from "./Reminders";
 import { coordinatorView } from "@/lib/agent/coordinatorServer";
+import { recentNotices } from "@/lib/agent/ntaServer";
+import { NtaCard } from "./NtaCard";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -68,6 +70,7 @@ async function Today() {
     : [null, [], null];
   const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
   const coordinator = consent.tracking ? await coordinatorView(user.id, now).catch(() => null) : null;
+  const nta = await recentNotices().catch(() => []);
   const start = started
     ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: predictionSections(stats?.neededBy ?? {}).reduce((a, x) => a + x.questions, 0), ...started }
     : null;
@@ -87,6 +90,9 @@ async function Today() {
       )}
 
       {showStart && start && <StartCard lang={lang} s={start} />}
+
+      {/* Official NTA notices first: dates students must not miss */}
+      <NtaCard lang={lang} notices={nta} />
 
       {/* 1. The plan to the target, first: where they stand, the next checkpoint, and any change the coordinator made */}
       {goal && !(showStart && ((goal.status === "no_goal" && !start?.targetSkipped) || goal.status === "no_data")) && (
