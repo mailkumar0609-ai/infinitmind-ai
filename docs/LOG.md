@@ -2814,3 +2814,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   the opening says "It is section 5.5.3 of the chapter …"; points joined like a teacher ("First, … Next, … And
   finally, …"); worked steps "Step 1."; mistakes said as sentences ("A very common mistake is confusing …", "Another
   slip students make: … Remember: …"); board label "The most common mistake" instead of "NEET trap".
+- Class, round 3: auto-play (the class moves on by itself after each teaching step, waits at questions), reading
+  speed 0.85× / 1× / 1.2×, varied praise, end-of-class spoken recap (first sentence of every point) and "Take the class
+  again", and the phone remembers voice/speed/auto-play and where the student stopped in each class. A reading that is
+  cut off never triggers auto-play.

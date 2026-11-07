@@ -24,7 +24,10 @@ function pickVoice(voices: SpeechSynthesisVoice[], lang: SpeechLang): SpeechSynt
 export function useTeacherVoice(lang: SpeechLang) {
   const [on, setOn] = useState(false);
   const [current, setCurrent] = useState(-1);
+  const [speed, setSpeed] = useState(1);
   const voice = useRef<SpeechSynthesisVoice | null>(null);
+  // each reading has a number; a reading that was cut off (cancel) never calls its onDone
+  const reading = useRef(0);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
 
   useEffect(() => {
@@ -36,14 +39,16 @@ export function useTeacherVoice(lang: SpeechLang) {
   }, [lang, supported]);
 
   const stop = useCallback(() => {
+    reading.current++;
     if (supported) window.speechSynthesis.cancel();
     setCurrent(-1);
   }, [supported]);
 
-  /** Reads these display sentences (already split), each turned into what a teacher would say. */
+  /** Reads these display sentences (already split), each turned into what a teacher would say; onDone after the last. */
   const say = useCallback(
-    (lines: string[]) => {
+    (lines: string[], onDone?: () => void) => {
       if (!supported) return;
+      const mine = ++reading.current;
       window.speechSynthesis.cancel();
       lines.forEach((line, i) => {
         const text = speakable(line, lang);
@@ -51,18 +56,24 @@ export function useTeacherVoice(lang: SpeechLang) {
         const u = new SpeechSynthesisUtterance(text);
         if (voice.current) u.voice = voice.current;
         u.lang = voice.current?.lang ?? (lang === "hi" ? "hi-IN" : "en-IN");
-        u.rate = lang === "hi" ? 0.92 : 0.95;
+        u.rate = (lang === "hi" ? 0.92 : 0.95) * speed;
         u.pitch = /\?$/.test(line.trim()) ? 1.08 : 1;
-        u.onstart = () => setCurrent(i);
-        u.onend = () => setCurrent((c) => (c === i && i === lines.length - 1 ? -1 : c));
+        u.onstart = () => {
+          if (reading.current === mine) setCurrent(i);
+        };
+        u.onend = () => {
+          if (i !== lines.length - 1 || reading.current !== mine) return;
+          setCurrent(-1);
+          onDone?.();
+        };
         window.speechSynthesis.speak(u);
       });
     },
-    [lang, supported],
+    [lang, supported, speed],
   );
 
   useEffect(() => () => stop(), [stop]);
-  return { supported, on, setOn, say, stop, current };
+  return { supported, on, setOn, say, stop, current, speed, setSpeed };
 }
 
 export { sentences };

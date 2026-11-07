@@ -100,7 +100,7 @@ async function Class({ params }: { params: Params }) {
 
   return (
     <Shell nav title={title} lang={lang}>
-      <ClassPlayer data={data} lang={lang} />
+      <ClassPlayer data={data} lang={lang} id={sectionId} />
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>
         <Link href={`/ncert/read/${section.chapter_id}`} className={linkCls}>{t(lang, "lessonBack")}</Link>

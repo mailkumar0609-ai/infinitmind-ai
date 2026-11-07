@@ -29,7 +29,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
  * variants), then the worked example, this section's top misunderstandings, and the check one question at a time with
  * instant feedback. A wrong answer re-teaches the point closest to the question. Marked by plain code in the browser.
  */
-export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
+export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; id: string }) {
   type Step = { kind: "open" } | { kind: "point"; i: number } | { kind: "example" } | { kind: "traps" } | { kind: "q"; i: number } | { kind: "end" };
   const steps = useMemo<Step[]>(
     () => [
@@ -46,8 +46,40 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
   const [variant, setVariant] = useState(0); // 0 = the lesson's own words, 1 = analogy, 2 = steps
   const [picked, setPicked] = useState<(OptionLabel | null)[]>(data.check.map(() => null));
   const voice = useTeacherVoice(lang);
+  const [auto, setAuto] = useState(false);
+  // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
+  const store = (k: string, v?: string) => {
+    try {
+      if (v === undefined) return window.localStorage.getItem(k);
+      window.localStorage.setItem(k, v);
+    } catch {
+      /* private mode: nothing remembered */
+    }
+    return null;
+  };
+  useEffect(() => {
+    const prefs = store("teach-prefs");
+    if (prefs) {
+      const p = JSON.parse(prefs) as { on?: boolean; speed?: number; auto?: boolean };
+      if (p.speed) voice.setSpeed(p.speed);
+      if (p.auto) setAuto(true);
+      if (p.on) voice.setOn(true);
+    }
+    const saved = Number(store(`teach-at-${id}`));
+    if (saved > 0 && saved < steps.length - 1) setAt(saved);
+    // once, on open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    store("teach-prefs", JSON.stringify({ on: voice.on, speed: voice.speed, auto }));
+  }, [voice.on, voice.speed, auto]);
+  useEffect(() => {
+    store(`teach-at-${id}`, String(at));
+  }, [at, id]);
   const step = steps[at];
 
+  // the end-of-class recap: the first sentence of every point
+  const recap = data.points.map((p) => sentences(plain(p.text))[0] ?? "").filter(Boolean);
   const pointText = (i: number, v: number) => {
     const p = data.points[i];
     return plain(v === 1 && p.analogy ? p.analogy : v === 2 && p.steps ? p.steps : p.text);
@@ -89,15 +121,19 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
       if (!p) return [say("classSayQuestion", { n: step.i + 1 }), ...sentences(q.stem), ...LABELS.map((l) => say("classSayOption", { l, o: q.options[l] }))];
       const re = pointFor(q);
       return p === q.answer
-        ? [say("classSayCorrect"), ...sentences(q.explanation)]
+        ? [say((["classSayCorrect", "classSayCorrect2", "classSayCorrect3"] as const)[step.i % 3]), ...sentences(q.explanation)]
         : [say("classSayWrong", { l: q.answer }), ...sentences(q.explanation), say("classSayAnother"), ...sentences(pointText(re, data.points[re].analogy ? 1 : 2))];
     }
-    return [say("lessonScore", { c: data.check.filter((q, i) => picked[i] === q.answer).length, n: data.check.length })];
+    const c = data.check.filter((q, i) => picked[i] === q.answer).length;
+    return [say("lessonScore", { c, n: data.check.length }), say(c === data.check.length ? "classEndAll" : "classEndSome"), say("classRecap"), ...recap];
   })();
   const key = script.join(" ");
   const { on: voiceOn, say: speak } = voice;
+  // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
+  const autoNext = auto && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0;
   useEffect(() => {
-    if (voiceOn) speak(script);
+    const here = at;
+    if (voiceOn) speak(script, autoNext ? () => setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900) : undefined);
     // re-read only when what is shown changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceOn, key]);
@@ -127,9 +163,22 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
         {voice.supported && (
           <>
             {voiceOn && (
-              <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => speak(script)}>
-                {t(lang, "classAgain")}
-              </button>
+              <>
+                <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => speak(script)}>
+                  {t(lang, "classAgain")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold tabular-nums dark:border-zinc-700"
+                  onClick={() => voice.setSpeed(voice.speed === 1 ? 1.2 : voice.speed === 1.2 ? 0.85 : 1)}
+                  aria-label={t(lang, "classSpeed")}
+                >
+                  {voice.speed}×
+                </button>
+                <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => setAuto((a) => !a)} aria-pressed={auto}>
+                  {auto ? t(lang, "classAutoOn") : t(lang, "classAutoOff")}
+                </button>
+              </>
             )}
             <button
               type="button"
@@ -199,6 +248,22 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
           <div className="flex flex-col gap-2">
             <p className="text-2xl font-bold">{tf(lang, "lessonScore", { c: score, n: data.check.length })}</p>
             <p className="text-base">{t(lang, score === data.check.length ? "classEndAll" : "classEndSome")}</p>
+            <p className="mt-2 text-sm font-semibold">{t(lang, "classRecap")}</p>
+            <ul className="list-disc pl-5 text-base">
+              {recap.map((x, i) => (
+                <li key={i}>{x}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className={`${secondaryButtonCls} mt-2 self-start`}
+              onClick={() => {
+                setPicked(data.check.map(() => null));
+                setAt(0);
+              }}
+            >
+              {t(lang, "classRestart")}
+            </button>
           </div>
         )}
       </section>
