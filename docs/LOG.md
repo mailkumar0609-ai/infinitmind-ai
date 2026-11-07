@@ -2808,3 +2808,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   question, highlights the sentence being read; the teacher says lead-ins ("Let me explain it another way", "Question
   2", "Option A: …", "Not quite. The correct answer is option B", "Remember: …") and re-reads on wrong answers.
   "🔁 Read again" button. Still the free device voice; quality depends on the phone's voices.
+- Class voice, round 2 (founder feedback): Greek names said as they sound ("factor rho" → "roe", mu, nu, phi, psi…);
+  brackets read by meaning ("(hnRNA)" → "also called hnRNA", "(28S, 18S and 5.8S)" → "namely …", "(precursor of
+  mRNA)" → "that is, …"; formula brackets Ca(OH)2 read straight); section numbers "5.5.3" → "5 point 5 point 3" and
+  the opening says "It is section 5.5.3 of the chapter …"; points joined like a teacher ("First, … Next, … And
+  finally, …"); worked steps "Step 1."; mistakes said as sentences ("A very common mistake is confusing …", "Another
+  slip students make: … Remember: …"); board label "The most common mistake" instead of "NEET trap".

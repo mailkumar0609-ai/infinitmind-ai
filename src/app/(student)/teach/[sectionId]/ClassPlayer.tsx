@@ -17,6 +17,8 @@ export interface ClassData {
   check: Q[];
 }
 
+/** "Confusing the …" → "confusing the …" after a lead-in; "RNA …" stays as it is. */
+const lowerFirst = (x: string) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
 /** Strips citation marks for the board and the voice ("…stroma [2]" → "…stroma"). */
 const plain = (s: string) => s.replace(/\s*\[\d{1,2}\]/g, "").replace(/\*\*/g, "");
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
@@ -66,10 +68,21 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
   const say = (k: Parameters<typeof t>[1], v: Record<string, string | number> = {}) => tf(lang, k, v);
   const script: string[] = (() => {
     if (step.kind === "open") return sentences(data.opening!);
-    if (step.kind === "point") return [...(variant > 0 ? [say("classSayAnother")] : []), ...sentences(pointText(step.i, variant))];
+    if (step.kind === "point") {
+      const lines = sentences(pointText(step.i, variant));
+      if (variant > 0) return [say("classSayAnother"), ...lines];
+      // a teacher joins the points: "First, …", "Next, …", "And finally, …"
+      const last = data.points.length - 1;
+      const link = step.i === 0 ? say("classLinkFirst") : step.i === last ? say("classLinkLast") : say((["classLinkNext", "classLinkNow", "classLinkAlso"] as const)[(step.i - 1) % 3]);
+      return [`${link} ${lowerFirst(lines[0] ?? "")}`, ...lines.slice(1)];
+    }
     if (step.kind === "example" && data.example)
-      return [say("classSayExample"), ...sentences(data.example.problem), ...data.example.steps.flatMap((x) => sentences(x)), say("classSayAnswer", { a: data.example.answer })];
-    if (step.kind === "traps") return [say("classSayTraps"), ...data.traps.flatMap((x) => [x.name.replace(/[.:]?$/, "."), say("classSayRemember", { f: x.fix })])];
+      return [say("classSayExample"), ...sentences(data.example.problem), ...data.example.steps.map((x, i) => `${say("classStep", { n: i + 1 })} ${x}`), say("classSayAnswer", { a: data.example.answer })];
+    if (step.kind === "traps")
+      return [
+        say("classSayTraps"),
+        ...data.traps.flatMap((x, i) => (i === 0 ? [say("classSayCommon", { m: lowerFirst(x.fix) })] : [say("classSayAlsoSlip", { m: lowerFirst(x.name).replace(/[.:]?$/, ".") }), say("classSayRemember", { f: x.fix })])),
+      ];
     if (step.kind === "q") {
       const q = data.check[step.i];
       const p = picked[step.i];

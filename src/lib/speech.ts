@@ -16,8 +16,8 @@ const WORDS: Record<SpeechLang, Record<string, string>> = {
     "≥": " greater than or equal to ", "≠": " not equal to ", "=": " equals ", "<": " less than ", ">": " greater than ", "√": " root ",
     "∞": " infinity ", "°C": " degree Celsius", "°": " degrees", "%": " percent", "½": " half", "¼": " quarter", "¾": " three quarters",
     "Δ": " delta ", "∆": " delta ", "α": " alpha ", "β": " beta ", "γ": " gamma ", "δ": " delta ", "θ": " theta ", "λ": " lambda ",
-    "μ": " mu ", "µ": " micro ", "π": " pi ", "σ": " sigma ", "ω": " omega ", "Ω": " ohm ", "ν": " nu ", "ε": " epsilon ", "ρ": " rho ",
-    "φ": " phi ", "τ": " tau ", "ψ": " psi ", "χ": " chi ",
+    "μ": " myoo ", "µ": " micro ", "π": " pie ", "σ": " sigma ", "ω": " omega ", "Ω": " ohm ", "ν": " new ", "ε": " epsilon ", "ρ": " roe ",
+    "φ": " fie ", "τ": " taw ", "ψ": " sigh ", "χ": " kai ",
   },
   hi: {
     "→": " से बनता है ", "⟶": " से बनता है ", "⇌": " साम्य में है ", "⇒": " इसलिए ", "←": " से ", "×": " गुणा ", "÷": " भाग ",
@@ -42,6 +42,32 @@ const ABBR: Record<SpeechLang, [RegExp, string][]> = {
 // said as a word, not letter by letter
 const SAY_AS_WORD = new Set(["NEET", "NASA", "LASER", "RADAR", "NADP", "NAD", "ATP", "ADP", "AIDS", "UNESCO"]);
 const SPELL_FIX: Record<string, string> = { ATP: "A T P", ADP: "A D P", NADP: "N A D P", NAD: "N A D", NEET: "neet" };
+
+/**
+ * Words a device voice tries to read as English and gets wrong: Greek letter names written as words ("factor rho"),
+ * and a few science words. Written the way they sound.
+ */
+const SOUNDS: Record<SpeechLang, Record<string, string>> = {
+  en: { rho: "roe", Rho: "Roe", mu: "myoo", nu: "new", xi: "ksee", chi: "kai", psi: "sigh", phi: "fie", tau: "taw", pi: "pie", eta: "ayta", zeta: "zayta", theta: "theeta", beta: "beeta" },
+  hi: { rho: "रो", mu: "म्यू", nu: "न्यू", xi: "क्साई", chi: "काई", psi: "साई", phi: "फाई", tau: "टाउ", pi: "पाई", eta: "ईटा", zeta: "ज़ीटा", theta: "थीटा", beta: "बीटा", sigma: "सिग्मा", alpha: "अल्फा", gamma: "गामा", delta: "डेल्टा", omega: "ओमेगा" },
+};
+
+/**
+ * What a bracket means when a teacher reads it: "(hnRNA)" after a name → "also called hnRNA"; a list "(28S, 18S and
+ * 5.8S)" → "namely 28S, 18S and 5.8S"; an explanation "(precursor of mRNA)" → "that is, precursor of mRNA"; an
+ * example "(e.g. …)" keeps its own words. Never inside a formula like Ca(OH)2.
+ */
+function brackets(s: string, lang: SpeechLang): string {
+  return s.replace(/(^|[^A-Za-z0-9])\(([^()]{1,160})\)(?![A-Za-z0-9₀-₉])/g, (_m, pre: string, inner: string) => {
+    const x = inner.trim();
+    const say = (en: string, hi: string) => `${pre.trimEnd()}, ${lang === "hi" ? hi : en} ${x},`;
+    if (/^(e\.g\.|i\.e\.|for example|such as|see|उदाहरण|जैसे)/i.test(x)) return `${pre.trimEnd()}, ${x},`;
+    if (/^[a-h]$|^[ivx]{1,4}$/i.test(x)) return `${pre}${x})`; // list labels (a) (iv): left to the label rule
+    if (!/\s/.test(x)) return say("also called", "जिसे यह भी कहते हैं:");
+    if (/,|\band\b|\bor\b|और|तथा/.test(x) && x.split(/,|\band\b|और/).length >= 2 && x.split(/\s+/).length <= 12) return say("namely", "यानी");
+    return say("that is,", "अर्थात");
+  });
+}
 
 /** "H2O" / "CO2" / "SO4" read atom by atom: "H 2 O", "C O 2". */
 const formula = (t: string) => t.replace(/([A-Z][a-z]?)(\d*)/g, (_m, el: string, n: string) => ` ${el}${n ? ` ${n}` : ""}`).trim();
@@ -68,6 +94,9 @@ export function speakable(text: string, lang: SpeechLang = "en"): string {
   s = s.replace(/(^|[.\n]\s*)(\d{1,2})\.\s+(?=[A-Za-zऀ-ॿ])/g, (_m, pre: string, n: string) => `${pre}${lang === "hi" ? "चरण" : "Step"} ${n}. `);
   // 5'-end → "5 prime end"; dashes used as breaks become pauses
   s = s.replace(/(\d)['′]\s?-?\s?(end|end\b)/g, lang === "hi" ? "$1 प्राइम सिरे" : "$1 prime $2").replace(/(\d)['′]/g, lang === "hi" ? "$1 प्राइम" : "$1 prime").replace(/\s+[—–]\s+/g, ", ");
+  // section numbers "5.5.3" → "5 point 5 point 3" (before decimals)
+  s = s.replace(/\b\d+(?:\.\d+){2,}\b/g, (m) => m.split(".").join(lang === "hi" ? " बिंदु " : " point "));
+  s = brackets(s, lang);
   // decimals and ranges before symbols are replaced
   s = s.replace(/(\d)\.(\d)/g, lang === "hi" ? "$1 दशमलव $2" : "$1 point $2").replace(/(\d)\s?[–-]\s?(\d)/g, lang === "hi" ? "$1 से $2" : "$1 to $2");
   // Roman numerals are said as numbers: "polymerase II" → "polymerase 2", "Statement I" → "Statement 1"
@@ -83,8 +112,11 @@ export function speakable(text: string, lang: SpeechLang = "en"): string {
   const UNIT: Record<string, [string, string]> = { m: ["metre", "मीटर"], s: ["second", "सेकंड"], kg: ["kilogram", "किलोग्राम"], g: ["gram", "ग्राम"], cm: ["centimetre", "सेंटीमीटर"], mm: ["millimetre", "मिलीमीटर"], km: ["kilometre", "किलोमीटर"], mol: ["mole", "मोल"], K: ["kelvin", "केल्विन"], J: ["joule", "जूल"], N: ["newton", "न्यूटन"], W: ["watt", "वाट"], V: ["volt", "वोल्ट"], Hz: ["hertz", "हर्ट्ज़"], L: ["litre", "लीटर"], mL: ["millilitre", "मिलीलीटर"], h: ["hour", "घंटा"], min: ["minute", "मिनट"] };
   const u = (x: string) => UNIT[x]?.[lang === "hi" ? 1 : 0] ?? x;
   s = s.replace(/(\d|per|प्रति)\s*(mL|mol|min|kg|cm|mm|km|Hz|m|s|g|K|J|N|W|V|L|h)\b(?:\s(m|s|kg|mol|K|L)\b)?/g, (_m, pre: string, a: string, b?: string) => `${pre} ${u(a)}${b ? ` ${u(b)}` : ""}`);
+  s = s.replace(/\b(rho|Rho|mu|nu|xi|chi|psi|phi|tau|pi|eta|zeta|theta|beta|sigma|alpha|gamma|delta|omega)\b/g, (w) => SOUNDS[lang][w] ?? w);
   for (const [k, w] of Object.entries(WORDS[lang]).sort((a, b) => b[0].length - a[0].length)) s = s.split(k).join(w);
   // brackets and slashes become short pauses; "a/b" is "a per b" for units, else "or"
+  // brackets inside a formula are not pauses: Ca(OH)2 → "Ca O H 2"
+  s = s.replace(/([A-Za-z])\(([A-Z][A-Za-z0-9 ]*)\)\s?(\d?)/g, (_m, a: string, inner: string, n: string) => `${a} ${inner}${n ? ` ${n}` : ""}`);
   s = s.replace(/\s*\(\s*/g, ", ").replace(/\s*\)\s*/g, ", ").replace(/\b(m|s|kg|g|mol|L|K|J|N|cm)\s*\/\s*(s|m|kg|mol|L|K)\b/g, lang === "hi" ? "$1 प्रति $2" : "$1 per $2").replace(/\s*\/\s*/g, lang === "hi" ? " या " : " or ");
   return s
     .replace(/\s*,\s*(,\s*)+/g, ", ")

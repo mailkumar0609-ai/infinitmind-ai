@@ -34,7 +34,7 @@ async function Class({ params }: { params: Params }) {
   const db = await getSupabaseServer();
   const [{ data: rows }, { data: section }] = await Promise.all([
     db.from("lessons").select("id, chapter_id, content").eq("section_id", sectionId).eq("lang", "en").order("created_at", { ascending: false }).limit(1),
-    db.from("ncert_sections").select("section_no, title_en, chapter_id").eq("id", sectionId).maybeSingle(),
+    db.from("ncert_sections").select("section_no, title_en, chapter_id, chapters(name_en, name_hi)").eq("id", sectionId).maybeSingle(),
   ]);
   if (!section) notFound();
   const title = `${section.section_no} ${section.title_en}`;
@@ -57,14 +57,16 @@ async function Class({ params }: { params: Params }) {
   const variants = ((layer?.variants as Variant[] | null) ?? []);
   const vOf = (i: number, style: Variant["style"]) => variants.find((v) => v.point === i + 1 && v.style === style)?.text ?? null;
   const misc = sectionMisconceptions(groups, new Set((links ?? []).map((l) => l.question_id as string)));
+  const chap = section.chapters as unknown as { name_en: string; name_hi: string | null } | null;
+  const open = (l: "en" | "hi") => tf(l, "classOpen", { s: section.title_en as string, n: section.section_no as string, c: (l === "hi" && chap?.name_hi) || chap?.name_en || "" });
   const asked = lines.reduce((n, l) => n + Number(l.asked), 0);
 
   const en: ClassData = {
     title,
-    opening: [tf("en", "classOpen", { s: title }), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
+    opening: [open("en"), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
     points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps") })),
     example: c.example ? { problem: c.example.problem, steps: c.example.steps, answer: c.example.answer } : null,
-    traps: [{ name: t("en", "lessonTrap"), fix: c.trap.text.replace(/\s*\[\d{1,2}\]/g, "") }, ...misc.map((m) => ({ name: m.name, fix: m.fix }))],
+    traps: [{ name: t("en", "classTopMistake"), fix: c.trap.text.replace(/\s*\[\d{1,2}\]/g, "") }, ...misc.map((m) => ({ name: m.name, fix: m.fix }))],
     check: c.check.map((q) => ({ stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation })),
   };
 
@@ -83,10 +85,10 @@ async function Class({ params }: { params: Params }) {
     const h = (k: string, s: string) => hi.get(id(k)) ?? s;
     data = {
       ...en,
-      opening: [tf("hi", "classOpen", { s: title }), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
+      opening: [open("hi"), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
       points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps) })),
       example: en.example && { problem: h("ex", en.example.problem), answer: h("exa", en.example.answer), steps: en.example.steps.map((s, i) => h(`ex${i}`, s)) },
-      traps: en.traps.map((x, i) => ({ name: i === 0 ? t("hi", "lessonTrap") : h(`t${i}n`, x.name), fix: h(`t${i}f`, x.fix) })),
+      traps: en.traps.map((x, i) => ({ name: i === 0 ? t("hi", "classTopMistake") : h(`t${i}n`, x.name), fix: h(`t${i}f`, x.fix) })),
       check: en.check.map((q, i) => ({
         ...q,
         stem: h(`q${i}`, q.stem),
