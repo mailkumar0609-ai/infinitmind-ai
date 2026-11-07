@@ -44,6 +44,16 @@ describe("watchdog", () => {
     const f = assess({ ...healthy(), runs: [...healthy().runs, run("solutions", "2026-11-07T03:00:00", false, {}, "boom")] });
     expect(f.issues[0]).toMatchObject({ id: "job_failed_solutions", detail: "boom" });
   });
+  it("self-healing switches are reported (e-mail down: push only; AI saver until the reset)", () => {
+    const r = assess({ ...healthy(), modes: { emailDown: { since: "2026-11-07T01:19:00Z", reason: "Invalid login" }, aiSaver: { until: "2026-11-07T08:00:00Z" } } });
+    expect(r.issues.map((i) => i.id)).toEqual(["email_failing", "ai_quota"]);
+    expect(r.issues[0].title).toContain("push only");
+    expect(r.issues[1].detail).toContain("1:30");
+  });
+  it("missions that failed for some students are retried", () => {
+    const s = { ...healthy(), runs: [run("daily", "2026-11-07T06:49:00", true, { missions: { failed: 2 } }), run("outreach", "2026-11-07T07:35:00")] };
+    expect(assess(s).issues[0]).toMatchObject({ id: "daily_partial", autoFix: "retry_missions" });
+  });
   it("alerts only for new issues", () => {
     const r = assess({ ...healthy(), coordinatorBusyToday: 1, spend: { state: "warning", pct: 90 } });
     expect(newIssues(r.issues, ["ai_quota"]).map((i) => i.id)).toEqual(["budget_high"]);

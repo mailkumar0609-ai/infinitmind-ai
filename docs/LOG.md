@@ -2641,3 +2641,20 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   Gemini unchanged. Test in llmBedrock.test.ts.
 - AWS account: long-term key (ABSK…) accepted, all Claude inference profiles ACTIVE (eu-north-1, us-east-1), but every
   call returns "Operation not allowed" / "account is currently being verified". Bake-off waits for AWS.
+
+## 2026-11-07 — Self-healing agent (on top of the Watchdog)
+- Fixes only what is safe, reversible and checkable; every fix switches itself off; never keys, passwords, billing,
+  answer keys, content or code. Switches in `ops_flags` (migration 0051, service role only), `src/lib/ops.ts`
+  (30 s cache, fresh reads for the watchdog, a DB error counts as off), rules in `src/lib/agents/healer.ts` (tested).
+- **AI saver** (`budgetedLLM` → `healed()`): a quota refusal (429 + quota/RESOURCE_EXHAUSTED, not a short rate limit)
+  turns it on until the provider's daily reset (next midnight Los Angeles). While on: background purposes (solutions,
+  checks, generate, diagram checks, cards, lessons) stop at once (their jobs end as "busy"); students' calls use the
+  backup model (Gemini Flash-Lite, own allowance; `LLM_SAVER_MODEL` overrides); a student call refused for quota is
+  retried once on the backup model.
+- **E-mail down**: 3+ refusals and no success in a reminder run → on. Reminders and outreach stop e-mail attempts
+  (push only); consent requests return "email_paused" and the profile explains (EN/HI). Once a day (08:05 check) a
+  test e-mail to the founder switches it back off when delivered.
+- **Missions**: a missions job that ran but failed for some students is retried (`retry_missions`); a missed job is
+  run (`run_daily`, from before).
+- Watchdog reports the switches ("E-mail is down: reminders go by push only", "AI saver is on until 1:30 pm").
+- Decided NOT to give students the parent-consent link to forward (they could approve themselves; DPDP).

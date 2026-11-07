@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { flag, setFlag } from "@/lib/ops";
+import { emailLooksDown } from "@/lib/agents/healer";
 import { sendEmail } from "@/lib/email";
 import { missionReminderEmail, parentTip, parentWeeklyEmail, unsubscribeUrl, weeklySummary, type UnsubscribeKind } from "@/lib/notify";
 import { weeklyReviewFor } from "./goal";
@@ -35,7 +37,10 @@ async function emailOf(db: SupabaseClient, userId: string): Promise<string | nul
 
 export async function sendMissionReminders(db: SupabaseClient = getSupabaseAdminServer()) {
   const today = indiaDate();
-  const counts = { sent: 0, off: 0, already: 0, failed: 0 };
+  const counts = { sent: 0, off: 0, already: 0, failed: 0, emailDown: false };
+  // self-healing: while the mail server refuses, reminders go by push only (outreach); the watchdog tests e-mail daily
+  if ((await flag("email_down", db)).on) return { ...counts, emailDown: true };
+  let lastError = "";
   const { data: missions } = await db
     .from("daily_missions")
     .select("student_id, kind, focus, review_count, tests(duration_min, test_questions(count))")
@@ -86,8 +91,13 @@ export async function sendMissionReminders(db: SupabaseClient = getSupabaseAdmin
       counts.sent++;
     } catch (e) {
       counts.failed++;
-      await logEvent(db, studentId, "notify", "reminder_failed", { message: (e as Error).message.slice(0, 200) });
+      lastError = (e as Error).message.slice(0, 200);
+      await logEvent(db, studentId, "notify", "reminder_failed", { message: lastError });
     }
+  }
+  if (emailLooksDown(counts)) {
+    await setFlag("email_down", lastError || "the mail server refused every reminder", {}, db);
+    counts.emailDown = true;
   }
   return counts;
 }

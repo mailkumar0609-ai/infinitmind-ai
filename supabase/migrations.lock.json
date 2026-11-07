@@ -48,5 +48,6 @@
  "0047_diagram_gate_cron.sql": "badef200a3e0db5c97eb9108ad557159823d8349c740924f4ac14ecd97e05ae4",
  "0048_welcome.sql": "d756ee77076d04c86741d306d77130436126fb3f41f5db04907bb92557e74930",
  "0049_night_jobs_after_midnight.sql": "8e069d03cdd0dc3f3da620d34e1ef38d80e8aec09dc1592caeebd5d2f413efcc",
- "0050_watchdog_cron.sql": "a7fef3eb3a3141a04ad25010b374fec28e3a4ae7e41ea4cd88db4902e0193fb3"
+ "0050_watchdog_cron.sql": "a7fef3eb3a3141a04ad25010b374fec28e3a4ae7e41ea4cd88db4902e0193fb3",
+ "0051_ops_flags.sql": "39bb04295a1177fb48bfffc993620f3e2d7192b04eea02d8dd5ca94a285a5916"
 }

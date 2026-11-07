@@ -15,6 +15,7 @@ import {
   type ParentRelation,
 } from "@/lib/consent";
 import { consentConfirmEmail, consentEmail, sendEmail } from "@/lib/email";
+import { flag } from "@/lib/ops";
 import { toLang, type Lang } from "@/lib/i18n";
 
 /** Public base URL for links in emails. Set APP_URL in production; falls back to the request host in development. */
@@ -26,7 +27,7 @@ async function appUrl(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-export type ConsentRequestResult = "sent" | "too_many" | "failed";
+export type ConsentRequestResult = "sent" | "too_many" | "failed" | "email_paused";
 
 /**
  * Create a consent request for a minor and email the parent. Runs with the service role because students may
@@ -41,6 +42,8 @@ export async function requestParentalConsent(opts: {
   lang: Lang;
 }): Promise<ConsentRequestResult> {
   const admin = getSupabaseAdminServer();
+  // self-healing: while the mail server is down the parent would never get the link; say so instead of failing
+  if ((await flag("email_down", admin)).on) return "email_paused";
   const now = new Date();
   const since = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const { count, error: countErr } = await admin

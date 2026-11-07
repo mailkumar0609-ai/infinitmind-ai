@@ -8,6 +8,8 @@ import { runDailyAgent } from "@/lib/agent/missions";
 import { sendMissionReminders } from "@/lib/agent/notifications";
 import { ensureWeeklyMock } from "@/lib/agent/weeklyMock";
 import { sendPush } from "@/lib/push";
+import { sendEmail } from "@/lib/email";
+import { clearFlag, flag } from "@/lib/ops";
 import { assess, indiaDay, newIssues, type Issue, type Level, type RunRow, type Snapshot } from "@/lib/agents/watchdog";
 
 /**
@@ -61,7 +63,25 @@ async function snapshot(db: SupabaseClient, now: Date): Promise<Snapshot> {
     spend: { state: spend.state, pct: spend.pct },
     errorsLast24h: errors.count,
     errorSpike: ERROR_SPIKE,
+    modes: await (async () => {
+      const [e, a] = await Promise.all([flag("email_down", db, Date.now(), true), flag("ai_saver", db, Date.now(), true)]);
+      return { emailDown: e.on ? { since: e.setAt ?? now.toISOString(), reason: e.reason } : null, aiSaver: a.on ? { until: a.until } : null };
+    })(),
   };
+}
+
+/** Self-healing step: once a day (the morning check) a test e-mail to the founder decides whether e-mail is back. */
+async function probeEmail(db: SupabaseClient, now: Date): Promise<string | null> {
+  const e = await flag("email_down", db, Date.now(), true);
+  if (!e.on) return null;
+  const hourIST = new Date(now.getTime() + 5.5 * 3600_000).getUTCHours();
+  if (hourIST >= 11) return null; // once a day, at the 08:05 check
+  const to = admins()[0];
+  if (!to) return null;
+  const r = await sendEmail({ to, subject: "[InfiniteMind AI] E-mail check", text: "Daily check by the self-healing agent: if you can read this, e-mail works again and reminders by e-mail are back on." });
+  if (!r.ok) return null;
+  await clearFlag("email_down", "the daily test e-mail went through", db);
+  return "E-mail works again (test e-mail delivered): reminders and consent e-mails are back on.";
 }
 
 /** Push to the founder's phones/browsers (admins who turned reminders on). */
@@ -80,17 +100,20 @@ async function pushAdmins(db: SupabaseClient, title: string, body: string): Prom
 }
 
 export async function runWatchdog(db: SupabaseClient = getSupabaseAdminServer(), now = new Date()): Promise<WatchdogResult> {
+  const repaired: string[] = [];
+  const back = await probeEmail(db, now).catch(() => null);
+  if (back) repaired.push(back);
   let s = await snapshot(db, now);
   let { level, issues } = assess(s);
-  const repaired: string[] = [];
-  if (issues.some((i) => i.autoFix === "run_daily")) {
+  if (issues.some((i) => i.autoFix === "run_daily" || i.autoFix === "retry_missions")) {
+    const missed = issues.some((i) => i.autoFix === "run_daily");
     await runJob("daily", async () => {
       const weeklyMock = await ensureWeeklyMock();
       const missions = await runDailyAgent();
       const reminders = await sendMissionReminders();
       return { weeklyMock, missions, reminders, by: "watchdog" };
     });
-    repaired.push("Ran today's missions job, which had not run.");
+    repaired.push(missed ? "Ran today's missions job, which had not run." : "Retried the missions that had failed.");
     s = await snapshot(db, new Date());
     ({ level, issues } = assess(s));
   }

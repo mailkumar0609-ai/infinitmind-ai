@@ -49,6 +49,7 @@ export async function resendConsent(_prev: FormState, fd: FormData): Promise<For
   });
   if (result === "too_many") return { error: "errTooMany", done: null };
   if (result === "failed") return { error: "errSend", done: null };
+  if (result === "email_paused") return { error: "errEmailPaused", done: null };
   return { error: null, done: "consentSent" };
 }
 

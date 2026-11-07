@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getLLM, type LLMProvider, type LLMToolRequest } from "@/lib/llm";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
+import { flag, setFlag } from "@/lib/ops";
+import { isBackground, isQuotaRefusal, nextQuotaReset, saverModel } from "@/lib/agents/healer";
 import { budgetUsdFromEnv, pricesFromEnv, spendStatus, type SpendStatus } from "@/lib/llmSpend";
 
 /**
@@ -96,11 +98,34 @@ async function guard(db: SupabaseClient) {
   if (s.state === "stopped") throw new BudgetExceeded(s.tokensUsed, s.tokenBudget, s.reason ?? undefined);
 }
 
+/**
+ * Self-healing around every budgeted AI call (src/lib/agents/healer.ts): a quota refusal turns the AI saver on until
+ * the provider's daily reset; while it is on, background work stops at once (its jobs end the run as "busy" and try
+ * again later) and students' calls go to the backup model, which has its own allowance. A student call refused for
+ * quota is retried once on the backup model, so the student still gets an answer.
+ */
+export async function healed<R extends { inputTokens: number; outputTokens: number }, Q extends { model?: string }>(purpose: string, db: SupabaseClient, req: Q, call: (req: Q) => Promise<R>): Promise<R> {
+  const background = isBackground(purpose);
+  const backup = saverModel(process.env.LLM_PROVIDER, process.env);
+  const saver = await flag("ai_saver", db);
+  if (saver.on && background) throw new Error(`AI saver on: today's quota is used; background work waits for the reset (quota)`);
+  const first = saver.on && backup && !req.model ? { ...req, model: backup } : req;
+  try {
+    return await call(first);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (!isQuotaRefusal(msg)) throw e;
+    await setFlag("ai_saver", `The AI provider refused for quota (${purpose}).`, { until: nextQuotaReset(new Date()) }, db).catch(() => undefined);
+    if (background || !backup || first.model === backup) throw e;
+    return call({ ...req, model: backup });
+  }
+}
+
 export function budgetedLLM(purpose: string, db: SupabaseClient = getSupabaseAdminServer(), inner: LLMProvider = getLLM()): LLMProvider {
   return {
     async complete(req) {
       await guard(db);
-      const r = await inner.complete(req);
+      const r = await healed(purpose, db, req, (q) => inner.complete(q));
       await db.rpc("record_llm_usage", { p_purpose: purpose, p_input: r.inputTokens, p_output: r.outputTokens });
       return r;
     },
@@ -108,7 +133,7 @@ export function budgetedLLM(purpose: string, db: SupabaseClient = getSupabaseAdm
       ? {
           async completeWithTools(req: LLMToolRequest) {
             await guard(db);
-            const r = await inner.completeWithTools!(req);
+            const r = await healed(purpose, db, req, (q) => inner.completeWithTools!(q));
             await db.rpc("record_llm_usage", { p_purpose: purpose, p_input: r.inputTokens, p_output: r.outputTokens });
             return r;
           },

@@ -23,6 +23,8 @@ export interface Snapshot {
   spend: { state: "ok" | "warning" | "stopped" | string; pct: number };
   errorsLast24h: number;
   errorSpike: number;
+  /** self-healing switches now on (ops_flags) */
+  modes?: { emailDown?: { since: string; reason: string | null } | null; aiSaver?: { until: string | null } | null };
 }
 
 export type Level = "ok" | "warning" | "critical";
@@ -33,7 +35,7 @@ export interface Issue {
   title: string;
   detail: string;
   fix: string;
-  autoFix?: "run_daily";
+  autoFix?: "run_daily" | "retry_missions";
 }
 
 const IST = 5.5 * 3600_000;
@@ -58,7 +60,7 @@ export function assess(s: Snapshot): { level: Level; issues: Issue[] } {
       issues.push({ id: "daily_missing", level: "critical", title: "Today's missions were not made", detail: "The 6:49 am job did not run, so students open Today without a mission.", fix: "The watchdog runs the job now. If it keeps happening, check the Vercel cron in vercel.json.", autoFix: "run_daily" });
     else {
       const m = (daily.at(-1)!.summary as { missions?: { failed?: number } } | null)?.missions;
-      if (m?.failed) issues.push({ id: "daily_partial", level: "warning", title: `${m.failed} mission(s) could not be made today`, detail: "Some students have no mission today.", fix: "See agent_runs (job daily) and the app errors in /admin/business." });
+      if (m?.failed) issues.push({ id: "daily_partial", level: "warning", title: `${m.failed} mission(s) could not be made today`, detail: "Some students have no mission today.", fix: "The watchdog retries them now; if they fail again, see agent_runs (job daily) and the app errors in /admin/business.", autoFix: "retry_missions" });
     }
   }
 
@@ -66,13 +68,17 @@ export function assess(s: Snapshot): { level: Level; issues: Issue[] } {
   if (hoursSince("outreach") > 3)
     issues.push({ id: "cron_stale", level: "critical", title: "Scheduled jobs have stopped", detail: `The hourly reminder check last ran ${Number.isFinite(hoursSince("outreach")) ? `${Math.round(hoursSince("outreach"))} hours ago` : "more than 36 hours ago"}. The database's scheduler or the app may be down.`, fix: "Supabase → Database → Cron jobs: check the run history; check the site is up and NUDGE_SECRET matches the Vault secret." });
 
-  // 3. reminder e-mails
-  if (s.reminders.failedToday > 0 && s.reminders.sentToday === 0)
+  // 3. reminder e-mails (the healer may already have switched e-mail off: push only)
+  if (s.modes?.emailDown)
+    issues.push({ id: "email_failing", level: "critical", title: "E-mail is down: reminders go by push only", detail: `Since ${new Date(s.modes.emailDown.since).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} the mail server refuses (${s.modes.emailDown.reason ?? "no reason given"}). The healer stopped e-mail attempts; parent-consent requests are paused and students are told why. It tests e-mail once a day and switches it back on by itself.`, fix: "Renew the e-mail password: create a new Gmail app password and update SMTP_PASS in Vercel, then redeploy." });
+  else if (s.reminders.failedToday > 0 && s.reminders.sentToday === 0)
     issues.push({ id: "email_failing", level: "critical", title: "Reminder e-mails are not being delivered", detail: `${s.reminders.failedToday} failed today${s.reminders.failingDays > 1 ? `, failing ${s.reminders.failingDays} days in a row` : ""}. The mail server said: ${s.reminders.lastError ?? "no reason given"}. Parental-consent e-mails use the same mail account.`, fix: "Renew the e-mail password: create a new Gmail app password and update SMTP_PASS in Vercel, then redeploy." });
 
   // 4. the AI's daily allowance
   const quotaHit = s.runs.some((r) => indiaDay(new Date(r.startedAt)) === today && QUOTA.test(JSON.stringify(r.summary ?? "") + (r.error ?? "")) && /quota/i.test(JSON.stringify(r.summary ?? "") + (r.error ?? "")));
-  if (s.coordinatorBusyToday > 0 || quotaHit)
+  if (s.modes?.aiSaver)
+    issues.push({ id: "ai_quota", level: "warning", title: "AI saver is on: the daily AI allowance ran out", detail: `Background AI (solutions, checks, question writing) is paused and students use the backup model until ${s.modes.aiSaver.until ? new Date(s.modes.aiSaver.until).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "the reset"} IST. It switches off by itself.`, fix: "Nothing needed today. If it happens often: lower NIGHT_AI_CALLS or use a paid AI key." });
+  else if (s.coordinatorBusyToday > 0 || quotaHit)
     issues.push({ id: "ai_quota", level: "warning", title: "The AI ran out of its daily allowance", detail: `${s.coordinatorBusyToday ? `${s.coordinatorBusyToday} student message(s) got "try again later". ` : ""}${quotaHit ? "A job was refused by the AI provider for quota. " : ""}Gemini's free tier resets at about 1:30 pm IST.`, fix: "Lower NIGHT_AI_CALLS, or move to a paid AI key (Gemini paid tier or Bedrock) for students' daytime use." });
 
   // 5. money

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { canTrack } from "@/lib/consent";
 import { sendEmail } from "@/lib/email";
+import { flag } from "@/lib/ops";
 import { sendPush } from "@/lib/push";
 import { unsubscribeUrl } from "@/lib/notify";
 import { decideNudge, localSchedule, usualHour, type LocalReminder, type Nudge, type NudgeKind, type OutreachFacts } from "@/lib/agents/outreach";
@@ -85,7 +86,8 @@ async function deliver(db: SupabaseClient, studentId: string, n: Nudge, p: { lan
     return null;
   }
   const { data: u } = await db.auth.admin.getUserById(studentId);
-  if (!u.user?.email) {
+  // self-healing: no e-mail attempts while the mail server is down (push only)
+  if (!u.user?.email || (await flag("email_down", db)).on) {
     await db.from("nudges").delete().eq("id", row.id);
     return null;
   }
