@@ -7,6 +7,7 @@
  * The sheet changes as the student learns: a weak line that is answered right leaves "your weak" by itself.
  */
 import { recall, type LineState, type Tier } from "@/lib/lines";
+import { cleanLine, usableLine } from "@/lib/ncertLineQuality";
 
 export const SHEET = { top: 12, weak: 8, cards: 8, fade: 0.8 } as const;
 
@@ -39,12 +40,15 @@ export function buildSheet(input: { lines: SheetLine[]; states: Map<string, Line
     const s = input.states.get(id);
     return !!s && s.reps > 0 && recall(s, input.now) >= SHEET.fade && (s.lastWrongAt === null || (s.lastCorrectAt !== null && s.lastCorrectAt > s.lastWrongAt));
   };
-  const top = input.lines
+  // only lines that read as a fact on their own: no flattened equations, questions, captions, worked examples,
+  // or lines that lean on the one before ("It is …", "So …")
+  const lines = input.lines.filter((l) => usableLine(l.text, { alone: true })).map((l) => ({ ...l, text: cleanLine(l.text) }));
+  const top = lines
     .filter((l) => l.asked > 0 || l.tier === "gold" || l.tier === "high")
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.asked - a.asked || (b.lastAsked ?? 0) - (a.lastAsked ?? 0) || a.sectionId.localeCompare(b.sectionId) || a.seq - b.seq)
     .slice(0, SHEET.top)
     .map((l) => ({ ...l, known: known(l.id) }));
-  const weak = input.lines
+  const weak = lines
     .map((l) => {
       const s = input.states.get(l.id);
       if (!s || s.reps === 0) return null;

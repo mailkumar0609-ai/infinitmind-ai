@@ -2715,3 +2715,17 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   recall cards (answers printed), "Test yourself: 5 questions, 5 minutes" (real questions on the sheet's lines, unseen
   first). Print/PDF: nav and buttons hidden, no side margin, sections kept whole. EN/HI labels; AI content English.
 - Checked at 390 px and print with a sample chapter. Next: Hindi version of the AI part (back-translation check).
+
+## 2026-11-07 — Clean NCERT lines everywhere a line is shown on its own
+- Founder's screenshot (Motion in a Plane sheet): flattened equations ("(3.37) : ( ) h g v □□"), exercise questions,
+  figure captions, worked-example lines and lines cut at "in Eq." were listed as "most asked". In the whole bank:
+  ~460 lines with broken symbols, ~650 questions/captions, ~290 cut at "Eq.".
+- `src/lib/ncertLineQuality.ts` (tested on real lines): `lineIssue()` → garbled_math (private-use/box glyphs, "( )",
+  touching operators, equation-number starts, many one-letter tokens, a lone accented letter; × and ÷ allowed),
+  question (Find/Calculate/Suppose/Neglecting/Let us/(a)…/?), caption (Fig./Table N.N + title, also run into text),
+  example (worked calculation with ≥ 2 "=", or a story with a value and unit), cut_off ("in Eq.", trailing ":"),
+  too_short, too_long (> 55 words: tables run together), needs_context ("It/So/Hence…", only when shown alone).
+  `cleanLine()`: stray "**", trailing list numbers, spacing.
+- Applied: revision sheet lists (alone), the AI sheet writer's input (and SHEET_PROMPT_VERSION → sheet-v2; only
+  current-version sheets are shown, older ones are rewritten on next open), Learn first lines and re-check text.
+- Writer prompt: no values from worked examples; formulas written as students write them.

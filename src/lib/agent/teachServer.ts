@@ -1,4 +1,5 @@
 import "server-only";
+import { cleanLine, usableLine } from "@/lib/ncertLineQuality";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dueRetests, pickExample, pickRetestQuestions, pickTeachLines, type Tier, type WrongAnswer } from "@/lib/agents/teachFirst";
 
@@ -59,7 +60,8 @@ export async function buildTeach(
   const facts = new Map<string, { chapterId: string; tier: Tier; asked: number; text: string; section_id: string }>();
   if (focus.length) {
     const { data: rows } = await db.from("ncert_lines").select("id, chapter_id, tier, asked, text, section_id").in("chapter_id", focus).in("tier", ["gold", "high", "core"]).limit(4000);
-    for (const r of rows ?? []) facts.set(r.id as string, { chapterId: r.chapter_id as string, tier: r.tier as Tier, asked: Number(r.asked), text: r.text as string, section_id: r.section_id as string });
+    // only lines that read as a fact on their own (no flattened equations, questions, captions or worked examples)
+    for (const r of rows ?? []) if (usableLine(r.text as string)) facts.set(r.id as string, { chapterId: r.chapter_id as string, tier: r.tier as Tier, asked: Number(r.asked), text: cleanLine(r.text as string), section_id: r.section_id as string });
     picked = pickTeachLines({
       today: x.today,
       focusChapters: focus,
@@ -107,7 +109,7 @@ export async function buildTeach(
           }
         : null,
     trap: x.trap,
-    retest: retest.map((r) => ({ lineId: r.lineId, questionId: r.questionId, taughtOn: x.taught.get(r.lineId) ?? x.today, text: ((retestText.data ?? []) as { id: string; text: string }[]).find((l) => l.id === r.lineId)?.text ?? "" })),
+    retest: retest.map((r) => ({ lineId: r.lineId, questionId: r.questionId, taughtOn: x.taught.get(r.lineId) ?? x.today, text: cleanLine(((retestText.data ?? []) as { id: string; text: string }[]).find((l) => l.id === r.lineId)?.text ?? "") })),
   };
   if (!teach.lines.length && !teach.example && !teach.retest.length) return { teach: null, retestIds: [] };
   return { teach, retestIds: retest.map((r) => r.questionId) };

@@ -4,7 +4,7 @@ import type { LineState } from "@/lib/lines";
 
 const now = new Date("2026-11-07T06:00:00Z");
 const ago = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
-const line = (id: string, tier: SheetLine["tier"], asked: number, lastAsked: number | null = null): SheetLine => ({ id, text: `text ${id}`, tier, asked, lastAsked, seq: 1, sectionId: "s1" });
+const line = (id: string, tier: SheetLine["tier"], asked: number, lastAsked: number | null = null): SheetLine => ({ id, text: `The cell organelle ${id} has a clearly defined role in the cell.`, tier, asked, lastAsked, seq: 1, sectionId: "s1" });
 const st = (o: Partial<LineState>): LineState => ({ correctCount: 1, wrongCount: 0, lastCorrectAt: ago(1), lastWrongAt: null, masteredAt: null, stabilityDays: 30, lastReviewAt: ago(1), reps: 1, lapses: 0, ...o }) as LineState;
 
 describe("revision sheet", () => {
@@ -28,5 +28,22 @@ describe("revision sheet", () => {
     const states = new Map<string, LineState>([["h1", st({ lastWrongAt: ago(1), lastCorrectAt: null })]]);
     const cards = [{ lineId: "g2", prompt: "pg", answer: "a" }, { lineId: "h1", prompt: "ph", answer: "b" }, { lineId: "h1", prompt: "ph2", answer: "c" }];
     expect(buildSheet({ lines, states, cards, now }).cards.map((c) => c.prompt)).toEqual(["ph", "pg"]);
+  });
+});
+
+describe("damaged or out-of-context lines never reach the sheet", () => {
+  it("flattened equations, questions and captions are left out; text is cleaned", () => {
+    const s = buildSheet({
+      lines: [
+        { id: "ok", text: "The acceleration is directed towards the centre of the circle. 2.", tier: "gold", asked: 3, lastAsked: 2024, seq: 1, sectionId: "s" },
+        { id: "eq", text: "(3.37) : ( ) h g v   Or, ( ) h 2g (3.41) Horizontal range of a projectile", tier: "gold", asked: 5, lastAsked: 2024, seq: 2, sectionId: "s" },
+        { id: "q", text: "Find the resultant velocity of the boat in this case.", tier: "gold", asked: 4, lastAsked: 2024, seq: 3, sectionId: "s" },
+        { id: "fig", text: "Fig. 3.14 The components vx and vy of velocity v and the angle it makes.", tier: "high", asked: 2, lastAsked: 2023, seq: 4, sectionId: "s" },
+      ],
+      states: new Map(),
+      cards: [],
+      now,
+    });
+    expect(s.top.map((x) => [x.id, x.text])).toEqual([["ok", "The acceleration is directed towards the centre of the circle."]]);
   });
 });

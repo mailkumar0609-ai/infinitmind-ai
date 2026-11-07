@@ -5,6 +5,7 @@ import { getLLM, llmConfigured } from "@/lib/llm";
 import { budgetedLLM, nightCallsLeft } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
+import { cleanLine, usableLine } from "@/lib/ncertLineQuality";
 import { chapterWeight } from "@/lib/course/server";
 import { SHEET_MAX_LINES, SHEET_PROMPT_VERSION, writeSheet, type SheetContent, type SheetSourceLine } from "@/lib/agents/sheetWriter";
 
@@ -22,7 +23,8 @@ async function sourceLines(db: SupabaseClient, chapterId: string): Promise<Sheet
   const { data } = await db.from("ncert_lines").select("id, text, tier, asked, chunk_id, seq").eq("chapter_id", chapterId).limit(3000);
   const rows = (data ?? []) as { id: string; text: string; tier: string; asked: number; chunk_id: string; seq: number }[];
   const picked = rows
-    .filter((r) => r.text.trim().split(/\s+/).length >= 5)
+    .filter((r) => usableLine(r.text))
+    .map((r) => ({ ...r, text: cleanLine(r.text) }))
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || b.asked - a.asked || a.chunk_id.localeCompare(b.chunk_id) || a.seq - b.seq)
     .slice(0, SHEET_MAX_LINES)
     // back into book order, so the summary can follow the chapter
@@ -66,7 +68,8 @@ export async function generateSheet(chapterId: string, db: SupabaseClient = getS
 }
 
 export async function approvedSheet(chapterId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<SheetContent | null> {
-  const { data } = await db.from("chapter_sheets").select("content").eq("chapter_id", chapterId).eq("status", "approved").maybeSingle();
+  // only a sheet written under the current version (older ones were written from uncleaned lines)
+  const { data } = await db.from("chapter_sheets").select("content").eq("chapter_id", chapterId).eq("status", "approved").eq("version", SHEET_PROMPT_VERSION).maybeSingle();
   return (data?.content as SheetContent | undefined) ?? null;
 }
 
