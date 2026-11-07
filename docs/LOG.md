@@ -2761,3 +2761,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   in English).
 - Unsure: whole bank needs ~5M tokens; at 40 calls/night ~2–3 months. Raise TRANSLATE_NIGHT_CALLS and
   LLM_MONTHLY_TOKEN_BUDGET to go faster (Gemini free tier, no cost). Watch first night's approve/fail rate.
+- First live run (7 Nov, 8 calls): 42 questions + 104 options approved, 6 failed. Code caught 3 (numbers/lines); the
+  second AI caught a real error (Solanaceae "superior" → "अधोवर्ती") but also rejected 2–3 for judging the science of
+  deliberately false statements; checker prompt now says not to judge truth. Those few stay English (failed rows are
+  not retried; delete them from `translations` to retry). About 200 questions a night at 40 calls → bank in ~4 weeks.

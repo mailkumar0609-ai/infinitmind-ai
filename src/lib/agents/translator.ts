@@ -107,6 +107,7 @@ export function backCheckRequest(pairs: { id: string; en: string; hi: string }[]
       "You check Hindi translations of NEET study material. For each item compare the English and the Hindi.",
       "same = true only if a student reading the Hindi would understand exactly what the English says: the same facts, the same values, the same negation (NOT / EXCEPT / incorrect / false), the same statements, and — for a question or option — the same correct answer.",
       "Ignore style and word choice. A technical term kept in English is fine.",
+      "Do NOT judge whether a statement is scientifically true: questions and options contain false statements on purpose. Only check that the Hindi says the same thing as the English, true or false.",
       'Return JSON only: {"c":[{"id":"<id>","same":true|false,"why":"<a few words when false>"}]} with every id exactly once.',
     ].join("\n"),
     messages: [{ role: "user", content: JSON.stringify(pairs) }],
