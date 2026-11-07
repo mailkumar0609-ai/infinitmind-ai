@@ -19,3 +19,11 @@ describe("Claude transports", () => {
     expect("model" in b).toBe(false);
   });
 });
+
+describe("temperature only for models that still accept it", () => {
+  it("the Claude 5 family and later get none; older models and other providers keep it", async () => {
+    const { noTemperature } = await import("./llm");
+    for (const m of ["anthropic.claude-sonnet-5-5", "us.anthropic.claude-opus-5-5", "global.anthropic.claude-haiku-5-5", "claude-fable-5-1", "eu.anthropic.claude-sonnet-5"]) expect(noTemperature(m), m).toBe(true);
+    for (const m of ["eu.anthropic.claude-sonnet-4-5-20250929-v1:0", "anthropic.claude-haiku-4-5-20251001-v1:0", "claude-opus-4-8", "gemini-2.5-flash"]) expect(noTemperature(m), m).toBe(false);
+  });
+});

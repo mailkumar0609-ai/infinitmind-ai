@@ -2634,3 +2634,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   Route `/api/agent/watchdog`; pg_cron 08:05, 14:05, 20:05 IST (migration 0050). /admin/quality: "System health" card.
 - Founder: turn on reminders (Today) while signed in with the admin account, so watchdog alerts reach your phone even
   while e-mail is broken.
+
+## 2026-11-07 — Bedrock: temperature dropped for Claude 5+ models; account still blocked
+- Bedrock calls to Claude Sonnet/Opus 5.5 reject `temperature` ("deprecated for this model"); `noTemperature()` in
+  llm.ts now omits it for the Claude 5 family and later (Opus/Sonnet/Haiku 5.x, Fable, Mythos); older models and
+  Gemini unchanged. Test in llmBedrock.test.ts.
+- AWS account: long-term key (ABSK…) accepted, all Claude inference profiles ACTIVE (eu-north-1, us-east-1), but every
+  call returns "Operation not allowed" / "account is currently being verified". Bake-off waits for AWS.

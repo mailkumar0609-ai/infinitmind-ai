@@ -137,6 +137,15 @@ export function bedrockTransport(token: string, region: string): ClaudeTransport
   };
 }
 
+/**
+ * Newer Claude models (the 5 family and later: Opus/Sonnet/Haiku 5.x, Fable, Mythos) reject a temperature setting
+ * ("`temperature` is deprecated for this model"); older ones still take it. Matches plain and Bedrock ids.
+ */
+export function noTemperature(model: string): boolean {
+  return /claude-(?:(?:opus|sonnet|haiku)-(?:[5-9]|\d{2,})|fable|mythos)/i.test(model);
+}
+const sampling = (model: string, t: number | undefined) => (noTemperature(model) ? {} : { temperature: t ?? 0.2 });
+
 class AnthropicProvider implements LLMProvider {
   constructor(
     private transport: ClaudeTransport,
@@ -150,7 +159,7 @@ class AnthropicProvider implements LLMProvider {
       headers: this.transport.headers,
       body: JSON.stringify(this.transport.body(model, {
         max_tokens: req.maxTokens ?? 1024,
-        temperature: req.temperature ?? 0.2,
+        ...sampling(model, req.temperature),
         system: req.system,
         messages: toApiMessages(req.messages),
       })),
@@ -188,7 +197,7 @@ class AnthropicProvider implements LLMProvider {
       headers: this.transport.headers,
       body: JSON.stringify(this.transport.body(model, {
         max_tokens: req.maxTokens ?? 1024,
-        temperature: req.temperature ?? 0.2,
+        ...sampling(model, req.temperature),
         system: req.system,
         messages,
         tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
