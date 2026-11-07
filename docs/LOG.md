@@ -2839,3 +2839,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   H2S group II → qualitative-analysis line). Most misses were 2005 questions with no chapter on topics no longer in
   NCERT (insolation, grey crescent, Pashmina, jute retting) — correctly left unlinked. Shortlist widened to 20 lines
   (own chapter 12 + whole subject 8). 428 still to try; ~180 a night at LINK_NIGHT_CALLS 60.
+- AI links now feed the forecasts: `scripts/data/ai_links.py` (+test) reads `data/processed/question_lines_ai.jsonl`
+  (exported weekly by `scripts/db/export_ai_links.mjs`, new step in pipeline.yml before the rebuild). Counted by
+  Biology tiers (ncert_lines.py), Physics/Chemistry tiers (ncert_pc_lines.py, tiers only — the written P/C links
+  file stays the word linker's), and every forecast/backtest load (line_repeat_test.load). A question the word linker
+  already linked keeps only its own links (no double counting). Local full pipeline run with 9 seed links: all gates
+  ok (generated data files not committed; the weekly run rebuilds them).

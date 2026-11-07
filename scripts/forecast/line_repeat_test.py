@@ -20,6 +20,8 @@ usage: python3 scripts/forecast/line_repeat_test.py [--subject physics|chemistry
 """
 import csv, itertools, json, os, sys
 from collections import Counter, defaultdict
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+from ai_links import ai_links  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 DP = lambda f: os.path.join(ROOT, 'data', 'processed', f)  # noqa: E731
@@ -45,9 +47,12 @@ def load(lines_file='ncert_lines.jsonl', links_file='question_lines.jsonl', pref
         l['order'] = i
     by_id = {l['id']: l for l in lines}
     links = []
-    for r in map(json.loads, open(DP(links_file))):
+    rows = list(map(json.loads, open(DP(links_file))))
+    # AI-chosen links for past questions the word linker left unlinked (scripts/data/ai_links.py)
+    rows += ai_links(by_id, already={r['question_id'] for r in rows})
+    for r in rows:
         l = by_id.get(r['line_id'])
-        if l:
+        if l and r['question_id'][:4].isdigit():
             links.append({'year': int(r['question_id'][:4]), 'line': l['id'], 'chunk': l['chunk_id'], 'section': l['section_id']})
     return lines, links
 

@@ -40,6 +40,7 @@ from wordfreq import zipf_frequency
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ncert_chunks import sentences  # noqa: E402
+from ai_links import ai_links  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 P = ROOT / "data" / "processed"
@@ -200,6 +201,8 @@ def main() -> int:
             questions[q["id"]] = q
     known = {l["id"]: l for l in lines}
     qlines = [q for q in load_jsonl(P / "question_lines.jsonl") if q["line_id"] in known]
+    # AI-chosen links for questions the word linker left unlinked (ai_links.py), counted for tiers too
+    qlines += ai_links(known, already={q["question_id"] for q in qlines})
     links = [{"chunk_id": known[q["line_id"]]["chunk_id"]} for q in qlines]
     assign_tiers(lines, qlines, links, {k: int(v.get("year") or 0) for k, v in questions.items()})
     rp = P / "line_card_reviews.json"

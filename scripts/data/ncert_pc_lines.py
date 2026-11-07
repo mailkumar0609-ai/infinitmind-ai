@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from line_links import MIN_SCORE, Matcher, question_text  # noqa: E402
 from ncert_chunks import MIN_SECTION_WORDS, build_chunks  # noqa: E402
 from ncert_lines import assign_tiers, build_cards, build_lines  # noqa: E402
+from ai_links import ai_links  # noqa: E402
 from ncert_pc_concepts import CHAPTERS, concept_id  # noqa: E402
 from tag_pc import Q_FILES  # noqa: E402
 
@@ -103,7 +104,8 @@ def build():
                 margin = top[0][1] - (top[1][1] if len(top) > 1 else 0.0)
                 links.append({"question_id": qid, "line_id": top[0][0], "score": round(top[0][1], 4), "margin": round(margin, 4), "source": "auto"})
     known = {l["id"]: l for l in lines}
-    assign_tiers(lines, links, [{"chunk_id": known[k["line_id"]]["chunk_id"]} for k in links],
+    tier_links = links + ai_links(known, already={k["question_id"] for k in links})
+    assign_tiers(lines, tier_links, [{"chunk_id": known[k["line_id"]]["chunk_id"]} for k in tier_links],
                  {k: int(v.get("year") or 0) for k, v in questions.items()})
     cp = P / "line_card_reviews.json"  # the card check (shared with Biology; line ids are unique across subjects)
     card_reviews = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else None
