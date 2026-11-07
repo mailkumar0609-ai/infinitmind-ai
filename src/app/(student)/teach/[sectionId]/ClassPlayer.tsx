@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { OptionLabel } from "@/lib/types";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
+import { sentences, useTeacherVoice } from "./useTeacherVoice";
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
 type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLabel; explanation: string };
@@ -42,7 +43,7 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
   const [at, setAt] = useState(0);
   const [variant, setVariant] = useState(0); // 0 = the lesson's own words, 1 = analogy, 2 = steps
   const [picked, setPicked] = useState<(OptionLabel | null)[]>(data.check.map(() => null));
-  const [voiceOn, setVoiceOn] = useState(false);
+  const voice = useTeacherVoice(lang);
   const step = steps[at];
 
   const pointText = (i: number, v: number) => {
@@ -61,27 +62,42 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
     return best;
   };
 
-  const spoken =
-    step.kind === "open"
-      ? data.opening!
-      : step.kind === "point"
-        ? pointText(step.i, variant)
-        : step.kind === "example" && data.example
-          ? `${data.example.problem}. ${data.example.steps.join(". ")}. ${data.example.answer}`
-          : step.kind === "traps"
-            ? data.traps.map((x) => `${x.name}. ${x.fix}`).join(". ")
-            : step.kind === "q"
-              ? data.check[step.i].stem
-              : "";
+  // What the teacher says for this moment, as display sentences (the board highlights the one being read)
+  const say = (k: Parameters<typeof t>[1], v: Record<string, string | number> = {}) => tf(lang, k, v);
+  const script: string[] = (() => {
+    if (step.kind === "open") return sentences(data.opening!);
+    if (step.kind === "point") return [...(variant > 0 ? [say("classSayAnother")] : []), ...sentences(pointText(step.i, variant))];
+    if (step.kind === "example" && data.example)
+      return [say("classSayExample"), ...sentences(data.example.problem), ...data.example.steps.flatMap((x) => sentences(x)), say("classSayAnswer", { a: data.example.answer })];
+    if (step.kind === "traps") return [say("classSayTraps"), ...data.traps.flatMap((x) => [x.name.replace(/[.:]?$/, "."), say("classSayRemember", { f: x.fix })])];
+    if (step.kind === "q") {
+      const q = data.check[step.i];
+      const p = picked[step.i];
+      if (!p) return [say("classSayQuestion", { n: step.i + 1 }), ...sentences(q.stem), ...LABELS.map((l) => say("classSayOption", { l, o: q.options[l] }))];
+      const re = pointFor(q);
+      return p === q.answer
+        ? [say("classSayCorrect"), ...sentences(q.explanation)]
+        : [say("classSayWrong", { l: q.answer }), ...sentences(q.explanation), say("classSayAnother"), ...sentences(pointText(re, data.points[re].analogy ? 1 : 2))];
+    }
+    return [say("lessonScore", { c: data.check.filter((q, i) => picked[i] === q.answer).length, n: data.check.length })];
+  })();
+  const key = script.join(" ");
+  const { on: voiceOn, say: speak } = voice;
   useEffect(() => {
-    if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window) || !spoken) return;
-    const u = new SpeechSynthesisUtterance(plain(spoken));
-    u.lang = lang === "hi" ? "hi-IN" : "en-IN";
-    u.rate = 0.95;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-    return () => window.speechSynthesis.cancel();
-  }, [voiceOn, spoken, lang]);
+    if (voiceOn) speak(script);
+    // re-read only when what is shown changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceOn, key]);
+  /** A text on the board, sentence by sentence, the sentence being read highlighted. */
+  const read = (text: string, offset = 0) => (
+    <>
+      {sentences(text).map((x, i) => (
+        <span key={i} className={voice.current === offset + i ? "rounded bg-brand-100 dark:bg-brand-900/60" : ""}>
+          {x}{" "}
+        </span>
+      ))}
+    </>
+  );
 
   const next = () => {
     setVariant(0);
@@ -95,13 +111,30 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
           <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round((at / (steps.length - 1)) * 100)}%` }} />
         </div>
-        <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => setVoiceOn((v) => !v)} aria-pressed={voiceOn}>
-          {voiceOn ? t(lang, "classVoiceOff") : t(lang, "classVoiceOn")}
-        </button>
+        {voice.supported && (
+          <>
+            {voiceOn && (
+              <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => speak(script)}>
+                {t(lang, "classAgain")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700"
+              onClick={() => {
+                if (voiceOn) voice.stop();
+                voice.setOn(!voiceOn);
+              }}
+              aria-pressed={voiceOn}
+            >
+              {voiceOn ? t(lang, "classVoiceOff") : t(lang, "classVoiceOn")}
+            </button>
+          </>
+        )}
       </div>
 
       <section className="min-h-56 rounded-2xl border border-zinc-200 bg-white p-5 text-lg leading-relaxed shadow-sm dark:border-zinc-800 dark:bg-zinc-900" aria-live="polite">
-        {step.kind === "open" && <p>{data.opening}</p>}
+        {step.kind === "open" && <p>{read(data.opening!)}</p>}
         {step.kind === "point" && (
           <>
             <p className="mb-2 text-xs font-semibold text-brand-700 dark:text-brand-300">
@@ -109,7 +142,7 @@ export function ClassPlayer({ data, lang }: { data: ClassData; lang: Lang }) {
               {variant === 1 && ` · ${t(lang, "classAnalogy")}`}
               {variant === 2 && ` · ${t(lang, "classSteps")}`}
             </p>
-            <p className="whitespace-pre-line">{pointText(step.i, variant)}</p>
+            <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : 0)}</p>
           </>
         )}
         {step.kind === "example" && data.example && (

@@ -2800,3 +2800,11 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   a time with instant feedback and a re-teach of the closest point on a miss; device voice (hi-IN / en-IN, free).
   Hindi via translations. "▶ Start the class" button on the lesson page. Nothing saved yet (marked in browser).
 - Next: save class results into mastery/memory; link classes from Today/plan; realtime voice later.
+- Class voice reads like a teacher: `src/lib/speech.ts` (+test) turns board text into speech — abbreviations letter by
+  letter (D N A, h n R N A), formulas atom by atom (H 2 O), ions (Cu 2 plus), symbols and Greek letters as words,
+  powers/units ("10 to the power 8 metre per second"), Roman numerals (polymerase 2), 5'-end → "5 prime end",
+  e.g./i.e./Fig., steps ("Step 1."), brackets and dashes as pauses; Hindi wording too. `useTeacherVoice` picks the
+  most natural device voice (Indian English / Hindi, natural/neural first), reads one sentence at a time with a lifted
+  question, highlights the sentence being read; the teacher says lead-ins ("Let me explain it another way", "Question
+  2", "Option A: …", "Not quite. The correct answer is option B", "Remember: …") and re-reads on wrong answers.
+  "🔁 Read again" button. Still the free device voice; quality depends on the phone's voices.
