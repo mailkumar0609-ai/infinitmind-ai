@@ -2786,3 +2786,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   (default 60). Job builder moved to `src/lib/lessons/jobs.ts` (scripts re-export it).
 - Next: the teaching layer on approved lessons (2 extra explanation variants per point, fact-checked) + section traps
   from `chapter_traps`, then the class player.
+- First night-job lesson: the checks first came back empty (several checker calls at once refused on the free tier);
+  checker now runs one call at a time with a retry, and a lesson whose checks could not run is retried, not filed.
+  Rerun: bio12-ch05-s5.5.3 (Transcription in eukaryotes) approved through all gates (5 points, worked example, trap,
+  3 NEET-level checks), 8 AI calls. First lesson in the library.
