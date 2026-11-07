@@ -2583,3 +2583,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   habits. One button at the end: start the starting test, or ask a parent to approve (under 18), or go to Today.
 - `src/lib/agents/welcome.ts` (+ tests: personalisation, consent path, every key in English and Hindi). Previewed at
   360 px in both languages.
+- Same day: welcome is now a swipe slider (native scroll-snap). Phones: swipe left/right with a "Swipe to see more"
+  hint, no Next button; wider screens: Back / Next. The slider's height follows the slide in view; the action buttons
+  sit at the end of the last slide. Fixed: buttons hidden under the bottom tab bar (page now keeps room for it).

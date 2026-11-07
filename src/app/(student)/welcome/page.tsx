@@ -60,6 +60,7 @@ async function Welcome() {
     next: t(lang, "wlNext"),
     back: t(lang, "wlBack"),
     skip: t(lang, "wlSkip"),
+    swipe: t(lang, "wlSwipe"),
     cta: w.cta,
     ctaLabel: t(lang, w.cta === "start_test" ? "wlStartTest" : w.cta === "consent" ? "wlGoConsent" : "wlGoToday"),
     today: t(lang, "wlGoToday"),
