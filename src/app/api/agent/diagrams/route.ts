@@ -1,4 +1,5 @@
 import { runDiagramGate } from "@/lib/agent/diagramServer";
+import { runSheetsAtNight } from "@/lib/agent/sheetServer";
 import { runJob } from "@/lib/agent/runs";
 
 export const maxDuration = 300;
@@ -12,7 +13,9 @@ async function handle(request: Request): Promise<Response> {
   const ok = [process.env.NUDGE_SECRET, process.env.CRON_SECRET].some((s) => !!s && auth === `Bearer ${s}`);
   if (!ok) return new Response("Unauthorized", { status: 401 });
   const r = await runJob("diagrams", () => runDiagramGate());
-  return Response.json(r, { headers: { "Cache-Control": "no-store" } });
+  // the same night slot then writes revision sheets for the most-weighted chapters that have none yet
+  const sheets = await runJob("sheets", () => runSheetsAtNight());
+  return Response.json({ diagrams: r, sheets }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = handle;

@@ -2699,3 +2699,19 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - **Revision sheets** (`agents/revisionSheet.ts`, tested; page `/ncert/sheet/[chapterId]`, linked from the reader):
   most-asked lines (gold/high, times asked, last year; ✓ when known), the student's weak lines (wrong last or recall
   < 80%), quick-recall cards (approved line_cards). Print / Save as PDF with print styles. Respects NCERT_TEXT_MODE.
+
+## 2026-11-07 — Revision sheet v2: quick, smart, AI-written and checked
+- AI part per chapter, shared (`agents/sheetWriter.ts`, tested; table `chapter_sheets`, migration 0054): from the
+  chapter's 40 most-asked/highest-tier NCERT lines (book order) the writer makes: the chapter in 60 seconds (5–7
+  points), must-remember facts (8–12, key term bold, "asked N×"), numbers & terms (value must appear word for word in
+  the cited line), memory tricks (≤ 3), NEET traps (≤ 4). Every item cites its lines. Code checks, then a separate
+  checker drops any unsupported item; published only if ≥ 3 summary points and ≥ 5 facts survive (rule 4).
+- Generation (`agent/sheetServer.ts`): the first time any student opens a chapter's sheet (via `after()`, the student
+  never waits; one writer per chapter via a claimed "pending" row; failed → retry after 7 days) and at night in the
+  diagrams slot for the most-weighted chapters (3 per run). Purposes sheet / sheet-check are background (AI saver)
+  and inside the night allowance.
+- Page `/ncert/sheet/[chapterId]` redesigned (`SheetView.tsx`): dark header (subject, ≈ NEET questions a year,
+  ≈5 min read, "you know k of n most-asked lines" bar), colour-coded sections, the student's weak lines, tap-to-reveal
+  recall cards (answers printed), "Test yourself: 5 questions, 5 minutes" (real questions on the sheet's lines, unseen
+  first). Print/PDF: nav and buttons hidden, no side margin, sections kept whole. EN/HI labels; AI content English.
+- Checked at 390 px and print with a sample chapter. Next: Hindi version of the AI part (back-translation check).

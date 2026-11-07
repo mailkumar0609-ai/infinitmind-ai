@@ -9,7 +9,7 @@ import { HtmlLang } from "@/app/HtmlLang";
  */
 export default function StudentLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex w-full flex-1 flex-col md:pl-52">
+    <div className="flex w-full flex-1 flex-col md:pl-52 print:pl-0">
       <Suspense fallback={<NavPlaceholder />}>
         <NavWithLang />
       </Suspense>

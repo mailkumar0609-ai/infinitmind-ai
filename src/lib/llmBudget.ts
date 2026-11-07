@@ -67,7 +67,7 @@ export async function tokensThisMonth(db: SupabaseClient = getSupabaseAdminServe
  * provider's daily quota (Gemini's free tier resets at 1:30 pm IST) and students' daytime AI and the morning question
  * writer always have calls left. NIGHT_AI_CALLS overrides the default.
  */
-export const NIGHT_PURPOSES = ["solutions", "solutions-check", "diagram-gate", "diagram-check"];
+export const NIGHT_PURPOSES = ["solutions", "solutions-check", "diagram-gate", "diagram-check", "sheet", "sheet-check"];
 export const DEFAULT_NIGHT_AI_CALLS = 120;
 export const nightAllowance = () => {
   const n = Number(process.env.NIGHT_AI_CALLS);

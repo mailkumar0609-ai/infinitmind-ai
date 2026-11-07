@@ -3,6 +3,7 @@
 import { buildPaceDrill } from "@/lib/agent/examSkillsServer";
 import { yearMockTest } from "@/lib/agent/yearMockServer";
 import { postMortemRetryTest } from "@/lib/agent/postMortemServer";
+import { sheetTestIds } from "@/lib/agent/sheetServer";
 import { predictionSections } from "@/lib/goalTest";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { redirect } from "next/navigation";
@@ -200,5 +201,17 @@ export async function startPostMortemRetry(fd: FormData): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
   const out = await postMortemRetryTest(user.id, attemptId, profile.preferredLanguage);
   if (!out.ok) redirect(`/mock/review/${attemptId}?e=${out.error}`);
+  await openAttempt(out.testId, user.id);
+}
+
+/** Revision sheet: "Test yourself" — 5 questions on the chapter's most-asked NCERT lines, a minute each. */
+export async function startSheetTest(fd: FormData): Promise<void> {
+  const chapterId = String(fd.get("chapter") ?? "");
+  if (!/^[a-z]{3}\d{2}-ch\d{2}$/.test(chapterId)) redirect("/ncert");
+  const { user } = await requireTrackedStudent();
+  const ids = await sheetTestIds(chapterId, user.id);
+  if (ids.length < 3) redirect(`/ncert/sheet/${chapterId}?e=errNotEnough`);
+  const out = await createQuestionListTest(user.id, ids, `Revision check (${ids.length} questions)`, 1);
+  if (!out.ok) redirect(`/ncert/sheet/${chapterId}?e=${out.error}`);
   await openAttempt(out.testId, user.id);
 }

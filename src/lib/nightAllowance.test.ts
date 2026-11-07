@@ -24,7 +24,7 @@ describe("night AI allowance: the night jobs never use up the day's AI quota", (
     const seen: { day?: string; purposes?: string[] } = {};
     expect(await callsToday(db([{ calls: 50 }, { calls: 30 }], seen), NIGHT_PURPOSES, new Date("2026-11-06T19:00:00Z"))).toBe(80);
     expect(seen.day).toBe("2026-11-07"); // 00:30 IST
-    expect(seen.purposes).toEqual(["solutions", "solutions-check", "diagram-gate", "diagram-check"]);
+    expect(seen.purposes).toEqual(["solutions", "solutions-check", "diagram-gate", "diagram-check", "sheet", "sheet-check"]);
   });
   it("stops at the allowance (120 by default, NIGHT_AI_CALLS overrides)", async () => {
     expect(nightAllowance()).toBe(120);
