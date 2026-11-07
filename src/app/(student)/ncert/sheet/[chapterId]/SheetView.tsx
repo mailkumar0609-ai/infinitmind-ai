@@ -7,6 +7,29 @@ export function Rich({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <strong key={i} className="font-semibold text-brand-950 dark:text-white print:text-black">{p}</strong> : <span key={i}>{p}</span>))}</>;
 }
 
+export interface SheetFigure {
+  src: string;
+  caption: string;
+  w: number;
+  h: number;
+}
+
+/** The NCERT figure a line refers to, under the line (kept with it when printing). */
+function Figures({ figs }: { figs?: SheetFigure[] }) {
+  if (!figs?.length) return null;
+  return (
+    <span className="mt-2 flex flex-col gap-2">
+      {figs.map((f) => (
+        <figure key={f.src} className="flex flex-col gap-1 rounded-xl border border-zinc-200 bg-white p-2 dark:border-zinc-700 print:break-inside-avoid">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={f.src} alt={f.caption} width={f.w} height={f.h} loading="lazy" className="h-auto w-full max-w-[420px] self-center print:max-w-[300px]" />
+          <figcaption className="text-xs leading-snug text-zinc-600 dark:text-zinc-400 print:text-black">{f.caption}</figcaption>
+        </figure>
+      ))}
+    </span>
+  );
+}
+
 export interface SheetViewProps {
   labels: Record<string, string>;
   chapter: string;
@@ -21,8 +44,8 @@ export interface SheetViewProps {
     traps: string[];
   } | null;
   pending: boolean;
-  top: { id: string; text: string; asked: number; lastAsked: number | null; known: boolean }[];
-  weak: { id: string; text: string; wrongLast: boolean; recall: number }[];
+  top: { id: string; text: string; asked: number; lastAsked: number | null; known: boolean; figs?: SheetFigure[] }[];
+  weak: { id: string; text: string; wrongLast: boolean; recall: number; figs?: SheetFigure[] }[];
   cards: { key: string; prompt: string; answer: string }[];
   actions: ReactNode;
   testButton: ReactNode;
@@ -135,6 +158,7 @@ export function SheetView(p: SheetViewProps) {
               {p.top.map((l) => (
                 <li key={l.id}>
                   {l.text} <span className="text-xs text-zinc-500">{l.asked > 0 ? L.askedX.replace("{n}", String(l.asked)) : ""}{l.known ? ` · ✓ ${L.known}` : ""}</span>
+                  <Figures figs={l.figs} />
                 </li>
               ))}
             </ol>
@@ -152,6 +176,7 @@ export function SheetView(p: SheetViewProps) {
               <li key={l.id} className="rounded-xl bg-rose-50 p-3 text-sm leading-relaxed dark:bg-rose-950/30 print:bg-white">
                 {l.text}
                 <span className="mt-1 block text-xs font-medium text-rose-800 dark:text-rose-300">{l.wrongLast ? L.wrongLast : L.fading.replace("{p}", String(Math.round(l.recall * 100)))}</span>
+                <Figures figs={l.figs} />
               </li>
             ))}
           </ul>

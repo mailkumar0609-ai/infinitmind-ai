@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanLine, lineIssue } from "./ncertLineQuality";
+import { cleanLine, figureRefs, lineIssue } from "./ncertLineQuality";
 
 describe("NCERT line quality (real lines from the reader)", () => {
   it("keeps real facts", () => {
@@ -48,5 +48,22 @@ describe("more real cases", () => {
   it("display clean-up", () => {
     expect(cleanLine("Since no unpaired electron is present in hydrogen molecule, therefore, it is diamagnetic. 2.")).toBe("Since no unpaired electron is present in hydrogen molecule, therefore, it is diamagnetic.");
     expect(cleanLine("they have the same magnitude and the same direction.** Figure")).toBe("they have the same magnitude and the same direction. Figure");
+  });
+});
+
+describe("figures", () => {
+  const figs = new Set(["3.18", "8.8"]);
+  it("finds the figures a line refers to", () => {
+    expect(figureRefs("The velocity vectors v and v′ are as shown in Fig. 3.18(a1). Δv is obtained in Fig. 3.18 (a2).")).toEqual(["3.18"]);
+    expect(figureRefs("Thylakoids are present in the stroma (Figure 8.8).")).toEqual(["8.8"]);
+  });
+  it("a line that needs a figure is kept only when the figure exists (shown under it)", () => {
+    const l = "The velocity vectors v and v′ are as shown in Fig. 3.18(a1), using the triangle law of vector addition.";
+    expect(lineIssue(l, { alone: true, figures: figs })).toBeNull();
+    expect(lineIssue(l, { alone: true, figures: new Set() })).toBe("needs_figure");
+    expect(lineIssue("The time interval Δt decreases from (a) to (c) where it is zero.", { alone: true, figures: figs })).toBe("needs_context");
+  });
+  it("a lost arrow turned into a letter is caught", () => {
+    expect(lineIssue("In Fig. 3.18(c), ΔtŽ 0 and the average acceleration becomes the instantaneous acceleration.")).toBe("garbled_math");
   });
 });

@@ -15,7 +15,8 @@ import { groupOf, type SubjectId } from "@/config/neetPattern";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, secondaryButtonCls } from "@/app/ui";
 import { PrintButton } from "./PrintButton";
-import { SheetView } from "./SheetView";
+import { SheetView, type SheetFigure } from "./SheetView";
+import figuresByChapter from "../../../../../../data/processed/ncert_figures.json";
 
 /**
  * A chapter's revision sheet: the AI part (checked, shared: sheetWriter.ts) + the student's own part (revisionSheet.ts:
@@ -55,7 +56,10 @@ async function Sheet({ params, searchParams }: { params: Promise<{ chapterId: st
     mastery.push(...((m ?? []) as unknown as MasteryRow[]));
     cards.push(...(c ?? []).map((x) => ({ lineId: x.line_id as string, prompt: x.prompt as string, answer: x.answer as string })));
   }
-  const mine = buildSheet({ lines, states: new Map(mastery.map((m) => [m.line_id, stateFromRow(m)])), cards, now: new Date() });
+  // NCERT figures of this chapter (cut from the book for the reader): a line that refers to one shows it
+  const chapterFigs = ((figuresByChapter as Record<string, Record<string, { caption: string; w: number; h: number }>>)[chapterId] ?? {}) as Record<string, { caption: string; w: number; h: number }>;
+  const figOf = (n: string): SheetFigure => ({ src: `/ncert-fig/${chapterId}/${n}.webp`, caption: chapterFigs[n].caption, w: chapterFigs[n].w, h: chapterFigs[n].h });
+  const mine = buildSheet({ lines, states: new Map(mastery.map((m) => [m.line_id, stateFromRow(m)])), cards, now: new Date(), figures: new Set(Object.keys(chapterFigs)) });
   const [ai, yearly] = await Promise.all([approvedSheet(chapterId).catch(() => null), chapterYearly(chapterId).catch(() => null)]);
   // first visit to a chapter without a sheet: write it now, after this page is sent (the student never waits)
   if (!ai) after(() => generateSheet(chapterId).then(() => undefined));
@@ -93,7 +97,7 @@ async function Sheet({ params, searchParams }: { params: Promise<{ chapterId: st
   const subject = t(lang, groupOf(ch.subject_id as SubjectId) as MsgKey);
 
   return (
-    <Shell nav title={tf(lang, "sheetTitle", { c: name })} lang={lang}>
+    <Shell nav title={t(lang, "shName")} lang={lang}>
       <style>{`@media print { nav, header, footer, .print\\:hidden { display: none !important; } body { background: white !important; } @page { margin: 12mm; } }`}</style>
       <SheetView
         labels={labels}
@@ -113,8 +117,8 @@ async function Sheet({ params, searchParams }: { params: Promise<{ chapterId: st
             : null
         }
         pending={!ai}
-        top={mine.top.map((l) => ({ id: l.id, text: txt(l.text), asked: l.asked, lastAsked: l.lastAsked, known: l.known }))}
-        weak={mine.weak.map((l) => ({ id: l.id, text: txt(l.text), wrongLast: l.wrongLast, recall: l.recall }))}
+        top={mine.top.map((l) => ({ id: l.id, text: txt(l.text), asked: l.asked, lastAsked: l.lastAsked, known: l.known, figs: l.figures.map(figOf) }))}
+        weak={mine.weak.map((l) => ({ id: l.id, text: txt(l.text), wrongLast: l.wrongLast, recall: l.recall, figs: l.figures.map(figOf) }))}
         cards={mine.cards.map((c, i) => ({ key: `${c.lineId}-${i}`, prompt: c.prompt, answer: c.answer }))}
         actions={
           <>

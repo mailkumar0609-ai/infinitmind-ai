@@ -2729,3 +2729,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Applied: revision sheet lists (alone), the AI sheet writer's input (and SHEET_PROMPT_VERSION → sheet-v2; only
   current-version sheets are shown, older ones are rewritten on next open), Learn first lines and re-check text.
 - Writer prompt: no values from worked examples; formulas written as students write them.
+
+## 2026-11-07 — Revision sheets show the NCERT figure a line refers to
+- Lines that say "Fig. X.Y" now show that NCERT figure (from `public/ncert-fig/`) with its caption under the line, on screen and in print, for every chapter (`figureRefs` in `ncertLineQuality.ts`, `buildSheet` `figures`, `SheetView` `Figures`).
+- A line that needs a figure we don't have is left out (`needs_figure`); "(a) to (c)" lines without a figure are left out; lost-symbol lines like "ΔtŽ" are caught as garbled.
+- Printed sheet no longer repeats the chapter title in the header.
+- Next: check a printed sheet for phy11-ch03 after the v2 sheet is generated.
