@@ -2765,3 +2765,16 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   second AI caught a real error (Solanaceae "superior" → "अधोवर्ती") but also rejected 2–3 for judging the science of
   deliberately false statements; checker prompt now says not to judge truth. Those few stay English (failed rows are
   not retried; delete them from `translations` to retry). About 200 questions a night at 40 calls → bank in ~4 weeks.
+
+## 2026-11-07 — AI teacher step 1–2: NEET knowledge map status + the mistake map
+- Step 1 (exam → NCERT map) checked: approved questions linked to NCERT lines — Physics 1,692/1,706, Chemistry
+  1,532/1,710, Botany 956/1,311, Zoology 888/1,142. Biology gaps (~600 unlinked, ~100 without chapter) to improve later.
+- Step 2, the mistake map: `src/lib/agents/trapTagger.ts` (+test) and `src/lib/agent/trapServer.ts`, table
+  `question_traps` (migration 0056). Per approved past question: the idea it tests + why students pick each wrong
+  option (kind: concept_confusion, wrong_fact, partial_knowledge, misread, calculation, units, formula, reversed).
+  Writer sees question, official key, top 3 NCERT lines; code checks (exactly the wrong options, never the key, kinds,
+  lengths, no "is correct" claims, "key doubt" recorded not acted on) + second AI must agree. Key never changed.
+- Night job `/api/agent/traps` every 10 min 00:36–06:36 IST, allowance TRAP_NIGHT_CALLS (default 40), most-asked
+  chapters and newest papers first; diagram questions skipped.
+- Report: wrong/skipped questions show "Why (B) was tempting" + "Key idea" (Hindi via translations kind 'trap').
+- Next: chapter-level trap clusters (top 10–15 misconceptions per chapter) for class scripts; review "key doubt" rows.

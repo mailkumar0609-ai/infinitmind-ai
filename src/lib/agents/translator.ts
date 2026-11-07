@@ -11,7 +11,7 @@
 import type { LLMRequest } from "@/lib/llm";
 import { extractJson } from "./generator";
 
-export type TranslateKind = "question" | "option" | "solution" | "sheet" | "line";
+export type TranslateKind = "question" | "option" | "solution" | "sheet" | "line" | "trap";
 export interface TranslateItem {
   id: string;
   text: string;
@@ -44,6 +44,7 @@ const STYLE: Record<TranslateKind, string> = {
   solution: "worked solutions of NEET questions, simple Hindi a Class 11-12 student understands.",
   sheet: "revision-sheet points for NEET students, simple and crisp Hindi.",
   line: "lines from the NCERT textbook, in the style of the NCERT Hindi-medium book.",
+  trap: "short notes on why a student picks a wrong option in a NEET question, simple Hindi.",
 };
 
 export function translateRequest(items: TranslateItem[], kind: TranslateKind): LLMRequest {

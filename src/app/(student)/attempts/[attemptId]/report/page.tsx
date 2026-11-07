@@ -20,9 +20,10 @@ import { detectMisconception } from "@/lib/misconception";
 import { SocraticBox } from "@/app/(student)/ask/SocraticBox";
 import { topMistake } from "@/lib/tests/topMistake";
 import { skillMarks, QUICK_SEC, SINK_SEC, type SkillMarks } from "@/lib/agents/examSkills";
-import { getSupabaseServer } from "@/lib/supabaseServer";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { after } from "next/server";
-import { translateSolutions } from "@/lib/agent/translateServer";
+import { cachedHindi, translateItems, translateSolutions } from "@/lib/agent/translateServer";
+import { trapsFor } from "@/lib/agent/trapServer";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -52,6 +53,14 @@ async function Report({ params }: { params: Params }) {
     const ids = [...sols.entries()].filter(([, x]) => x.lang !== "hi").map(([id]) => id);
     after(() => translateSolutions(ids).catch(() => null));
   }
+  // The mistake map: the idea each question tests and why the wrong option chosen was tempting (Hindi when ready)
+  const rawTraps = await trapsFor(await getSupabaseServer(), d.questions.filter((q) => q.outcome !== "correct").map((q) => q.questionId));
+  const trapItems = [...rawTraps].flatMap(([id, x]) => [{ id: `${id}/idea`, text: x.idea }, ...x.traps.map((tr) => ({ id: `${id}/${tr.label}`, text: tr.trap }))]);
+  const trapHi = lang === "hi" ? await cachedHindi(await getSupabaseServer(), "trap", trapItems) : new Map<string, string>();
+  if (lang === "hi" && trapHi.size < trapItems.length) after(() => translateItems(getSupabaseAdminServer(), "trap", trapItems, { purpose: "translate-live" }).then(() => undefined));
+  const traps: Traps = new Map(
+    [...rawTraps].map(([id, x]) => [id, { idea: trapHi.get(`${id}/idea`) ?? x.idea, byLabel: new Map(x.traps.map((tr) => [tr.label, trapHi.get(`${id}/${tr.label}`) ?? tr.trap])) }]),
+  );
   const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
@@ -238,9 +247,9 @@ async function Report({ params }: { params: Params }) {
       {/* question review */}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "reviewTitle")}</h2>
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
-        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} traps={traps} label="reviewWrong" items={d.questions.filter((q) => q.outcome === "wrong")} open />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} traps={traps} label="reviewSkipped" items={d.questions.filter((q) => q.outcome === "unattempted")} />
+        <ReviewGroup lang={lang} attemptId={attemptId} mode={ncertMode} sols={sols} traps={traps} label="reviewCorrect" items={d.questions.filter((q) => q.outcome === "correct")} />
         <ReviewGroup
           lang={lang}
           attemptId={attemptId}
@@ -312,22 +321,26 @@ function TallyTable(props: { lang: Lang; rows: { key: string; name: string; tall
   );
 }
 
-function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean; attemptId: string; mode: NcertTextMode; sols: Map<string, Solution> }) {
-  const { lang, label, items, open, attemptId, mode, sols } = props;
+type Traps = Map<string, { idea: string; byLabel: Map<string, string> }>;
+
+function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]; open?: boolean; attemptId: string; mode: NcertTextMode; sols: Map<string, Solution>; traps?: Traps }) {
+  const { lang, label, items, open, attemptId, mode, sols, traps } = props;
   if (items.length === 0) return null;
   return (
     <details open={open} className="rounded-md border border-zinc-200 dark:border-zinc-800">
       <summary className="cursor-pointer px-3 py-2 font-medium">{tf(lang, label, { n: items.length })}</summary>
       <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {items.map((q) => (
-          <ReviewItem key={q.questionId} q={q} lang={lang} attemptId={attemptId} mode={mode} sol={sols.get(q.questionId) ?? null} />
+          <ReviewItem key={q.questionId} q={q} lang={lang} attemptId={attemptId} mode={mode} sol={sols.get(q.questionId) ?? null} trap={traps?.get(q.questionId) ?? null} />
         ))}
       </ol>
     </details>
   );
 }
 
-function ReviewItem({ q, lang, attemptId, mode, sol }: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode; sol: Solution | null }) {
+function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode; sol: Solution | null; trap: { idea: string; byLabel: Map<string, string> } | null }) {
+  const { q, lang, attemptId, mode, sol, trap } = props;
+  const tempting = trap && q.outcome === "wrong" && q.chosen ? (trap.byLabel.get(q.chosen) ?? null) : null;
   const optText = (label: string | null) => q.options.find((o) => o.label === label)?.textEn ?? "";
   const slip =
     q.outcome === "wrong" && q.chosen && typeof q.answer === "string" && q.answer !== "BONUS"
@@ -375,6 +388,18 @@ function ReviewItem({ q, lang, attemptId, mode, sol }: { q: ReviewQuestion; lang
         </p>
       )}
       {slip && <p className="ml-6 rounded bg-amber-50 px-2 py-1 text-xs dark:bg-amber-950/40">{t(lang, `mc_${slip}` as MsgKey)}</p>}
+      {trap && q.outcome !== "correct" && (
+        <div className="ml-6 flex flex-col gap-1 rounded-md border border-amber-200 bg-amber-50/70 p-2 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+          {tempting && (
+            <p>
+              <span className="font-semibold">{tf(lang, "trapWhy", { l: q.chosen ?? "" })}</span> {tempting}
+            </p>
+          )}
+          <p>
+            <span className="font-semibold">{t(lang, "trapIdea")}</span> {trap.idea}
+          </p>
+        </div>
+      )}
       {sol && sol.answer === q.answer && (
         <details open={q.outcome !== "correct"} className="ml-6 rounded-md border border-emerald-200 bg-emerald-50/60 p-2 dark:border-emerald-900 dark:bg-emerald-950/30">
           <summary className="cursor-pointer text-xs font-semibold text-emerald-900 dark:text-emerald-200">
