@@ -2572,3 +2572,14 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Goal card made compact: predicted / target / needed-per-week tiles, a progress bar, today's update, the dated
   checkpoints; "where the marks are" and the daily routine fold into one row; full-width "Open your full plan" on
   phones. The lead sentence shows only when there is no roadmap (it repeated the update). Checked at 360 / 1024 px.
+
+## 2026-11-07 — Welcome walkthrough for new students (/welcome)
+- Shown once: Today sends a student whose `profiles.welcome_seen_at` is null to /welcome (migration 0048); the page
+  marks it seen. Also linked from Today → More ("How this app works"). Existing students see it once too.
+- 4 screens, deterministic (no AI call: instant, free, never wrong), English + Hindi, personal from the profile:
+  1 hello + days to the exam + target; 2 the AI study team (Planner, Examiner, Teacher, Coach, Reminder) in plain
+  words; 3 how they reach the target (starting test → daily mission → regular mocks → plan re-drawn daily) + a line
+  for their year (Class 11 / 12 / drop year / no class set); 4 first days (today / tomorrow / this week) + three
+  habits. One button at the end: start the starting test, or ask a parent to approve (under 18), or go to Today.
+- `src/lib/agents/welcome.ts` (+ tests: personalisation, consent path, every key in English and Hindi). Previewed at
+  360 px in both languages.

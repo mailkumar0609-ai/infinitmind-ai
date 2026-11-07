@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 /** AI helpers (photo, coach) can take several model calls. */
 export const maxDuration = 60;
@@ -47,6 +48,9 @@ export default function TodayPage() {
 async function Today() {
   const { user, profile } = await requireStudent("/today");
   const lang = profile.preferredLanguage;
+  // first visit: the welcome walkthrough explains the app and the first days (shown once; /welcome marks it seen)
+  const { data: seen } = await (await getSupabaseServer()).from("profiles").select("welcome_seen_at").eq("id", user.id).maybeSingle();
+  if (seen && !seen.welcome_seen_at) redirect("/welcome");
   const consent = await getConsentState(profile);
   const v = await getToday(user.id, consent.tracking);
   const m = v.mission;
@@ -142,6 +146,9 @@ async function Today() {
           <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
         </summary>
         <div className="flex flex-col gap-6 px-4 pb-5">
+          <Link href="/welcome" className={`${linkCls} text-sm`}>
+            {t(lang, "wlAgain")}
+          </Link>
           {stats && stats.prediction === null && m && <DiagnosticCard lang={lang} />}
           {practice && <PracticeForYou lang={lang} state={practice} />}
       {consent.tracking && (
