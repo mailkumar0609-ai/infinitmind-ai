@@ -2835,3 +2835,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   first) → AI picks 1–3 lines or none → second AI must agree. LINK_NIGHT_CALLS default 60.
 - Unsure: AI links are in the database only; the offline forecast (line tiers / asked counts) still reads the
   jsonl links. Export them into the pipeline later.
+- First AI-linking runs: 40 tried, 7 linked (e.g. ship protection → "cover the surface by other metals (Sn, Zn)…",
+  H2S group II → qualitative-analysis line). Most misses were 2005 questions with no chapter on topics no longer in
+  NCERT (insolation, grey crescent, Pashmina, jute retting) — correctly left unlinked. Shortlist widened to 20 lines
+  (own chapter 12 + whole subject 8). 428 still to try; ~180 a night at LINK_NIGHT_CALLS 60.
