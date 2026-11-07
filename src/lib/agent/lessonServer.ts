@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured } from "@/lib/llm";
+import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
@@ -42,6 +42,30 @@ async function nextSection(db: SupabaseClient): Promise<{ chapterId: string; sec
   return null;
 }
 
+/**
+ * The lesson checks run several model calls at once; on a free tier that burst is refused and every check comes back
+ * empty. One call at a time, a short pause after a refusal and one retry, and the error is logged.
+ */
+function oneAtATime(inner: LLMProvider, tag: string): LLMProvider {
+  let chain: Promise<unknown> = Promise.resolve();
+  const run = async (req: Parameters<LLMProvider["complete"]>[0]) => {
+    try {
+      return await inner.complete(req);
+    } catch (e) {
+      console.error(`[lessons] ${tag}:`, (e as Error).message.slice(0, 300));
+      await new Promise((r) => setTimeout(r, 4000));
+      return inner.complete(req);
+    }
+  };
+  return {
+    complete(req) {
+      const p = chain.then(() => run(req));
+      chain = p.catch(() => undefined);
+      return p;
+    },
+  };
+}
+
 export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ section: string | null; status: string; reasons?: string[] }> {
   if (allowance() - (await callsToday(db, PURPOSES)) < MAX_CALLS_PER_LESSON) return { section: null, status: "night allowance used" };
   if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
@@ -56,7 +80,12 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
     return { section: next.sectionId, status: "skipped" };
   }
   try {
-    const b = await buildLesson(job.input, { writer: budgetedLLM("lesson", db, getLLM()), checker: fastLLM("lesson-check") });
+    const b = await buildLesson(job.input, { writer: oneAtATime(budgetedLLM("lesson", db, getLLM()), "writer"), checker: oneAtATime(fastLLM("lesson-check"), "checker") });
+    // checks that could not run (AI busy) are not the lesson's fault: try the section again later instead of filing it
+    const noVerdict = (r: string) => /gave no (verdict|answer)/.test(r);
+    if (!b.approve && b.checks.reasons.length > 0 && b.checks.reasons.filter((r) => !noVerdict(r)).length <= 1 && b.checks.reasons.some(noVerdict)) {
+      return { section: next.sectionId, status: "checks did not run; will retry", reasons: b.checks.reasons.slice(0, 3) };
+    }
     await save({ status: b.approve ? "approved" : "draft", auto_approved: b.approve, content: b.content ?? {}, sources: b.sources, checks: b.checks, model: b.model });
     return { section: next.sectionId, status: b.approve ? "approved" : "draft", reasons: b.approve ? undefined : b.checks.reasons.slice(0, 5) };
   } catch (e) {
