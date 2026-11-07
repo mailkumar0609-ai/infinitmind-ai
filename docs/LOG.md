@@ -2622,3 +2622,15 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   school exams → 6-day pause (accept; a NEET mock test is not a school exam), away → 3-day pause (accept), tired /
   stressed → 2 light days at once. Used when the AI is off, busy or out of quota; the AI still answers everything
   when it can. Other messages keep the "try again" reply. New EN/HI texts coIll, coSchool, coAway, coTired.
+
+## 2026-11-07 — Watchdog agent
+- `src/lib/agents/watchdog.ts` (pure, tested): from a snapshot of the last 36 h decides ok / warning / critical with
+  issues that each say what broke, why it matters and the fix: missions job missing after 8 am (critical, auto-repair:
+  the watchdog runs it), missions partly failed, scheduler silent > 3 h (hourly outreach as heartbeat), reminder e-mails
+  refused with no success (critical, the mail server's reason and days in a row), AI out of daily quota (students told
+  "try later" or a job refused for quota), AI budget ≥ 80% / stopped, app-error spike, any job failed today.
+- `watchdogServer.ts`: gathers the snapshot, repairs, alerts only NEW issues (vs the previous check) by push to the
+  admins' devices (ADMIN_EMAILS users with reminders on) and by e-mail; result stored in agent_runs (job watchdog).
+  Route `/api/agent/watchdog`; pg_cron 08:05, 14:05, 20:05 IST (migration 0050). /admin/quality: "System health" card.
+- Founder: turn on reminders (Today) while signed in with the admin account, so watchdog alerts reach your phone even
+  while e-mail is broken.

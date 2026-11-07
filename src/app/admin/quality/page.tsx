@@ -3,6 +3,7 @@ import { modelsFor } from "@/lib/models";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { qualitySummary } from "@/lib/admin/quality";
+import { latestWatchdog } from "@/lib/agent/watchdogServer";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
 export default function QualityPage() {
@@ -16,8 +17,10 @@ export default function QualityPage() {
 async function Quality() {
   await requireAdmin("/admin/quality");
   const { counts, withdrawn, reports, runs, usage, models, calibration } = await qualitySummary();
+  const health = await latestWatchdog().catch(() => null);
   return (
     <Shell title="Automatic quality control" lang="en" wide>
+      <Health health={health} />
       <Link href="/admin/business" className={linkCls}>
         Business and health
       </Link>
@@ -144,5 +147,43 @@ async function Quality() {
         </Link>
       </p>
     </Shell>
+  );
+}
+
+const TONE = {
+  ok: "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100",
+  warning: "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100",
+  critical: "border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100",
+} as const;
+
+/** The Watchdog's latest check (08:05, 14:05, 20:05 IST): what broke, why it matters, how to fix it. */
+function Health({ health }: { health: Awaited<ReturnType<typeof latestWatchdog>> }) {
+  if (!health) return <p className="rounded-2xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">System health: the watchdog has not run yet (08:05, 14:05 and 20:05 IST).</p>;
+  const { level, issues, repaired } = health.result;
+  const when = new Date(health.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+  return (
+    <section className={`flex flex-col gap-3 rounded-2xl border p-4 ${TONE[level]}`}>
+      <h2 className="text-lg font-semibold">
+        {level === "ok" ? "System health: all good" : level === "critical" ? `System health: ${issues.length} problem(s), needs you` : `System health: ${issues.length} thing(s) to look at`}
+      </h2>
+      <p className="text-xs opacity-80">Checked {when} by the watchdog. Next checks at 08:05, 14:05 and 20:05 IST.</p>
+      {repaired?.length > 0 && <p className="text-sm">Already repaired: {repaired.join(" ")}</p>}
+      {issues.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {issues.map((i) => (
+            <li key={i.id} className="rounded-xl bg-white/70 p-3 text-sm dark:bg-zinc-900/60">
+              <p className="font-semibold">
+                {i.level === "critical" ? "Needs you: " : ""}
+                {i.title}
+              </p>
+              <p className="mt-1 leading-relaxed">{i.detail}</p>
+              <p className="mt-1 leading-relaxed">
+                <span className="font-medium">Fix:</span> {i.fix}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
