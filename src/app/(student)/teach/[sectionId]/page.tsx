@@ -17,17 +17,20 @@ import { ClassPlayer, type ClassData } from "./ClassPlayer";
 
 type Params = Promise<{ sectionId: string }>;
 
-export default function ClassPage({ params }: { params: Params }) {
+type Search = Promise<{ e?: string }>;
+
+export default function ClassPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Class params={params} />
+      <Class params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 /** The AI teacher's live class for one NCERT section, built from the approved lesson and its checked teaching layer. */
-async function Class({ params }: { params: Params }) {
+async function Class({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { sectionId } = await params;
+  const { e } = await searchParams;
   if (!SECTION_ID_RE.test(sectionId)) notFound();
   const { profile } = await requireStudent(`/teach/${sectionId}`);
   const lang = profile.preferredLanguage;
@@ -100,6 +103,7 @@ async function Class({ params }: { params: Params }) {
 
   return (
     <Shell nav title={title} lang={lang}>
+      {e && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "classPracticeNone")}</p>}
       <ClassPlayer data={data} lang={lang} id={sectionId} />
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>

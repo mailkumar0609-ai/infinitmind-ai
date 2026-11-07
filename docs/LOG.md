@@ -2818,3 +2818,12 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   speed 0.85× / 1× / 1.2×, varied praise, end-of-class spoken recap (first sentence of every point) and "Take the class
   again", and the phone remembers voice/speed/auto-play and where the student stopped in each class. A reading that is
   cut off never triggers auto-play.
+- AI teacher in the plan: `src/lib/agents/classPlan.ts` (+test), `src/lib/agent/classSessionServer.ts`, table
+  `class_sessions` (0060, in data export; line_reviews source 'class').
+  - Today page: "Today's class" card — a ready class in the plan's chapters (fix first, then learn), most-asked
+    unfinished section; else the most-asked unfinished class; stays shown as done after finishing today.
+  - End of class: answers re-marked by code on the server from the lesson's keys (browser score never trusted), saved,
+    and counted for the section's NCERT lines they test (memory model; wrong → comes back in revision). Only with
+    tracking consent (DPDP).
+  - "Practise this section: 5 real NEET questions" after class (unseen first).
+  - Not done: a class does not yet count toward the daily mission/streak (missions are tests).

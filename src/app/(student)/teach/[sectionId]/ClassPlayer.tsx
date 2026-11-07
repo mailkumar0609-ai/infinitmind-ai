@@ -5,6 +5,7 @@ import type { OptionLabel } from "@/lib/types";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
 import { sentences, useTeacherVoice } from "./useTeacherVoice";
+import { finishClassAction, startClassPractice } from "../actions";
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
 type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLabel; explanation: string };
@@ -46,6 +47,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
   const [variant, setVariant] = useState(0); // 0 = the lesson's own words, 1 = analogy, 2 = steps
   const [picked, setPicked] = useState<(OptionLabel | null)[]>(data.check.map(() => null));
   const voice = useTeacherVoice(lang);
+  const [saved, setSaved] = useState<boolean | null>(null);
   const [auto, setAuto] = useState(false);
   // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
   const store = (k: string, v?: string) => {
@@ -76,6 +78,13 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
   useEffect(() => {
     store(`teach-at-${id}`, String(at));
   }, [at, id]);
+  // the end of the class: answers saved once (marked again by code on the server) into the student's progress
+  useEffect(() => {
+    if (steps[at]?.kind !== "end" || saved !== null || picked.some((p) => p === null)) return;
+    finishClassAction(id, picked)
+      .then((r) => setSaved(r.saved))
+      .catch(() => setSaved(false));
+  }, [at, steps, saved, picked, id]);
   const step = steps[at];
 
   // the end-of-class recap: the first sentence of every point
@@ -254,11 +263,19 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
                 <li key={i}>{x}</li>
               ))}
             </ul>
+            {saved && <p className="text-sm text-emerald-700 dark:text-emerald-400">✓ {t(lang, "classSaved")}</p>}
+            <form action={startClassPractice} className="mt-2 flex flex-col gap-1">
+              <input type="hidden" name="section" value={id} />
+              <button type="submit" className={`${buttonCls} self-start`}>
+                {t(lang, "classPractice")}
+              </button>
+            </form>
             <button
               type="button"
-              className={`${secondaryButtonCls} mt-2 self-start`}
+              className={`${secondaryButtonCls} self-start`}
               onClick={() => {
                 setPicked(data.check.map(() => null));
+                setSaved(null);
                 setAt(0);
               }}
             >

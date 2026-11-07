@@ -66,7 +66,7 @@ interface ReviewLog {
   line_id: string;
   at: string;
   correct: boolean;
-  source: "card" | "question";
+  source: "card" | "question" | "class";
   elapsed_days: number | null;
   predicted_recall: number | null;
 }
@@ -537,4 +537,23 @@ export async function hotParagraphSummary(): Promise<HotChapter[]> {
     .flatMap((p) => (p.data ?? []) as { chapter_id: string; paragraphs: number; total: number; practised: number; mastered: number; fading: number }[])
     .map((r) => ({ chapterId: r.chapter_id, paragraphs: r.paragraphs, total: r.total, practised: r.practised, mastered: r.mastered, fading: r.fading }))
     .sort((a, b) => b.paragraphs - a.paragraphs || a.chapterId.localeCompare(b.chapterId));
+}
+
+/** A finished AI-teacher class: each check answer counts for the NCERT lines it tests (memory model, like practice). */
+export async function applyClassAnswers(db: SupabaseClient, studentId: string, events: { lineId: string; correct: boolean }[], at: Date = new Date()) {
+  if (!events.length) return;
+  const states = await loadStates(db, studentId, [...new Set(events.map((e) => e.lineId))]);
+  const rows = [];
+  const logs: ReviewLog[] = [];
+  for (const e of events) {
+    const prev = states.get(e.lineId);
+    const next = applyLineEvent(prev, e.correct, at);
+    states.set(e.lineId, next);
+    logs.push(reviewLog(studentId, e.lineId, prev, e.correct, at, "class"));
+    rows.push(toRow(studentId, e.lineId, next));
+  }
+  const last = new Map(rows.map((r) => [r.line_id, r]));
+  const { error } = await db.from("line_mastery").upsert([...last.values()], { onConflict: "student_id,line_id" });
+  if (error) throw new Error(`line mastery: ${error.message}`);
+  await saveLogs(db, logs);
 }

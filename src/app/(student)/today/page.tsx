@@ -5,6 +5,7 @@ export const maxDuration = 60;
 
 import { Suspense } from "react";
 import Link from "next/link";
+import { todayClass, type TodayClass } from "@/lib/agent/classSessionServer";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getPlanState } from "@/lib/planServer";
@@ -14,7 +15,7 @@ import { getToday } from "@/lib/agent/today";
 import { getDashboardStats } from "@/lib/agent/dashboard";
 import { DashboardTiles } from "@/app/DashboardTiles";
 import { READ_FOR_NINETY } from "@/lib/lines";
-import { t, tf } from "@/lib/i18n";
+import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, linkCls, secondaryButtonCls } from "@/app/ui";
 import { AgentBox } from "@/app/(student)/ask/AgentBox";
 import { CoachBox } from "@/app/(student)/ask/CoachBox";
@@ -71,6 +72,7 @@ async function Today() {
   const started = consent.tracking ? await startStatus(user.id).catch(() => null) : null;
   const coordinator = consent.tracking ? await coordinatorView(user.id, now).catch(() => null) : null;
   const nta = await recentNotices().catch(() => []);
+  const klass = consent.tracking ? await todayClass(user.id).catch(() => null) : null;
   const start = started
     ? { target: profile.targetScore, targetSkipped: (await cookies()).get("goal_skip")?.value === "1", examYear, predicted: !!stats?.prediction, needed: predictionSections(stats?.neededBy ?? {}).reduce((a, x) => a + x.questions, 0), ...started }
     : null;
@@ -122,6 +124,7 @@ async function Today() {
       ) : (
         <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
       )}
+      {klass && <TodayClassCard lang={lang} c={klass} />}
       {consent.tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {consent.tracking && <ToolsRow lang={lang} mistakesDue={practice?.due.length ?? 0} hasWeak={(practice?.weak.length ?? 0) > 0} />}
 
@@ -200,3 +203,18 @@ async function Today() {
     </Shell>
   );
 }
+
+/** Today's AI-teacher class, picked from the plan (classSessionServer.todayClass). */
+function TodayClassCard({ lang, c }: { lang: Lang; c: TodayClass }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-800 dark:bg-brand-950/40">
+      <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">{t(lang, "todayClassTitle")}</p>
+      <p className="text-base font-semibold">{c.title}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, c.doneToday ? "todayClassDone" : "todayClassHelp")}</p>
+      <Link href={`/teach/${c.sectionId}`} className="inline-flex min-h-11 items-center justify-center self-start rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">
+        ▶ {t(lang, "todayClassStart")}
+      </Link>
+    </section>
+  );
+}
+
