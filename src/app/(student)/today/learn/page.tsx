@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
+import { cachedHindi, translateItems, translateQuestions } from "@/lib/agent/translateServer";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { indiaDate } from "@/lib/agents/studyAgent";
@@ -44,6 +45,18 @@ async function Learn() {
   // opened: recorded once (to measure whether learning first helps); the student's own row only
   if (!m.teach_seen_at) await getSupabaseAdminServer().from("daily_missions").update({ teach_seen_at: new Date().toISOString() }).eq("id", m.id).eq("student_id", user.id).is("teach_seen_at", null);
   const hi = lang === "hi";
+  // Hindi-medium: each NCERT line in Hindi (checked twice) with the book's English under it; missing ones are
+  // translated after this page is sent
+  const lineHi = hi ? await cachedHindi(await getSupabaseServer(), "line", teach.lines.map((l) => ({ id: l.id, text: l.text }))) : new Map<string, string>();
+  if (hi && (lineHi.size < teach.lines.length || (teach.example && !teach.example.stemHi))) {
+    const admin = getSupabaseAdminServer();
+    const exId = teach.example && !teach.example.stemHi ? teach.example.questionId : null;
+    after(() =>
+      translateItems(admin, "line", teach.lines.map((l) => ({ id: l.id, text: l.text })), { purpose: "translate-live" })
+        .then(() => (exId ? translateQuestions(admin, [exId], { purpose: "translate-live" }) : null))
+        .then(() => undefined),
+    );
+  }
   const ex = teach.example;
 
   return (
@@ -57,7 +70,10 @@ async function Learn() {
           <ol className="flex flex-col gap-4">
             {teach.lines.map((l) => (
               <li key={l.id} className="flex flex-col gap-2">
-                <blockquote className="border-l-4 border-brand-500 pl-3 text-base leading-relaxed text-zinc-900 dark:text-zinc-100">{l.text}</blockquote>
+                <blockquote className="border-l-4 border-brand-500 pl-3 text-base leading-relaxed text-zinc-900 dark:text-zinc-100">
+                  {lineHi.get(l.id) ?? l.text}
+                  {lineHi.has(l.id) && <span className="mt-1 block text-sm text-zinc-500">{l.text}</span>}
+                </blockquote>
                 <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
                   {l.section && <span>NCERT {l.section}</span>}
                   {l.asked > 0 && <span>{tf(lang, "teachAsked", { n: l.asked })}</span>}

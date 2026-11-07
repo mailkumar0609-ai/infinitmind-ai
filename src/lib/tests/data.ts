@@ -208,6 +208,8 @@ export interface PlayerQuestion {
   group: { id: string; evaluateFirst: number; size: number } | null;
   stemEn: string;
   stemHi: string | null;
+  /** the Hindi is an AI translation (checked twice), not the official paper's */
+  hiAi: boolean;
   diagramUrl: string | null;
   options: { label: OptionLabel; textEn: string; textHi: string | null }[];
 }
@@ -232,6 +234,7 @@ interface QRow {
     subject_id: SubjectId;
     stem_en: string;
     stem_hi: string | null;
+    stem_hi_source: string | null;
     diagram_path: string | null;
     question_options: { label: string; text_en: string; text_hi: string | null }[];
   } | null;
@@ -257,7 +260,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
   const [{ data: rows }, { data: resp }] = await Promise.all([
     supabase
       .from("test_questions")
-      .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, diagram_path, question_options(label, text_en, text_hi))")
+      .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, stem_hi_source, diagram_path, question_options(label, text_en, text_hi))")
       .eq("test_id", a.test_id)
       .order("position"),
     supabase.from("responses").select("question_id, chosen, marked_for_review").eq("attempt_id", a.id),
@@ -275,6 +278,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
         group: g ? { id: g.id, evaluateFirst: g.evaluateFirst, size: g.toQ - g.fromQ + 1 } : null,
         stemEn: q.stem_en,
         stemHi: q.stem_hi,
+        hiAi: q.stem_hi_source === "ai",
         diagramUrl: q.diagram_path ? `/${q.diagram_path.replace(/^\/+/, "")}` : null,
         options: [...q.question_options]
           .filter((o) => isOptionLabel(o.label))

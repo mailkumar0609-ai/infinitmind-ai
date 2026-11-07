@@ -9,7 +9,7 @@
  *   Email down  repeated refusals from the mail server: reminders and nudges stop trying e-mail (push only), the profile
  *               says consent e-mails are paused, and one test e-mail a day decides when it is back.
  */
-export const BACKGROUND_PURPOSES = /^(solutions|solutions-check|diagram-gate|diagram-check|generate|check-|card|lesson|explain-batch|sheet)/;
+export const BACKGROUND_PURPOSES = /^(solutions|solutions-check|diagram-gate|diagram-check|generate|check-|card|lesson|explain-batch|sheet|translate)/;
 
 export const isBackground = (purpose: string) => BACKGROUND_PURPOSES.test(purpose);
 

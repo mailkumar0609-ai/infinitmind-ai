@@ -2745,3 +2745,19 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   (power vs subscript unknown), pasted "EXAMPLE 1.5"/"Problem 7.10", fill-in blanks.
 - Audit over all 25,418 NCERT lines: ~1,100 shown lines now read correctly. Sheet version → sheet-v3 so AI parts regenerate from clean input.
 - Unsure: some organic reaction-scheme lines (OCR junk like "–C25") still pass; can't be fixed from text.
+
+## 2026-11-07 — Complete Hindi: questions, solutions, revision sheets, Learn first
+- Found: only 39 of 5,869 approved questions had Hindi, 0 Hindi worked solutions, sheets and Learn-first lines English only.
+- `src/lib/agents/translator.ts` (+test): English → Hindi with two checks before anything goes live: code (numbers incl.
+  sub/superscripts, symbols, option/list labels, line breaks, bold, really Devanagari, length) and a second AI that must
+  agree the meaning is the same (negations, values, correct answer). Answer keys and marking never read the Hindi.
+- `src/lib/agent/translateServer.ts`: cache table `translations` (migration 0055); questions written to stem_hi /
+  text_hi with `stem_hi_source = 'ai'` only when stem and all options pass; failed texts not retried for the same English.
+- When it runs: Hindi student opens a test (waits up to 12 s, else background); report (solutions, background); sheet and
+  Learn first (background, shows on next open); night job `/api/agent/translate` every 10 min 00:34–06:34 IST, own
+  allowance TRANSLATE_NIGHT_CALLS (default 40/night), newest papers and Hindi students' questions first.
+- Player: "English / हिंदी" toggle for Hindi students and a note when the Hindi is an AI translation.
+- Not translated on purpose: mnemonics (a translated trick stops working), typed-answer recall cards (answers are checked
+  in English).
+- Unsure: whole bank needs ~5M tokens; at 40 calls/night ~2–3 months. Raise TRANSLATE_NIGHT_CALLS and
+  LLM_MONTHLY_TOKEN_BUDGET to go faster (Gemini free tier, no cost). Watch first night's approve/fail rate.

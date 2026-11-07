@@ -74,6 +74,8 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
 
   const [idx, setIdx] = useState(0);
   const [mode, setMode] = useState<"question" | "omr">("question");
+  // Hindi-medium students can switch the question text to the English original (the Hindi may be an AI translation)
+  const [view, setView] = useState<Lang>(lang);
   const [responses, setResponses] = useState<Record<string, PlayerResponse>>(() => overlayQueue(data.responses, stored.queue));
   const [left, setLeft] = useState(() => secondsLeft(data.deadline, Date.now(), clockOffset));
   const [confirm, setConfirm] = useState(false);
@@ -233,6 +235,16 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 py-2 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
         <p className="min-w-0 truncate text-sm font-semibold">{data.title}</p>
         <div className="flex items-center gap-3">
+          {lang === "hi" && (
+            <button
+              type="button"
+              className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700"
+              onClick={() => setView(view === "hi" ? "en" : "hi")}
+              aria-label={t(lang, "switchQuestionLang")}
+            >
+              {view === "hi" ? "English" : "हिंदी"}
+            </button>
+          )}
           <span className={`text-xs ${saveState === "retry" ? "text-red-600" : "text-zinc-500"}`} aria-live="polite">
             {t(lang, saveState === "saved" ? "allSaved" : !online ? "savedOnPhone" : saveState === "saving" ? "saving" : "offlineRetry")}
           </span>
@@ -291,7 +303,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                 </strong>
               </p>
             )}
-            <QuestionBody q={current} lang={lang} />
+            <QuestionBody q={current} lang={view} uiLang={lang} />
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
               {current.options.map((o) => {
@@ -310,7 +322,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                       disabled={closed}
                     />
                     <span className="font-semibold">({o.label})</span>
-                    <span className="whitespace-pre-line">{(lang === "hi" && o.textHi) || o.textEn}</span>
+                    <span className="whitespace-pre-line">{(view === "hi" && o.textHi) || o.textEn}</span>
                   </label>
                 );
               })}
@@ -370,7 +382,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
           </aside>
         </div>
       ) : (
-        <OmrView questions={questions} responses={responses} lang={lang} closed={closed} onChoose={choose} />
+        <OmrView questions={questions} responses={responses} lang={lang} view={view} closed={closed} onChoose={choose} />
       )}
 
       {confirm && (
@@ -399,10 +411,11 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
   );
 }
 
-function QuestionBody({ q, lang }: { q: PlayerQuestion; lang: Lang }) {
+function QuestionBody({ q, lang, uiLang }: { q: PlayerQuestion; lang: Lang; uiLang: Lang }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="whitespace-pre-line text-base leading-relaxed">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
+      {lang === "hi" && q.stemHi && q.hiAi && <p className="text-xs text-zinc-500">{t(uiLang, "aiTranslated")}</p>}
       {q.diagramUrl && (
         // Diagrams are cropped question figures of varying size; a plain img keeps their natural aspect ratio.
         // eslint-disable-next-line @next/next/no-img-element
@@ -420,10 +433,11 @@ function OmrView(props: {
   questions: PlayerQuestion[];
   responses: Record<string, PlayerResponse>;
   lang: Lang;
+  view: Lang;
   closed: boolean;
   onChoose: (q: PlayerQuestion, label: OptionLabel | null) => void;
 }) {
-  const { questions, responses, lang, closed, onChoose } = props;
+  const { questions, responses, lang, view, closed, onChoose } = props;
   const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
   const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   return (
@@ -470,12 +484,12 @@ function OmrView(props: {
           <li key={q.id} className="flex flex-col gap-2 py-4">
             <div className="flex gap-2">
               <span className="font-semibold">{i + 1}.</span>
-              <QuestionBody q={q} lang={lang} />
+              <QuestionBody q={q} lang={view} uiLang={lang} />
             </div>
             <ul className="ml-6 flex flex-col gap-1 text-sm">
               {q.options.map((o) => (
                 <li key={o.label} className="whitespace-pre-line">
-                  ({o.label}) {(lang === "hi" && o.textHi) || o.textEn}
+                  ({o.label}) {(view === "hi" && o.textHi) || o.textEn}
                 </li>
               ))}
             </ul>

@@ -21,6 +21,8 @@ import { SocraticBox } from "@/app/(student)/ask/SocraticBox";
 import { topMistake } from "@/lib/tests/topMistake";
 import { skillMarks, QUICK_SEC, SINK_SEC, type SkillMarks } from "@/lib/agents/examSkills";
 import { getSupabaseServer } from "@/lib/supabaseServer";
+import { after } from "next/server";
+import { translateSolutions } from "@/lib/agent/translateServer";
 
 type Params = Promise<{ attemptId: string }>;
 
@@ -45,6 +47,11 @@ async function Report({ params }: { params: Params }) {
   const r = d.result;
   // Worked solutions written ahead of time (solutions agent): the student's language first, else English
   const sols = await workedSolutions(d.questions.map((q) => q.questionId), lang);
+  // Hindi-medium: English-only worked solutions are translated in the background for the next open
+  if (lang === "hi" && [...sols.values()].some((x) => x.lang !== "hi")) {
+    const ids = [...sols.entries()].filter(([, x]) => x.lang !== "hi").map(([id]) => id);
+    after(() => translateSolutions(ids).catch(() => null));
+  }
   const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);

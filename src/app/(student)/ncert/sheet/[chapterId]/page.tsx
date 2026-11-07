@@ -3,7 +3,7 @@ import Link from "next/link";
 import { after, connection } from "next/server";
 import { notFound } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
-import { getSupabaseServer } from "@/lib/supabaseServer";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { pageAll } from "@/lib/db/pageAll";
 import { MASTERY_COLUMNS, stateFromRow, type MasteryRow } from "@/lib/lines";
 import { buildSheet, type SheetCard, type SheetLine } from "@/lib/agents/revisionSheet";
@@ -16,6 +16,7 @@ import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, secondaryButtonCls } from "@/app/ui";
 import { PrintButton } from "./PrintButton";
 import { SheetView, type SheetFigure } from "./SheetView";
+import { cachedHindi, translateItems } from "@/lib/agent/translateServer";
 import figuresByChapter from "../../../../../../data/processed/ncert_figures.json";
 
 /**
@@ -95,10 +96,35 @@ async function Sheet({ params, searchParams }: { params: Promise<{ chapterId: st
     footer: L("shFooter"),
   };
   const subject = t(lang, groupOf(ch.subject_id as SubjectId) as MsgKey);
+  // Hindi-medium: the sheet's AI points and NCERT lines in Hindi (checked twice); what is not ready yet is translated
+  // after this page is sent and shows on the next open. Mnemonics stay as written (a translated trick stops working).
+  const sheetItems = ai
+    ? [
+        ...ai.summary.map((x, i) => ({ id: `${chapterId}/summary/${i}`, text: x.text })),
+        ...ai.facts.map((x, i) => ({ id: `${chapterId}/fact/${i}`, text: x.text })),
+        ...ai.numbers.map((x, i) => ({ id: `${chapterId}/number/${i}`, text: x.what })),
+        ...ai.mnemonics.map((x, i) => ({ id: `${chapterId}/for/${i}`, text: x.for })),
+        ...ai.traps.map((x, i) => ({ id: `${chapterId}/trap/${i}`, text: x.text })),
+      ]
+    : [];
+  const lineItems = [...mine.top, ...mine.weak].map((l) => ({ id: l.id, text: l.text }));
+  let hi = new Map<string, string>();
+  let hiPending = false;
+  if (lang === "hi") {
+    const [a, b] = await Promise.all([cachedHindi(db, "sheet", sheetItems), cachedHindi(db, "line", lineItems)]);
+    hi = new Map([...a, ...b]);
+    hiPending = a.size < sheetItems.length || b.size < new Set(lineItems.map((l) => l.id)).size;
+    if (hiPending) {
+      const admin = getSupabaseAdminServer();
+      after(() => translateItems(admin, "sheet", sheetItems, { purpose: "translate-live" }).then(() => translateItems(admin, "line", lineItems, { purpose: "translate-live" })).then(() => undefined));
+    }
+  }
+  const h = (id: string, en: string) => hi.get(id) ?? en;
 
   return (
     <Shell nav title={t(lang, "shName")} lang={lang}>
       <style>{`@media print { nav, header, footer, .print\\:hidden { display: none !important; } body { background: white !important; } @page { margin: 12mm; } }`}</style>
+      {hiPending && <p className="mb-3 text-sm text-zinc-600 print:hidden dark:text-zinc-400">{t(lang, "sheetHiPending")}</p>}
       <SheetView
         labels={labels}
         chapter={name}
@@ -108,17 +134,17 @@ async function Sheet({ params, searchParams }: { params: Promise<{ chapterId: st
         ai={
           ai
             ? {
-                summary: ai.summary.map((s) => s.text),
-                facts: ai.facts.map((f) => ({ text: f.text, asked: askedOf.get(f.line) ?? 0 })),
-                numbers: ai.numbers.map(({ what, value }) => ({ what, value })),
-                mnemonics: ai.mnemonics.map((m) => ({ text: m.text, for: m.for })),
-                traps: ai.traps.map((x) => x.text),
+                summary: ai.summary.map((s, i) => h(`${chapterId}/summary/${i}`, s.text)),
+                facts: ai.facts.map((f, i) => ({ text: h(`${chapterId}/fact/${i}`, f.text), asked: askedOf.get(f.line) ?? 0 })),
+                numbers: ai.numbers.map(({ what, value }, i) => ({ what: h(`${chapterId}/number/${i}`, what), value })),
+                mnemonics: ai.mnemonics.map((m, i) => ({ text: m.text, for: h(`${chapterId}/for/${i}`, m.for) })),
+                traps: ai.traps.map((x, i) => h(`${chapterId}/trap/${i}`, x.text)),
               }
             : null
         }
         pending={!ai}
-        top={mine.top.map((l) => ({ id: l.id, text: txt(l.text), asked: l.asked, lastAsked: l.lastAsked, known: l.known, figs: l.figures.map(figOf) }))}
-        weak={mine.weak.map((l) => ({ id: l.id, text: txt(l.text), wrongLast: l.wrongLast, recall: l.recall, figs: l.figures.map(figOf) }))}
+        top={mine.top.map((l) => ({ id: l.id, text: txt(h(l.id, l.text)), asked: l.asked, lastAsked: l.lastAsked, known: l.known, figs: l.figures.map(figOf) }))}
+        weak={mine.weak.map((l) => ({ id: l.id, text: txt(h(l.id, l.text)), wrongLast: l.wrongLast, recall: l.recall, figs: l.figures.map(figOf) }))}
         cards={mine.cards.map((c, i) => ({ key: `${c.lineId}-${i}`, prompt: c.prompt, answer: c.answer }))}
         actions={
           <>

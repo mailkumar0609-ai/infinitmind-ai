@@ -52,5 +52,6 @@
  "0051_ops_flags.sql": "39bb04295a1177fb48bfffc993620f3e2d7192b04eea02d8dd5ca94a285a5916",
  "0052_doubt_followups.sql": "dc0e9ce38596df2255fc10a6fae0c7beb87c66318d692cb5fb737582ed2f4917",
  "0053_nta_notices.sql": "99bc562b5b3e13eb8f6323bd3a2f7a42feab1c0a11ec38058d29619be30b1158",
- "0054_chapter_sheets.sql": "eccc1396a0d968f38a0495c781e4c7237a19ca418bf84ada658c187e62198d1c"
+ "0054_chapter_sheets.sql": "eccc1396a0d968f38a0495c781e4c7237a19ca418bf84ada658c187e62198d1c",
+ "0055_hindi_translations.sql": "f1bb3faabd09cb5f32c24b7619ee8a551299f90012f7511b8b8a099c4d31c3a5"
 }
