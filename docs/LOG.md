@@ -2827,3 +2827,11 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
     tracking consent (DPDP).
   - "Practise this section: 5 real NEET questions" after class (unseen first).
   - Not done: a class does not yet count toward the daily mission/streak (missions are tests).
+- AI NCERT linking for unlinked past questions: `src/lib/agents/lineLinker.ts` (+test), `src/lib/agent/linkServer.ts`,
+  `/api/agent/links`, migration 0061 (linked_by 'ai' survives the weekly loader, which replaces only 'auto';
+  `question_link_tries` remembers each try). Before: in-syllabus unlinked = Botany ~175, Zoology ~131, Chemistry ~30,
+  Physics ~14, plus 98 Biology without a chapter (these get the chapter of their linked line). ~314 questions of
+  chapters removed from the syllabus are skipped (no NCERT lines). Code shortlist (rare shared words, own chapter
+  first) → AI picks 1–3 lines or none → second AI must agree. LINK_NIGHT_CALLS default 60.
+- Unsure: AI links are in the database only; the offline forecast (line tiers / asked counts) still reads the
+  jsonl links. Export them into the pipeline later.
