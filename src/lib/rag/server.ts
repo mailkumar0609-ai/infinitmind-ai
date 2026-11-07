@@ -1,4 +1,6 @@
 import "server-only";
+import { after } from "next/server";
+import { noteDoubt, notePhotoDoubt } from "@/lib/agent/doubtsServer";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { fastModel, getLLM, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
@@ -150,6 +152,11 @@ export async function askTutor(studentId: string, raw: string, lang: Lang): Prom
     const sources = await withNames(r.sources, lang);
     const cited = r.outcome.kind === "answer" ? r.outcome.cited : [];
     const related = await relatedQuestions(sources.filter((s) => cited.includes(s.n)).map((s) => s.chunkId));
+    // doubt follow-up: a related question comes in a later mission to check the doubt is clear (after the reply)
+    if (r.outcome.kind === "answer") {
+      const chunks = sources.filter((s) => cited.includes(s.n) && !s.credit).map((s) => s.chunkId);
+      after(() => noteDoubt(studentId, "tutor", chunks));
+    }
     return { status: "ok", outcome: r.outcome, sources, related };
   } catch (e) {
     if (e instanceof BudgetExceeded) return { status: "busy" };
@@ -186,6 +193,10 @@ export async function askSocratic(studentId: string, rawHistory: unknown, lang: 
       },
     });
     const cited = r.outcome.kind === "turn" ? r.outcome.cited : [];
+    if (history.length === 1 && cited.length) {
+      const chunks = r.sources.filter((x) => cited.includes(x.n) && !x.credit).map((x) => x.chunkId);
+      after(() => noteDoubt(studentId, "socratic", chunks));
+    }
     return { status: "ok", outcome: r.outcome, sources: await withNames(r.sources.filter((x) => cited.includes(x.n)), lang) };
   } catch (e) {
     if (e instanceof BudgetExceeded) return { status: "busy" };
@@ -282,6 +293,7 @@ export async function solveCheckedForStudent(studentId: string, ticket: string, 
     const outcome = await solveTranscription(t, lang, photoDeps(db, lang, photoLLM(db)));
     if (outcome.kind === "unverified") console.info("photo doubt unverified", outcome.reason ?? "");
     if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };
+    after(() => notePhotoDoubt(studentId, outcome));
     if (outcome.kind === "judged") {
       const cited = new Set(outcome.judged.items.flatMap((i) => i.cite));
       return { status: "ok", outcome, sources: await withNames(outcome.sources.filter((x) => cited.has(x.n)), lang) };
@@ -324,6 +336,7 @@ export async function askPhoto(studentId: string, mediaType: string, base64: str
     // why a photo got no answer, without the question text or anything about the student
     if (outcome.kind !== "numerical" && outcome.kind !== "theory" && outcome.kind !== "bank") console.info("photo doubt", outcome.kind, "reason" in outcome ? outcome.reason : "");
     if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };
+    after(() => notePhotoDoubt(studentId, outcome));
     if (outcome.kind !== "theory") return { status: "ok", outcome };
     const cited = outcome.result.outcome.kind === "answer" ? outcome.result.outcome.cited : [];
     const shown = cited.length ? outcome.result.sources.filter((x) => cited.includes(x.n)) : outcome.result.sources.slice(0, 3);

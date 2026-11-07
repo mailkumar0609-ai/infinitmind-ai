@@ -7,6 +7,7 @@ import { canTrack } from "@/lib/consent";
 import type { ConceptInfo, CoachReport, MasteryState } from "@/lib/agents/coach";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
 import { memoryCount, memoryPicks, withMemoryChecks } from "@/lib/agents/memory";
+import { followupsForMission, markScheduled, recordFollowupAnswers } from "@/lib/agent/doubtsServer";
 import { withDiagrams } from "@/lib/agents/diagrams";
 import {
   addDays,
@@ -463,6 +464,17 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
       await logEvent(db, studentId, "memory", "checks", { date: today, picks });
     }
   }
+  // Doubt follow-up (doubtFollowup.ts): a doubt the student asked earlier comes back as a NEW question, to check it is
+  // really clear; marked in recordFollowupAnswers when the mission is done.
+  let followups: { doubtId: string; questionId: string }[] = [];
+  if (decision.kind !== "mock") {
+    followups = await followupsForMission(db, studentId, today, seen, new Set(ids)).catch(() => []);
+    if (followups.length) {
+      ids = withMemoryChecks(ids, followups.map((f) => f.questionId), protect);
+      for (const f of followups) protect.add(f.questionId);
+      decision.reasons.push({ key: "rsDoubt", vars: { n: followups.length } });
+    }
+  }
   // Fatigue check: split a long mission when this student's accuracy drops late in a sitting.
   const minutes = decision.kind === "mock" ? NEET_UG_PATTERN.durationMin : Math.round(ids.length * MINUTES_PER_QUESTION);
   const brk = await fatigueBreak(db, studentId).catch(() => null);
@@ -512,6 +524,7 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     await db.from("tests").delete().eq("id", test.id);
     return "exists";
   }
+  if (followups.length) await markScheduled(db, followups.filter((f) => ids.includes(f.questionId)), today);
   await logEvent(db, studentId, "study", "mission_created", {
     date: today,
     kind: decision.kind,
@@ -540,6 +553,10 @@ export async function completeMission(db: SupabaseClient, studentId: string, att
   if (data && data.length > 0) {
     await logEvent(db, studentId, "study", "mission_done", { date: data[0].mission_date, score: result.total.score, max: result.total.maxScore });
   }
+  // doubt follow-ups answered in this test (any test, not only a mission): passed, one more try later, or failed
+  const answers = result.questions.filter((q) => q.outcome !== "unattempted").map((q) => ({ questionId: q.questionId, correct: q.outcome === "correct" }));
+  const fu = await recordFollowupAnswers(db, studentId, answers, indiaDate()).catch(() => null);
+  if (fu && fu.passed + fu.retry + fu.failed > 0) await logEvent(db, studentId, "doubts", "followup_answered", fu);
 }
 
 /** The scheduled morning run: today's mission for every recently active, trackable student. */

@@ -2669,3 +2669,16 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   misconception or re-check questions. The answers update the memory model as before, so each fact returns later.
 - Wired in `ensureTodayMission` (not on mock days); reason `rsMemory` (EN/HI) on the mission card; `agent_events`
   memory/checks logs the picks with their recall (for checking the model later against memory_calibration).
+
+## 2026-11-07 — Doubt follow-up agent
+- A doubt counts as solved only when the student answers a NEW question on it. Table `doubt_followups` (migration
+  0052, RLS: own rows; in the data download; erased with the account). No doubt text stored: chapter + question ids.
+- Recording (`src/lib/agent/doubtsServer.ts`, after the reply via `after()`, never breaks the answer; tracked students
+  only): doubt tutor (cited NCERT passages), step-by-step tutor (first turn), photo doubts (theory/judged: cited
+  passages; numerical: NCERT search on the question; bank match: that question's passages, the photographed question
+  itself excluded) → up to 12 approved related questions (question_chunks).
+- Rules `src/lib/agents/doubtFollowup.ts` (tested): from the NEXT day, within 7 days, at most 2 a mission, newest
+  doubts first, unseen question first, never one in the mission or already used. Right → passed; wrong → one more try
+  2 days later with another question; wrong again → failed. Skipped missions put the follow-up back in the queue.
+- Missions: added after the memory checks (not on mock days), protected from replacement, reason `rsDoubt` (EN/HI);
+  `completeMission` marks follow-ups answered in any test.

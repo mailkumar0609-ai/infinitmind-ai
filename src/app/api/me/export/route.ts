@@ -16,6 +16,7 @@ const OWN_ROWS: { table: string; column: string }[] = [
   { table: "line_mastery", column: "student_id" },
   { table: "mock_results", column: "student_id" },
   { table: "daily_missions", column: "student_id" },
+  { table: "doubt_followups", column: "student_id" },
   { table: "payments", column: "student_id" },
   { table: "parental_consents", column: "student_id" },
   { table: "consent_events", column: "student_id" },
