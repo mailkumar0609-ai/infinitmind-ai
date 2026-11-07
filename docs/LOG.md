@@ -2778,3 +2778,11 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   chapters and newest papers first; diagram questions skipped.
 - Report: wrong/skipped questions show "Why (B) was tempting" + "Key idea" (Hindi via translations kind 'trap').
 - Next: chapter-level trap clusters (top 10–15 misconceptions per chapter) for class scripts; review "key doubt" rows.
+- Chapter misunderstandings: `src/lib/agents/trapClusters.ts` (+test), table `chapter_traps` (0057). A chapter's traps
+  (≥ 12) grouped into 5–15 misunderstandings with the fixing idea and the questions behind them; code checks + second
+  AI per group (rejected groups dropped); rebuilt when traps grow 25%. Runs after tagging in `/api/agent/traps`.
+- Lesson library at night (AI teacher step 3 base): `src/lib/agent/lessonServer.ts`, `/api/agent/lessons`, cron 0058,
+  one lesson per run through all lesson gates, most-asked chapter → most-asked section first, LESSON_NIGHT_CALLS
+  (default 60). Job builder moved to `src/lib/lessons/jobs.ts` (scripts re-export it).
+- Next: the teaching layer on approved lessons (2 extra explanation variants per point, fact-checked) + section traps
+  from `chapter_traps`, then the class player.

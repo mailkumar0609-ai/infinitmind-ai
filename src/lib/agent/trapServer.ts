@@ -8,6 +8,7 @@ import { flag } from "@/lib/ops";
 import { pageAll } from "@/lib/db/pageAll";
 import { chapterWeight } from "@/lib/course/server";
 import { cleanLine } from "@/lib/ncertLineQuality";
+import { CLUSTER_VERSION, acceptedGroups, checkClusters, clusterCheckRequest, clusterRequest, needsRebuild, type ChapterTrap, type Misconception } from "@/lib/agents/trapClusters";
 import { TRAP_BATCH, checkTraps, parseTrapCheck, parseTraps, trapCheckRequest, trapRequest, type TaggedQuestion, type Trap, type TrapQuestion } from "@/lib/agents/trapTagger";
 
 /**
@@ -116,8 +117,13 @@ export async function runTrapsAtNight(db: SupabaseClient = getSupabaseAdminServe
   if (left < 2) return { approved: 0, failed: 0, calls: 0, stopped: "night allowance used" };
   if (!llmConfigured() || (await flag("ai_saver", db)).on) return { approved: 0, failed: 0, calls: 0, stopped: "AI off or saver on" };
   const qs = await nextQuestions(db, Math.floor(left / 2) * TRAP_BATCH);
-  if (!qs.length) return { approved: 0, failed: 0, calls: 0, stopped: "all tagged" };
-  return tagQuestions(db, qs, left);
+  const run = qs.length ? await tagQuestions(db, qs.slice(0, Math.floor((left - 2) / 2) * TRAP_BATCH || TRAP_BATCH), left - 2) : { approved: 0, failed: 0, calls: 0, stopped: "all tagged" };
+  // then one chapter's top misunderstandings, when its traps grew enough (2 calls)
+  if (!run.stopped || run.stopped === "all tagged" || run.stopped === "allowance used") {
+    const c = await buildNextCluster(db).catch((e) => ({ chapter: null, groups: 0, why: (e as Error).message.slice(0, 120) }));
+    if (c.chapter) return { ...run, calls: run.calls + 2, stopped: `${run.stopped}; clusters ${c.chapter}: ${c.groups}${c.why ? ` (${c.why})` : ""}` };
+  }
+  return run;
 }
 
 /** For the report: the idea and the trap of each wrong option, for these questions (approved only). */
@@ -127,4 +133,52 @@ export async function trapsFor(db: SupabaseClient, questionIds: string[]): Promi
   const { data } = await db.from("question_traps").select("question_id, answer, idea, traps").eq("status", "approved").in("question_id", questionIds);
   for (const r of data ?? []) out.set(r.question_id as string, { idea: r.idea as string, traps: (r.traps as Trap[]) ?? [] });
   return out;
+}
+
+/**
+ * A chapter's top misunderstandings (trapClusters.ts), rebuilt when its tagged traps grew by a quarter. One chapter per
+ * call, the most-asked chapter first; 2 AI calls.
+ */
+export async function buildNextCluster(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ chapter: string | null; groups: number; why?: string }> {
+  const rows = await pageAll<{ question_id: string; traps: Trap[]; questions: { chapter_id: string | null } | null }>((f, t) =>
+    db.from("question_traps").select("question_id, traps, questions(chapter_id)").eq("status", "approved").order("question_id").range(f, t),
+  );
+  const byChapter = new Map<string, ChapterTrap[]>();
+  for (const r of rows) {
+    const ch = r.questions?.chapter_id;
+    if (!ch) continue;
+    const list = byChapter.get(ch) ?? [];
+    for (const tr of r.traps ?? []) list.push({ ref: `${r.question_id}:${tr.label}`, trap: tr.trap, kind: tr.kind });
+    byChapter.set(ch, list);
+  }
+  const { data: built } = await db.from("chapter_traps").select("chapter_id, traps_count, version");
+  const at = new Map((built ?? []).filter((b) => b.version === CLUSTER_VERSION).map((b) => [b.chapter_id as string, Number(b.traps_count)]));
+  const next = [...byChapter.entries()].filter(([ch, list]) => needsRebuild(list.length, at.get(ch) ?? null)).sort((a, b) => chapterWeight(b[0]) - chapterWeight(a[0]))[0];
+  if (!next) return { chapter: null, groups: 0 };
+  const [chapterId, traps] = next;
+  const { data: ch } = await db.from("chapters").select("name_en").eq("id", chapterId).maybeSingle();
+  const name = (ch?.name_en as string) ?? chapterId;
+  const writer = budgetedLLM("traps", db, getLLM());
+  const checker = fastLLM("traps-check");
+  const list = traps.slice(0, 300); // the most a single call reads well
+  const first = checkClusters((await writer.complete(clusterRequest(name, list))).text, list);
+  let groups: Misconception[] = [];
+  let why: string | null = null;
+  if ("why" in first) why = first.why;
+  else {
+    const ok = acceptedGroups((await checker.complete(clusterCheckRequest(name, first.groups, list))).text, first.groups.length);
+    groups = first.groups.filter((_, i) => ok.has(i));
+    if (groups.length < 3) why = "checker kept fewer than 3 groups";
+  }
+  await db.from("chapter_traps").upsert(
+    { chapter_id: chapterId, version: CLUSTER_VERSION, status: why ? "failed" : "approved", groups: why ? null : groups, traps_count: traps.length, why, model: process.env.LLM_MODEL ?? null, built_at: new Date().toISOString() },
+    { onConflict: "chapter_id" },
+  );
+  return { chapter: chapterId, groups: groups.length, why: why ?? undefined };
+}
+
+/** The approved top misunderstandings of a chapter (for the AI teacher, sheets and reports). */
+export async function chapterMisconceptions(db: SupabaseClient, chapterId: string): Promise<Misconception[]> {
+  const { data } = await db.from("chapter_traps").select("groups").eq("chapter_id", chapterId).eq("status", "approved").eq("version", CLUSTER_VERSION).maybeSingle();
+  return (data?.groups as Misconception[] | null) ?? [];
 }
