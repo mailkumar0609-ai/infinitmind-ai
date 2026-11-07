@@ -14,7 +14,9 @@ import { linkCheckRequest, linkRequest, parseLinkCheck, parseLinks, shortlist, t
  * linked line. Each question is tried once (a "none" or rejected result is remembered in question_link_tries).
  * Its own daily allowance LINK_NIGHT_CALLS.
  */
-const BATCH = 8;
+const BATCH = 6;
+/** Tries before this time were made with a smaller shortlist (10 lines, own chapter only): tried once more. */
+const RETRY_BEFORE = "2026-11-07T17:15:00Z";
 const allowance = () => {
   const n = Number(process.env.LINK_NIGHT_CALLS);
   return Number.isFinite(n) && n >= 0 ? n : 60;
@@ -28,7 +30,7 @@ async function todo(db: SupabaseClient, n: number): Promise<QRow[]> {
     db.from("questions").select("id, subject_id, chapter_id, stem_en, answer, question_options(label, text_en), chapters(in_current_syllabus)").eq("status", "approved").eq("source", "pyq").eq("has_diagram", false).order("id").range(f, t),
   );
   const linked = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_lines").select("question_id").order("question_id").range(f, t))).map((r) => r.question_id));
-  const tried = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_link_tries").select("question_id").order("question_id").range(f, t))).map((r) => r.question_id));
+  const tried = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_link_tries").select("question_id").gte("at", RETRY_BEFORE).order("question_id").range(f, t))).map((r) => r.question_id));
   return rows.filter((r) => !linked.has(r.id) && !tried.has(r.id) && r.stem_en && r.chapters?.in_current_syllabus !== false).slice(0, n);
 }
 
@@ -62,8 +64,10 @@ export async function runLinksAtNight(db: SupabaseClient = getSupabaseAdminServe
       const q: LinkQuestion = { id: r.id, text: textOf(r), chapterId: r.chapter_id };
       const pool = pools.get(GROUP[r.subject_id]) ?? [];
       // a question with a chapter is matched inside that chapter first; without one, against the whole subject
-      const own = r.chapter_id ? pool.filter((l) => l.chapterId === r.chapter_id) : [];
-      return { q, cands: shortlist(q, own.length >= 20 ? own : pool, 10) };
+      // 12 from its own chapter and 8 from the whole subject (chapter tags can name a neighbouring chapter)
+      const own = r.chapter_id ? shortlist(q, pool.filter((l) => l.chapterId === r.chapter_id), 12) : [];
+      const wide = shortlist(q, pool, 20).filter((l) => !own.includes(l)).slice(0, 20 - own.length);
+      return { q, cands: [...own, ...wide] };
     });
     try {
       run.calls++;
@@ -82,7 +86,7 @@ export async function runLinksAtNight(db: SupabaseClient = getSupabaseAdminServe
           if (!b.q.chapterId) await db.from("questions").update({ chapter_id: lines[0].chapterId }).eq("id", b.q.id).is("chapter_id", null);
           run.linked++;
         } else run.none++;
-        await db.from("question_link_tries").upsert({ question_id: b.q.id, result: good ? "linked" : lines.length ? "rejected" : "none" }, { onConflict: "question_id" });
+        await db.from("question_link_tries").upsert({ question_id: b.q.id, result: good ? "linked" : lines.length ? "rejected" : "none", at: new Date().toISOString() }, { onConflict: "question_id" });
       }
     } catch (e) {
       run.stopped = (e as Error).message.slice(0, 120);
