@@ -2,6 +2,7 @@
 
 import { buildPaceDrill } from "@/lib/agent/examSkillsServer";
 import { yearMockTest } from "@/lib/agent/yearMockServer";
+import { postMortemRetryTest } from "@/lib/agent/postMortemServer";
 import { predictionSections } from "@/lib/goalTest";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { redirect } from "next/navigation";
@@ -189,5 +190,15 @@ export async function startYearMock(fd: FormData): Promise<void> {
   const { user } = await requireTrackedStudent();
   const out = await yearMockTest(user.id, key);
   if (!out.ok) redirect(`/mock?ym=${out.error}#papers`);
+  await openAttempt(out.testId, user.id);
+}
+
+/** Mock post-mortem: one new similar question for each of the 10 mistakes worth the most marks. */
+export async function startPostMortemRetry(fd: FormData): Promise<void> {
+  const attemptId = String(fd.get("attempt") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(attemptId)) redirect("/progress");
+  const { user, profile } = await requireTrackedStudent();
+  const out = await postMortemRetryTest(user.id, attemptId, profile.preferredLanguage);
+  if (!out.ok) redirect(`/mock/review/${attemptId}?e=${out.error}`);
   await openAttempt(out.testId, user.id);
 }

@@ -98,6 +98,11 @@ async function Report({ params }: { params: Params }) {
         </section>
       )}
 
+      {r.questions.length >= SKILL_MIN_QUESTIONS && (
+        <Link href={`/mock/review/${attemptId}`} className={`${buttonCls} w-full justify-center text-center sm:w-auto sm:self-start`}>
+          {t(lang, "pmOpen")}
+        </Link>
+      )}
       {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} />}
 
       {/* by subject */}
