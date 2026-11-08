@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
-import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import { chapterWeight } from "@/lib/course/server";
 import { pageAll } from "@/lib/db/pageAll";
@@ -84,7 +83,7 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
     return { section: next.sectionId, status: "skipped" };
   }
   try {
-    const b = await buildLesson(job.input, { writer: oneAtATime(budgetedLLM("lesson", db, getLLM()), "writer"), checker: oneAtATime(fastLLM("lesson-check"), "checker") });
+    const b = await buildLesson(job.input, { writer: oneAtATime(budgetedLLM("lesson", db, getLLM()), "writer"), checker: oneAtATime(budgetedLLM("lesson-check", db, getLLM()), "checker") });
     // checks that could not run (AI busy) are not the lesson's fault: try the section again later instead of filing it
     const noVerdict = (r: string) => /gave no (verdict|answer)/.test(r);
     if (!b.approve && b.checks.reasons.length > 0 && b.checks.reasons.filter((r) => !noVerdict(r)).length <= 1 && b.checks.reasons.some(noVerdict)) {
@@ -109,7 +108,7 @@ export async function buildNextTeachingLayer(db: SupabaseClient = getSupabaseAdm
   const sources = l.sources as LessonSource[];
   const { data: sec } = await db.from("ncert_sections").select("section_no, title_en").eq("id", l.section_id).maybeSingle();
   const writer = budgetedLLM("lesson", db, getLLM());
-  const checker = fastLLM("lesson-check");
+  const checker = budgetedLLM("lesson-check", db, getLLM());
   const reply = await writer.complete(variantsRequest(`${sec?.section_no ?? ""} ${sec?.title_en ?? ""}`.trim(), content.idea, sources));
   const drafts = parseVariants(reply.text, content.idea.length, sources);
   const verdicts = drafts.length ? parseFacts((await checker.complete(factCheckRequest(sources, drafts))).text, drafts.length) : [];

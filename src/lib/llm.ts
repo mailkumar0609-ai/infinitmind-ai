@@ -149,6 +149,8 @@ const sampling = (model: string, t: number | undefined) => (noTemperature(model)
  * Haiku 5.x thinks before answering by default and the thinking counts toward max_tokens, so a short limit (checks,
  * tags) ends inside the thinking block with no text at all. These light jobs do not need it: thinking is switched off.
  */
+/** Sonnet/Opus 5.x may think first and the thinking counts toward max_tokens: a small limit gets room for both. */
+const roomToThink = (model: string, n: number) => (noTemperature(model) && !/haiku/i.test(model) ? Math.max(n, 3000) : n);
 const thinkingOff = (model: string) => (/haiku-(?:[5-9]|\d{2,})/i.test(model) ? { thinking: { type: "disabled" } } : {});
 
 class AnthropicProvider implements LLMProvider {
@@ -163,7 +165,7 @@ class AnthropicProvider implements LLMProvider {
       method: "POST",
       headers: this.transport.headers,
       body: JSON.stringify(this.transport.body(model, {
-        max_tokens: req.maxTokens ?? 1024,
+        max_tokens: roomToThink(model, req.maxTokens ?? 1024),
         ...sampling(model, req.temperature),
         ...thinkingOff(model),
         system: req.system,
@@ -206,7 +208,7 @@ class AnthropicProvider implements LLMProvider {
       method: "POST",
       headers: this.transport.headers,
       body: JSON.stringify(this.transport.body(model, {
-        max_tokens: req.maxTokens ?? 1024,
+        max_tokens: roomToThink(model, req.maxTokens ?? 1024),
         ...sampling(model, req.temperature),
         ...thinkingOff(model),
         system: req.system,

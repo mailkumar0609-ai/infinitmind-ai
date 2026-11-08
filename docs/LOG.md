@@ -2857,3 +2857,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   ai_saver flag. Migration 0062: the five AI cron jobs now run all day (were 00:30–06:20 IST only); the per-job
   daily allowances still bound spend. Next: review sample lessons / Hindi / solutions, then top up.
 - Unsure: Vercel preview deployments share LLM_PROVIDER/LLM_MODEL but have no ANTHROPIC_API_KEY (production only).
+- Lesson checks (blind solver, strict checker, NEET-level comparison, fact check) now run on the main model (Sonnet 5.5),
+  not Haiku: 0 of 6 Sonnet lessons passed with the Haiku checker (contradictory verdicts). Sonnet/Opus 5.x requests get
+  at least 3000 max_tokens so adaptive thinking cannot leave an empty reply. Next: measure the pass rate.
