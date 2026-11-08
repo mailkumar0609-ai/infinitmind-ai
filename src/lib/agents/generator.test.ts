@@ -175,3 +175,13 @@ describe("extractJson reads every reply shape the models send", async () => {
     expect(extractJson('Here you go: {"answers":["B"]} done')).toEqual({ answers: ["B"] });
   });
 });
+
+describe("extractJson repair", () => {
+  it("repairs lone backslashes and raw line breaks inside strings, keeping the words", async () => {
+    const { extractJson } = await import("./generator");
+    const raw = '{"idea":[{"text":"rho = \\alpha T\nand \\Delta V","cite":[1]}]}';
+    const j = extractJson(raw) as { idea: { text: string }[] };
+    expect(j.idea[0].text).toBe("rho = \\alpha T\nand \\Delta V");
+    expect(() => extractJson("{not json")).toThrow();
+  });
+});

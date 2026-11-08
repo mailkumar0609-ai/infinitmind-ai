@@ -174,7 +174,43 @@ export function extractJson(text: string): unknown {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error(`no JSON object in the reply: ${text.replace(/\s+/g, " ").slice(0, 120)}`);
-  return JSON.parse(text.slice(start, end + 1));
+  const body = text.slice(start, end + 1);
+  try {
+    return JSON.parse(body);
+  } catch (e) {
+    // formula text often has a lone backslash (\alpha, \Delta) or a raw line break inside a string, which JSON forbids;
+    // repair only those two syntax slips (the words are untouched), then parse again
+    try {
+      return JSON.parse(repairJsonStrings(body));
+    } catch {
+      throw e;
+    }
+  }
+}
+
+/** Escape lone backslashes and raw control characters inside JSON strings. Changes syntax only, never the words. */
+export function repairJsonStrings(s: string): string {
+  let out = "";
+  let inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inStr) {
+      if (c === '"') inStr = true;
+      out += c;
+    } else if (c === "\\") {
+      const n = s[i + 1];
+      if (n !== undefined && '"\\/bfnrt'.includes(n)) (out += c + n), i++;
+      else if (n === "u" && /^[0-9a-fA-F]{4}$/.test(s.slice(i + 2, i + 6))) (out += c + n), i++;
+      else out += "\\\\";
+    } else if (c === '"') {
+      inStr = false;
+      out += c;
+    } else if (c === "\n") out += "\\n";
+    else if (c === "\r") out += "\\r";
+    else if (c === "\t") out += "\\t";
+    else out += c;
+  }
+  return out;
 }
 
 const BANNED_OPTION = /\b(all|none) of (the )?(above|these)\b/i;

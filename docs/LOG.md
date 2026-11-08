@@ -2889,3 +2889,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Tests 716, typecheck, build, migrations pass.
 - 2026-11-08 (later): the teacher's voice now reads the think-first question ("Think first. …") and, for points that have one, auto-play waits so the student can think and press "Show answer".
 - 2026-11-08 (15:05 IST): fix — the teach-v2 layer writer hit the default 25 s timeout (longer output); `timeoutMs: 150_000` set. Found from the 14:58 run ("layer stopped: 504 timeout after 25000 ms").
+
+## 2026-11-08 (evening) — why lessons were rejected, and the fix (no check loosened)
+- Causes in the stored drafts: (1) about 3 in 4 recent rejects were "no JSON" — the writer's reply was cut at a JSON syntax slip, mostly physics formulas with a lone backslash (\alpha, \Delta) or a raw line break in a string; (2) the rest were check questions judged "below NEET level" (recall of an intro sentence, one flatly false statement in (a)(b)(c), stems saying "the section").
+- Fix: `extractJson` repairs only those two syntax slips (`repairJsonStrings`; words untouched; still throws on real garbage) and the writer prompt now forbids LaTeX/backslashes and line breaks in strings, requires stand-alone stems, reasoning questions for descriptive sections, and plausible (a)(b)(c) statements. Blind solver, strict verifier, NEET-level comparison, fact check, citations: unchanged.
+- Next: watch the pass rate (auto-check scheduled); speed stays 1.
