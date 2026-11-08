@@ -2872,3 +2872,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   distinct sections, `buildNextTeachingLayers(n)` the layers. Allowance LESSON_NIGHT_CALLS raised to 6000 in Vercel; the
   Anthropic console spend limit is the real stop. Measured cost per finished lesson with Sonnet checks: roughly
   US$0.20–0.30 (₹17–25), so the full 1,115 lessons are about ₹20,000+, not ₹8,500 (that assumed Haiku checks).
+- LESSON_PARALLEL set to 2 in Vercel (about 12 lessons an hour, about ₹250 an hour) so the first ₹3,000 lasts about 12 hours and quality can be reviewed before topping up.
