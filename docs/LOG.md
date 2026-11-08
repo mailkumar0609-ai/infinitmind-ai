@@ -2860,3 +2860,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Lesson checks (blind solver, strict checker, NEET-level comparison, fact check) now run on the main model (Sonnet 5.5),
   not Haiku: 0 of 6 Sonnet lessons passed with the Haiku checker (contradictory verdicts). Sonnet/Opus 5.x requests get
   at least 3000 max_tokens so adaptive thinking cannot leave an empty reply. Next: measure the pass rate.
+- Lessons: the writer now proposes 6 check questions (`LESSON_CANDIDATES`); every one goes through all checks (blind
+  solve, strict checker, NEET-level comparison, numbers recomputed by code) and the first 3 that pass are kept, so one
+  weak question no longer kills a lesson. The bar for each kept question is unchanged. A candidate whose numbers do not
+  recompute is dropped when 3 good ones remain. Fewer than 3 passing → the lesson stays draft and gets its one rewrite
+  as before. Reason: 0 of 7 lessons passed when all 3 had to clear "NEET level" (a section is narrow). Next: pass rate.

@@ -73,6 +73,22 @@ describe("buildLesson", () => {
     expect(no.approve).toBe(false);
     expect(no.checks.reasons.join()).toMatch(/check question 2: the blind solver chose D/);
   });
+  it("proposes 6 check questions and keeps the first 3 that pass every check", async () => {
+    const six = { ...good, check: [q("Q one?", "B", "0.1*100"), q("Q two?", "A", null, ["w", "x", "y", "z"]), q("Q three?", "C", "10", ["1%", "5%", "10%", "50%"]), q("Q four?", "D", null, ["p", "q", "r", "s"]), q("Q five?", "B", null, ["e", "f", "g", "h"]), q("Q six?", "A", null, ["i", "j", "k", "l"])] };
+    const chk = stub([
+      (r) => {
+        const s = r.system ?? "";
+        if (s.startsWith("Answer each")) return JSON.stringify({ answers: ["B", "D", "C", "D", "B", "A"] }); // question 2 wrong
+        if (s.includes("paper setter")) return JSON.stringify({ verdicts: Array.from({ length: 6 }, (_, i) => ({ ok: i !== 3, reason: "level" })) }); // question 4 too easy
+        if (s.includes("checking a lesson")) return JSON.stringify({ results: [1, 2, 3, 4].map(() => ({ ok: true, reason: "stated" })) });
+        return JSON.stringify({ results: Array.from({ length: 6 }, () => ({ ok: true, reason: "correct" })) });
+      },
+    ]);
+    const r = await buildLesson(input, { writer: stub([JSON.stringify(six)]), checker: chk });
+    expect(r.checks.reasons).toEqual([]);
+    expect(r.approve).toBe(true);
+    expect(r.content?.check.map((c) => c.stem)).toEqual(["Q one?", "Q three?", "Q five?"]);
+  });
   it("spends no checker calls when the code checks fail", async () => {
     let calls = 0;
     const counting: LLMProvider = { complete: async () => ((calls++), { text: "{}", model: "m", inputTokens: 0, outputTokens: 0 }) };
