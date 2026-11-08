@@ -2852,3 +2852,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   LLM_FAST_MODEL = Haiku 5.5 on a paid Anthropic key (~₹3,000 first tranche, then check quality, then top up).
 - Night allowances raised through env only (no code): see Vercel (LESSON/TRANSLATE/TRAP/LINK_NIGHT_CALLS, NIGHT_AI_CALLS).
 - Next: after the key is set, review sample lessons / Hindi / solutions; then top up. Hard spend cap = Anthropic console limit.
+- Switched live to the paid Anthropic key (LLM_PROVIDER=anthropic, LLM_MODEL=claude-sonnet-5-5,
+  LLM_FAST_MODEL=claude-haiku-5-5, token budget 60M; the Anthropic console limit is the hard spend cap). Cleared the
+  ai_saver flag. Migration 0062: the five AI cron jobs now run all day (were 00:30–06:20 IST only); the per-job
+  daily allowances still bound spend. Next: review sample lessons / Hindi / solutions, then top up.
+- Unsure: Vercel preview deployments share LLM_PROVIDER/LLM_MODEL but have no ANTHROPIC_API_KEY (production only).
