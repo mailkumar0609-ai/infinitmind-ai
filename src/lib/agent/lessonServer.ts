@@ -85,7 +85,7 @@ const parallel = () => {
 async function writeOne(db: SupabaseClient, next: { chapterId: string; sectionId: string }): Promise<OneResult> {
   const job = (await loadJobs(db, next.chapterId, next.sectionId))[0];
   const save = (row: Record<string, unknown>) =>
-    db.from("lessons").upsert({ section_id: next.sectionId, chapter_id: next.chapterId, lang: "en", prompt_version: LESSON_PROMPT_VERSION, ...row }, { onConflict: "section_id,lang,prompt_version" });
+    db.from("lessons").upsert({ section_id: next.sectionId, chapter_id: next.chapterId, lang: "en", prompt_version: LESSON_PROMPT_VERSION, created_at: new Date().toISOString(), ...row }, { onConflict: "section_id,lang,prompt_version" });
   if (!job) {
     // no NCERT text for this section: remember it so the next run moves on
     await save({ status: "draft", auto_approved: false, content: {}, checks: { reasons: ["no NCERT passage or examples"] } });
