@@ -121,7 +121,8 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
       // a teacher joins the points: "First, …", "Next, …", "And finally, …"
       const last = data.points.length - 1;
       const link = step.i === 0 ? say("classLinkFirst") : step.i === last ? say("classLinkLast") : say((["classLinkNext", "classLinkNow", "classLinkAlso"] as const)[(step.i - 1) % 3]);
-      return [`${link} ${lowerFirst(lines[0] ?? "")}`, ...lines.slice(1)];
+      const ask = askOf(step.i);
+      return [...(ask ? [`${say("classThinkFirst")}. ${ask[0]}`] : []), `${link} ${lowerFirst(lines[0] ?? "")}`, ...lines.slice(1)];
     }
     if (step.kind === "example" && data.example)
       return [say("classSayExample"), ...sentences(data.example.problem), ...data.example.steps.map((x, i) => `${say("classStep", { n: i + 1 })} ${x}`), say("classSayAnswer", { a: data.example.answer })];
@@ -145,7 +146,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
   const key = script.join(" ");
   const { on: voiceOn, say: speak } = voice;
   // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
-  const autoNext = auto && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0;
+  const autoNext = auto && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i));
   useEffect(() => {
     const here = at;
     if (voiceOn) speak(script, autoNext ? () => setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900) : undefined);
@@ -232,7 +233,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
                 )}
               </div>
             )}
-            <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : 0)}</p>
+            <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : askOf(step.i) ? 1 : 0)}</p>
             {variant === 0 && data.points[step.i].memory && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-base dark:bg-amber-950">
                 <span className="mr-1 text-xs font-semibold">{t(lang, "classMemory")}:</span>
