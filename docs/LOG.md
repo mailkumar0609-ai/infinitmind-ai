@@ -2888,3 +2888,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Next: v2 layers are built by the job for all approved lessons (1 writer + 1 check call each, small cost). Not unsure: voice does not read the think-first box yet (could add).
 - Tests 716, typecheck, build, migrations pass.
 - 2026-11-08 (later): the teacher's voice now reads the think-first question ("Think first. …") and, for points that have one, auto-play waits so the student can think and press "Show answer".
+- 2026-11-08 (15:05 IST): fix — the teach-v2 layer writer hit the default 25 s timeout (longer output); `timeoutMs: 150_000` set. Found from the 14:58 run ("layer stopped: 504 timeout after 25000 ms").
