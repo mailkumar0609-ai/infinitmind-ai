@@ -12,7 +12,7 @@ type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLab
 export interface ClassData {
   title: string;
   opening: string | null;
-  points: { text: string; analogy: string | null; steps: string | null }[];
+  points: { text: string; analogy: string | null; steps: string | null; ask?: string | null; memory?: string | null }[];
   example: { problem: string; steps: string[]; answer: string } | null;
   traps: { name: string; fix: string }[];
   check: Q[];
@@ -44,6 +44,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
     [data],
   );
   const [at, setAt] = useState(0);
+  const [shown, setShown] = useState<number | null>(null); // the think-first answer revealed on this point
   const [variant, setVariant] = useState(0); // 0 = the lesson's own words, 1 = analogy, 2 = steps
   const [picked, setPicked] = useState<(OptionLabel | null)[]>(data.check.map(() => null));
   const voice = useTeacherVoice(lang);
@@ -92,6 +93,11 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
   const pointText = (i: number, v: number) => {
     const p = data.points[i];
     return plain(v === 1 && p.analogy ? p.analogy : v === 2 && p.steps ? p.steps : p.text);
+  };
+  // a think-first question and its answer (stored as "question || answer"); a translation that lost the separator is ignored
+  const askOf = (i: number): [string, string] | null => {
+    const parts = (data.points[i].ask ?? "").split("||").map((x) => plain(x.trim()));
+    return parts.length === 2 && parts[0] && parts[1] ? [parts[0], parts[1]] : null;
   };
   // the point that a check question is about: most shared content words
   const pointFor = (q: Q) => {
@@ -213,7 +219,26 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
               {variant === 1 && ` · ${t(lang, "classAnalogy")}`}
               {variant === 2 && ` · ${t(lang, "classSteps")}`}
             </p>
+            {variant === 0 && askOf(step.i) && (
+              <div className="mb-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-base dark:border-brand-800 dark:bg-brand-950">
+                <p className="mb-1 text-xs font-semibold text-brand-700 dark:text-brand-300">{t(lang, "classThinkFirst")}</p>
+                <p>{askOf(step.i)![0]}</p>
+                {shown === step.i ? (
+                  <p className="mt-2 font-medium">{askOf(step.i)![1]}</p>
+                ) : (
+                  <button type="button" className={`${secondaryButtonCls} mt-2`} onClick={() => setShown(step.i)}>
+                    {t(lang, "classShowAnswer")}
+                  </button>
+                )}
+              </div>
+            )}
             <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : 0)}</p>
+            {variant === 0 && data.points[step.i].memory && (
+              <p className="mt-3 rounded-xl bg-amber-50 p-3 text-base dark:bg-amber-950">
+                <span className="mr-1 text-xs font-semibold">{t(lang, "classMemory")}:</span>
+                {plain(data.points[step.i].memory!)}
+              </p>
+            )}
           </>
         )}
         {step.kind === "example" && data.example && (

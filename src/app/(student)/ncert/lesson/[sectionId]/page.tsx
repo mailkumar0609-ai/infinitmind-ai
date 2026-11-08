@@ -104,7 +104,7 @@ async function Lesson({ params }: { params: Params }) {
           {sources.map((s) => (
             <li key={s.n} id={`lsrc-${s.n}`} className="rounded-md bg-zinc-50 p-2 text-sm dark:bg-zinc-900" lang="en">
               <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                [{s.n}] {s.kind === "ncert" ? "NCERT" : t(lang, "lessonBeyond")}{s.heading ? ` · ${s.heading}` : ""}
+                [{s.n}] {s.kind === "ncert" ? "NCERT" : s.kind === "slips" ? "Mistake map" : t(lang, "lessonBeyond")}{s.heading ? ` · ${s.heading}` : ""}
               </p>
               <p className="mt-1 leading-relaxed">{s.kind === "ncert" ? ncertExcerpt(s.text, mode) : `${s.text.slice(0, 400)}${s.text.length > 400 ? "…" : ""}`}</p>
               {s.kind === "depth" && s.credit && (

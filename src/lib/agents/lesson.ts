@@ -26,7 +26,7 @@ const SOURCE_CHARS = 1800;
 
 export interface LessonSource {
   n: number;
-  kind: "ncert" | "depth";
+  kind: "ncert" | "depth" | "slips";
   /** ncert_chunks.id or depth_passages.id */
   ref: string;
   heading: string | null;
@@ -60,16 +60,18 @@ export interface LessonContent {
   check: CheckQuestion[];
 }
 
-export function numberLessonSources(ncert: Omit<LessonSource, "n" | "kind">[], depth: Omit<LessonSource, "n" | "kind">[], maxDepth = 3): LessonSource[] {
+export function numberLessonSources(ncert: Omit<LessonSource, "n" | "kind">[], depth: Omit<LessonSource, "n" | "kind">[], maxDepth = 3, slips: string[] = []): LessonSource[] {
   const out: LessonSource[] = [];
   for (const s of ncert) if (s.text.trim()) out.push({ ...s, kind: "ncert", n: out.length + 1 });
   for (const s of depth.slice(0, maxDepth)) if (s.text.trim()) out.push({ ...s, kind: "depth", n: out.length + 1 });
+  // the mistake map: confusions real past NEET questions test (wrong options students pick), checked against NCERT
+  slips.slice(0, 3).forEach((text, i) => out.push({ n: out.length + 1, kind: "slips", ref: `slip-${i + 1}`, heading: "Mistake map", text }));
   return out;
 }
 
 const block = (sources: LessonSource[]) =>
   sources
-    .map((s) => `[${s.n}] ${s.kind === "ncert" ? "NCERT" : "Beyond NCERT"}${s.heading ? ` (${s.heading})` : ""}: ${s.text.replace(/\s+/g, " ").trim().slice(0, SOURCE_CHARS)}`)
+    .map((s) => `[${s.n}] ${s.kind === "ncert" ? "NCERT" : s.kind === "slips" ? "Mistake map (real NEET wrong options)" : "Beyond NCERT"}${s.heading ? ` (${s.heading})` : ""}: ${s.text.replace(/\s+/g, " ").trim().slice(0, SOURCE_CHARS)}`)
     .join("\n\n");
 
 export function lessonRequest(input: LessonInput): LLMRequest {
@@ -81,7 +83,7 @@ export function lessonRequest(input: LessonInput): LLMRequest {
       "Write:",
       "- idea: 3 to 6 teaching points in simple sentences (each under 60 words), the core of the section in a sensible order. Every sentence states only what the cited sources state: no framing, opinion, transition or \"remember that\" commentary;",
       "- example: one worked NEET-style example. If it is numerical, give calc: ONE arithmetic expression (numbers, + - * / ^ ( ), sqrt, log, ln, exp, pi) and value: its result; otherwise calc and value are null. If the section has nothing to work through, example is null;",
-      "- trap: the most common NEET confusion on this section, written as plain facts the sources state, in the form \"X is ..., not ...\" or \"Do not confuse A (...) with B (...)\". Do not say what students think, believe or get wrong (the sources cannot confirm that); both sides of the contrast must be stated in the sources;",
+      "- trap: the most common NEET confusion on this section, written as plain facts the sources state, in the form \"X is ..., not ...\" or \"Do not confuse A (...) with B (...)\". Do not say what students think, believe or get wrong unless a 'Mistake map' source states it: then you may write \"NEET tests this confusion: ...\" and cite that source. Both sides of the contrast must be stated in the sources;",
       `- check: exactly ${LESSON_CANDIDATES} single-correct multiple-choice questions answerable from the sources, 4 options A-D, one key, a one-line explanation; for numericals add calc (expression for the keyed value). Each is checked and only the ${LESSON_CHECK_QUESTIONS} strongest are kept, so make every one of them demanding and different in format and in the idea it tests. Every wrong option must be a believable mistake (a near-miss wording, a swapped term, a plausible wrong number), never an absurd or obviously false statement; avoid one-step recall, trivial arithmetic and options that differ only trivially; prefer application cases and two-step reasoning.`,
       "  They must be at least as demanding as the REAL past NEET questions shown: use NEET formats (statements (a)(b)(c) with 'which are correct', match the list, assertion-reason, 'which is NOT correct', application of a concept), with plausible distractors. Never a plain one-line recall question, and never a copy of a real question.",
       'Reply with one JSON object only: {"idea":[{"text":string,"cite":[number]}],"example":{"problem":string,"steps":[string],"answer":string,"calc":string|null,"value":number|null,"cite":[number]}|null,"trap":{"text":string,"cite":[number]},"check":[{"stem":string,"options":{"A":string,"B":string,"C":string,"D":string},"answer":"A"|"B"|"C"|"D","explanation":string,"calc":string|null}]}',

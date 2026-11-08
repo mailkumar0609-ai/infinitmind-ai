@@ -143,6 +143,11 @@ async function layerFor(db: SupabaseClient, l: { id: string; section_id: string;
   const verdicts = drafts.length ? parseFacts((await checker.complete(factCheckRequest(sources, drafts))).text, drafts.length) : [];
   const kept = drafts.filter((_, i) => verdicts[i]?.ok === true);
   const ok = layerReady(kept, content.idea.length);
+  // never replace a layer that already works with a failed attempt
+  if (!ok) {
+    const { data: had } = await db.from("lesson_teaching").select("status").eq("lesson_id", l.id).maybeSingle();
+    if (had?.status === "approved") return { section: l.section_id, status: "teaching layer kept (new version failed)" };
+  }
   await db.from("lesson_teaching").upsert(
     { lesson_id: l.id, version: TEACHING_VERSION, status: ok ? "approved" : "failed", variants: ok ? kept : null, why: ok ? null : `${kept.length} of ${drafts.length} variants passed`, model: reply.model ?? null },
     { onConflict: "lesson_id" },

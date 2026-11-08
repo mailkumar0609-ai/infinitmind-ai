@@ -67,7 +67,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   const en: ClassData = {
     title,
     opening: [open("en"), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
-    points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps") })),
+    points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps"), ask: vOf(i, "ask"), memory: vOf(i, "memory") })),
     example: c.example ? { problem: c.example.problem, steps: c.example.steps, answer: c.example.answer } : null,
     traps: [{ name: t("en", "classTopMistake"), fix: c.trap.text.replace(/\s*\[\d{1,2}\]/g, "") }, ...misc.map((m) => ({ name: m.name, fix: m.fix }))],
     check: c.check.map((q) => ({ stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation })),
@@ -78,7 +78,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   if (lang === "hi") {
     const id = (k: string) => `class/${lesson.id}/${k}`;
     const items = [
-      ...en.points.flatMap((p, i) => [{ id: id(`p${i}`), text: p.text }, ...(p.analogy ? [{ id: id(`p${i}a`), text: p.analogy }] : []), ...(p.steps ? [{ id: id(`p${i}s`), text: p.steps }] : [])]),
+      ...en.points.flatMap((p, i) => [{ id: id(`p${i}`), text: p.text }, ...(p.analogy ? [{ id: id(`p${i}a`), text: p.analogy }] : []), ...(p.steps ? [{ id: id(`p${i}s`), text: p.steps }] : []), ...(p.ask ? [{ id: id(`p${i}q`), text: p.ask }] : []), ...(p.memory ? [{ id: id(`p${i}m`), text: p.memory }] : [])]),
       ...(en.example ? [{ id: id("ex"), text: en.example.problem }, { id: id("exa"), text: en.example.answer }, ...en.example.steps.map((s, i) => ({ id: id(`ex${i}`), text: s }))] : []),
       ...en.traps.flatMap((x, i) => [{ id: id(`t${i}n`), text: x.name }, { id: id(`t${i}f`), text: x.fix }]),
       ...en.check.flatMap((q, i) => [{ id: id(`q${i}`), text: q.stem }, { id: id(`q${i}e`), text: q.explanation }, ...Object.entries(q.options).map(([l, o]) => ({ id: id(`q${i}${l}`), text: o }))]),
@@ -89,7 +89,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     data = {
       ...en,
       opening: [open("hi"), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
-      points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps) })),
+      points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps), ask: p.ask && h(`p${i}q`, p.ask), memory: p.memory && h(`p${i}m`, p.memory) })),
       example: en.example && { problem: h("ex", en.example.problem), answer: h("exa", en.example.answer), steps: en.example.steps.map((s, i) => h(`ex${i}`, s)) },
       traps: en.traps.map((x, i) => ({ name: i === 0 ? t("hi", "classTopMistake") : h(`t${i}n`, x.name), fix: h(`t${i}f`, x.fix) })),
       check: en.check.map((q, i) => ({

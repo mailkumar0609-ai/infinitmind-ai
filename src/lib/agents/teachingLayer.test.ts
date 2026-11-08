@@ -21,6 +21,19 @@ describe("teaching layer", () => {
     expect(v.map((x) => `${x.point}${x.style}`)).toEqual(["1analogy", "1steps"]);
     expect(v[0].cite).toEqual([1]);
   });
+  it("keeps think-first questions (question || answer) and memory tricks, drops malformed ones", () => {
+    const raw = JSON.stringify({
+      v: [
+        { point: 1, style: "ask", text: "Which enzyme transcribes hnRNA in eukaryotes, do you remember? || RNA polymerase II does it [1]", cite: [1] },
+        { point: 2, style: "ask", text: "no separator here so it is dropped, is it not clear? RNA polymerase II [1]", cite: [1] },
+        { point: 1, style: "memory", text: "Remember: polymerase two, hnRNA too, two goes with two [1]", cite: [1] },
+        { point: 2, style: "memory", text: "too short [1]", cite: [1] },
+      ],
+    });
+    const v = parseVariants(raw, 2, sources);
+    expect(v.map((x) => `${x.point}${x.style}`)).toEqual(["1ask", "1memory"]);
+    expect(v[0].text).toContain(" || ");
+  });
   it("is ready when half the points keep a variant, and picks the section's misconceptions", () => {
     expect(layerReady([{ point: 1, style: "steps", text: "", cite: [1] }], 2)).toBe(true);
     expect(layerReady([{ point: 1, style: "steps", text: "", cite: [1] }], 3)).toBe(false);

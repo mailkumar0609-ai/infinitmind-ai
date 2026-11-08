@@ -2,6 +2,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { numberLessonSources, pickDepth, type LessonInput } from "@/lib/agents/lesson";
 import { groupOf, type SubjectId } from "@/config/neetPattern";
+import { sectionMisconceptions } from "@/lib/agents/teachingLayer";
+import { chapterMisconceptions } from "@/lib/agent/trapServer";
 
 export type Job = { section_id: string; chapter_id: string; input: LessonInput };
 
@@ -23,6 +25,17 @@ export async function loadJobs(db: SupabaseClient, chapter: string, only?: strin
     .filter((q) => q.stem.length > 20 && Object.keys(q.options).length === 4)
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
     .slice(0, 3);
+  // the mistake map of this section (only when one section is asked for): confusions that its linked past questions test
+  let slips: string[] = [];
+  if (only) {
+    const groups = await chapterMisconceptions(db, chapter).catch(() => []);
+    if (groups.length) {
+      const { data: lines } = await db.from("ncert_lines").select("id").eq("section_id", only).limit(300);
+      const ids = (lines ?? []).map((l) => l.id as string);
+      const { data: links } = ids.length ? await db.from("question_lines").select("question_id").in("line_id", ids) : { data: [] as { question_id: string }[] };
+      slips = sectionMisconceptions(groups, new Set((links ?? []).map((l) => l.question_id as string)), 3).map((m) => `${m.name.replace(/[.:]?$/, ".")} ${m.fix}`);
+    }
+  }
   return (secs ?? [])
     .filter((s) => s.in_current_syllabus !== false && (!only || s.id === only))
     .map((s) => {
@@ -36,7 +49,7 @@ export async function loadJobs(db: SupabaseClient, chapter: string, only?: strin
           subject: groupOf(ch.subject_id as SubjectId),
           chapterName: `Class ${ch.ncert_class}, Chapter ${ch.ncert_chapter_no} (${ch.name_en})`,
           sectionTitle: `${s.section_no} ${s.title_en}`,
-          sources: numberLessonSources(own.map((c) => ({ ref: c.id, heading: c.heading, text: c.content })), extra),
+          sources: numberLessonSources(own.map((c) => ({ ref: c.id, heading: c.heading, text: c.content })), extra, 3, slips),
           examples,
         },
       };

@@ -2881,3 +2881,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   comparison, fact check, recomputed numbers) unchanged. Lessons rejected before 08:45Z today are written again
   (RETRY_REJECTED_BEFORE in lessonServer.ts). Data: thin sections are NOT the cause (median NCERT text 2.5k chars for
   both approved and rejected); 3 of the last 5 rejects failed only on the trap/fact line.
+
+## 2026-11-08 — Lessons: mistake map as a source, and a more interactive teacher
+- Mistake map kept and made verifiable: the section's misconceptions (real NEET wrong options, `sectionMisconceptions`) are now a numbered lesson source (`kind: "slips"`, shown as "Mistake map"). The trap may say "NEET tests this confusion: …" only by citing it; the checker still fact-checks the trap against the sources, so no check was loosened. (`lesson.ts`, `lessons/jobs.ts`, lesson page label.)
+- Teaching layer `teach-v2`: besides analogy and steps the writer adds `ask` (think-first question `question || answer`, class shows "Think first" + "Show answer") and `memory` (short memory trick). Same fact check as before; a memory trick or answer that adds a fact is dropped. Old v1 layers keep working until v2 passes; a failed v2 never replaces an approved layer. Hindi: a translation that loses the `||` separator hides the question (falls back silently).
+- Next: v2 layers are built by the job for all approved lessons (1 writer + 1 check call each, small cost). Not unsure: voice does not read the think-first box yet (could add).
+- Tests 716, typecheck, build, migrations pass.
