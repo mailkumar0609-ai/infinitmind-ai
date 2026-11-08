@@ -11,6 +11,7 @@ import { sectionMisconceptions } from "@/lib/agents/teachingLayer";
 import { chapterMisconceptions } from "@/lib/agent/trapServer";
 import { cachedHindi, translateItems } from "@/lib/agent/translateServer";
 import { pageAll } from "@/lib/db/pageAll";
+import { personalKind, sectionRecord } from "@/lib/classOpening";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { ClassPlayer, type ClassData } from "./ClassPlayer";
@@ -62,11 +63,21 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   const misc = sectionMisconceptions(groups, new Set((links ?? []).map((l) => l.question_id as string)));
   const chap = section.chapters as unknown as { name_en: string; name_hi: string | null } | null;
   const open = (l: "en" | "hi") => tf(l, "classOpen", { s: section.title_en as string, n: section.section_no as string, c: (l === "hi" && chap?.name_hi) || chap?.name_en || "" });
+  // the student's own past answers on this section's questions (row-level security shows only their own)
+  const qIds = [...new Set((links ?? []).map((l) => l.question_id as string))].slice(0, 300);
+  const [{ data: past }, { data: keyRows }] = qIds.length
+    ? await Promise.all([db.from("responses").select("question_id, chosen, answered_at").in("question_id", qIds), db.from("questions").select("id, answer").in("id", qIds)])
+    : [{ data: [] }, { data: [] }];
+  const rec = sectionRecord((past ?? []) as { question_id: string; chosen: string | null; answered_at: string }[], new Map((keyRows ?? []).map((k) => [k.id as string, (k.answer as string | null) ?? null])));
+  const mine = (l: "en" | "hi") => {
+    const k = personalKind(rec);
+    return k ? tf(l, k, { n: rec.tried, w: rec.wrong }) : "";
+  };
   const asked = lines.reduce((n, l) => n + Number(l.asked), 0);
 
   const en: ClassData = {
     title,
-    opening: [open("en"), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
+    opening: [open("en"), mine("en"), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
     points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps"), ask: vOf(i, "ask"), memory: vOf(i, "memory") })),
     example: c.example ? { problem: c.example.problem, steps: c.example.steps, answer: c.example.answer } : null,
     traps: [{ name: t("en", "classTopMistake"), fix: c.trap.text.replace(/\s*\[\d{1,2}\]/g, "") }, ...misc.map((m) => ({ name: m.name, fix: m.fix }))],
@@ -88,7 +99,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     const h = (k: string, s: string) => hi.get(id(k)) ?? s;
     data = {
       ...en,
-      opening: [open("hi"), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
+      opening: [open("hi"), mine("hi"), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
       points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps), ask: p.ask && h(`p${i}q`, p.ask), memory: p.memory && h(`p${i}m`, p.memory) })),
       example: en.example && { problem: h("ex", en.example.problem), answer: h("exa", en.example.answer), steps: en.example.steps.map((s, i) => h(`ex${i}`, s)) },
       traps: en.traps.map((x, i) => ({ name: i === 0 ? t("hi", "classTopMistake") : h(`t${i}n`, x.name), fix: h(`t${i}f`, x.fix) })),
