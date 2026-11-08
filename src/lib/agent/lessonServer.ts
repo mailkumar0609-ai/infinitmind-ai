@@ -25,21 +25,22 @@ const allowance = () => {
 const PURPOSES = ["lesson", "lesson-check"];
 const MAX_CALLS_PER_LESSON = 12;
 
-/** The next section to write: highest-weight chapter with a section left, then its most-asked section. */
-async function nextSection(db: SupabaseClient): Promise<{ chapterId: string; sectionId: string } | null> {
+/** The next `n` sections to write: highest-weight chapters first, inside a chapter the most-asked sections first. */
+async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId: string; sectionId: string }[]> {
   const { data: chapters } = await db.from("chapters").select("id").eq("in_current_syllabus", true);
   const tried = new Set((await pageAll<{ section_id: string }>((f, t) => db.from("lessons").select("section_id").eq("lang", "en").eq("prompt_version", LESSON_PROMPT_VERSION).order("section_id").range(f, t))).map((r) => r.section_id));
+  const out: { chapterId: string; sectionId: string }[] = [];
   for (const ch of (chapters ?? []).map((c) => c.id as string).sort((a, b) => chapterWeight(b) - chapterWeight(a))) {
+    if (out.length >= n) break;
     const { data: secs } = await db.from("ncert_sections").select("id, in_current_syllabus").eq("chapter_id", ch);
     const open = (secs ?? []).filter((s) => s.in_current_syllabus !== false && !tried.has(s.id as string)).map((s) => s.id as string);
     if (!open.length) continue;
     const lines = await pageAll<{ section_id: string; asked: number }>((f, t) => db.from("ncert_lines").select("section_id, asked").eq("chapter_id", ch).order("id").range(f, t));
     const asked = new Map<string, number>();
     for (const l of lines) asked.set(l.section_id, (asked.get(l.section_id) ?? 0) + Number(l.asked));
-    const best = open.sort((a, b) => (asked.get(b) ?? 0) - (asked.get(a) ?? 0) || a.localeCompare(b))[0];
-    return { chapterId: ch, sectionId: best };
+    for (const id of open.sort((a, b) => (asked.get(b) ?? 0) - (asked.get(a) ?? 0) || a.localeCompare(b)).slice(0, n - out.length)) out.push({ chapterId: ch, sectionId: id });
   }
-  return null;
+  return out;
 }
 
 /**
@@ -66,14 +67,15 @@ function oneAtATime(inner: LLMProvider, tag: string): LLMProvider {
   };
 }
 
-export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ section: string | null; status: string; reasons?: string[] }> {
-  if (allowance() - (await callsToday(db, PURPOSES)) < MAX_CALLS_PER_LESSON) return { section: null, status: "night allowance used" };
-  if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
-  // an approved lesson without its teaching layer comes first (2 calls, and it makes that lesson ready for class)
-  const layer = await buildNextTeachingLayer(db).catch((e) => ({ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 120)}` }));
-  if (layer.section) return layer;
-  const next = await nextSection(db);
-  if (!next) return { section: null, status: "all sections written" };
+type OneResult = { section: string | null; status: string; reasons?: string[] };
+
+/** Lessons written at the same time in one run (each is about 6–12 AI calls). LESSON_PARALLEL overrides. */
+const parallel = () => {
+  const n = Number(process.env.LESSON_PARALLEL);
+  return Number.isFinite(n) && n >= 1 ? Math.min(Math.floor(n), 12) : 6;
+};
+
+async function writeOne(db: SupabaseClient, next: { chapterId: string; sectionId: string }): Promise<OneResult> {
   const job = (await loadJobs(db, next.chapterId, next.sectionId))[0];
   const save = (row: Record<string, unknown>) =>
     db.from("lessons").upsert({ section_id: next.sectionId, chapter_id: next.chapterId, lang: "en", prompt_version: LESSON_PROMPT_VERSION, ...row }, { onConflict: "section_id,lang,prompt_version" });
@@ -97,13 +99,33 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
   }
 }
 
-/** The teaching layer (teachingLayer.ts) for the next approved lesson that has none: 1 writer call + 1 fact check. */
-export async function buildNextTeachingLayer(db: SupabaseClient = getSupabaseAdminServer()): Promise<{ section: string | null; status: string }> {
+export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<OneResult & { results?: OneResult[] }> {
+  const left = allowance() - (await callsToday(db, PURPOSES));
+  const slots = Math.min(parallel(), Math.floor(left / MAX_CALLS_PER_LESSON));
+  if (slots < 1) return { section: null, status: "night allowance used" };
+  if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
+  // teaching layers for approved lessons (2 calls each, they make a lesson ready for class) and new lessons run side by side
+  const layersP = buildNextTeachingLayers(db, slots).catch((e) => [{ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 120)}` }] as OneResult[]);
+  const nexts = await nextSections(db, slots);
+  const results = await Promise.all(nexts.map((n) => writeOne(db, n)));
+  const layers = (await layersP).filter((r) => r.section);
+  const all = [...layers, ...results];
+  if (!all.length) return { section: null, status: "all sections written" };
+  const count = (pred: (r: OneResult) => boolean) => all.filter(pred).length;
+  const status = `${count((r) => r.status === "approved")} lessons approved, ${count((r) => r.status === "draft")} rejected, ${count((r) => r.status.startsWith("teaching layer approved"))} layers, ${count((r) => r.status.startsWith("stopped") || r.status.includes("retry") || r.status.includes("failed"))} stopped`;
+  return { section: all[0].section, status, results: all.map((r) => ({ section: r.section, status: r.status.slice(0, 60) })) };
+}
+
+/** Teaching layers (teachingLayer.ts) for up to `n` approved lessons that have none: 1 writer call + 1 fact check each. */
+export async function buildNextTeachingLayers(db: SupabaseClient, n: number): Promise<OneResult[]> {
   const { data: lessons } = await db.from("lessons").select("id, section_id, content, sources").eq("status", "approved").eq("lang", "en").is("withdrawn_at", null).limit(500);
   const { data: done } = await db.from("lesson_teaching").select("lesson_id").eq("version", TEACHING_VERSION);
   const have = new Set((done ?? []).map((d) => d.lesson_id as string));
-  const l = (lessons ?? []).find((x) => !have.has(x.id as string));
-  if (!l) return { section: null, status: "all layers written" };
+  const todo = (lessons ?? []).filter((x) => !have.has(x.id as string)).slice(0, n);
+  return Promise.all(todo.map((l) => layerFor(db, l as { id: string; section_id: string; content: unknown; sources: unknown }).catch((e) => ({ section: l.section_id as string, status: `layer stopped: ${(e as Error).message.slice(0, 100)}` }))));
+}
+
+async function layerFor(db: SupabaseClient, l: { id: string; section_id: string; content: unknown; sources: unknown }): Promise<OneResult> {
   const content = l.content as LessonContent;
   const sources = l.sources as LessonSource[];
   const { data: sec } = await db.from("ncert_sections").select("section_no, title_en").eq("id", l.section_id).maybeSingle();
@@ -118,5 +140,5 @@ export async function buildNextTeachingLayer(db: SupabaseClient = getSupabaseAdm
     { lesson_id: l.id, version: TEACHING_VERSION, status: ok ? "approved" : "failed", variants: ok ? kept : null, why: ok ? null : `${kept.length} of ${drafts.length} variants passed`, model: reply.model ?? null },
     { onConflict: "lesson_id" },
   );
-  return { section: l.section_id as string, status: ok ? `teaching layer approved (${kept.length} variants)` : "teaching layer failed" };
+  return { section: l.section_id, status: ok ? `teaching layer approved (${kept.length} variants)` : "teaching layer failed" };
 }
