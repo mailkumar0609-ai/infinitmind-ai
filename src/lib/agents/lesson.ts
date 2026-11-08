@@ -119,7 +119,7 @@ export function parseLesson(reply: string, sources: LessonSource[]): { content: 
   try {
     j = extractJson(reply) as Record<string, unknown>;
   } catch {
-    return { content: null, problems: ["no JSON"] };
+    return { content: null, problems: [`no JSON: ${reply.replace(/\s+/g, " ").slice(0, 160)}`] };
   }
   const valid = new Set(sources.map((s) => s.n));
   const ncert = new Set(sources.filter((s) => s.kind === "ncert").map((s) => s.n));

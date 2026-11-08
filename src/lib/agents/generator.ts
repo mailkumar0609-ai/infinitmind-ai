@@ -173,7 +173,7 @@ export function extractJson(text: string): unknown {
   }
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("no JSON object in the reply");
+  if (start < 0 || end <= start) throw new Error(`no JSON object in the reply: ${text.replace(/\s+/g, " ").slice(0, 120)}`);
   return JSON.parse(text.slice(start, end + 1));
 }
 
