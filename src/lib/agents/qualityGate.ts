@@ -72,7 +72,7 @@ export async function verifyQuestions(passage: string, qs: QuestionForCheck[], l
     "",
     'JSON shape: {"results":[{"ok":true,"reason":"…"}, …]} — one per question, in order.',
   ].join("\n");
-  const r = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 150 * qs.length + 100, temperature: 0, model: checkModel() });
+  const r = await llm.complete({ system, messages: [{ role: "user", content: user }], maxTokens: 150 * qs.length + 100, timeoutMs: 90_000, temperature: 0, model: checkModel() });
   return { verdicts: parseVerdicts(r.text, qs.length), inputTokens: r.inputTokens, outputTokens: r.outputTokens };
 }
 

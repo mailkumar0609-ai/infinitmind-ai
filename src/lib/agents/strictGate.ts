@@ -201,6 +201,7 @@ export function levelRequest(drafts: DraftForLevel[], examples: ExampleQuestion[
       },
     ],
     maxTokens: 120 + 60 * drafts.length,
+    timeoutMs: 90_000,
     temperature: 0,
   };
 }

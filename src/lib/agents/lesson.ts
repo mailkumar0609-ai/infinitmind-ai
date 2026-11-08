@@ -97,7 +97,8 @@ export function lessonRequest(input: LessonInput): LLMRequest {
             : ""),
       },
     ],
-    maxTokens: 6000,
+    maxTokens: 10000,
+    timeoutMs: 150_000, // six check questions plus thinking: well over the default 25 s
     temperature: 0.3,
   };
 }
@@ -195,6 +196,7 @@ export function blindSolveRequest(sources: LessonSource[], qs: CheckQuestion[]):
       },
     ],
     maxTokens: 400,
+    timeoutMs: 90_000,
     temperature: 0,
   };
 }
@@ -221,6 +223,7 @@ export function factCheckRequest(sources: LessonSource[], points: { text: string
       },
     ],
     maxTokens: 80 * points.length + 100,
+    timeoutMs: 90_000,
     temperature: 0,
   };
 }

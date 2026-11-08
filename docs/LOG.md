@@ -2865,3 +2865,5 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   weak question no longer kills a lesson. The bar for each kept question is unchanged. A candidate whose numbers do not
   recompute is dropped when 3 good ones remain. Fewer than 3 passing → the lesson stays draft and gets its one rewrite
   as before. Reason: 0 of 7 lessons passed when all 3 had to clear "NEET level" (a section is narrow). Next: pass rate.
+- Lesson calls timed out at the default 25 s after the 6-question change (and one reply was cut off): lesson writer now
+  has maxTokens 10000 and a 150 s timeout, the lesson checks 90 s (the route allows 300 s).
