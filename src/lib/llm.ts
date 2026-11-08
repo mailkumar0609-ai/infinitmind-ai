@@ -364,7 +364,7 @@ export function getLLM(): LLMProvider {
  * keep the main model (LLM_MODEL).
  */
 export function fastModel(): string | undefined {
-  return process.env.LLM_FAST_MODEL || process.env.LLM_CHECK_MODEL || undefined;
+  return process.env.LLM_FAST_MODEL?.trim() || process.env.LLM_CHECK_MODEL?.trim() || undefined;
 }
 
 /** True for a provider error that means "busy, try later" (rate limit or overload), not a bug. */
