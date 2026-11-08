@@ -2875,3 +2875,9 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - LESSON_PARALLEL set to 2 in Vercel (about 12 lessons an hour, about ₹250 an hour) so the first ₹3,000 lasts about 12 hours and quality can be reviewed before topping up.
 - LESSON_PARALLEL set to 6 (max speed, about 36 lessons an hour) on the founder's request; the first ₹3,000 lasts about 4–5 hours.
 - LESSON_PARALLEL back to 1: at 6 in parallel only 1 of 6 attempts per run was approved (13:38, 13:48), so cost per live lesson was about 5x the estimate. Main rejection causes: 'point N not supported' (the trap's 'students mix up' framing is not in the NCERT text) and 'below NEET level' on thin sections. Next: state the trap as a fact, skip or merge thin sections; then speed up again.
+- Lesson prompt improved WITHOUT loosening any check: the trap is written as plain facts ("X is …, not …"; no claims about
+  what students think, which no NCERT line can support), teaching points state only what the sources say, and check
+  questions must have believable wrong options and avoid one-step recall. Checks (blind solver, strict checker, NEET-level
+  comparison, fact check, recomputed numbers) unchanged. Lessons rejected before 08:45Z today are written again
+  (RETRY_REJECTED_BEFORE in lessonServer.ts). Data: thin sections are NOT the cause (median NCERT text 2.5k chars for
+  both approved and rejected); 3 of the last 5 rejects failed only on the trap/fact line.

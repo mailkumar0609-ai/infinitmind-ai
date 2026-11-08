@@ -24,11 +24,18 @@ const allowance = () => {
 };
 const PURPOSES = ["lesson", "lesson-check"];
 const MAX_CALLS_PER_LESSON = 12;
+/** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
+const RETRY_REJECTED_BEFORE = "2026-11-08T08:45:00Z";
 
 /** The next `n` sections to write: highest-weight chapters first, inside a chapter the most-asked sections first. */
 async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId: string; sectionId: string }[]> {
   const { data: chapters } = await db.from("chapters").select("id").eq("in_current_syllabus", true);
-  const tried = new Set((await pageAll<{ section_id: string }>((f, t) => db.from("lessons").select("section_id").eq("lang", "en").eq("prompt_version", LESSON_PROMPT_VERSION).order("section_id").range(f, t))).map((r) => r.section_id));
+  // done: approved, written after the prompt fix (RETRY_REJECTED_BEFORE), or skipped for having no text. Lessons rejected
+  // before the fix are written again with the better prompt.
+  const rows = await pageAll<{ section_id: string; status: string; created_at: string; idea: unknown }>((f, t) =>
+    db.from("lessons").select("section_id, status, created_at, idea:content->idea").eq("lang", "en").eq("prompt_version", LESSON_PROMPT_VERSION).order("section_id").range(f, t),
+  );
+  const tried = new Set(rows.filter((r) => r.status === "approved" || r.created_at >= RETRY_REJECTED_BEFORE || !r.idea).map((r) => r.section_id));
   const out: { chapterId: string; sectionId: string }[] = [];
   for (const ch of (chapters ?? []).map((c) => c.id as string).sort((a, b) => chapterWeight(b) - chapterWeight(a))) {
     if (out.length >= n) break;
