@@ -2845,3 +2845,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   file stays the word linker's), and every forecast/backtest load (line_repeat_test.load). A question the word linker
   already linked keeps only its own links (no double counting). Local full pipeline run with 9 seed links: all gates
   ok (generated data files not committed; the weekly run rebuilds them).
+
+## 2026-11-08 — Paid models: Haiku for bulk jobs, Sonnet for lessons
+- Hindi, mistake map, links, worked solutions and sheets now use the fast model (`fastLLM`, env `LLM_FAST_MODEL`);
+  lesson writer, teaching layer and the diagram solver keep the main model (`LLM_MODEL`). Plan: LLM_MODEL = Sonnet 5.5,
+  LLM_FAST_MODEL = Haiku 5.5 on a paid Anthropic key (~₹3,000 first tranche, then check quality, then top up).
+- Night allowances raised through env only (no code): see Vercel (LESSON/TRANSLATE/TRAP/LINK_NIGHT_CALLS, NIGHT_AI_CALLS).
+- Next: after the key is set, review sample lessons / Hindi / solutions; then top up. Hard spend cap = Anthropic console limit.

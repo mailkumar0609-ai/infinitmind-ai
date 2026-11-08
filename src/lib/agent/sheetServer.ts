@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, nightCallsLeft } from "@/lib/llmBudget";
+import { llmConfigured } from "@/lib/llm";
+import { nightCallsLeft } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import { cleanLine, usableLine } from "@/lib/ncertLineQuality";
@@ -53,7 +53,7 @@ export async function generateSheet(chapterId: string, db: SupabaseClient = getS
   try {
     const { data: ch } = await db.from("chapters").select("name_en").eq("id", chapterId).maybeSingle();
     const lines = await sourceLines(db, chapterId);
-    const r = await writeSheet((ch?.name_en as string) ?? chapterId, lines, budgetedLLM("sheet", db, getLLM()), fastLLM("sheet-check"));
+    const r = await writeSheet((ch?.name_en as string) ?? chapterId, lines, fastLLM("sheet"), fastLLM("sheet-check"));
     await db
       .from("chapter_sheets")
       .update(r.ok ? { status: "approved", content: r.content, dropped: r.dropped, why: null, model: process.env.LLM_MODEL ?? null, generated_at: new Date().toISOString() } : { status: "failed", why: r.why, generated_at: new Date().toISOString() })

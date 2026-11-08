@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
+import { llmConfigured } from "@/lib/llm";
+import { BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { calculationBody, isCalculation, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
 import { explainQuestion } from "@/lib/agents/explainer";
 import { fastLLM, solutionSources } from "@/lib/rag/server";
@@ -68,7 +68,7 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
     .sort((a, b) => chapterWeight(b.chapter_id ?? "") - chapterWeight(a.chapter_id ?? "") || (b.paper_id ?? "").localeCompare(a.paper_id ?? "") || a.id.localeCompare(b.id));
   out.remaining = todo.length;
 
-  const llm = budgetedLLM("solutions", db, getLLM());
+  const llm = fastLLM("solutions");
   for (const q of todo.slice(0, MAX_PER_RUN)) {
     if (Date.now() - started > DEADLINE_MS) break;
     if (!(await nightCallsLeft(db))) {

@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, callsToday } from "@/lib/llmBudget";
+import { llmConfigured } from "@/lib/llm";
+import { callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import { pageAll } from "@/lib/db/pageAll";
@@ -63,7 +63,7 @@ export interface TrapRun {
 /** Tags these questions: writer, code checks, second AI; every result is saved (failed ones are not tried again). */
 export async function tagQuestions(db: SupabaseClient, qs: TrapQuestion[], maxCalls: number): Promise<TrapRun> {
   const run: TrapRun = { approved: 0, failed: 0, calls: 0, stopped: "" };
-  const writer = budgetedLLM("traps", db, getLLM());
+  const writer = fastLLM("traps");
   const checker = fastLLM("traps-check");
   for (let i = 0; i < qs.length; i += TRAP_BATCH) {
     if (run.calls + 2 > maxCalls) {
@@ -158,7 +158,7 @@ export async function buildNextCluster(db: SupabaseClient = getSupabaseAdminServ
   const [chapterId, traps] = next;
   const { data: ch } = await db.from("chapters").select("name_en").eq("id", chapterId).maybeSingle();
   const name = (ch?.name_en as string) ?? chapterId;
-  const writer = budgetedLLM("traps", db, getLLM());
+  const writer = fastLLM("traps");
   const checker = fastLLM("traps-check");
   const list = traps.slice(0, 300); // the most a single call reads well
   const first = checkClusters((await writer.complete(clusterRequest(name, list))).text, list);

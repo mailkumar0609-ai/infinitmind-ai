@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
-import { budgetedLLM, callsToday } from "@/lib/llmBudget";
+import { llmConfigured, type LLMProvider } from "@/lib/llm";
+import { callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import {
@@ -86,7 +86,7 @@ export async function translateItems(
     run.stopped = "AI off or saver on";
     return run;
   }
-  const writer = opts.writer ?? budgetedLLM(opts.purpose, db, getLLM());
+  const writer = opts.writer ?? fastLLM(opts.purpose);
   const checker = opts.checker ?? fastLLM(`${opts.purpose}-check`);
   for (const batch of batches(rest)) {
     if (opts.maxCalls !== undefined && run.calls + 2 > opts.maxCalls) {

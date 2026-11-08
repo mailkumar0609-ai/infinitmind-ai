@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured } from "@/lib/llm";
-import { budgetedLLM, callsToday } from "@/lib/llmBudget";
+import { llmConfigured } from "@/lib/llm";
+import { callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
 import { pageAll } from "@/lib/db/pageAll";
@@ -53,7 +53,7 @@ export async function runLinksAtNight(db: SupabaseClient = getSupabaseAdminServe
     const lines = await pageAll<{ id: string; chapter_id: string; text: string }>((f, t) => db.from("ncert_lines").select("id, chapter_id, text").like("chapter_id", `${g}%`).order("id").range(f, t));
     pools.set(g, lines.map((l) => ({ id: l.id, chapterId: l.chapter_id, text: l.text })));
   }
-  const writer = budgetedLLM("links", db, getLLM());
+  const writer = fastLLM("links");
   const checker = fastLLM("links-check");
   for (let i = 0; i < qs.length; i += BATCH) {
     if (run.calls + 2 > left) {
