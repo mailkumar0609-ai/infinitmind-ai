@@ -25,7 +25,7 @@ const allowance = () => {
 const PURPOSES = ["lesson", "lesson-check"];
 const MAX_CALLS_PER_LESSON = 12;
 /** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
-const RETRY_REJECTED_BEFORE = "2026-11-08T08:45:00Z";
+const RETRY_REJECTED_BEFORE = "2026-11-08T13:20:00Z";
 
 /** The next `n` sections to write: highest-weight chapters first, inside a chapter the most-asked sections first. */
 async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId: string; sectionId: string }[]> {
