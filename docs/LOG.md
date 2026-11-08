@@ -2874,3 +2874,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   US$0.20–0.30 (₹17–25), so the full 1,115 lessons are about ₹20,000+, not ₹8,500 (that assumed Haiku checks).
 - LESSON_PARALLEL set to 2 in Vercel (about 12 lessons an hour, about ₹250 an hour) so the first ₹3,000 lasts about 12 hours and quality can be reviewed before topping up.
 - LESSON_PARALLEL set to 6 (max speed, about 36 lessons an hour) on the founder's request; the first ₹3,000 lasts about 4–5 hours.
+- LESSON_PARALLEL back to 1: at 6 in parallel only 1 of 6 attempts per run was approved (13:38, 13:48), so cost per live lesson was about 5x the estimate. Main rejection causes: 'point N not supported' (the trap's 'students mix up' framing is not in the NCERT text) and 'below NEET level' on thin sections. Next: state the trap as a fact, skip or merge thin sections; then speed up again.
