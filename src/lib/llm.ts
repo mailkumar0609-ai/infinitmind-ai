@@ -167,11 +167,15 @@ class AnthropicProvider implements LLMProvider {
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       model?: string;
+      stop_reason?: string;
       content: { type: string; text?: string }[];
       usage: { input_tokens: number; output_tokens: number };
     };
+    const text = data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
+    // an empty reply is logged with its cause (stop reason, block kinds, tokens) so it can be diagnosed from the runtime logs
+    if (!text.trim()) console.warn(`[llm] empty reply model=${data.model ?? model} stop=${data.stop_reason} blocks=${data.content.map((c) => c.type).join(",") || "none"} in=${data.usage.input_tokens} out=${data.usage.output_tokens} max=${req.maxTokens ?? 1024}`);
     return {
-      text: data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join(""),
+      text,
       model: data.model ?? model,
       inputTokens: data.usage.input_tokens,
       outputTokens: data.usage.output_tokens,
