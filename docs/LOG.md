@@ -2,6 +2,14 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — E-mail moved to Resend (app mail and Supabase Auth mail)
+
+- Domain infinitmindai.co.in verified in Resend. App mail (reminders, consent, alerts): Vercel `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`.
+- Login, sign-up and password-reset mail is sent by Supabase Auth with its OWN SMTP (Authentication → SMTP Settings), not by the app:
+  smtp.resend.com:465, user `resend`, password = the Resend API key. It had failed with 535 ("admin@ has been restricted", then
+  "credentials invalid" until the key was pasted correctly). Confirmed working: sign-in link delivered.
+- Next: delete the first Resend key (shared in chat); same key must stay in Supabase SMTP and Vercel. Check Spam placement.
+
 ## 2026-11-09 — Watchdog now catches an AI account with no credit
 
 - Found while testing the lesson job: every call was refused with 400 "credit balance is too low", yet the job reported ok
