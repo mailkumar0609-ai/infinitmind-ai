@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — The AI teacher is "Vikram Sir" (male voice)
+
+- Founder decision: teacher name Vikram Sir / विक्रम सर, male voice. `TEACHER` in src/config/content.ts; every class opens
+  "Hello, I'm Vikram Sir. …" (en/hi). Voice choice (`voiceScore`, tested): language first (Indian English / Hindi), then a male
+  voice by name (Microsoft Prabhat/Ravi/Madhur/Hemant, Apple Rishi, Android codes -end-/-ene-/-hid-/-hie-), then natural voices.
+  Android app: picks a voice index from the phone's TTS list (getSupportedVoices). Browsers don't report gender, so a phone
+  with no male voice keeps its default voice.
+- Unsure: the Android voice codes are best knowledge; check on the founder's phone during the Android test.
+
 ## 2026-11-09 — Sign-in options decision
 
 - Founder asked for Google sign-in now, phone later. Google sign-in already exists (web + Android Custom Tab, OAuth app in production, 3 Nov).

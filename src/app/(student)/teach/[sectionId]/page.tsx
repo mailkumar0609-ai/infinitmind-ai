@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { TEACHER } from "@/config/content";
 import Link from "next/link";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
@@ -66,7 +67,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   const vOf = (i: number, style: Variant["style"]) => variants.find((v) => v.point === i + 1 && v.style === style)?.text ?? null;
   const misc = sectionMisconceptions(groups, new Set((links ?? []).map((l) => l.question_id as string)));
   const chap = section.chapters as unknown as { name_en: string; name_hi: string | null } | null;
-  const open = (l: "en" | "hi") => tf(l, "classOpen", { s: section.title_en as string, n: section.section_no as string, c: (l === "hi" && chap?.name_hi) || chap?.name_en || "" });
+  const open = (l: "en" | "hi") => tf(l, "classOpen", { t: TEACHER.name[l], s: section.title_en as string, n: section.section_no as string, c: (l === "hi" && chap?.name_hi) || chap?.name_en || "" });
   // the student's own past answers on this section's questions (row-level security shows only their own)
   const qIds = [...new Set((links ?? []).map((l) => l.question_id as string))].slice(0, 300);
   const [{ data: past }, { data: keyRows }] = qIds.length

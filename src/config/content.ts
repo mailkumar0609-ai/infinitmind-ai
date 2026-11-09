@@ -39,3 +39,9 @@ export const SEMANTIC_MIN_SIM = 0.85;
 export const CLASSES_PER_DAY = 2;
 /** Days of upcoming classes shown in the schedule. */
 export const SCHEDULE_DAYS = 6;
+
+/**
+ * The AI teacher (founder decision 2026-11-09): name said at the start of every class, and the kind of voice preferred
+ * on the student's phone (used only when the phone has such a voice; otherwise its default voice).
+ */
+export const TEACHER = { name: { en: "Vikram Sir", hi: "विक्रम सर" }, voice: "male" } as const;

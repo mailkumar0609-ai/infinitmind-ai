@@ -5,8 +5,10 @@
  * and the browser's own speech is used. Free: everything runs on the phone.
  */
 export interface NativeTts {
-  speak(o: { text: string; lang?: string; rate?: number; pitch?: number; volume?: number; category?: string }): Promise<void>;
+  speak(o: { text: string; lang?: string; rate?: number; pitch?: number; volume?: number; category?: string; voice?: number }): Promise<void>;
   stop(): Promise<void>;
+  /** the phone's voices; `voice` in speak() is an index into this list */
+  getSupportedVoices?(): Promise<{ voices: { name: string; lang: string; localService?: boolean; voiceURI?: string }[] }>;
 }
 export interface NativeStt {
   available(): Promise<{ available: boolean }>;

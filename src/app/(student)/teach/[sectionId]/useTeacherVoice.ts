@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sentences, speakable, type SpeechLang } from "@/lib/speech";
 import { nativeTts } from "@/lib/nativeVoice";
+import { TEACHER } from "@/config/content";
 
 /**
  * The teacher's voice on the device (free; no AI call). Picks the most natural voice the phone or browser has for the
@@ -11,15 +12,42 @@ import { nativeTts } from "@/lib/nativeVoice";
  * so the board can follow along.
  */
 const GOOD = /natural|neural|google|online|premium|enhanced|siri|wavenet/i;
+/**
+ * Male voices (TEACHER.voice = "male"): voices named male, and known male voices (Windows/Edge Ravi, Prabhat, Hemant,
+ * Madhur; Apple Rishi; Google/Android en-IN "-end-"/"-ene-" and hi-IN "-hid-"/"-hie-": the Android codes are best
+ * knowledge, not checked on every phone). Browsers do not report a voice's gender, so this is by name.
+ */
+const MALE = /\bmale\b|ravi|prabhat|hemant|madhur|rishi|kunal|daniel|david|mark|george|guy|aaron|arthur|thomas|-end-|-ene-|-hid-|-hie-/i;
+const FEMALE = /female|heera|neerja|swara|kalpana|veena|lekha|aditi|raveena|zira|samantha|karen|-ahp-|-cxx-|-hia-|-hic-/i;
+
+type VoiceLike = { name: string; lang: string; localService?: boolean; voiceURI?: string };
+export function voiceScore(v: VoiceLike, lang: SpeechLang): number {
+  const want = lang === "hi" ? ["hi-IN", "hi"] : ["en-IN", "en-GB", "en-US", "en"];
+  const i = want.findIndex((w) => v.lang.toLowerCase().replace("_", "-").startsWith(w.toLowerCase()));
+  if (i < 0) return -1;
+  const id = `${v.name} ${v.voiceURI ?? ""}`;
+  const gender = TEACHER.voice === "male" ? (MALE.test(id) && !/female/i.test(id) ? 8 : FEMALE.test(id) ? -3 : 0) : 0;
+  return (want.length - i) * 20 + gender + (GOOD.test(v.name) ? 5 : 0) + (v.localService ? 0 : 1);
+}
 
 function pickVoice(voices: SpeechSynthesisVoice[], lang: SpeechLang): SpeechSynthesisVoice | null {
-  const want = lang === "hi" ? ["hi-IN", "hi"] : ["en-IN", "en-GB", "en-US", "en"];
-  const score = (v: SpeechSynthesisVoice) => {
-    const i = want.findIndex((w) => v.lang.toLowerCase().startsWith(w.toLowerCase()));
-    if (i < 0) return -1;
-    return (want.length - i) * 10 + (GOOD.test(v.name) ? 5 : 0) + (v.localService ? 0 : 1);
-  };
-  return voices.filter((v) => score(v) >= 0).sort((a, b) => score(b) - score(a))[0] ?? null;
+  return voices.filter((v) => voiceScore(v, lang) >= 0).sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang))[0] ?? null;
+}
+
+/** Index of the best voice the phone's own speech engine has (Android app), or undefined for its default. */
+async function nativeVoiceIndex(lang: SpeechLang): Promise<number | undefined> {
+  try {
+    const voices = (await nativeTts()?.getSupportedVoices?.())?.voices ?? [];
+    let best = -1;
+    let top = -1;
+    voices.forEach((v, i) => {
+      const s = voiceScore(v, lang);
+      if (s > top) [top, best] = [s, i];
+    });
+    return best >= 0 ? best : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function useTeacherVoice(lang: SpeechLang) {
@@ -83,13 +111,14 @@ export function useTeacherVoice(lang: SpeechLang) {
         const tts = nativeTts()!;
         void (async () => {
           await tts.stop().catch(() => undefined);
+          const voiceIdx = await nativeVoiceIndex(lang);
           for (let i = 0; i < lines.length; i++) {
             if (reading.current !== mine) return;
             const text = speakable(lines[i], lang);
             if (!text) continue;
             setCurrent(i);
             try {
-              await tts.speak({ text, lang: lang === "hi" ? "hi-IN" : "en-IN", rate: (lang === "hi" ? 0.92 : 0.95) * speed, pitch: /\?$/.test(lines[i].trim()) ? 1.08 : 1, volume: 1, category: "playback" });
+              await tts.speak({ text, lang: lang === "hi" ? "hi-IN" : "en-IN", rate: (lang === "hi" ? 0.92 : 0.95) * speed, pitch: /\?$/.test(lines[i].trim()) ? 1.08 : 1, volume: 1, category: "playback", ...(voiceIdx !== undefined ? { voice: voiceIdx } : {}) });
             } catch {
               if (reading.current === mine) speaking.current = false;
               return; // stopped, or no voice for this language on the phone
