@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-10 — Speak: shows listening at once; says when the browser cannot listen
+
+- Founder: tapping Speak in "Ask a doubt" does nothing. Code traced: web and Android paths both start the mic and show the
+  red dot, so the cause could not be reproduced here (no microphone). Possible silent paths fixed: the button now shows
+  "listening" the moment it is tapped (covers the Android permission prompt), and a browser that cannot listen shows the
+  "type it instead" message instead of silence.
+- Still to confirm on the founder's phone: tap Speak → does the label change to "Done, ask it"? If not, the page is old
+  (hard refresh / reinstall the APK).
+
 ## 2026-11-10 — Speak button in "Ask a doubt", bug sweep
 
 - Speak in the class doubt box (and Say-the-answer in quick questions): since listening now continues through pauses, a

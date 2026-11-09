@@ -80,6 +80,8 @@ export function useListen(lang: SpeechLang) {
       endNow.current?.(false);
       setHeard("");
       setError(null);
+      // show "listening" at once on tap, so the button never looks dead while the permission or the engine starts
+      setListening(true);
       let last = "";
       let done = false;
       const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -186,7 +188,10 @@ export function useListen(lang: SpeechLang) {
       }
 
       const C = ctor();
-      if (!C) return finish(false);
+      if (!C) {
+        setError("unsupported");
+        return finish(false);
+      }
       rec.current?.abort();
       const r = new C();
       r.lang = lang === "hi" ? "hi-IN" : "en-IN";
@@ -220,7 +225,7 @@ export function useListen(lang: SpeechLang) {
         r.start();
         begin();
       } catch {
-        setError("error");
+        setError("unsupported");
         finish(false);
       }
     },
