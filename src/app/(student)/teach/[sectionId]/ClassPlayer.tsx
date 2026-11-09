@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { OptionLabel } from "@/lib/types";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
@@ -62,10 +62,12 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
   const [picked, setPicked] = useState<(OptionLabel | null)[]>(data.check.map(() => null));
   const voice = useTeacherVoice(lang);
   const [saved, setSaved] = useState<boolean | null>(null);
-  const [auto, setAuto] = useState(false);
+  // the class plays by itself from start to end (founder 2026-11-09); the student can pause and play again
+  const [playing, setPlaying] = useState(true);
+  const backFromDoubt = useRef(false);
   const [doubtOpen, setDoubtOpen] = useState(false); // the class waits while the student asks a doubt
   const [handActive, setHandActive] = useState(false); // a raised hand: the class waits until the hand comes down
-  // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
+  // remembered on this phone: voice, speed, and where the student stopped in this class
   const store = (k: string, v?: string) => {
     try {
       if (v === undefined) return window.localStorage.getItem(k);
@@ -79,20 +81,19 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
     // restoring what this phone remembered once, after load (localStorage is not readable on the server)
     const prefs = store("teach-prefs");
     if (prefs) {
-      const p = JSON.parse(prefs) as { on?: boolean; speed?: number; auto?: boolean };
+      const p = JSON.parse(prefs) as { on?: boolean; speed?: number };
       if (p.speed) voice.setSpeed(p.speed);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (p.auto) setAuto(true);
       if (p.on) voice.setOn(true);
     }
     const saved = Number(store(`teach-at-${id}`));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved > 0 && saved < steps.length - 1) setAt(saved);
     // once, on open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    store("teach-prefs", JSON.stringify({ on: voice.on, speed: voice.speed, auto }));
-  }, [voice.on, voice.speed, auto]);
+    store("teach-prefs", JSON.stringify({ on: voice.on, speed: voice.speed }));
+  }, [voice.on, voice.speed]);
   useEffect(() => {
     store(`teach-at-${id}`, String(at));
   }, [at, id]);
@@ -160,34 +161,38 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
   const { on: voiceOn, say: speak, stop: stopVoice } = voice;
   const here_i = () => (step.kind === "point" ? step.i : -1);
   useEffect(() => {
-    if (doubtOpen) stopVoice();
-  }, [doubtOpen, stopVoice]);
-  // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
-  const autoNext = auto && !doubtOpen && !handActive && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i) && shown !== step.i);
+    if (doubtOpen || !playing) stopVoice();
+  }, [doubtOpen, playing, stopVoice]);
+  // Continuous class: after the teacher finishes a step the class moves on by itself, to the end. It waits only for the
+  // student's answer to a quick question, a raised hand, an open doubt, or Pause. Without voice, each step stays on the
+  // board for about the time it takes to read it.
   const thinking = step.kind === "point" && variant === 0 && !!askOf(step.i) && shown !== step.i;
+  const flows = playing && !doubtOpen && !handActive && step.kind !== "end" && (step.kind !== "q" || picked[step.i] !== null);
   useEffect(() => {
     const here = at;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // a raised hand holds the class; when the hand comes down the teacher reads this step again
-    if (voiceOn && !handActive) {
-      speak(
-        script,
-        thinking
-          ? () => {
-              // the teacher waits a few seconds for the student to think, then gives the answer
-              timer = setTimeout(() => setShown(here_i()), THINK_MS);
-            }
-          : autoNext
-            ? () => {
-                timer = setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900);
-              }
-            : undefined,
-      );
-    }
+    if (!playing || doubtOpen || handActive) return;
+    const after = thinking
+      ? () => {
+          // the teacher waits a few seconds for the student to think, then gives the answer
+          timer = setTimeout(() => setShown(here_i()), THINK_MS);
+        }
+      : flows
+        ? () => {
+            timer = setTimeout(() => {
+              setVariant(0);
+              setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a));
+            }, 900);
+          }
+        : undefined;
+    const back = backFromDoubt.current;
+    backFromDoubt.current = false;
+    if (voiceOn) speak(back ? [say("classBack"), ...script] : script, after);
+    else if (after) timer = setTimeout(after, Math.max(3500, script.join(" ").split(/\s+/).length * 330 + 1500));
     return () => clearTimeout(timer);
-    // re-read only when what is shown changes
+    // re-read only when what is shown changes, or the class is paused / held and goes on again
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voiceOn, key, handActive]);
+  }, [voiceOn, key, handActive, doubtOpen, playing]);
   /** A text on the board, sentence by sentence, the sentence being read highlighted. */
   const read = (text: string, offset = 0) => (
     <>
@@ -214,6 +219,16 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
           <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round((at / (steps.length - 1)) * 100)}%` }} />
         </div>
+        {step.kind !== "end" && (
+          <button
+            type="button"
+            className="rounded-md bg-brand-600 px-3 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+            onClick={() => setPlaying((p) => !p)}
+            aria-pressed={!playing}
+          >
+            {playing ? t(lang, "classPause") : t(lang, "classPlay")}
+          </button>
+        )}
         {voice.supported && (
           <>
             {voiceOn && (
@@ -228,9 +243,6 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
                   aria-label={t(lang, "classSpeed")}
                 >
                   {voice.speed}×
-                </button>
-                <button type="button" className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold dark:border-zinc-700" onClick={() => setAuto((a) => !a)} aria-pressed={auto}>
-                  {auto ? t(lang, "classAutoOn") : t(lang, "classAutoOff")}
                 </button>
               </>
             )}
@@ -249,6 +261,11 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
         )}
       </div>
 
+      {!playing && step.kind !== "end" && (
+        <p role="status" className="rounded-xl bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          {t(lang, "classPausedNote")}
+        </p>
+      )}
       <section className="min-h-56 rounded-2xl border border-zinc-200 bg-white p-5 text-lg leading-relaxed shadow-sm dark:border-zinc-800 dark:bg-zinc-900" aria-live="polite">
         {step.kind === "open" && (
           <>
@@ -400,11 +417,8 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: {
             open={doubtOpen}
             setOpen={(v) => {
               setDoubtOpen(v);
-              if (!v) {
-                // back to class: the teacher says so and goes on from where the class was
-                if (voiceOn) speak([say("classBack"), ...script]);
-                else stopVoice();
-              }
+              // back to class: the teacher says so and goes on from where the class was (the class effect reads it)
+              if (!v) backFromDoubt.current = true;
             }}
             startListening={false}
             onAnswer={(text, byVoice) => {

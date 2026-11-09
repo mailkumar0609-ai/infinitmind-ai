@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — Classes play continuously, with Pause / Play
+
+- Founder: the class should run to the end by itself, no Next presses, with a pause. ClassPlayer: `playing` (on by default,
+  replaces the old Auto-play toggle). After each step the class moves on by itself; it waits only for a quick-question answer,
+  a raised hand, an open doubt, or Pause. Think-first questions still pause 7 s, then the answer. Without voice each step stays
+  for about its reading time. Pause stops the voice; Play reads the current step again. Next stays as a manual skip.
+- After a doubt the class says "back to class" and goes on (was: read once and stop).
+- Not tested by hand while logged in (no student login here): founder to try one class.
+
 ## 2026-11-09 — The AI teacher is "Vikram Sir" (male voice)
 
 - Founder decision: teacher name Vikram Sir / विक्रम सर, male voice. `TEACHER` in src/config/content.ts; every class opens
