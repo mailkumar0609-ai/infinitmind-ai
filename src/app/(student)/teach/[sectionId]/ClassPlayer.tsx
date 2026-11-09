@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { OptionLabel } from "@/lib/types";
 import { t, tf, type Lang } from "@/lib/i18n";
@@ -33,7 +34,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
  * variants), then the worked example, this section's top misunderstandings, and the check one question at a time with
  * instant feedback. A wrong answer re-teaches the point closest to the question. Marked by plain code in the browser.
  */
-export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode }) {
+export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode; nextLesson?: { id: string; title: string } | null }) {
   type Step = { kind: "open" } | { kind: "point"; i: number } | { kind: "example" } | { kind: "traps" } | { kind: "q"; i: number } | { kind: "end" };
   const steps = useMemo<Step[]>(
     () => [
@@ -292,6 +293,11 @@ export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: L
               ))}
             </ul>
             {saved && <p className="text-sm text-emerald-700 dark:text-emerald-400">✓ {t(lang, "classSaved")}</p>}
+            {nextLesson && (
+              <Link href={`/teach/${nextLesson.id}`} className={`${buttonCls} self-start`}>
+                {tf(lang, "classNextClass", { t: nextLesson.title })}
+              </Link>
+            )}
             <form action={startClassPractice} className="mt-2 flex flex-col gap-1">
               <input type="hidden" name="section" value={id} />
               <button type="submit" className={`${buttonCls} self-start`}>
@@ -332,14 +338,25 @@ export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: L
 
 function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | null; onPick: (l: OptionLabel) => void; reteach: string }) {
   const { q, n, lang, picked, onPick, reteach } = props;
+  // one more try after a wrong answer: it does not change the score (the first answer counts), it only helps the student remember
+  const [again, setAgain] = useState<"idle" | "trying" | OptionLabel>("idle");
+  useEffect(() => setAgain("idle"), [q]);
+  const trying = again === "trying";
   return (
     <div className="flex flex-col gap-2 text-base">
       <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">{tf(lang, "lessonQ", { n })}</p>
       <p className="whitespace-pre-line font-medium">{q.stem}</p>
       {LABELS.map((l) => {
         const state = picked ? (l === q.answer ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40" : picked === l ? "border-red-400 bg-red-50 dark:bg-red-950/40" : "border-transparent") : "border-zinc-200 dark:border-zinc-700";
+        const retryState = trying && l !== picked ? "border-zinc-200 dark:border-zinc-700" : "";
         return (
-          <button key={l} type="button" disabled={!!picked} onClick={() => onPick(l)} className={`rounded-md border px-3 py-2 text-left ${state}`}>
+          <button
+            key={l}
+            type="button"
+            disabled={trying ? l === picked : !!picked}
+            onClick={() => (trying ? setAgain(l) : onPick(l))}
+            className={`rounded-md border px-3 py-2 text-left ${trying ? retryState || state : state}`}
+          >
             ({l}) {q.options[l]}
           </button>
         );
@@ -352,6 +369,14 @@ function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | nu
             <p className="rounded-md bg-brand-50 p-2 dark:bg-brand-950/40">
               <span className="font-semibold">{t(lang, "classAnotherWay")}</span> {reteach}
             </p>
+          )}
+          {picked !== q.answer && again === "idle" && (
+            <button type="button" className={`${secondaryButtonCls} self-start`} onClick={() => setAgain("trying")}>
+              {t(lang, "classTryAgain")}
+            </button>
+          )}
+          {picked !== q.answer && again !== "idle" && again !== "trying" && (
+            <p className="font-semibold">{again === q.answer ? `✓ ${t(lang, "classRetryRight")}` : t(lang, "classRetryWrong")}</p>
           )}
         </div>
       )}

@@ -12,6 +12,7 @@ import { chapterMisconceptions } from "@/lib/agent/trapServer";
 import { cachedHindi, translateItems } from "@/lib/agent/translateServer";
 import { pageAll } from "@/lib/db/pageAll";
 import { personalKind, sectionRecord } from "@/lib/classOpening";
+import { nextClass } from "@/lib/classPlan";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
@@ -74,6 +75,12 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     const k = personalKind(rec);
     return k ? tf(l, k, { n: rec.tried, w: rec.wrong }) : "";
   };
+  // the next section of this chapter that already has a class
+  const [{ data: chapSecs }, { data: readyRows }] = await Promise.all([
+    db.from("ncert_sections").select("id, section_no, title_en").eq("chapter_id", section.chapter_id as string).eq("in_current_syllabus", true),
+    db.from("lessons").select("section_id").eq("chapter_id", section.chapter_id as string).eq("lang", "en").eq("status", "approved").is("withdrawn_at", null),
+  ]);
+  const next = nextClass((chapSecs ?? []) as { id: string; section_no: string; title_en: string }[], new Set((readyRows ?? []).map((r) => r.section_id as string)), sectionId);
   const asked = lines.reduce((n, l) => n + Number(l.asked), 0);
 
   const en: ClassData = {
@@ -116,7 +123,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   return (
     <Shell nav title={title} lang={lang}>
       {e && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "classPracticeNone")}</p>}
-      <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} />
+      <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} nextLesson={next} />
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>
         <Link href={`/ncert/read/${section.chapter_id}`} className={linkCls}>{t(lang, "lessonBack")}</Link>

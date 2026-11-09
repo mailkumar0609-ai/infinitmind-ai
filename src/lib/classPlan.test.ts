@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pointOf } from "./classPlan";
+import { nextClass, pointOf } from "./classPlan";
 
 const q = (stem: string, key: string) => ({ stem, options: { A: key, B: "something else", C: "other", D: "another" }, answer: "A" });
 
@@ -12,5 +12,14 @@ describe("quick questions during class", () => {
   it("spreads questions evenly when nothing is shared (Hindi)", () => {
     const hi = [{ text: "पहला बिंदु" }, { text: "दूसरा बिंदु" }, { text: "तीसरा बिंदु" }];
     expect([0, 1, 2].map((k) => pointOf(q("प्रश्न", "उत्तर"), hi, k, 3))).toEqual([0, 1, 2]);
+  });
+});
+
+describe("next class", () => {
+  const secs = ["5.10", "5.2", "5.1", "5.2.1", "5.3"].map((no) => ({ id: `s${no}`, section_no: no, title_en: `T${no}` }));
+  it("follows the printed order and skips sections without a class", () => {
+    expect(nextClass(secs, new Set(["s5.2", "s5.10"]), "s5.1")).toEqual({ id: "s5.2", title: "5.2 T5.2" });
+    expect(nextClass(secs, new Set(["s5.10"]), "s5.2")).toEqual({ id: "s5.10", title: "5.10 T5.10" });
+    expect(nextClass(secs, new Set(["s5.1"]), "s5.10")).toBeNull();
   });
 });

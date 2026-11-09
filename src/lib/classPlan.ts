@@ -15,3 +15,19 @@ export function pointOf(q: { stem: string; options: Record<string, string>; answ
   });
   return score > 0 ? best : Math.min(points.length - 1, Math.floor((k * points.length) / Math.max(1, nQ)));
 }
+
+const natural = (no: string) => no.split(".").map((n) => Number(n) || 0);
+const cmp = (a: string, b: string) => {
+  const x = natural(a);
+  const y = natural(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? -1) !== (y[i] ?? -1)) return (x[i] ?? -1) - (y[i] ?? -1);
+  return 0;
+};
+
+/** The next section of the chapter (printed order, 5.2 before 5.10) that has a class ready, or null. */
+export function nextClass(sections: { id: string; section_no: string; title_en: string }[], ready: Set<string>, currentId: string): { id: string; title: string } | null {
+  const ordered = [...sections].sort((a, b) => cmp(a.section_no, b.section_no));
+  const at = ordered.findIndex((x) => x.id === currentId);
+  const next = ordered.slice(at + 1).find((x) => ready.has(x.id));
+  return next ? { id: next.id, title: `${next.section_no} ${next.title_en}` } : null;
+}
