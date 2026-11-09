@@ -181,6 +181,10 @@ function Schedule({ lang, s }: { lang: Lang; s: ClassSchedule }) {
         </section>
       )}
 
+      <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+        {t(lang, "betaNote")}
+      </p>
+
       <section className="flex flex-col gap-1 rounded-2xl bg-zinc-50 p-4 text-sm dark:bg-zinc-900/60">
         <h2 className="font-semibold">{t(lang, "schedHowTitle")}</h2>
         <p>{tf(lang, "schedHow1", { n: s.perDay })}</p>

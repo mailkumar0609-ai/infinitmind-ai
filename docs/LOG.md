@@ -2,6 +2,11 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — Beta note on Teach page; pilot plan
+
+- Teach page shows a "Beta" note (en/hi) that classes cover a few chapters; `docs/PILOT.md` has the 5-student pilot checklist.
+- Next: founder's Android test, then invite 5 students.
+
 ## 2026-11-09 — E-mail moved to Resend (app mail and Supabase Auth mail)
 
 - Domain infinitmindai.co.in verified in Resend. App mail (reminders, consent, alerts): Vercel `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`.
