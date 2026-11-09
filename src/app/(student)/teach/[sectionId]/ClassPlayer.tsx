@@ -8,6 +8,7 @@ import { sentences, useTeacherVoice } from "./useTeacherVoice";
 import { finishClassAction, startClassPractice } from "../actions";
 import type { NcertTextMode } from "@/config/content";
 import { ClassDoubt } from "./ClassDoubt";
+import { pointOf } from "@/lib/classPlan";
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
 type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLabel; explanation: string };
@@ -37,10 +38,14 @@ export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: L
   const steps = useMemo<Step[]>(
     () => [
       ...(data.opening ? [{ kind: "open" } as const] : []),
-      ...data.points.map((_, i) => ({ kind: "point", i }) as const),
+      // each check question is asked right after the point it is about (quick questions during class), so the student
+      // recalls it while it is fresh and a wrong answer re-teaches that very point
+      ...data.points.flatMap((_, i): Step[] => [
+        { kind: "point", i },
+        ...data.check.flatMap((q, k): Step[] => (pointOf(q, data.points, k, data.check.length) === i ? [{ kind: "q", i: k }] : [])),
+      ]),
       ...(data.example ? [{ kind: "example" } as const] : []),
       ...(data.traps.length ? [{ kind: "traps" } as const] : []),
-      ...data.check.map((_, i) => ({ kind: "q", i }) as const),
       { kind: "end" } as const,
     ],
     [data],
@@ -103,16 +108,7 @@ export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: L
     return parts.length === 2 && parts[0] && parts[1] ? [parts[0], parts[1]] : null;
   };
   // the point that a check question is about: most shared content words
-  const pointFor = (q: Q) => {
-    const qw = words(`${q.stem} ${q.options[q.answer]}`);
-    let best = 0;
-    let score = -1;
-    data.points.forEach((p, i) => {
-      const s = [...words(p.text)].filter((w) => qw.has(w)).length;
-      if (s > score) [best, score] = [i, s];
-    });
-    return best;
-  };
+  const pointFor = (q: Q) => pointOf(q, data.points, data.check.indexOf(q), data.check.length);
 
   // What the teacher says for this moment, as display sentences (the board highlights the one being read)
   const say = (k: Parameters<typeof t>[1], v: Record<string, string | number> = {}) => tf(lang, k, v);
