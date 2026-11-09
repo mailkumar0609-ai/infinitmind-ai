@@ -4,8 +4,8 @@ Newest entry first. Each entry: what changed · what's next · anything unsure.
 
 ## 2026-11-09 — Beta note on Teach page; pilot plan
 
-- Teach page shows a "Beta" note (en/hi) that classes cover a few chapters; `docs/PILOT.md` has the 5-student pilot checklist.
-- Next: founder's Android test, then invite 5 students.
+- Teach page shows a "Beta" note (en/hi) that classes cover a few chapters; `docs/PILOT.md` is the beta checklist.
+- Founder decision: no fixed 5-student pilot; launch, then sign up as many students as possible in person. Next: founder's Android test.
 
 ## 2026-11-09 — E-mail moved to Resend (app mail and Supabase Auth mail)
 
