@@ -44,6 +44,10 @@ export function useListen(lang: SpeechLang) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // what happened during the last listening turn, shown when nothing was heard (so a failure can be told apart)
+  const [trace, setTrace] = useState<string[]>([]);
+  // after a turn that heard nothing, the phone's own speech dialog (more reliable than the silent recognizer) is used
+  const usePopup = useRef(false);
   const rec = useRef<Rec | null>(null);
   // ends the current listening turn now (Done button, or a stop from the class); null when not listening
   const endNow = useRef<((keep: boolean) => void) | null>(null);
@@ -90,6 +94,9 @@ export function useListen(lang: SpeechLang) {
       endNow.current?.(false);
       setHeard("");
       setError(null);
+      const t0 = Date.now();
+      const note = (what: string) => setTrace((tr) => [...(Date.now() - t0 < 50 ? [] : tr), `${((Date.now() - t0) / 1000).toFixed(1)}s ${what}`].slice(-8));
+      note(`start ${engine}`);
       // show "listening" at once on tap, so the button never looks dead while the permission or the engine starts
       setListening(true);
       let last = "";
@@ -115,6 +122,8 @@ export function useListen(lang: SpeechLang) {
         setListening(false);
         if (!keep) return;
         const text = last.trim();
+        note(text ? `heard "${text.slice(0, 30)}"` : "nothing heard");
+        usePopup.current = !text;
         if (text) onFinal(text);
         else {
           setError("no-speech");
@@ -167,12 +176,13 @@ export function useListen(lang: SpeechLang) {
           await stt.stop().catch(() => undefined); // a recognizer still busy from before
           await new Promise((r) => setTimeout(r, LISTEN.settle));
           if (done) return;
+          note(usePopup.current ? "mic open (phone dialog)" : "mic open");
           begin(LISTEN.nativeWait);
           try {
             // The phone's own recognizer ends the turn when the student stops talking and returns the whole question.
             // (Live partial results were tried first: in that mode the plugin swallows every recognizer error, so a
             // recognizer that failed showed "listening" forever and nothing else.)
-            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false });
+            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: usePopup.current });
             const text = ((r && (r as { matches?: string[] }).matches?.[0]) ?? "").trim();
             if (text) {
               last = text;
@@ -181,6 +191,8 @@ export function useListen(lang: SpeechLang) {
             finish(true);
           } catch (e) {
             const msg = String((e as Error)?.message ?? e);
+            note(`error: ${msg.slice(0, 40)}`);
+            usePopup.current = true;
             if (/permission/i.test(msg)) {
               setError("not-allowed");
               return finish(false);
@@ -251,5 +263,5 @@ export function useListen(lang: SpeechLang) {
   }, [engine]);
 
   useEffect(() => () => endNow.current?.(false), []);
-  return { supported, listening, heard, error, engine, needsUpdate, listen, stop, finish };
+  return { supported, listening, heard, error, engine, needsUpdate, trace, listen, stop, finish };
 }

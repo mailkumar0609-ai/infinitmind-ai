@@ -2,6 +2,15 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-10 — Android Speak: still no words → phone speech dialog fallback + "Voice check" line
+
+- Founder after the reliable-mode change: mic shows, no words appear. Cause not yet known (needs the phone's reply).
+- `useListen` now records a short trace of the last turn ("0.0s start native · 0.3s mic open · 20.0s nothing heard" or
+  "error: …") shown as "Voice check: …" under the doubt box when nothing was heard, so the failure can be read off a
+  screenshot. After a turn that heard nothing, the next tap uses the phone's own speech dialog (plugin `popup: true`, the
+  Google speech screen), which brings its own permission/engine handling and is the most reliable path on Android.
+- Next: founder sends a screenshot of the "Voice check" line.
+
 ## 2026-11-10 — Speak shows "listening" but hears nothing (Android): reliable recognizer mode
 
 - Symptom (founder): after tapping Speak the button turns blue and says listening; speaking writes nothing, no reply.

@@ -69,6 +69,7 @@ export function ClassDoubt({ lang, mode, sectionId, open, setOpen, onAnswer, sta
         )}
         {mic.error?.startsWith("mic:") && !mic.listening && <p role="alert" className="text-xs text-amber-700 dark:text-amber-300">{mic.error}</p>}
         {mic.error && !mic.error.startsWith("mic:") && !mic.listening && <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">{t(lang, mic.error === "not-allowed" || mic.error === "service-not-allowed" ? "classMicDenied" : mic.error === "unsupported" ? "classNoMic" : "classNotCaught")}</p>}
+        {!mic.listening && !mic.heard && mic.error && mic.trace.length > 0 && <p className="text-xs text-zinc-500">{t(lang, "classVoiceCheck")}: {mic.trace.join(" · ")}</p>}
         {!mic.supported && <p className="text-xs text-zinc-500">{t(lang, mic.needsUpdate ? "classMicUpdate" : "classNoMic")}</p>}
         <div className="flex flex-wrap gap-2">
           {mic.supported && (
