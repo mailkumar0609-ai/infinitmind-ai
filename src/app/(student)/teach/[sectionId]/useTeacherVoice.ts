@@ -50,8 +50,9 @@ export function useTeacherVoice(lang: SpeechLang) {
   const supported = engine !== null;
   useEffect(() => {
     // which speech engine the device has is only known in the browser, after the first render
+    // in the Android app the phone's own voice comes first (more reliable than the WebView's, which may be missing)
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEngine(typeof window !== "undefined" && "speechSynthesis" in window ? "web" : nativeTts() ? "native" : null);
+    setEngine(nativeTts() ? "native" : typeof window !== "undefined" && "speechSynthesis" in window ? "web" : null);
   }, []);
 
   useEffect(() => {

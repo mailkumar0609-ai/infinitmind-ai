@@ -206,6 +206,7 @@ export function RaiseHand(props: {
             <span className="text-base">{mic.heard || (mic.listening ? t(lang, "classListening") : "…")}</span>
           </div>
           {mic.error === "not-allowed" || mic.error === "service-not-allowed" ? <p role="alert" className="text-sm text-amber-800 dark:text-amber-300">{t(lang, "classMicDenied")}</p> : null}
+          {mic.error?.startsWith("mic:") && <p role="alert" className="text-xs text-amber-800 dark:text-amber-300">{mic.error}</p>}
           <div className="flex flex-wrap gap-2">
             {phase.kind === "listening" && mic.listening && (
               <button type="button" className={buttonCls} onClick={mic.finish}>

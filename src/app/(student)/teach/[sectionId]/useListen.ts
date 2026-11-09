@@ -34,10 +34,17 @@ export function useListen(lang: SpeechLang) {
   const supported = engine !== null;
   useEffect(() => {
     // which speech engine the device has is only known in the browser, after the first render
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (ctor()) return setEngine("web");
+    // In the Android app the phone's own recognition comes first: its WebView does define webkitSpeechRecognition,
+    // but it does not work inside an app (the mic opens and nothing is ever heard).
     const n = nativeStt();
-    if (n) n.available().then((r) => setEngine(r.available ? "native" : null)).catch(() => undefined);
+    if (n) {
+      n.available()
+        .then((r) => setEngine(r.available ? "native" : ctor() ? "web" : null))
+        .catch(() => setEngine(ctor() ? "web" : null));
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (ctor()) setEngine("web");
   }, []);
 
   const stop = useCallback(() => {
@@ -59,20 +66,41 @@ export function useListen(lang: SpeechLang) {
             let perm = (await stt.checkPermissions()).speechRecognition;
             if (perm !== "granted") perm = (await stt.requestPermissions()).speechRecognition;
             if (perm !== "granted") return setError("not-allowed");
-            setListening(true);
-            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false });
-            const text = (r && r.matches?.[0]) ?? "";
-            setHeard(text);
-            setListening(false);
-            if (text.trim()) onFinal(text.trim());
-            else {
-              setError("no-speech");
-              onNothing?.();
-            }
           } catch {
-            setListening(false);
-            setError("no-speech");
-            onNothing?.();
+            return setError("not-allowed");
+          }
+          // Android's recognizer is sometimes still busy right after the teacher's voice: wait a moment, try twice
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (attempt) await new Promise((r) => setTimeout(r, 600));
+            setListening(true);
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            try {
+              // nothing comes back if the recognizer hangs: give up after 20 s
+              const r = await Promise.race([
+                stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false }),
+                new Promise<{ matches?: string[] }>((_, reject) => {
+                  timer = setTimeout(() => {
+                    stt.stop().catch(() => undefined);
+                    reject(new Error("timeout"));
+                  }, 20_000);
+                }),
+              ]);
+              clearTimeout(timer);
+              const text = ((r && (r as { matches?: string[] }).matches?.[0]) ?? "").trim();
+              setHeard(text);
+              setListening(false);
+              if (text) return onFinal(text);
+              setError("no-speech");
+              return onNothing?.();
+            } catch (e) {
+              clearTimeout(timer);
+              setListening(false);
+              const msg = String((e as Error)?.message ?? e);
+              if (/busy|client/i.test(msg) && attempt === 0) continue;
+              if (/permission/i.test(msg)) return setError("not-allowed");
+              setError(/match|timeout|speech/i.test(msg) ? "no-speech" : `mic: ${msg.slice(0, 60)}`);
+              return onNothing?.();
+            }
           }
         })();
         return;
