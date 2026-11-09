@@ -21,3 +21,22 @@ if "android.permission.POST_NOTIFICATIONS" not in xml:
     i = xml.index("<application")
     manifest.write_text(xml[:i] + '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    ' + xml[i:])
     print("notification permission added")
+
+# The AI teacher's voice in class (Android WebView has no web speech): the phone's own text-to-speech and speech
+# recognition plugins. The student is asked once for the microphone, only when they tap Speak / Raise hand.
+xml = manifest.read_text()
+if "android.permission.RECORD_AUDIO" not in xml:
+    i = xml.index("<application")
+    manifest.write_text(xml[:i] + '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    ' + xml[i:])
+    print("microphone permission added")
+# Android 11+ only lets the app see the phone's speech engines when it declares them
+xml = manifest.read_text()
+if "android.intent.action.TTS_SERVICE" not in xml:
+    queries = """<queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+    </queries>
+    """
+    i = xml.index("<application")
+    manifest.write_text(xml[:i] + queries + xml[i:])
+    print("speech engine queries added")

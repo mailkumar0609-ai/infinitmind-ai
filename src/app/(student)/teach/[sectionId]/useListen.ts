@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SpeechLang } from "@/lib/speech";
+import { nativeStt } from "@/lib/nativeVoice";
 
 /** The browser's speech recognition (free, on the device; Chrome/Android/Safari). English (India) or Hindi. */
 interface Rec {
@@ -28,17 +29,48 @@ export function useListen(lang: SpeechLang) {
   const [heard, setHeard] = useState("");
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<Rec | null>(null);
-  const supported = ctor() !== null;
+  // the browser's recognition, or in the Android app (none in its WebView) the phone's own; decided after load
+  const [engine, setEngine] = useState<"web" | "native" | null>(null);
+  const supported = engine !== null;
+  useEffect(() => {
+    if (ctor()) return setEngine("web");
+    const n = nativeStt();
+    if (n) n.available().then((r) => setEngine(r.available ? "native" : null)).catch(() => undefined);
+  }, []);
 
   const stop = useCallback(() => {
+    if (engine === "native") nativeStt()?.stop().catch(() => undefined);
     rec.current?.abort();
     rec.current = null;
     setListening(false);
-  }, []);
+  }, [engine]);
 
   /** Listens once; `onFinal` gets what was said when the student stops talking. */
   const listen = useCallback(
     (onFinal: (text: string) => void) => {
+      if (engine === "native") {
+        const stt = nativeStt()!;
+        setHeard("");
+        setError(null);
+        void (async () => {
+          try {
+            let perm = (await stt.checkPermissions()).speechRecognition;
+            if (perm !== "granted") perm = (await stt.requestPermissions()).speechRecognition;
+            if (perm !== "granted") return setError("not-allowed");
+            setListening(true);
+            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false });
+            const text = (r && r.matches?.[0]) ?? "";
+            setHeard(text);
+            setListening(false);
+            if (text.trim()) onFinal(text.trim());
+            else setError("no-speech");
+          } catch {
+            setListening(false);
+            setError("no-speech");
+          }
+        })();
+        return;
+      }
       const C = ctor();
       if (!C) return;
       rec.current?.abort();
@@ -70,7 +102,7 @@ export function useListen(lang: SpeechLang) {
         setError("error");
       }
     },
-    [lang],
+    [lang, engine],
   );
 
   useEffect(() => () => rec.current?.abort(), []);

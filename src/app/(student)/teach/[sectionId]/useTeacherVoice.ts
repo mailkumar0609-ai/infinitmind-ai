@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sentences, speakable, type SpeechLang } from "@/lib/speech";
+import { nativeTts } from "@/lib/nativeVoice";
 
 /**
  * The teacher's voice on the device (free; no AI call). Picks the most natural voice the phone or browser has for the
@@ -28,27 +29,56 @@ export function useTeacherVoice(lang: SpeechLang) {
   const voice = useRef<SpeechSynthesisVoice | null>(null);
   // each reading has a number; a reading that was cut off (cancel) never calls its onDone
   const reading = useRef(0);
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+  // the browser's voice, or in the Android app (no speechSynthesis in its WebView) the phone's own text-to-speech;
+  // decided after the page loads so the server and the phone draw the same first screen
+  const [engine, setEngine] = useState<"web" | "native" | null>(null);
+  const supported = engine !== null;
+  useEffect(() => {
+    setEngine(typeof window !== "undefined" && "speechSynthesis" in window ? "web" : nativeTts() ? "native" : null);
+  }, []);
 
   useEffect(() => {
-    if (!supported) return;
+    if (engine !== "web") return;
     const load = () => (voice.current = pickVoice(window.speechSynthesis.getVoices(), lang));
     load();
     window.speechSynthesis.addEventListener("voiceschanged", load);
     return () => window.speechSynthesis.removeEventListener("voiceschanged", load);
-  }, [lang, supported]);
+  }, [lang, engine]);
 
   const stop = useCallback(() => {
     reading.current++;
-    if (supported) window.speechSynthesis.cancel();
+    if (engine === "web") window.speechSynthesis.cancel();
+    if (engine === "native") nativeTts()?.stop().catch(() => undefined);
     setCurrent(-1);
-  }, [supported]);
+  }, [engine]);
 
   /** Reads these display sentences (already split), each turned into what a teacher would say; onDone after the last. */
   const say = useCallback(
     (lines: string[], onDone?: () => void) => {
-      if (!supported) return;
+      if (!engine) return;
       const mine = ++reading.current;
+      if (engine === "native") {
+        // one sentence at a time; each speak() ends when the sentence has been said
+        const tts = nativeTts()!;
+        void (async () => {
+          await tts.stop().catch(() => undefined);
+          for (let i = 0; i < lines.length; i++) {
+            if (reading.current !== mine) return;
+            const text = speakable(lines[i], lang);
+            if (!text) continue;
+            setCurrent(i);
+            try {
+              await tts.speak({ text, lang: lang === "hi" ? "hi-IN" : "en-IN", rate: (lang === "hi" ? 0.92 : 0.95) * speed, pitch: /\?$/.test(lines[i].trim()) ? 1.08 : 1, volume: 1, category: "playback" });
+            } catch {
+              return; // stopped, or no voice for this language on the phone
+            }
+          }
+          if (reading.current !== mine) return;
+          setCurrent(-1);
+          onDone?.();
+        })();
+        return;
+      }
       window.speechSynthesis.cancel();
       lines.forEach((line, i) => {
         const text = speakable(line, lang);
@@ -69,7 +99,7 @@ export function useTeacherVoice(lang: SpeechLang) {
         window.speechSynthesis.speak(u);
       });
     },
-    [lang, supported, speed],
+    [lang, engine, speed],
   );
 
   useEffect(() => () => stop(), [stop]);
