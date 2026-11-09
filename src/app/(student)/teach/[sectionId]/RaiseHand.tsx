@@ -26,7 +26,7 @@ export type HandResult = "resume" | "repeat" | "unclear" | "next" | "silent";
 
 type Phase =
   | { kind: "idle" }
-  | { kind: "raised" } // hand up; the teacher finishes her sentence
+  | { kind: "raised" } // hand up; the teacher finishes his sentence
   | { kind: "listening"; prompt: string }
   | { kind: "checking"; said: string } // looking in NCERT
   | { kind: "answer"; said: string; view: TutorView | null; status?: string }
@@ -37,7 +37,7 @@ type Phase =
 const plain = (s: string) => s.replace(/\s*\[\d{1,2}\]/g, "").replace(/\*\*/g, "");
 
 /**
- * "Raise hand", as in an online class or meeting: the hand goes up, the teacher finishes her sentence, calls on the
+ * "Raise hand", as in an online class or meeting: the hand goes up, the teacher finishes his sentence, calls on the
  * student and listens. What the student says is understood first by plain code (voiceInput.classifyUtterance):
  * "repeat", "wait", "I didn't understand", "slower", "faster", "next", "nothing" are handled by the class itself, free.
  * Only a real subject doubt is looked up in NCERT (the grounded tutor, one AI call); the teacher reads the answer, asks
@@ -118,7 +118,10 @@ export function RaiseHand(props: {
     const fd = new FormData();
     fd.set("section", sectionId);
     fd.set("question", said.slice(0, 400));
+    // a slow answer: the teacher says he is still on it, so the student is never left in silence
+    const slow = setTimeout(() => turn.current === my && void voice.sayAndWait([say("handStillChecking")]), 6000);
     const res = await classDoubtAction(null, fd).catch(() => ({ status: "error" }) as const);
+    clearTimeout(slow);
     if (turn.current !== my) return;
     voice.stop();
     const view = res && "outcome" in res ? (res as TutorView) : null;
@@ -196,11 +199,11 @@ export function RaiseHand(props: {
       </div>
 
       {phase.kind === "raised" && <p className="text-sm">{t(lang, "handWaitTeacher")}</p>}
-      {phase.kind === "talk" && <p className="text-base">👩‍🏫 {phase.line}</p>}
+      {phase.kind === "talk" && <p className="text-base">👨‍🏫 {phase.line}</p>}
 
       {(phase.kind === "listening" || phase.kind === "confirm") && (
         <div className="flex flex-col gap-2">
-          <p className="text-base">👩‍🏫 {phase.kind === "confirm" ? t(lang, "handClear") : phase.prompt}</p>
+          <p className="text-base">👨‍🏫 {phase.kind === "confirm" ? t(lang, "handClear") : phase.prompt}</p>
           <div className="flex items-center gap-3 rounded-xl bg-white p-3 dark:bg-zinc-900">
             <span aria-hidden className={`inline-block h-4 w-4 rounded-full ${mic.listening ? "animate-pulse bg-red-500" : "bg-zinc-300"}`} />
             <span className="text-base">{mic.heard || (mic.listening ? t(lang, "classListening") : "…")}</span>
@@ -272,7 +275,7 @@ export function RaiseHand(props: {
 
       {phase.kind === "waiting" && (
         <div className="flex flex-col gap-2">
-          <p className="text-base">👩‍🏫 {t(lang, "handWait")}</p>
+          <p className="text-base">👨‍🏫 {t(lang, "handWait")}</p>
           <button type="button" className={`${buttonCls} self-start`} onClick={() => end("repeat")}>
             ▶ {t(lang, "handContinue")}
           </button>

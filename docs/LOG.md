@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — Raise hand listens live and answers without silence
+
+- Founder: in the app, Raise hand did not catch the question properly and the reply did not feel real-time.
+- `useListen` rewritten: the student's words appear live while speaking (Android: speech-recognition `partialResults` +
+  `listeningState` events; browser: `continuous` + interim results). The turn ends after a 1.8 s pause, on Done, or after
+  9 s of silence; a short pause mid-question no longer cuts it off (before: the browser stopped at the first pause, and
+  Android gave no text until the end, losing it on Done). The microphone waits 250 ms after the teacher's voice and clears
+  a busy recognizer first; timers start only once the mic is open (not during the permission prompt).
+  Android detail (plugin 7.0.1 source): "stopped" comes before the final words, so 700 ms grace before ending the turn.
+- If the NCERT answer takes more than 6 s the teacher says "Almost there…" so there is no silence.
+- Vikram Sir: Hindi teacher lines changed to the masculine form (सुन रहा हूँ, बताता हूँ, …), "his sentence", 👨‍🏫.
+- Not tested on a phone here: founder to test Raise hand in the Android app and on Chrome.
+
 ## 2026-11-09 — Classes play continuously, with Pause / Play
 
 - Founder: the class should run to the end by itself, no Next presses, with a pause. ClassPlayer: `playing` (on by default,

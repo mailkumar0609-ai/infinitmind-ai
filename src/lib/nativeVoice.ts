@@ -16,6 +16,9 @@ export interface NativeStt {
   requestPermissions(): Promise<{ speechRecognition: string }>;
   start(o: { language?: string; maxResults?: number; partialResults?: boolean; popup?: boolean; prompt?: string }): Promise<{ matches?: string[] } | void>;
   stop(): Promise<void>;
+  /** partialResults: true → live text as the student speaks (also the final result); listeningState: stopped at the end */
+  addListener?(e: "partialResults", cb: (d: { matches?: string[] }) => void): Promise<{ remove(): Promise<void> }>;
+  addListener?(e: "listeningState", cb: (d: { status: "started" | "stopped" }) => void): Promise<{ remove(): Promise<void> }>;
 }
 type CapWindow = Window & { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { TextToSpeech?: NativeTts; SpeechRecognition?: NativeStt } } };
 

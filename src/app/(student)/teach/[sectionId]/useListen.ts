@@ -24,11 +24,27 @@ const ctor = (): RecCtor | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
+/** Timings of one listening turn (ms). */
+export const LISTEN = {
+  /** nothing heard at all: give up (the class asks once more) */
+  noSpeech: 9000,
+  /** the student paused this long after speaking: the question is finished */
+  silence: 1800,
+  /** Android: the final words arrive just after "stopped" */
+  grace: 700,
+  /** never listen longer than this */
+  max: 30_000,
+  /** right after the teacher's voice the phone's recognizer may still be busy */
+  settle: 250,
+};
+
 export function useListen(lang: SpeechLang) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<Rec | null>(null);
+  // ends the current listening turn now (Done button, or a stop from the class); null when not listening
+  const endNow = useRef<((keep: boolean) => void) | null>(null);
   // the browser's recognition, or in the Android app (none in its WebView) the phone's own; decided after load
   const [engine, setEngine] = useState<"web" | "native" | null>(null);
   const supported = engine !== null;
@@ -48,93 +64,164 @@ export function useListen(lang: SpeechLang) {
   }, []);
 
   const stop = useCallback(() => {
+    endNow.current?.(false);
     if (engine === "native") nativeStt()?.stop().catch(() => undefined);
     rec.current?.abort();
     rec.current = null;
     setListening(false);
   }, [engine]);
 
-  /** Listens once; `onFinal` gets what was said when the student stops talking. */
+  /**
+   * Listens for one question, live: the words appear while the student speaks, and the turn ends when they pause
+   * (LISTEN.silence), press Done, or say nothing for LISTEN.noSpeech. `onFinal` gets the whole question.
+   */
   const listen = useCallback(
     (onFinal: (text: string) => void, onNothing?: () => void) => {
+      endNow.current?.(false);
+      setHeard("");
+      setError(null);
+      let last = "";
+      let done = false;
+      const timers = new Set<ReturnType<typeof setTimeout>>();
+      const later = (ms: number, fn: () => void) => {
+        const id = setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, ms);
+        timers.add(id);
+        return id;
+      };
+      let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+      const cleanups: (() => void)[] = [];
+      /** ends this turn once: keep = hand what was heard to the class */
+      const finish = (keep: boolean) => {
+        if (done) return;
+        done = true;
+        endNow.current = null;
+        timers.forEach(clearTimeout);
+        cleanups.forEach((f) => f());
+        setListening(false);
+        if (!keep) return;
+        const text = last.trim();
+        if (text) onFinal(text);
+        else {
+          setError("no-speech");
+          onNothing?.();
+        }
+      };
+      endNow.current = finish;
+      /** new words heard: show them, and end the turn after a pause */
+      const words = (text: string) => {
+        if (done || !text.trim()) return;
+        last = text;
+        setHeard(text);
+        if (silenceTimer) clearTimeout(silenceTimer);
+        silenceTimer = later(LISTEN.silence, () => {
+          stopEngine();
+          later(LISTEN.grace, () => finish(true));
+        });
+      };
+      let stopEngine = () => {};
+      /** the microphone is open: start the clocks (not while a permission prompt is shown) */
+      const begin = () => {
+        setListening(true);
+        later(LISTEN.noSpeech, () => {
+          if (last.trim()) return;
+          stopEngine();
+          finish(true);
+        });
+        later(LISTEN.max, () => {
+          stopEngine();
+          later(LISTEN.grace, () => finish(true));
+        });
+      };
+
       if (engine === "native") {
         const stt = nativeStt()!;
-        setHeard("");
-        setError(null);
+        stopEngine = () => void stt.stop().catch(() => undefined);
         void (async () => {
           try {
             let perm = (await stt.checkPermissions()).speechRecognition;
             if (perm !== "granted") perm = (await stt.requestPermissions()).speechRecognition;
-            if (perm !== "granted") return setError("not-allowed");
-          } catch {
-            return setError("not-allowed");
-          }
-          // Android's recognizer is sometimes still busy right after the teacher's voice: wait a moment, try twice
-          for (let attempt = 0; attempt < 2; attempt++) {
-            if (attempt) await new Promise((r) => setTimeout(r, 600));
-            setListening(true);
-            let timer: ReturnType<typeof setTimeout> | undefined;
-            try {
-              // nothing comes back if the recognizer hangs: give up after 20 s
-              const r = await Promise.race([
-                stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false }),
-                new Promise<{ matches?: string[] }>((_, reject) => {
-                  timer = setTimeout(() => {
-                    stt.stop().catch(() => undefined);
-                    reject(new Error("timeout"));
-                  }, 20_000);
-                }),
-              ]);
-              clearTimeout(timer);
-              const text = ((r && (r as { matches?: string[] }).matches?.[0]) ?? "").trim();
-              setHeard(text);
-              setListening(false);
-              if (text) return onFinal(text);
-              setError("no-speech");
-              return onNothing?.();
-            } catch (e) {
-              clearTimeout(timer);
-              setListening(false);
-              const msg = String((e as Error)?.message ?? e);
-              if (/busy|client/i.test(msg) && attempt === 0) continue;
-              if (/permission/i.test(msg)) return setError("not-allowed");
-              setError(/match|timeout|speech/i.test(msg) ? "no-speech" : `mic: ${msg.slice(0, 60)}`);
-              return onNothing?.();
+            if (perm !== "granted") {
+              setError("not-allowed");
+              return finish(false);
             }
+          } catch {
+            setError("not-allowed");
+            return finish(false);
+          }
+          if (done) return;
+          // live words (partialResults); the final words come the same way just after "stopped"
+          if (stt.addListener) {
+            const a = await stt.addListener("partialResults", (d) => words((d.matches?.[0] ?? "").trim()));
+            const b = await stt.addListener("listeningState", (d) => {
+              if (d.status === "stopped") later(LISTEN.grace, () => finish(true));
+            });
+            cleanups.push(() => void a.remove().catch(() => undefined), () => void b.remove().catch(() => undefined));
+          }
+          await stt.stop().catch(() => undefined); // a recognizer still busy from before
+          await new Promise((r) => setTimeout(r, LISTEN.settle));
+          if (done) return;
+          begin();
+          try {
+            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: !!stt.addListener, popup: false });
+            // without live events the whole result comes back here
+            const text = ((r && (r as { matches?: string[] }).matches?.[0]) ?? "").trim();
+            if (text) {
+              words(text);
+              finish(true);
+            } else if (!stt.addListener) finish(true);
+          } catch (e) {
+            const msg = String((e as Error)?.message ?? e);
+            if (/permission/i.test(msg)) {
+              setError("not-allowed");
+              return finish(false);
+            }
+            if (!/match|timeout|speech/i.test(msg)) setError(`mic: ${msg.slice(0, 60)}`);
+            finish(true);
           }
         })();
         return;
       }
+
       const C = ctor();
-      if (!C) return;
+      if (!C) return finish(false);
       rec.current?.abort();
       const r = new C();
       r.lang = lang === "hi" ? "hi-IN" : "en-IN";
       r.interimResults = true;
       r.maxAlternatives = 1;
-      r.continuous = false;
-      let final = "";
-      setHeard("");
-      setError(null);
+      // keep listening through short pauses; this hook ends the turn after LISTEN.silence
+      r.continuous = true;
+      stopEngine = () => r.stop();
       r.onresult = (e) => {
         let text = "";
         for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
-        setHeard(text);
-        final = text;
+        words(text);
       };
-      r.onerror = (e) => setError(e.error ?? "error");
+      r.onerror = (e) => {
+        if (e.error && e.error !== "no-speech" && e.error !== "aborted") setError(e.error);
+      };
       r.onend = () => {
-        setListening(false);
         if (rec.current === r) rec.current = null;
-        if (final.trim()) onFinal(final.trim());
-        else onNothing?.();
+        finish(true);
       };
+      cleanups.push(() => {
+        r.onend = null;
+        r.onresult = null;
+        if (rec.current === r) {
+          rec.current = null;
+          r.abort();
+        }
+      });
       rec.current = r;
       try {
         r.start();
-        setListening(true);
+        begin();
       } catch {
         setError("error");
+        finish(false);
       }
     },
     [lang, engine],
@@ -142,10 +229,14 @@ export function useListen(lang: SpeechLang) {
 
   /** "Done speaking": ends listening and keeps what was heard. */
   const finish = useCallback(() => {
+    const end = endNow.current;
+    if (!end) return;
     if (engine === "native") nativeStt()?.stop().catch(() => undefined);
     else rec.current?.stop();
+    // the last words may still be on their way
+    setTimeout(() => end(true), engine === "native" ? LISTEN.grace : 400);
   }, [engine]);
 
-  useEffect(() => () => rec.current?.abort(), []);
+  useEffect(() => () => endNow.current?.(false), []);
   return { supported, listening, heard, error, listen, stop, finish };
 }
