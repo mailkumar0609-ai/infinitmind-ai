@@ -6,6 +6,8 @@ import { t, tf, type Lang } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
 import { sentences, useTeacherVoice } from "./useTeacherVoice";
 import { finishClassAction, startClassPractice } from "../actions";
+import type { NcertTextMode } from "@/config/content";
+import { ClassDoubt } from "./ClassDoubt";
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
 type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLabel; explanation: string };
@@ -30,7 +32,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
  * variants), then the worked example, this section's top misunderstandings, and the check one question at a time with
  * instant feedback. A wrong answer re-teaches the point closest to the question. Marked by plain code in the browser.
  */
-export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; id: string }) {
+export function ClassPlayer({ data, lang, id, mode }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode }) {
   type Step = { kind: "open" } | { kind: "point"; i: number } | { kind: "example" } | { kind: "traps" } | { kind: "q"; i: number } | { kind: "end" };
   const steps = useMemo<Step[]>(
     () => [
@@ -50,6 +52,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
   const voice = useTeacherVoice(lang);
   const [saved, setSaved] = useState<boolean | null>(null);
   const [auto, setAuto] = useState(false);
+  const [doubtOpen, setDoubtOpen] = useState(false); // the class waits while the student asks a doubt
   // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
   const store = (k: string, v?: string) => {
     try {
@@ -144,9 +147,12 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
     return [say("lessonScore", { c, n: data.check.length }), say(c === data.check.length ? "classEndAll" : "classEndSome"), say("classRecap"), ...recap];
   })();
   const key = script.join(" ");
-  const { on: voiceOn, say: speak } = voice;
+  const { on: voiceOn, say: speak, stop: stopVoice } = voice;
+  useEffect(() => {
+    if (doubtOpen) stopVoice();
+  }, [doubtOpen, stopVoice]);
   // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
-  const autoNext = auto && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i));
+  const autoNext = auto && !doubtOpen && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i));
   useEffect(() => {
     const here = at;
     if (voiceOn) speak(script, autoNext ? () => setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900) : undefined);
@@ -317,6 +323,7 @@ export function ClassPlayer({ data, lang, id }: { data: ClassData; lang: Lang; i
             {t(lang, "classDifferently")}
           </button>
         )}
+        {step.kind !== "end" && <ClassDoubt lang={lang} mode={mode} sectionId={id} open={doubtOpen} setOpen={setDoubtOpen} />}
         {step.kind !== "end" && (
           <button type="button" className={buttonCls} onClick={next} disabled={step.kind === "q" && picked[step.i] === null}>
             {step.kind === "point" ? t(lang, "classGotIt") : t(lang, "classNext")}

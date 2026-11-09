@@ -14,6 +14,7 @@ import { pageAll } from "@/lib/db/pageAll";
 import { personalKind, sectionRecord } from "@/lib/classOpening";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
+import { ncertTextMode } from "@/config/content";
 import { ClassPlayer, type ClassData } from "./ClassPlayer";
 
 type Params = Promise<{ sectionId: string }>;
@@ -115,7 +116,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   return (
     <Shell nav title={title} lang={lang}>
       {e && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "classPracticeNone")}</p>}
-      <ClassPlayer data={data} lang={lang} id={sectionId} />
+      <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} />
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>
         <Link href={`/ncert/read/${section.chapter_id}`} className={linkCls}>{t(lang, "lessonBack")}</Link>
