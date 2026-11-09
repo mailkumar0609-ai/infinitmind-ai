@@ -123,7 +123,7 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
     return { section: null, status: "paused an hour: fewer than 3 of the last 12 lessons passed" };
   }
   // teaching layers for approved lessons (2 calls each, they make a lesson ready for class) and new lessons run side by side
-  const layersP = buildNextTeachingLayers(db, slots).catch((e) => [{ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 120)}` }] as OneResult[]);
+  const layersP = buildNextTeachingLayers(db, slots).catch((e) => [{ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 400)}` }] as OneResult[]);
   const nexts = await nextSections(db, slots);
   const results = await Promise.all(nexts.map((n) => writeOne(db, n)));
   const layers = (await layersP).filter((r) => r.section);
@@ -131,7 +131,7 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
   if (!all.length) return { section: null, status: "all sections written" };
   const count = (pred: (r: OneResult) => boolean) => all.filter(pred).length;
   const status = `${count((r) => r.status === "approved")} lessons approved, ${count((r) => r.status === "draft")} rejected, ${count((r) => r.status.startsWith("teaching layer approved"))} layers, ${count((r) => r.status.startsWith("stopped") || r.status.includes("retry") || r.status.includes("failed"))} stopped`;
-  return { section: all[0].section, status, results: all.map((r) => ({ section: r.section, status: r.status.slice(0, 60) })) };
+  return { section: all[0].section, status, results: all.map((r) => ({ section: r.section, status: r.status.slice(0, 400) })) };
 }
 
 /** Teaching layers (teachingLayer.ts) for up to `n` approved lessons that have none: 1 writer call + 1 fact check each. */
@@ -140,7 +140,7 @@ export async function buildNextTeachingLayers(db: SupabaseClient, n: number): Pr
   const { data: done } = await db.from("lesson_teaching").select("lesson_id").eq("version", TEACHING_VERSION);
   const have = new Set((done ?? []).map((d) => d.lesson_id as string));
   const todo = (lessons ?? []).filter((x) => !have.has(x.id as string)).slice(0, n);
-  return Promise.all(todo.map((l) => layerFor(db, l as { id: string; section_id: string; content: unknown; sources: unknown }).catch((e) => ({ section: l.section_id as string, status: `layer stopped: ${(e as Error).message.slice(0, 100)}` }))));
+  return Promise.all(todo.map((l) => layerFor(db, l as { id: string; section_id: string; content: unknown; sources: unknown }).catch((e) => ({ section: l.section_id as string, status: `layer stopped: ${(e as Error).message.slice(0, 400)}` }))));
 }
 
 async function layerFor(db: SupabaseClient, l: { id: string; section_id: string; content: unknown; sources: unknown }): Promise<OneResult> {
