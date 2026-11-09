@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-07T17:07:42+00:00",
+ "generated_at": "2026-11-08T23:56:20+00:00",
  "ok": true,
  "stages": {
   "tests": {
@@ -45,11 +45,11 @@
     2026
    ],
    "metrics": {
-    "coverage": 0.4205,
-    "section_baseline": 0.3041,
-    "challenger": 0.4205,
-    "champion": 0.4205,
-    "setter": 0.386
+    "coverage": 0.4178,
+    "section_baseline": 0.3076,
+    "challenger": 0.4176,
+    "champion": 0.4178,
+    "setter": 0.377
    },
    "promoted": false
   },
@@ -76,7 +76,7 @@
   "paragraph": {
    "version": "para-hot-v1-biology",
    "target_year": 2027,
-   "rows": 634,
+   "rows": 645,
    "file": "data/processed/paragraph_plan_biology.jsonl",
    "test_years": [
     2022,
@@ -86,32 +86,32 @@
     2026
    ],
    "metrics": {
-    "in_list": 0.8505,
-    "within_25": 0.4777,
-    "within_50": 0.7619,
-    "listed_share_of_ncert": 60.058
+    "in_list": 0.8545,
+    "within_25": 0.4792,
+    "within_50": 0.7625,
+    "listed_share_of_ncert": 61.522
    },
    "by_year": [
     {
      "year": 2022,
      "questions": 78,
-     "listed_share_of_ncert": 55.86,
+     "listed_share_of_ncert": 57.39,
      "in_list": 0.8717948717948718,
      "within_25": 0.5769230769230769,
-     "within_50": 0.8205128205128205
+     "within_50": 0.8076923076923077
     },
     {
      "year": 2023,
-     "questions": 80,
-     "listed_share_of_ncert": 57.5,
-     "in_list": 0.85,
-     "within_25": 0.4625,
-     "within_50": 0.7375
+     "questions": 81,
+     "listed_share_of_ncert": 59.04,
+     "in_list": 0.8641975308641975,
+     "within_25": 0.48148148148148145,
+     "within_50": 0.7530864197530864
     },
     {
      "year": 2024,
      "questions": 93,
-     "listed_share_of_ncert": 59.31,
+     "listed_share_of_ncert": 60.76,
      "in_list": 0.8924731182795699,
      "within_25": 0.4731182795698925,
      "within_50": 0.8279569892473119
@@ -119,7 +119,7 @@
     {
      "year": 2025,
      "questions": 89,
-     "listed_share_of_ncert": 62.65,
+     "listed_share_of_ncert": 64.05,
      "in_list": 0.8202247191011236,
      "within_25": 0.4044943820224719,
      "within_50": 0.7078651685393258
@@ -127,9 +127,9 @@
     {
      "year": 2026,
      "questions": 176,
-     "listed_share_of_ncert": 64.97,
-     "in_list": 0.8181818181818182,
-     "within_25": 0.4715909090909091,
+     "listed_share_of_ncert": 66.37,
+     "in_list": 0.8238636363636364,
+     "within_25": 0.4602272727272727,
      "within_50": 0.7159090909090909
     }
    ]
@@ -371,7 +371,7 @@
   {
    "name": "line ranking beats section ranking",
    "ok": true,
-   "detail": "0.4205 vs 0.3041"
+   "detail": "0.4178 vs 0.3076"
   },
   {
    "name": "one reading-order row per NCERT line",
@@ -381,7 +381,7 @@
   {
    "name": "hot paragraphs hold most questions",
    "ok": true,
-   "detail": "0.8505 of questions in 634 paragraphs"
+   "detail": "0.8545 of questions in 645 paragraphs"
   },
   {
    "name": "physics_line ranking beats section ranking",
@@ -461,7 +461,7 @@
   {
    "name": "line accuracy held",
    "ok": true,
-   "detail": "0.4205 vs last 0.4205"
+   "detail": "0.4178 vs last 0.4205"
   },
   {
    "name": "section accuracy held",

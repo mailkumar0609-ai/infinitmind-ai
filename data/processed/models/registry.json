@@ -10,11 +10,11 @@
    0.05
   ],
   "metrics": {
-   "coverage": 0.4205,
-   "section_baseline": 0.3041,
-   "challenger": 0.4205,
-   "champion": 0.4205,
-   "setter": 0.386
+   "coverage": 0.4178,
+   "section_baseline": 0.3076,
+   "challenger": 0.4176,
+   "champion": 0.4178,
+   "setter": 0.377
   }
  },
  "section": {
@@ -36,10 +36,10 @@
   "version": "para-hot-v1-biology",
   "target_year": 2027,
   "metrics": {
-   "in_list": 0.8505,
-   "within_25": 0.4777,
-   "within_50": 0.7619,
-   "listed_share_of_ncert": 60.058
+   "in_list": 0.8545,
+   "within_25": 0.4792,
+   "within_50": 0.7625,
+   "listed_share_of_ncert": 61.522
   }
  },
  "physics_line": {
