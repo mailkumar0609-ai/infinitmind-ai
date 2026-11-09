@@ -2,6 +2,11 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — Sign-in options decision
+
+- Founder asked for Google sign-in now, phone later. Google sign-in already exists (web + Android Custom Tab, OAuth app in production, 3 Nov).
+- Phone OTP is parked: needs an SMS provider in Supabase and India DLT registration (start that first, it is slow), then a phone step in login/signup and an audit of e-mail assumptions (reminders, parent-consent check, export).
+
 ## 2026-11-09 — Beta note on Teach page; pilot plan
 
 - Teach page shows a "Beta" note (en/hi) that classes cover a few chapters; `docs/PILOT.md` is the beta checklist.
