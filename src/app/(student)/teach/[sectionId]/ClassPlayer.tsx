@@ -39,7 +39,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
  * variants), then the worked example, this section's top misunderstandings, and the check one question at a time with
  * instant feedback. A wrong answer re-teaches the point closest to the question. Marked by plain code in the browser.
  */
-export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode; nextLesson?: { id: string; title: string } | null }) {
+export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode; nextLesson?: { id: string; title: string; today?: boolean } | null }) {
   type Step = { kind: "open" } | { kind: "point"; i: number } | { kind: "example" } | { kind: "traps" } | { kind: "q"; i: number } | { kind: "end" };
   const steps = useMemo<Step[]>(
     () => [
@@ -102,6 +102,9 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
       .catch(() => setSaved(false));
   }, [at, steps, saved, picked, id]);
   const step = steps[at];
+  // about 2 minutes a point, 1 a quick question, 3 for the example, 1 for mistakes and 1 for the summary
+  const minutes = Math.max(10, Math.round(data.points.length * 2 + data.check.length + (data.example ? 3 : 0) + (data.traps.length ? 1 : 0) + 1));
+  const stage = t(lang, ({ open: "classStageIntro", point: "classStageTeach", q: "classStageQuick", example: "classStageExample", traps: "classStageTraps", end: "classStageEnd" } as const)[step.kind]);
 
   // the end-of-class recap: the first sentence of every point
   const recap = data.points.map((p) => sentences(plain(p.text))[0] ?? "").filter(Boolean);
@@ -201,6 +204,9 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
 
   return (
     <div className="flex flex-col gap-4">
+      <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+        {stage} · {at + 1}/{steps.length}
+      </p>
       <div className="flex items-center justify-between gap-2">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
           <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round((at / (steps.length - 1)) * 100)}%` }} />
@@ -241,7 +247,24 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
       </div>
 
       <section className="min-h-56 rounded-2xl border border-zinc-200 bg-white p-5 text-lg leading-relaxed shadow-sm dark:border-zinc-800 dark:bg-zinc-900" aria-live="polite">
-        {step.kind === "open" && <p>{read(data.opening!)}</p>}
+        {step.kind === "open" && (
+          <>
+            <p>{read(data.opening!)}</p>
+            <div className="mt-4 rounded-xl border border-zinc-200 p-3 text-base dark:border-zinc-700">
+              <p className="mb-1 flex justify-between text-sm font-semibold">
+                <span>{t(lang, "classAgenda")}</span>
+                <span className="font-normal text-zinc-500">{tf(lang, "classMinutes", { m: minutes })}</span>
+              </p>
+              <ol className="list-decimal pl-5 text-sm">
+                <li>{tf(lang, "classAgendaTeach", { n: data.points.length })}</li>
+                {data.check.length > 0 && <li>{tf(lang, "classAgendaQuick", { n: data.check.length })}</li>}
+                {data.example && <li>{t(lang, "classAgendaExample")}</li>}
+                {data.traps.length > 0 && <li>{t(lang, "classAgendaTraps")}</li>}
+                <li>{t(lang, "classAgendaSummary")}</li>
+              </ol>
+            </div>
+          </>
+        )}
         {step.kind === "point" && (
           <>
             <p className="mb-2 text-xs font-semibold text-brand-700 dark:text-brand-300">
@@ -332,9 +355,12 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
             {saved && <p className="text-sm text-emerald-700 dark:text-emerald-400">✓ {t(lang, "classSaved")}</p>}
             {nextLesson && (
               <Link href={`/teach/${nextLesson.id}`} className={`${buttonCls} self-start`}>
-                {tf(lang, "classNextClass", { t: nextLesson.title })}
+                ▶ {tf(lang, nextLesson.today === false ? "classTomorrowNext" : "classNextClass", { t: nextLesson.title })}
               </Link>
             )}
+            <Link href="/teach" className={`${secondaryButtonCls} self-start`}>
+              {t(lang, "schedBack")}
+            </Link>
             <form action={startClassPractice} className="mt-2 flex flex-col gap-1">
               <input type="hidden" name="section" value={id} />
               <button type="submit" className={`${buttonCls} self-start`}>

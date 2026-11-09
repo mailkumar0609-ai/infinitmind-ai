@@ -10,6 +10,7 @@ import type { Variant } from "@/lib/agents/teachingLayer";
 import { sectionMisconceptions } from "@/lib/agents/teachingLayer";
 import { chapterMisconceptions } from "@/lib/agent/trapServer";
 import { cachedHindi, translateItems } from "@/lib/agent/translateServer";
+import { nextScheduled } from "@/lib/agent/classSessionServer";
 import { pageAll } from "@/lib/db/pageAll";
 import { personalKind, sectionRecord } from "@/lib/classOpening";
 import { figuresForPoints, nextClass } from "@/lib/classPlan";
@@ -36,7 +37,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   const { sectionId } = await params;
   const { e } = await searchParams;
   if (!SECTION_ID_RE.test(sectionId)) notFound();
-  const { profile } = await requireStudent(`/teach/${sectionId}`);
+  const { user, profile } = await requireStudent(`/teach/${sectionId}`);
   const lang = profile.preferredLanguage;
   const db = await getSupabaseServer();
   const [{ data: rows }, { data: section }] = await Promise.all([
@@ -81,7 +82,10 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     db.from("ncert_sections").select("id, section_no, title_en").eq("chapter_id", section.chapter_id as string).eq("in_current_syllabus", true),
     db.from("lessons").select("section_id").eq("chapter_id", section.chapter_id as string).eq("lang", "en").eq("status", "approved").is("withdrawn_at", null),
   ]);
-  const next = nextClass((chapSecs ?? []) as { id: string; section_no: string; title_en: string }[], new Set((readyRows ?? []).map((r) => r.section_id as string)), sectionId);
+  const inSchedule = await nextScheduled(user.id, sectionId).catch(() => null);
+  const chapterNext = nextClass((chapSecs ?? []) as { id: string; section_no: string; title_en: string }[], new Set((readyRows ?? []).map((r) => r.section_id as string)), sectionId);
+  // after this class: the next class of the student's timetable (else the next ready section of this chapter)
+  const next = inSchedule ?? (chapterNext ? { ...chapterNext, today: true } : null);
   // NCERT figures on the board: the figure a point's cited NCERT text refers to (images already in /ncert-fig)
   const chapterFigs = ((figuresByChapter as unknown as Record<string, Record<string, { caption: string; w: number; h: number }>>)[section.chapter_id as string] ?? {});
   const figIds = figuresForPoints(c.idea, ((lesson.sources as { n: number; text: string }[] | null) ?? []), new Set(Object.keys(chapterFigs).filter((k) => !k.startsWith("t"))));
@@ -133,6 +137,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
       {e && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "classPracticeNone")}</p>}
       <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} nextLesson={next} />
       <div className="flex flex-wrap gap-4 text-sm">
+        <Link href="/teach" className={linkCls}>{t(lang, "schedBack")}</Link>
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>
         <Link href={`/ncert/read/${section.chapter_id}`} className={linkCls}>{t(lang, "lessonBack")}</Link>
       </div>

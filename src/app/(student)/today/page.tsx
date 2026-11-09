@@ -215,7 +215,7 @@ function TodayClassCard({ lang, c }: { lang: Lang; c: TodayClass }) {
         ▶ {t(lang, "todayClassStart")}
       </Link>
       <Link href="/teach" className={linkCls}>
-        {t(lang, "classLibAll")}
+        {t(lang, "schedTitle")}
       </Link>
     </section>
   );

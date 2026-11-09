@@ -34,3 +34,8 @@ export type AiKind = "tutor" | "explain" | "agent";
  * least this. gte-small scores related text ~0.85–0.92 and unrelated NCERT text up to ~0.83 (measured 2026-10-29).
  */
 export const SEMANTIC_MIN_SIM = 0.85;
+
+/** AI-teacher classes in a student's daily timetable (the class schedule, `/teach`). About 15 minutes each. */
+export const CLASSES_PER_DAY = 2;
+/** Days of upcoming classes shown in the schedule. */
+export const SCHEDULE_DAYS = 6;
