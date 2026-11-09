@@ -31,3 +31,34 @@ export function nextClass(sections: { id: string; section_no: string; title_en: 
   const next = ordered.slice(at + 1).find((x) => ready.has(x.id));
   return next ? { id: next.id, title: `${next.section_no} ${next.title_en}` } : null;
 }
+
+const FIG_RE = /\bFig(?:ure|s?\.?)?\s*(\d{1,2}\.\d{1,2})/gi;
+
+/** Figure numbers an NCERT text refers to ("Figure 2.1", "Fig. 2.1", "(Fig 2.1)"), in the order they appear. */
+export function figureRefs(text: string): string[] {
+  return [...new Set([...text.matchAll(FIG_RE)].map((m) => m[1]))];
+}
+
+/**
+ * One NCERT figure for each teaching point: the first figure its cited sources refer to that exists in the chapter's
+ * figure list; a figure is shown once, on the first point that cites it.
+ */
+export function figuresForPoints(
+  points: { cite: number[] }[],
+  sources: { n: number; text: string }[],
+  available: Set<string>,
+): (string | null)[] {
+  const used = new Set<string>();
+  return points.map((p) => {
+    for (const n of p.cite) {
+      const src = sources.find((s) => s.n === n);
+      for (const f of src ? figureRefs(src.text) : []) {
+        if (available.has(f) && !used.has(f)) {
+          used.add(f);
+          return f;
+        }
+      }
+    }
+    return null;
+  });
+}

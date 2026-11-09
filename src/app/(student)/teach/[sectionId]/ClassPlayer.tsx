@@ -16,7 +16,7 @@ type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLab
 export interface ClassData {
   title: string;
   opening: string | null;
-  points: { text: string; analogy: string | null; steps: string | null; ask?: string | null; memory?: string | null }[];
+  points: { text: string; analogy: string | null; steps: string | null; ask?: string | null; memory?: string | null; figure?: { src: string; caption: string; w: number; h: number } | null }[];
   example: { problem: string; steps: string[]; answer: string } | null;
   traps: { name: string; fix: string }[];
   check: Q[];
@@ -237,6 +237,13 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
               </div>
             )}
             <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : askOf(step.i) ? 1 : 0)}</p>
+            {data.points[step.i].figure && (
+              <figure className="mt-3 flex flex-col gap-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={data.points[step.i].figure!.src} alt={data.points[step.i].figure!.caption} width={data.points[step.i].figure!.w} height={data.points[step.i].figure!.h} loading="lazy" className="h-auto w-full max-w-[560px] rounded-md bg-white" />
+                <figcaption className="text-xs text-zinc-500">{data.points[step.i].figure!.caption} · NCERT</figcaption>
+              </figure>
+            )}
             {variant === 0 && data.points[step.i].memory && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-base dark:bg-amber-950">
                 <span className="mr-1 text-xs font-semibold">{t(lang, "classMemory")}:</span>

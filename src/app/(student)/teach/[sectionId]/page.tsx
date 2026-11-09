@@ -12,7 +12,8 @@ import { chapterMisconceptions } from "@/lib/agent/trapServer";
 import { cachedHindi, translateItems } from "@/lib/agent/translateServer";
 import { pageAll } from "@/lib/db/pageAll";
 import { personalKind, sectionRecord } from "@/lib/classOpening";
-import { nextClass } from "@/lib/classPlan";
+import { figuresForPoints, nextClass } from "@/lib/classPlan";
+import figuresByChapter from "../../../../../data/processed/ncert_figures.json";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
@@ -39,7 +40,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   const lang = profile.preferredLanguage;
   const db = await getSupabaseServer();
   const [{ data: rows }, { data: section }] = await Promise.all([
-    db.from("lessons").select("id, chapter_id, content").eq("section_id", sectionId).eq("lang", "en").order("created_at", { ascending: false }).limit(1),
+    db.from("lessons").select("id, chapter_id, content, sources").eq("section_id", sectionId).eq("lang", "en").order("created_at", { ascending: false }).limit(1),
     db.from("ncert_sections").select("section_no, title_en, chapter_id, chapters(name_en, name_hi)").eq("id", sectionId).maybeSingle(),
   ]);
   if (!section) notFound();
@@ -81,12 +82,19 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     db.from("lessons").select("section_id").eq("chapter_id", section.chapter_id as string).eq("lang", "en").eq("status", "approved").is("withdrawn_at", null),
   ]);
   const next = nextClass((chapSecs ?? []) as { id: string; section_no: string; title_en: string }[], new Set((readyRows ?? []).map((r) => r.section_id as string)), sectionId);
+  // NCERT figures on the board: the figure a point's cited NCERT text refers to (images already in /ncert-fig)
+  const chapterFigs = ((figuresByChapter as unknown as Record<string, Record<string, { caption: string; w: number; h: number }>>)[section.chapter_id as string] ?? {});
+  const figIds = figuresForPoints(c.idea, ((lesson.sources as { n: number; text: string }[] | null) ?? []), new Set(Object.keys(chapterFigs).filter((k) => !k.startsWith("t"))));
+  const figOf = (i: number) => {
+    const n = figIds[i];
+    return n ? { src: `/ncert-fig/${section.chapter_id}/${n}.webp`, caption: chapterFigs[n].caption, w: chapterFigs[n].w, h: chapterFigs[n].h } : null;
+  };
   const asked = lines.reduce((n, l) => n + Number(l.asked), 0);
 
   const en: ClassData = {
     title,
     opening: [open("en"), mine("en"), asked > 0 ? tf("en", "classAsked", { n: asked }) : "", misc[0] ? tf("en", "classWatch", { m: misc[0].name }) : ""].filter(Boolean).join(" "),
-    points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps"), ask: vOf(i, "ask"), memory: vOf(i, "memory") })),
+    points: c.idea.map((p, i) => ({ text: p.text, analogy: vOf(i, "analogy"), steps: vOf(i, "steps"), ask: vOf(i, "ask"), memory: vOf(i, "memory"), figure: figOf(i) })),
     example: c.example ? { problem: c.example.problem, steps: c.example.steps, answer: c.example.answer } : null,
     traps: [{ name: t("en", "classTopMistake"), fix: c.trap.text.replace(/\s*\[\d{1,2}\]/g, "") }, ...misc.map((m) => ({ name: m.name, fix: m.fix }))],
     check: c.check.map((q) => ({ stem: q.stem, options: q.options, answer: q.answer, explanation: q.explanation })),
@@ -108,7 +116,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
     data = {
       ...en,
       opening: [open("hi"), mine("hi"), asked > 0 ? tf("hi", "classAsked", { n: asked }) : "", misc[0] ? tf("hi", "classWatch", { m: h("t1n", misc[0].name) }) : ""].filter(Boolean).join(" "),
-      points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps), ask: p.ask && h(`p${i}q`, p.ask), memory: p.memory && h(`p${i}m`, p.memory) })),
+      points: en.points.map((p, i) => ({ text: h(`p${i}`, p.text), analogy: p.analogy && h(`p${i}a`, p.analogy), steps: p.steps && h(`p${i}s`, p.steps), ask: p.ask && h(`p${i}q`, p.ask), memory: p.memory && h(`p${i}m`, p.memory), figure: p.figure })),
       example: en.example && { problem: h("ex", en.example.problem), answer: h("exa", en.example.answer), steps: en.example.steps.map((s, i) => h(`ex${i}`, s)) },
       traps: en.traps.map((x, i) => ({ name: i === 0 ? t("hi", "classTopMistake") : h(`t${i}n`, x.name), fix: h(`t${i}f`, x.fix) })),
       check: en.check.map((q, i) => ({
