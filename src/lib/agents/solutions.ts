@@ -71,3 +71,9 @@ export function partitionFailures(rows: { q?: string; why?: string; v?: number }
 
 /** Errors from the AI service itself (rate limit, overload, timeout): never recorded against the question. */
 export const TRANSIENT = /\b(429|500|502|503|504)\b|rate.?limit|quota|overload|unavailable|timed? ?out|ETIMEDOUT|ECONNRESET|fetch failed/i;
+
+/**
+ * Stop a run early when a kind of solution almost never passes (so a bad prompt or checker cannot burn the budget, as
+ * the lesson loop did on 8 Nov 2026): after at least `min` attempts, fewer than 1 in 4 passing.
+ */
+export const lowYield = (attempts: number, passes: number, min = 8) => attempts >= min && passes * 4 < attempts;

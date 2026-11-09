@@ -1,9 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { llmConfigured } from "@/lib/llm";
-import { BudgetExceeded, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
-import { calculationBody, isCalculation, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
+import { getLLM, llmConfigured } from "@/lib/llm";
+import { BudgetExceeded, budgetedLLM, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
+import { calculationBody, isCalculation, lowYield, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "@/lib/agents/solutions";
 import { explainQuestion } from "@/lib/agents/explainer";
 import { fastLLM, solutionSources } from "@/lib/rag/server";
 import { chapterWeight } from "@/lib/course/server";
@@ -25,7 +25,10 @@ const MAX_PER_RUN = 40;
  * credited OpenStax passages) and calculation retries the stronger model (LLM_STRONG_MODEL) when one is set.
  * "code got (X), official key is (Y)" is never retried: the key is never changed (rule 5).
  */
-const CHECKS_VERSION = 2;
+const CHECKS_VERSION = 3;
+// v3 (9 Nov 2026): 509 of 636 failures were concept questions on the small model (writer refusals and a checker that
+// disagreed with itself; only 11 ever passed). Concept questions now use the main model for writer and checker, and the
+// writer may explain from any passage that states the fact. Calculation stays on the small model: code proves it.
 
 
 export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
@@ -69,6 +72,9 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
   out.remaining = todo.length;
 
   const llm = fastLLM("solutions");
+  const conceptWriter = budgetedLLM("solutions", db, getLLM());
+  const conceptChecker = budgetedLLM("solutions-check", db, getLLM());
+  let conceptTried = 0;
   for (const q of todo.slice(0, MAX_PER_RUN)) {
     if (Date.now() - started > DEADLINE_MS) break;
     if (!(await nightCallsLeft(db))) {
@@ -90,9 +96,14 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
         checkedBy = "code: every step calculated, numbers from the question, result = official key";
         out.calculation++;
       } else {
+        if (lowYield(conceptTried, out.concept)) {
+          out.stopped = `concept solutions pass too rarely (${out.concept} of ${conceptTried}); stopped to protect the budget`;
+          break;
+        }
+        conceptTried++;
         const src = await solutionSources(q.id, q.stem_en, options.map((o) => o.text).join(" "), q.chapter_id);
         if (!src.length) throw new Error("no NCERT passage found");
-        const r = await explainQuestion({ stem: q.stem_en, options: Object.fromEntries(options.map((o) => [o.label, o.text])), answer: q.answer }, src, "en", { llm, checker: fastLLM("solutions-check") });
+        const r = await explainQuestion({ stem: q.stem_en, options: Object.fromEntries(options.map((o) => [o.label, o.text])), answer: q.answer }, src, "en", { llm: conceptWriter, checker: conceptChecker });
         if (r.outcome.kind !== "answer" || !r.checked) throw new Error(r.outcome.kind !== "answer" ? "NCERT passages do not support the key" : "second check did not agree");
         const cited = new Set(r.outcome.cited);
         body = r.outcome.text;

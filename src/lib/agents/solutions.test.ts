@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LLMProvider } from "@/lib/llm";
-import { calculationBody, isCalculation, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "./solutions";
+import { calculationBody, isCalculation, lowYield, partitionFailures, solveCalculation, TRANSIENT, type PastQuestion } from "./solutions";
 import { explainRequest } from "./explainer";
 
 const fake = (...replies: string[]): LLMProvider & { calls: number } => {
@@ -97,5 +97,15 @@ describe("explanations may use OpenStax only as a credited extra", () => {
     const r = explainRequest(q, [ncert, { ...ncert, n: 2, chunkId: "d1", credit: "OpenStax Chemistry 2e. Download for free at https://openstax.org", url: "https://openstax.org" }], "en");
     expect(r.system).toContain("Prefer NCERT");
     expect(r.messages[0].content).toContain("[2] Beyond NCERT");
+  });
+});
+
+describe("low-yield guard", () => {
+  it("stops only after enough attempts and fewer than 1 in 4 passing", () => {
+    expect(lowYield(7, 0)).toBe(false);
+    expect(lowYield(8, 1)).toBe(true);
+    expect(lowYield(8, 2)).toBe(false);
+    expect(lowYield(20, 4)).toBe(true);
+    expect(lowYield(20, 5)).toBe(false);
   });
 });
