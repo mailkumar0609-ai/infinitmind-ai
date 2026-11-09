@@ -162,7 +162,9 @@ export function useListen(lang: SpeechLang) {
         stopEngine = () => void stt.stop().catch(() => undefined);
         void (async () => {
           try {
-            let perm = (await stt.checkPermissions()).speechRecognition;
+            // a plugin call that never answers must not hang the turn
+            const within = <T,>(ms: number, p: Promise<T>) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+            let perm = (await within(8000, stt.checkPermissions())).speechRecognition;
             if (perm !== "granted") perm = (await stt.requestPermissions()).speechRecognition;
             if (perm !== "granted") {
               setError("not-allowed");
@@ -173,7 +175,10 @@ export function useListen(lang: SpeechLang) {
             return finish(false);
           }
           if (done) return;
-          await stt.stop().catch(() => undefined); // a recognizer still busy from before
+          // A recognizer still busy from before: stop it, but never wait for the answer. The plugin's stop() never
+          // resolves its promise (speech-recognition 7.0.1 android: stop() has no call.resolve()), so awaiting it hung
+          // the turn forever: the button showed "listening" and the microphone was never opened.
+          void stt.stop().catch(() => undefined);
           await new Promise((r) => setTimeout(r, LISTEN.settle));
           if (done) return;
           note(usePopup.current ? "mic open (phone dialog)" : "mic open");

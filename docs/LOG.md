@@ -2,6 +2,16 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-10 — ROOT CAUSE of Android voice never listening: plugin stop() never resolves
+
+- Found by reading the speech-recognition 7.0.1 Android source: `stop(call)` calls stopListening() but never `call.resolve()`.
+  `useListen` did `await stt.stop()` before opening the mic, so the turn hung forever there: the button said "listening"
+  (set on tap) but the microphone was never opened, no timers ran, nothing was heard. This also explains the earlier "nothing
+  happens" and the raise-hand "not listening" reports in the app.
+- Fix: stop() is fire-and-forget (never awaited); checkPermissions guarded with an 8 s timeout. Founder's screenshot
+  (Ask a doubt, "Listening… speak now", spoke "nucleotide", 20 s, nothing) matched exactly.
+- Not yet tested on the phone after this fix: founder to tap Speak and say a short sentence.
+
 ## 2026-11-10 — Android Speak: still no words → phone speech dialog fallback + "Voice check" line
 
 - Founder after the reliable-mode change: mic shows, no words appear. Cause not yet known (needs the phone's reply).
