@@ -2,6 +2,18 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-10 — Speak shows "listening" but hears nothing (Android): reliable recognizer mode
+
+- Symptom (founder): after tapping Speak the button turns blue and says listening; speaking writes nothing, no reply.
+- Cause found in the plugin source (speech-recognition 7.0.1): with `partialResults: true` the start() call resolves at once
+  and every recognizer error (busy, network, no service) is swallowed, since the call is already answered; the app waited for
+  events that never came. Fix: the native path now uses `partialResults: false` (the phone's recognizer ends the turn when the
+  student stops talking and returns the whole question); real recognizer failures show as "mic: <reason>" and Raise hand
+  asks again. Live words while speaking are given up on Android for reliability; the browser keeps live words.
+- The Android app without the speech plugin (old APK) used to fall back to the WebView's web speech, which opens the mic and
+  hears nothing. It now says "Voice needs the latest version of the app" and the typed box stays.
+- Not tested on a phone here. Founder: tap Speak, say a doubt, and tell me what appears (the words, or a "mic: …" line).
+
 ## 2026-11-10 — Speak: shows listening at once; says when the browser cannot listen
 
 - Founder: tapping Speak in "Ask a doubt" does nothing. Code traced: web and Android paths both start the mic and show the

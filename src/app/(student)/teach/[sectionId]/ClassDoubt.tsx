@@ -67,8 +67,9 @@ export function ClassDoubt({ lang, mode, sectionId, open, setOpen, onAnswer, sta
             🎤 {mic.heard ? tf(lang, "classHeard", { h: mic.heard }) : t(lang, "classListening")}
           </p>
         )}
-        {mic.error && !mic.listening && <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">{t(lang, mic.error === "not-allowed" || mic.error === "service-not-allowed" ? "classMicDenied" : mic.error === "unsupported" ? "classNoMic" : "classNotCaught")}</p>}
-        {!mic.supported && <p className="text-xs text-zinc-500">{t(lang, "classNoMic")}</p>}
+        {mic.error?.startsWith("mic:") && !mic.listening && <p role="alert" className="text-xs text-amber-700 dark:text-amber-300">{mic.error}</p>}
+        {mic.error && !mic.error.startsWith("mic:") && !mic.listening && <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">{t(lang, mic.error === "not-allowed" || mic.error === "service-not-allowed" ? "classMicDenied" : mic.error === "unsupported" ? "classNoMic" : "classNotCaught")}</p>}
+        {!mic.supported && <p className="text-xs text-zinc-500">{t(lang, mic.needsUpdate ? "classMicUpdate" : "classNoMic")}</p>}
         <div className="flex flex-wrap gap-2">
           {mic.supported && (
             <button type="button" onClick={speakDoubt} aria-pressed={mic.listening} className={mic.listening ? buttonCls : secondaryButtonCls}>

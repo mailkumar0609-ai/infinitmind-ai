@@ -32,6 +32,8 @@ export const LISTEN = {
   silence: 1800,
   /** Android: the final words arrive just after "stopped" */
   grace: 700,
+  /** Android's own recognizer: it ends the turn itself, this is only the safety limit */
+  nativeWait: 20_000,
   /** never listen longer than this */
   max: 30_000,
   /** right after the teacher's voice the phone's recognizer may still be busy */
@@ -48,6 +50,8 @@ export function useListen(lang: SpeechLang) {
   // the browser's recognition, or in the Android app (none in its WebView) the phone's own; decided after load
   const [engine, setEngine] = useState<"web" | "native" | null>(null);
   const supported = engine !== null;
+  // the Android app without the speech plugin (an older APK): its WebView "has" web speech that never hears anything
+  const [needsUpdate, setNeedsUpdate] = useState(false);
   useEffect(() => {
     // which speech engine the device has is only known in the browser, after the first render
     // In the Android app the phone's own recognition comes first: its WebView does define webkitSpeechRecognition,
@@ -55,8 +59,14 @@ export function useListen(lang: SpeechLang) {
     const n = nativeStt();
     if (n) {
       n.available()
-        .then((r) => setEngine(r.available ? "native" : ctor() ? "web" : null))
-        .catch(() => setEngine(ctor() ? "web" : null));
+        .then((r) => (r.available ? setEngine("native") : setNeedsUpdate(true)))
+        .catch(() => setNeedsUpdate(true));
+      return;
+    }
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setNeedsUpdate(true);
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -125,9 +135,9 @@ export function useListen(lang: SpeechLang) {
       };
       let stopEngine = () => {};
       /** the microphone is open: start the clocks (not while a permission prompt is shown) */
-      const begin = () => {
+      const begin = (noSpeechMs: number = LISTEN.noSpeech) => {
         setListening(true);
-        later(LISTEN.noSpeech, () => {
+        later(noSpeechMs, () => {
           if (last.trim()) return;
           stopEngine();
           finish(true);
@@ -154,34 +164,32 @@ export function useListen(lang: SpeechLang) {
             return finish(false);
           }
           if (done) return;
-          // live words (partialResults); the final words come the same way just after "stopped"
-          if (stt.addListener) {
-            const a = await stt.addListener("partialResults", (d) => words((d.matches?.[0] ?? "").trim()));
-            const b = await stt.addListener("listeningState", (d) => {
-              if (d.status === "stopped") later(LISTEN.grace, () => finish(true));
-            });
-            cleanups.push(() => void a.remove().catch(() => undefined), () => void b.remove().catch(() => undefined));
-          }
           await stt.stop().catch(() => undefined); // a recognizer still busy from before
           await new Promise((r) => setTimeout(r, LISTEN.settle));
           if (done) return;
-          begin();
+          begin(LISTEN.nativeWait);
           try {
-            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: !!stt.addListener, popup: false });
-            // without live events the whole result comes back here
+            // The phone's own recognizer ends the turn when the student stops talking and returns the whole question.
+            // (Live partial results were tried first: in that mode the plugin swallows every recognizer error, so a
+            // recognizer that failed showed "listening" forever and nothing else.)
+            const r = await stt.start({ language: lang === "hi" ? "hi-IN" : "en-IN", maxResults: 1, partialResults: false, popup: false });
             const text = ((r && (r as { matches?: string[] }).matches?.[0]) ?? "").trim();
             if (text) {
-              words(text);
-              finish(true);
-            } else if (!stt.addListener) finish(true);
+              last = text;
+              setHeard(text);
+            }
+            finish(true);
           } catch (e) {
             const msg = String((e as Error)?.message ?? e);
             if (/permission/i.test(msg)) {
               setError("not-allowed");
               return finish(false);
             }
-            if (!/match|timeout|speech/i.test(msg)) setError(`mic: ${msg.slice(0, 60)}`);
-            finish(true);
+            if (/match|timeout|speech/i.test(msg)) return finish(true); // nothing heard
+            // a real failure of the phone's recognizer: say what it was
+            setError(`mic: ${msg.slice(0, 80)}`);
+            finish(false);
+            onNothing?.();
           }
         })();
         return;
@@ -243,5 +251,5 @@ export function useListen(lang: SpeechLang) {
   }, [engine]);
 
   useEffect(() => () => endNow.current?.(false), []);
-  return { supported, listening, heard, error, listen, stop, finish };
+  return { supported, listening, heard, error, engine, needsUpdate, listen, stop, finish };
 }
