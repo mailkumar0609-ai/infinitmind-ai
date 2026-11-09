@@ -33,6 +33,8 @@ export function useListen(lang: SpeechLang) {
   const [engine, setEngine] = useState<"web" | "native" | null>(null);
   const supported = engine !== null;
   useEffect(() => {
+    // which speech engine the device has is only known in the browser, after the first render
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (ctor()) return setEngine("web");
     const n = nativeStt();
     if (n) n.available().then((r) => setEngine(r.available ? "native" : null)).catch(() => undefined);
@@ -47,7 +49,7 @@ export function useListen(lang: SpeechLang) {
 
   /** Listens once; `onFinal` gets what was said when the student stops talking. */
   const listen = useCallback(
-    (onFinal: (text: string) => void) => {
+    (onFinal: (text: string) => void, onNothing?: () => void) => {
       if (engine === "native") {
         const stt = nativeStt()!;
         setHeard("");
@@ -63,10 +65,14 @@ export function useListen(lang: SpeechLang) {
             setHeard(text);
             setListening(false);
             if (text.trim()) onFinal(text.trim());
-            else setError("no-speech");
+            else {
+              setError("no-speech");
+              onNothing?.();
+            }
           } catch {
             setListening(false);
             setError("no-speech");
+            onNothing?.();
           }
         })();
         return;
@@ -93,6 +99,7 @@ export function useListen(lang: SpeechLang) {
         setListening(false);
         if (rec.current === r) rec.current = null;
         if (final.trim()) onFinal(final.trim());
+        else onNothing?.();
       };
       rec.current = r;
       try {
@@ -105,6 +112,12 @@ export function useListen(lang: SpeechLang) {
     [lang, engine],
   );
 
+  /** "Done speaking": ends listening and keeps what was heard. */
+  const finish = useCallback(() => {
+    if (engine === "native") nativeStt()?.stop().catch(() => undefined);
+    else rec.current?.stop();
+  }, [engine]);
+
   useEffect(() => () => rec.current?.abort(), []);
-  return { supported, listening, heard, error, listen, stop };
+  return { supported, listening, heard, error, listen, stop, finish };
 }

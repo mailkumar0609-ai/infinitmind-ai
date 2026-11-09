@@ -29,11 +29,28 @@ export function useTeacherVoice(lang: SpeechLang) {
   const voice = useRef<SpeechSynthesisVoice | null>(null);
   // each reading has a number; a reading that was cut off (cancel) never calls its onDone
   const reading = useRef(0);
+  // a raised hand: stop after the sentence being read, then call this (see finishSentence)
+  const after = useRef<(() => void) | null>(null);
+  const speaking = useRef(false);
+  /** Ends the reading after the current sentence and runs `then` (at once when nothing is being read). */
+  const handOver = (mine: number) => {
+    if (!after.current || reading.current !== mine) return false;
+    const then = after.current;
+    after.current = null;
+    reading.current++;
+    speaking.current = false;
+    if (engine === "web") window.speechSynthesis.cancel();
+    setCurrent(-1);
+    then();
+    return true;
+  };
   // the browser's voice, or in the Android app (no speechSynthesis in its WebView) the phone's own text-to-speech;
   // decided after the page loads so the server and the phone draw the same first screen
   const [engine, setEngine] = useState<"web" | "native" | null>(null);
   const supported = engine !== null;
   useEffect(() => {
+    // which speech engine the device has is only known in the browser, after the first render
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEngine(typeof window !== "undefined" && "speechSynthesis" in window ? "web" : nativeTts() ? "native" : null);
   }, []);
 
@@ -47,6 +64,8 @@ export function useTeacherVoice(lang: SpeechLang) {
 
   const stop = useCallback(() => {
     reading.current++;
+    speaking.current = false;
+    after.current = null;
     if (engine === "web") window.speechSynthesis.cancel();
     if (engine === "native") nativeTts()?.stop().catch(() => undefined);
     setCurrent(-1);
@@ -57,6 +76,7 @@ export function useTeacherVoice(lang: SpeechLang) {
     (lines: string[], onDone?: () => void) => {
       if (!engine) return;
       const mine = ++reading.current;
+      speaking.current = true;
       if (engine === "native") {
         // one sentence at a time; each speak() ends when the sentence has been said
         const tts = nativeTts()!;
@@ -70,16 +90,26 @@ export function useTeacherVoice(lang: SpeechLang) {
             try {
               await tts.speak({ text, lang: lang === "hi" ? "hi-IN" : "en-IN", rate: (lang === "hi" ? 0.92 : 0.95) * speed, pitch: /\?$/.test(lines[i].trim()) ? 1.08 : 1, volume: 1, category: "playback" });
             } catch {
+              if (reading.current === mine) speaking.current = false;
               return; // stopped, or no voice for this language on the phone
             }
+            if (handOver(mine)) return;
           }
           if (reading.current !== mine) return;
+          speaking.current = false;
           setCurrent(-1);
           onDone?.();
         })();
         return;
       }
       window.speechSynthesis.cancel();
+      // the last sentence that will really be spoken calls onDone (an empty one is skipped)
+      const last = lines.map((l) => speakable(l, lang)).findLastIndex((x) => !!x);
+      if (last < 0) {
+        speaking.current = false;
+        onDone?.();
+        return;
+      }
       lines.forEach((line, i) => {
         const text = speakable(line, lang);
         if (!text) return;
@@ -92,18 +122,37 @@ export function useTeacherVoice(lang: SpeechLang) {
           if (reading.current === mine) setCurrent(i);
         };
         u.onend = () => {
-          if (i !== lines.length - 1 || reading.current !== mine) return;
+          if (handOver(mine)) return;
+          if (i !== last || reading.current !== mine) return;
+          speaking.current = false;
           setCurrent(-1);
           onDone?.();
         };
         window.speechSynthesis.speak(u);
       });
     },
+    // handOver only reads refs and the engine
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [lang, engine, speed],
   );
 
+  /** Like a teacher who sees a raised hand: finish the sentence being read, then `then` (at once if silent). */
+  const finishSentence = useCallback((then: () => void) => {
+    if (!engine || !speaking.current) return then();
+    after.current = then;
+    // a browser that never reports the end of a sentence must not keep the student waiting
+    const mine = reading.current;
+    setTimeout(() => {
+      if (after.current === then && reading.current === mine) handOver(mine);
+    }, 12_000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine]);
+
+  /** Says these lines and resolves when they have been said (at once when the phone has no voice). */
+  const sayAndWait = useCallback((lines: string[]) => new Promise<void>((done) => (engine ? say(lines, done) : done())), [engine, say]);
+
   useEffect(() => () => stop(), [stop]);
-  return { supported, on, setOn, say, stop, current, speed, setSpeed };
+  return { supported, on, setOn, say, stop, current, speed, setSpeed, finishSentence, sayAndWait };
 }
 
 export { sentences };

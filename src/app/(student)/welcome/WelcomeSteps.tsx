@@ -73,7 +73,8 @@ export function WelcomeSteps({ lang, text, stepLabels }: { lang: Lang; text: Wel
     }
   };
 
-  const Cta = () =>
+  // an element, not a component made during render (keeps React from rebuilding it on every render)
+  const cta =
     text.cta === "start_test" ? (
       <form action={startPredictionTest} className="flex">
         <button type="submit" className={`${buttonCls} w-full justify-center sm:w-auto`}>
@@ -192,7 +193,7 @@ export function WelcomeSteps({ lang, text, stepLabels }: { lang: Lang; text: Wel
               ))}
             </ul>
             <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-              <Cta />
+              {cta}
               {text.cta !== "today" && (
                 <Link href="/today" className={`${secondaryButtonCls} w-full justify-center text-center sm:w-auto`}>
                   {text.today}

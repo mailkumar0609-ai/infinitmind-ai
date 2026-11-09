@@ -9,6 +9,7 @@ import { sentences, useTeacherVoice } from "./useTeacherVoice";
 import { finishClassAction, startClassPractice } from "../actions";
 import type { NcertTextMode } from "@/config/content";
 import { ClassDoubt } from "./ClassDoubt";
+import { RaiseHand, type HandResult } from "./RaiseHand";
 import { pointOf } from "@/lib/classPlan";
 import { useListen } from "./useListen";
 import { spokenOption } from "@/lib/voiceInput";
@@ -31,7 +32,6 @@ export interface ClassData {
 const lowerFirst = (x: string) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
 /** Strips citation marks for the board and the voice ("…stroma [2]" → "…stroma"). */
 const plain = (s: string) => s.replace(/\s*\[\d{1,2}\]/g, "").replace(/\*\*/g, "");
-const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
 
 /**
  * One live class (AI teacher, phase 1): the lesson taught one step at a time on a board, read aloud by the device's
@@ -39,7 +39,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{5,}/g) ?? []);
  * variants), then the worked example, this section's top misunderstandings, and the check one question at a time with
  * instant feedback. A wrong answer re-teaches the point closest to the question. Marked by plain code in the browser.
  */
-export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode; nextLesson?: { id: string; title: string; today?: boolean } | null }) {
+export function ClassPlayer({ data, lang, id, mode, nextLesson, name = null }: { data: ClassData; lang: Lang; id: string; mode: NcertTextMode; nextLesson?: { id: string; title: string; today?: boolean } | null; name?: string | null }) {
   type Step = { kind: "open" } | { kind: "point"; i: number } | { kind: "example" } | { kind: "traps" } | { kind: "q"; i: number } | { kind: "end" };
   const steps = useMemo<Step[]>(
     () => [
@@ -64,7 +64,7 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
   const [saved, setSaved] = useState<boolean | null>(null);
   const [auto, setAuto] = useState(false);
   const [doubtOpen, setDoubtOpen] = useState(false); // the class waits while the student asks a doubt
-  const [handUp, setHandUp] = useState(false); // the doubt box opened by "Raise hand": it starts listening
+  const [handActive, setHandActive] = useState(false); // a raised hand: the class waits until the hand comes down
   // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
   const store = (k: string, v?: string) => {
     try {
@@ -76,10 +76,12 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
     return null;
   };
   useEffect(() => {
+    // restoring what this phone remembered once, after load (localStorage is not readable on the server)
     const prefs = store("teach-prefs");
     if (prefs) {
       const p = JSON.parse(prefs) as { on?: boolean; speed?: number; auto?: boolean };
       if (p.speed) voice.setSpeed(p.speed);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (p.auto) setAuto(true);
       if (p.on) voice.setOn(true);
     }
@@ -161,12 +163,13 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
     if (doubtOpen) stopVoice();
   }, [doubtOpen, stopVoice]);
   // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
-  const autoNext = auto && !doubtOpen && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i) && shown !== step.i);
+  const autoNext = auto && !doubtOpen && !handActive && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i) && shown !== step.i);
   const thinking = step.kind === "point" && variant === 0 && !!askOf(step.i) && shown !== step.i;
   useEffect(() => {
     const here = at;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    if (voiceOn) {
+    // a raised hand holds the class; when the hand comes down the teacher reads this step again
+    if (voiceOn && !handActive) {
       speak(
         script,
         thinking
@@ -184,7 +187,7 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
     return () => clearTimeout(timer);
     // re-read only when what is shown changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voiceOn, key]);
+  }, [voiceOn, key, handActive]);
   /** A text on the board, sentence by sentence, the sentence being read highlighted. */
   const read = (text: string, offset = 0) => (
     <>
@@ -333,6 +336,7 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
         )}
         {step.kind === "q" && (
           <Question
+            key={step.i}
             q={data.check[step.i]}
             n={step.i + 1}
             lang={lang}
@@ -397,13 +401,12 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
             setOpen={(v) => {
               setDoubtOpen(v);
               if (!v) {
-                setHandUp(false);
                 // back to class: the teacher says so and goes on from where the class was
                 if (voiceOn) speak([say("classBack"), ...script]);
                 else stopVoice();
               }
             }}
-            startListening={handUp}
+            startListening={false}
             onAnswer={(text, byVoice) => {
               // the teacher reads the answer aloud (the first sentences), when voice is on or the doubt was spoken
               if (voice.supported && (voiceOn || byVoice)) speak(sentences(plain(text)).slice(0, 8));
@@ -411,16 +414,25 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
           />
         )}
         {step.kind !== "end" && !doubtOpen && (
-          <button
-            type="button"
-            className={secondaryButtonCls}
-            onClick={() => {
-              setHandUp(true);
-              setDoubtOpen(true);
+          <RaiseHand
+            lang={lang}
+            mode={mode}
+            sectionId={id}
+            name={name}
+            voice={{ supported: voice.supported, speed: voice.speed, setSpeed: voice.setSpeed, stop: voice.stop, finishSentence: voice.finishSentence, sayAndWait: voice.sayAndWait }}
+            canExplainAgain={step.kind === "point" && !!(data.points[step.i].analogy || data.points[step.i].steps)}
+            onStart={() => setHandActive(true)}
+            onEnd={(r: HandResult) => {
+              if (r === "unclear" && step.kind === "point") {
+                // the next way of explaining this point that exists: analogy, then steps, then the lesson's own words
+                const p = data.points[step.i];
+                setVariant((v) => [1, 2, 0].map((d) => (v + d) % 3).find((x) => x !== v && (x === 0 || (x === 1 ? !!p.analogy : !!p.steps))) ?? v);
+              }
+              if (r === "next") next();
+              setHandActive(false);
             }}
-          >
-            ✋ {t(lang, "classRaiseHand")}
-          </button>
+            fallback={() => setDoubtOpen(true)}
+          />
         )}
         {step.kind !== "end" && (
           <button type="button" className={buttonCls} onClick={next} disabled={step.kind === "q" && picked[step.i] === null}>
@@ -437,10 +449,8 @@ function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | nu
   // answer by voice: "option B" (the teacher stops talking first so the microphone does not hear her)
   const mic = useListen(lang);
   const [missed, setMissed] = useState(false);
-  useEffect(() => setMissed(false), [q]);
   // one more try after a wrong answer: it does not change the score (the first answer counts), it only helps the student remember
   const [again, setAgain] = useState<"idle" | "trying" | OptionLabel>("idle");
-  useEffect(() => setAgain("idle"), [q]);
   const trying = again === "trying";
   return (
     <div className="flex flex-col gap-2 text-base">

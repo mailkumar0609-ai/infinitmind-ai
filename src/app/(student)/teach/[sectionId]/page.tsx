@@ -135,7 +135,7 @@ async function Class({ params, searchParams }: { params: Params; searchParams: S
   return (
     <Shell nav title={title} lang={lang}>
       {e && <p className="rounded-md bg-amber-50 p-2 text-sm dark:bg-amber-950/40">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "classPracticeNone")}</p>}
-      <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} nextLesson={next} />
+      <ClassPlayer data={data} lang={lang} id={sectionId} mode={ncertTextMode()} nextLesson={next} name={profile.displayName?.trim().split(/\s+/)[0] || null} />
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href="/teach" className={linkCls}>{t(lang, "schedBack")}</Link>
         <Link href={`/ncert/lesson/${sectionId}`} className={linkCls}>{t(lang, "classNotes")}</Link>
