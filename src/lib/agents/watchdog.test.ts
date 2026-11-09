@@ -35,6 +35,15 @@ describe("watchdog", () => {
     const quota = run("content", "2026-11-07T06:49:59", true, { generation: { why: ["429 You exceeded your current quota"] } });
     expect(assess({ ...healthy(), runs: [...healthy().runs, quota] }).issues[0].id).toBe("ai_quota");
   });
+  it("AI account out of credit, even when the job says ok → critical with the fix", () => {
+    const lessons = run("lessons", "2026-11-07T07:50:00", true, { results: [{ status: "layer stopped: LLM request failed: 400 Your credit balance is too low to access the Anthropic API." }] });
+    const r = assess({ ...healthy(), runs: [...healthy().runs, lessons] });
+    expect(r.level).toBe("critical");
+    expect(r.issues.map((i) => i.id)).toContain("ai_no_credit");
+    // an old failure (more than 12 hours ago) no longer counts
+    const old = run("lessons", "2026-11-06T09:00:00", true, { results: [{ status: "Your credit balance is too low" }] });
+    expect(assess({ ...healthy(), runs: [...healthy().runs, old] }).issues.map((i) => i.id)).not.toContain("ai_no_credit");
+  });
   it("scheduler silent for over 3 hours → critical", () => {
     expect(assess({ ...healthy("2026-11-07T14:05:00") }).issues.map((i) => i.id)).toContain("cron_stale");
   });

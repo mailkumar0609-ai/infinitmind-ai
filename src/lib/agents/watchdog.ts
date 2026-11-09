@@ -41,7 +41,8 @@ export interface Issue {
 const IST = 5.5 * 3600_000;
 export const indiaDay = (d: Date) => new Date(d.getTime() + IST).toISOString().slice(0, 10);
 const indiaHour = (d: Date) => new Date(d.getTime() + IST).getUTCHours();
-const QUOTA = /exceeded your current quota|quota|429|rate limit|AI service busy/i;
+const NO_CREDIT = /credit balance is too low/i;
+const QUOTA =/exceeded your current quota|quota|429|rate limit|AI service busy/i;
 
 export function assess(s: Snapshot): { level: Level; issues: Issue[] } {
   const issues: Issue[] = [];
@@ -73,6 +74,11 @@ export function assess(s: Snapshot): { level: Level; issues: Issue[] } {
     issues.push({ id: "email_failing", level: "critical", title: "E-mail is down: reminders go by push only", detail: `Since ${new Date(s.modes.emailDown.since).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} the mail server refuses (${s.modes.emailDown.reason ?? "no reason given"}). The healer stopped e-mail attempts; parent-consent requests are paused and students are told why. It tests e-mail once a day and switches it back on by itself.`, fix: "Renew the e-mail password: create a new Gmail app password and update SMTP_PASS in Vercel, then redeploy." });
   else if (s.reminders.failedToday > 0 && s.reminders.sentToday === 0)
     issues.push({ id: "email_failing", level: "critical", title: "Reminder e-mails are not being delivered", detail: `${s.reminders.failedToday} failed today${s.reminders.failingDays > 1 ? `, failing ${s.reminders.failingDays} days in a row` : ""}. The mail server said: ${s.reminders.lastError ?? "no reason given"}. Parental-consent e-mails use the same mail account.`, fix: "Renew the e-mail password: create a new Gmail app password and update SMTP_PASS in Vercel, then redeploy." });
+
+  // 3b. the AI provider refuses every call because the account has no credit (a job can still report "ok" then)
+  const noCredit = s.runs.some((r) => Date.parse(r.startedAt) > s.now.getTime() - 12 * 3600_000 && NO_CREDIT.test(JSON.stringify(r.summary ?? "") + (r.error ?? "")));
+  if (noCredit)
+    issues.push({ id: "ai_no_credit", level: "critical", title: "AI account is out of credit: lessons and AI features are failing", detail: "The AI provider answered \"credit balance is too low\". Nothing is being written and students may get no AI answers.", fix: "console.anthropic.com → Plans & Billing: add credit to the organization that owns ANTHROPIC_API_KEY (or put a key from the funded organization in Vercel and redeploy)." });
 
   // 4. the AI's daily allowance
   const quotaHit = s.runs.some((r) => indiaDay(new Date(r.startedAt)) === today && QUOTA.test(JSON.stringify(r.summary ?? "") + (r.error ?? "")) && /quota/i.test(JSON.stringify(r.summary ?? "") + (r.error ?? "")));

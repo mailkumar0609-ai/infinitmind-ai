@@ -2,6 +2,13 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-09 — Watchdog now catches an AI account with no credit
+
+- Found while testing the lesson job: every call was refused with 400 "credit balance is too low", yet the job reported ok
+  and nothing alerted. `watchdog.ts` adds issue `ai_no_credit` (critical) when any job run in the last 12 hours mentions
+  it; fix text points to console.anthropic.com billing / the funded organization's key. Test added.
+- Founder decision 2026-11-09: the $20 credit is for launch, not lesson building. Lesson job 10 stays PAUSED (cron.alter_job) and lessons are built later; launch goes ahead with the lessons already approved.
+
 ## 2026-11-06 — Question generation switched on (6/day, thin chapters first) and debugged live
 
 - Founder: "tell me to" → CONTENT_QUESTIONS_PER_RUN = 6 in Vercel; /api/agent/content also accepts NUDGE_SECRET so it can
