@@ -10,6 +10,11 @@ import { finishClassAction, startClassPractice } from "../actions";
 import type { NcertTextMode } from "@/config/content";
 import { ClassDoubt } from "./ClassDoubt";
 import { pointOf } from "@/lib/classPlan";
+import { useListen } from "./useListen";
+import { spokenOption } from "@/lib/voiceInput";
+
+/** Thinking time after the teacher asks a think-first question, before the answer is given (voice class). */
+const THINK_MS = 7000;
 
 const LABELS: OptionLabel[] = ["A", "B", "C", "D"];
 type Q = { stem: string; options: Record<OptionLabel, string>; answer: OptionLabel; explanation: string };
@@ -59,6 +64,7 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
   const [saved, setSaved] = useState<boolean | null>(null);
   const [auto, setAuto] = useState(false);
   const [doubtOpen, setDoubtOpen] = useState(false); // the class waits while the student asks a doubt
+  const [handUp, setHandUp] = useState(false); // the doubt box opened by "Raise hand": it starts listening
   // remembered on this phone: voice, speed, auto-play, and where the student stopped in this class
   const store = (k: string, v?: string) => {
     try {
@@ -122,7 +128,9 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
       const last = data.points.length - 1;
       const link = step.i === 0 ? say("classLinkFirst") : step.i === last ? say("classLinkLast") : say((["classLinkNext", "classLinkNow", "classLinkAlso"] as const)[(step.i - 1) % 3]);
       const ask = askOf(step.i);
-      return [...(ask ? [`${say("classThinkFirst")}. ${ask[0]}`] : []), `${link} ${lowerFirst(lines[0] ?? "")}`, ...lines.slice(1)];
+      // a think-first question is asked and the class waits; the answer and the explanation follow once it is revealed
+      if (ask && shown !== step.i) return [`${say("classThinkFirst")}. ${ask[0]}`];
+      return [...(ask ? [`${say("classAnswerIs")} ${ask[1]}`] : []), `${link} ${lowerFirst(lines[0] ?? "")}`, ...lines.slice(1)];
     }
     if (step.kind === "example" && data.example)
       return [say("classSayExample"), ...sentences(data.example.problem), ...data.example.steps.map((x, i) => `${say("classStep", { n: i + 1 })} ${x}`), say("classSayAnswer", { a: data.example.answer })];
@@ -145,14 +153,32 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
   })();
   const key = script.join(" ");
   const { on: voiceOn, say: speak, stop: stopVoice } = voice;
+  const here_i = () => (step.kind === "point" ? step.i : -1);
   useEffect(() => {
     if (doubtOpen) stopVoice();
   }, [doubtOpen, stopVoice]);
   // auto-play: after the teacher finishes a teaching step, the class moves on by itself (it waits at questions)
-  const autoNext = auto && !doubtOpen && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i));
+  const autoNext = auto && !doubtOpen && (step.kind === "open" || step.kind === "point" || step.kind === "example" || step.kind === "traps") && variant === 0 && !(step.kind === "point" && askOf(step.i) && shown !== step.i);
+  const thinking = step.kind === "point" && variant === 0 && !!askOf(step.i) && shown !== step.i;
   useEffect(() => {
     const here = at;
-    if (voiceOn) speak(script, autoNext ? () => setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900) : undefined);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (voiceOn) {
+      speak(
+        script,
+        thinking
+          ? () => {
+              // the teacher waits a few seconds for the student to think, then gives the answer
+              timer = setTimeout(() => setShown(here_i()), THINK_MS);
+            }
+          : autoNext
+            ? () => {
+                timer = setTimeout(() => setAt((a) => (a === here ? Math.min(a + 1, steps.length - 1) : a)), 900);
+              }
+            : undefined,
+      );
+    }
+    return () => clearTimeout(timer);
     // re-read only when what is shown changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceOn, key]);
@@ -230,21 +256,24 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
                 {shown === step.i ? (
                   <p className="mt-2 font-medium">{askOf(step.i)![1]}</p>
                 ) : (
-                  <button type="button" className={`${secondaryButtonCls} mt-2`} onClick={() => setShown(step.i)}>
-                    {t(lang, "classShowAnswer")}
-                  </button>
+                  <>
+                    {voiceOn && <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "classThinkTime")}</p>}
+                    <button type="button" className={`${secondaryButtonCls} mt-2`} onClick={() => setShown(step.i)}>
+                      {t(lang, "classShowAnswer")}
+                    </button>
+                  </>
                 )}
               </div>
             )}
-            <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : askOf(step.i) ? 1 : 0)}</p>
-            {data.points[step.i].figure && (
+            {!thinking && <p className="whitespace-pre-line">{read(pointText(step.i, variant), variant > 0 ? 1 : askOf(step.i) ? 1 : 0)}</p>}
+            {!thinking && data.points[step.i].figure && (
               <figure className="mt-3 flex flex-col gap-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={data.points[step.i].figure!.src} alt={data.points[step.i].figure!.caption} width={data.points[step.i].figure!.w} height={data.points[step.i].figure!.h} loading="lazy" className="h-auto w-full max-w-[560px] rounded-md bg-white" />
                 <figcaption className="text-xs text-zinc-500">{data.points[step.i].figure!.caption} · NCERT</figcaption>
               </figure>
             )}
-            {variant === 0 && data.points[step.i].memory && (
+            {!thinking && variant === 0 && data.points[step.i].memory && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-base dark:bg-amber-950">
                 <span className="mr-1 text-xs font-semibold">{t(lang, "classMemory")}:</span>
                 {plain(data.points[step.i].memory!)}
@@ -287,6 +316,7 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
             picked={picked[step.i]}
             onPick={(l) => setPicked((p) => p.map((x, k) => (k === step.i ? l : x)))}
             reteach={pointText(pointFor(data.check[step.i]), data.points[pointFor(data.check[step.i])].analogy ? 1 : 2)}
+            beforeListen={stopVoice}
           />
         )}
         {step.kind === "end" && (
@@ -332,7 +362,40 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
             {t(lang, "classDifferently")}
           </button>
         )}
-        {step.kind !== "end" && <ClassDoubt lang={lang} mode={mode} sectionId={id} open={doubtOpen} setOpen={setDoubtOpen} />}
+        {step.kind !== "end" && (
+          <ClassDoubt
+            lang={lang}
+            mode={mode}
+            sectionId={id}
+            open={doubtOpen}
+            setOpen={(v) => {
+              setDoubtOpen(v);
+              if (!v) {
+                setHandUp(false);
+                // back to class: the teacher says so and goes on from where the class was
+                if (voiceOn) speak([say("classBack"), ...script]);
+                else stopVoice();
+              }
+            }}
+            startListening={handUp}
+            onAnswer={(text, byVoice) => {
+              // the teacher reads the answer aloud (the first sentences), when voice is on or the doubt was spoken
+              if (voice.supported && (voiceOn || byVoice)) speak(sentences(plain(text)).slice(0, 8));
+            }}
+          />
+        )}
+        {step.kind !== "end" && !doubtOpen && (
+          <button
+            type="button"
+            className={secondaryButtonCls}
+            onClick={() => {
+              setHandUp(true);
+              setDoubtOpen(true);
+            }}
+          >
+            ✋ {t(lang, "classRaiseHand")}
+          </button>
+        )}
         {step.kind !== "end" && (
           <button type="button" className={buttonCls} onClick={next} disabled={step.kind === "q" && picked[step.i] === null}>
             {step.kind === "point" ? t(lang, "classGotIt") : t(lang, "classNext")}
@@ -343,8 +406,12 @@ export function ClassPlayer({ data, lang, id, mode, nextLesson }: { data: ClassD
   );
 }
 
-function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | null; onPick: (l: OptionLabel) => void; reteach: string }) {
-  const { q, n, lang, picked, onPick, reteach } = props;
+function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | null; onPick: (l: OptionLabel) => void; reteach: string; beforeListen: () => void }) {
+  const { q, n, lang, picked, onPick, reteach, beforeListen } = props;
+  // answer by voice: "option B" (the teacher stops talking first so the microphone does not hear her)
+  const mic = useListen(lang);
+  const [missed, setMissed] = useState(false);
+  useEffect(() => setMissed(false), [q]);
   // one more try after a wrong answer: it does not change the score (the first answer counts), it only helps the student remember
   const [again, setAgain] = useState<"idle" | "trying" | OptionLabel>("idle");
   useEffect(() => setAgain("idle"), [q]);
@@ -368,6 +435,29 @@ function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | nu
           </button>
         );
       })}
+      {!picked && !trying && mic.supported && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className={mic.listening ? buttonCls : secondaryButtonCls}
+            aria-pressed={mic.listening}
+            onClick={() => {
+              if (mic.listening) return mic.stop();
+              beforeListen();
+              setMissed(false);
+              mic.listen((text) => {
+                const l = spokenOption(text);
+                if (l) onPick(l);
+                else setMissed(true);
+              });
+            }}
+          >
+            🎤 {t(lang, mic.listening ? "classMicStop" : "classSayAnswer2")}
+          </button>
+          {mic.listening && <span role="status" className="text-sm">{mic.heard || t(lang, "classListening")}</span>}
+          {missed && <span role="alert" className="text-sm text-amber-700 dark:text-amber-300">{t(lang, "classNotCaught")}</span>}
+        </div>
+      )}
       {picked && (
         <div className="flex flex-col gap-1 text-sm">
           <p className="font-semibold">{picked === q.answer ? `✓ ${t(lang, "classRight")}` : t(lang, "classNotQuite")}</p>
