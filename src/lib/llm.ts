@@ -39,6 +39,12 @@ export interface LLMRequest {
   timeoutMs?: number;
   /** The reply must be one JSON object (providers that support it enforce valid JSON). */
   json?: boolean;
+  /**
+   * Skip the model's hidden reasoning for this call. Claude 5.x thinks before it writes and that thinking is billed as
+   * output tokens (a ~900-token lesson cost ~4,000 output tokens). Use it for writing jobs whose result is checked
+   * afterwards; keep thinking on for checks that must reason (a solver, a verifier).
+   */
+  noThinking?: boolean;
 }
 
 export interface LLMResponse {
@@ -150,8 +156,9 @@ const sampling = (model: string, t: number | undefined) => (noTemperature(model)
  * tags) ends inside the thinking block with no text at all. These light jobs do not need it: thinking is switched off.
  */
 /** Sonnet/Opus 5.x may think first and the thinking counts toward max_tokens: a small limit gets room for both. */
-const roomToThink = (model: string, n: number) => (noTemperature(model) && !/haiku/i.test(model) ? Math.max(n, 3000) : n);
-const thinkingOff = (model: string) => (/haiku-(?:[5-9]|\d{2,})/i.test(model) ? { thinking: { type: "disabled" } } : {});
+const roomToThink = (model: string, n: number, off = false) => (!off && noTemperature(model) && !/haiku/i.test(model) ? Math.max(n, 3000) : n);
+const is5x = (model: string) => /(?:haiku|sonnet|opus)-(?:[5-9]|\d{2,})/i.test(model);
+const thinkingOff = (model: string, off = false) => (/haiku-(?:[5-9]|\d{2,})/i.test(model) || (off && is5x(model)) ? { thinking: { type: "disabled" } } : {});
 
 class AnthropicProvider implements LLMProvider {
   constructor(
@@ -161,17 +168,26 @@ class AnthropicProvider implements LLMProvider {
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
     const model = req.model ?? this.defaultModel;
-    const res = await timedFetch(this.transport.url(model), {
-      method: "POST",
-      headers: this.transport.headers,
-      body: JSON.stringify(this.transport.body(model, {
-        max_tokens: roomToThink(model, req.maxTokens ?? 1024),
-        ...sampling(model, req.temperature),
-        ...thinkingOff(model),
-        system: req.system,
-        messages: toApiMessages(req.messages),
-      })),
-    }, req.timeoutMs);
+    const send = (off: boolean) =>
+      timedFetch(this.transport.url(model), {
+        method: "POST",
+        headers: this.transport.headers,
+        body: JSON.stringify(this.transport.body(model, {
+          max_tokens: roomToThink(model, req.maxTokens ?? 1024, off),
+          ...sampling(model, req.temperature),
+          ...thinkingOff(model, off),
+          system: req.system,
+          messages: toApiMessages(req.messages),
+        })),
+      }, req.timeoutMs);
+    let res = await send(!!req.noThinking);
+    if (!res.ok && req.noThinking && res.status === 400) {
+      // a model that does not accept the switch: ask again once with its default thinking
+      const msg = await res.text();
+      if (!/thinking/i.test(msg)) throw new Error(`LLM request failed: ${res.status} ${msg}`);
+      console.warn(`[llm] ${model} refused thinking=disabled; retrying with default thinking: ${msg.slice(0, 160)}`);
+      res = await send(false);
+    }
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       model?: string;

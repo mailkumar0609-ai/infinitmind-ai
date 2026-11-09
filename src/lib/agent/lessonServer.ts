@@ -111,6 +111,12 @@ export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminSer
   const slots = Math.min(parallel(), Math.floor(left / MAX_CALLS_PER_LESSON));
   if (slots < 1) return { section: null, status: "night allowance used" };
   if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
+  // yield guard: if the last 12 lessons mostly failed the checks (a bad prompt or a model change), stop spending for an
+  // hour instead of burning money on rejects; one run then tries again
+  const { data: recent } = await db.from("lessons").select("status,created_at").gte("created_at", RETRY_REJECTED_BEFORE).order("created_at", { ascending: false }).limit(12);
+  if (recent && recent.length >= 12 && recent.filter((r) => r.status === "approved").length < 3 && Date.now() - new Date(recent[0].created_at).getTime() < 60 * 60_000) {
+    return { section: null, status: "paused an hour: fewer than 3 of the last 12 lessons passed" };
+  }
   // teaching layers for approved lessons (2 calls each, they make a lesson ready for class) and new lessons run side by side
   const layersP = buildNextTeachingLayers(db, slots).catch((e) => [{ section: null, status: `layer stopped: ${(e as Error).message.slice(0, 120)}` }] as OneResult[]);
   const nexts = await nextSections(db, slots);

@@ -51,6 +51,7 @@ export function variantsRequest(sectionTitle: string, points: { text: string; ci
     json: true,
     maxTokens: 8000,
     timeoutMs: 150_000,
+    noThinking: true,
     temperature: 0.4,
   };
 }

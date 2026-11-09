@@ -288,7 +288,9 @@ export async function buildLesson(input: LessonInput, llm: { writer: LLMProvider
   if (!input.sources.some((s) => s.kind === "ncert")) {
     return { content: null, sources: input.sources, approve: false, model: null, checks: { problems: ["no NCERT passage"], ...empty, reasons: ["no NCERT passage"] } };
   }
-  let reply = await llm.writer.complete(lessonRequest(input));
+  // first draft without hidden reasoning (about 60% of the writer's output cost); the checks decide what goes live.
+  // The rewrite keeps thinking on because it must fix specific failures.
+  let reply = await llm.writer.complete({ ...lessonRequest(input), noThinking: true });
   let built = await checkLesson(reply.text, input, llm.checker);
   if (built.reasons.length > 0) {
     // One rewrite, told exactly what failed (code or checkers). The answer key is never changed by a checker.
