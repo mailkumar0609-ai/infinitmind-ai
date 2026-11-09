@@ -37,7 +37,12 @@ async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId:
   );
   const tried = new Set(rows.filter((r) => r.status === "approved" || r.created_at >= RETRY_REJECTED_BEFORE || !r.idea).map((r) => r.section_id));
   const out: { chapterId: string; sectionId: string }[] = [];
-  for (const ch of (chapters ?? []).map((c) => c.id as string).sort((a, b) => chapterWeight(b) - chapterWeight(a))) {
+  // LESSON_FOCUS_CHAPTERS (comma-separated chapter ids, in order): a small budget finishes these whole chapters first
+  // and writes nothing else; empty = every chapter, highest forecast weight first
+  const focus = (process.env.LESSON_FOCUS_CHAPTERS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const all = (chapters ?? []).map((c) => c.id as string);
+  const order = focus.length ? focus.filter((c) => all.includes(c)) : all.sort((a, b) => chapterWeight(b) - chapterWeight(a));
+  for (const ch of order) {
     if (out.length >= n) break;
     const { data: secs } = await db.from("ncert_sections").select("id, in_current_syllabus").eq("chapter_id", ch);
     const open = (secs ?? []).filter((s) => s.in_current_syllabus !== false && !tried.has(s.id as string)).map((s) => s.id as string);
