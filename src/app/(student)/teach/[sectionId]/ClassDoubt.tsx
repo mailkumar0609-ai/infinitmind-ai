@@ -20,7 +20,8 @@ export function ClassDoubt({ lang, mode, sectionId, open, setOpen, onAnswer, sta
   const byVoice = useRef(false);
   // speak the doubt: what is heard goes into the box and is asked at once
   const speakDoubt = () => {
-    if (mic.listening) return mic.stop();
+    // a second tap means "I have finished speaking": keep the words and ask (stop() would throw them away)
+    if (mic.listening) return mic.finish();
     mic.listen((text) => {
       if (!box.current) return;
       box.current.value = text.slice(0, 400);

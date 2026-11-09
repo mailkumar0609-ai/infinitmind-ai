@@ -2,6 +2,19 @@
 
 Newest entry first. Each entry: what changed · what's next · anything unsure.
 
+## 2026-11-10 — Speak button in "Ask a doubt", bug sweep
+
+- Speak in the class doubt box (and Say-the-answer in quick questions): since listening now continues through pauses, a
+  second tap ("Stop") called `mic.stop()`, which throws away what was heard, so the doubt was never asked. A second tap now
+  calls `mic.finish()` (keeps the words and asks); button reads "Done, ask it" / "Done speaking". Quick question: saying
+  nothing now shows "not caught" instead of nothing.
+- Daily missions crashed for some students ("[teach] … reading 'section_id'", 4 times in 2 days): teachServer read the
+  focus chapters' NCERT lines with `.limit(4000)`, but the database returns 1000 rows per request, so a picked line could
+  be missing. Now pages through all lines, and drops any picked line without its text.
+- Found, not code: every student doubt today failed with Anthropic "credit balance is too low" (Vercel runtime errors
+  15:03 UTC). Doubts / Ask / Raise-hand answers do not work until the API account has credit or the provider is switched.
+- Older errors already fixed: e-mail 535 (now Resend). Supabase logs: no Postgres errors.
+
 ## 2026-11-09 — Raise hand listens live and answers without silence
 
 - Founder: in the app, Raise hand did not catch the question properly and the reply did not feel real-time.

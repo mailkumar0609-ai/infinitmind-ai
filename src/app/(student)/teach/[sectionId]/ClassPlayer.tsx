@@ -492,17 +492,21 @@ function Question(props: { q: Q; n: number; lang: Lang; picked: OptionLabel | nu
             className={mic.listening ? buttonCls : secondaryButtonCls}
             aria-pressed={mic.listening}
             onClick={() => {
-              if (mic.listening) return mic.stop();
+              // a second tap means "I have said it": keep what was heard (stop() would throw it away)
+              if (mic.listening) return mic.finish();
               beforeListen();
               setMissed(false);
-              mic.listen((text) => {
-                const l = spokenOption(text);
-                if (l) onPick(l);
-                else setMissed(true);
-              });
+              mic.listen(
+                (text) => {
+                  const l = spokenOption(text);
+                  if (l) onPick(l);
+                  else setMissed(true);
+                },
+                () => setMissed(true),
+              );
             }}
           >
-            🎤 {t(lang, mic.listening ? "classMicStop" : "classSayAnswer2")}
+            🎤 {t(lang, mic.listening ? "handDone" : "classSayAnswer2")}
           </button>
           {mic.listening && <span role="status" className="text-sm">{mic.heard || t(lang, "classListening")}</span>}
           {missed && <span role="alert" className="text-sm text-amber-700 dark:text-amber-300">{t(lang, "classNotCaught")}</span>}

@@ -1,6 +1,7 @@
 import "server-only";
 import { cleanLine, usableLine } from "@/lib/ncertLineQuality";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { pageAll } from "@/lib/db/pageAll";
 import { dueRetests, pickExample, pickRetestQuestions, pickTeachLines, type Tier, type WrongAnswer } from "@/lib/agents/teachFirst";
 
 /**
@@ -59,7 +60,10 @@ export async function buildTeach(
   let picked: { lineId: string; missed: number }[] = [];
   const facts = new Map<string, { chapterId: string; tier: Tier; asked: number; text: string; section_id: string }>();
   if (focus.length) {
-    const { data: rows } = await db.from("ncert_lines").select("id, chapter_id, tier, asked, text, section_id").in("chapter_id", focus).in("tier", ["gold", "high", "core"]).limit(4000);
+    // every line of the focus chapters (the database returns at most 1000 rows per request, so page through them)
+    const rows = await pageAll<{ id: string; chapter_id: string; tier: string; asked: number; text: string; section_id: string }>((f, t) =>
+      db.from("ncert_lines").select("id, chapter_id, tier, asked, text, section_id").in("chapter_id", focus).in("tier", ["gold", "high", "core"]).order("id").range(f, t),
+    );
     // only lines that read as a fact on their own (no flattened equations, questions, captions or worked examples)
     for (const r of rows ?? []) if (usableLine(r.text as string)) facts.set(r.id as string, { chapterId: r.chapter_id as string, tier: r.tier as Tier, asked: Number(r.asked), text: cleanLine(r.text as string, r.id as string), section_id: r.section_id as string });
     picked = pickTeachLines({
@@ -71,7 +75,7 @@ export async function buildTeach(
       statusOf: x.statusOf,
       chapterLines: [...facts.keys()],
       taught: x.taught,
-    });
+    }).filter((p) => facts.has(p.lineId)); // a line without its facts cannot be taught (was a crash: "reading 'section_id'")
   }
   const ex = focus.length ? pickExample({ wrongs: x.wrongs, linesOfQuestion: x.questionLines, focusChapters: focus }, picked) : null;
   if (!picked.length && !ex && !retest.length) return { teach: null, retestIds: [] };
