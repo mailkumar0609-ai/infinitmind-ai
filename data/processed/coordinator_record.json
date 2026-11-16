@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-11-09",
+  "updatedAt": "2026-11-16",
   "minPerArm": 30,
   "holdoutShare": 0.2,
   "trials": {
     "act": 0,
     "holdout": 0,
-    "always": 4,
+    "always": 12,
     "off": 0,
-    "waiting": 4
+    "waiting": 12
   },
   "rows": [
     {
@@ -101,6 +101,19 @@
       "missing_holdout": null
     }
   ],
-  "observational": [],
+  "observational": [
+    {
+      "event": "burnout_conflict",
+      "measure": "missions_done",
+      "n": 1,
+      "mean": 0.0
+    },
+    {
+      "event": "missed_days",
+      "measure": "missions_done",
+      "n": 4,
+      "mean": 0.0
+    }
+  ],
   "stopped": []
 }
