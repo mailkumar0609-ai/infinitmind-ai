@@ -19,7 +19,7 @@ import { tf, toLang, type Lang, type MsgKey } from "@/lib/i18n";
  */
 const FAILS_BEFORE_DROP = 5;
 const EMAIL_KINDS: NudgeKind[] = ["coordinator", "checkpoint", "comeback"];
-const appUrl = () => (process.env.APP_URL ?? "https://www.infinitmindai.co.in").replace(/\/$/, "");
+const appUrl = () => (process.env.APP_URL ?? "https://www.infinitemindai.live").replace(/\/$/, "");
 
 const istHour = (d: Date) => new Date(d.getTime() + 330 * 60_000).getUTCHours();
 

@@ -68,4 +68,4 @@ export async function getPublicTopics(): Promise<PublicTopic[]> {
 }
 
 export const SUBJECT_LABEL: Record<SubjectId, string> = { physics: "Physics", chemistry: "Chemistry", botany: "Botany", zoology: "Zoology" };
-export const siteUrl = () => (process.env.APP_URL || "https://infinitmindai.co.in").replace(/\/$/, "");
+export const siteUrl = () => (process.env.APP_URL || "https://infinitemindai.live").replace(/\/$/, "");

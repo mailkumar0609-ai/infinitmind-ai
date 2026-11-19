@@ -194,7 +194,7 @@ async function Today() {
           streak={v.streak}
           low={stats?.prediction?.low ?? null}
           high={stats?.prediction?.high ?? null}
-          appUrl="https://www.infinitmindai.co.in"
+          appUrl="https://www.infinitemindai.live"
         />
       )}
 

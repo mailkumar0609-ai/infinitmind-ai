@@ -3,10 +3,10 @@
   "appName": "InfiniteMind AI",
   "webDir": "www",
   "server": {
-    "url": "https://www.infinitmindai.co.in/today",
+    "url": "https://www.infinitemindai.live/today",
     "allowNavigation": [
-      "infinitmindai.co.in",
-      "www.infinitmindai.co.in",
+      "infinitemindai.live",
+      "www.infinitemindai.live",
       "*.supabase.co"
     ],
     "errorPath": "offline.html"

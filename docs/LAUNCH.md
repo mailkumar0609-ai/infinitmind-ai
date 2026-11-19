@@ -6,7 +6,7 @@ Tick each line before real students sign in. "You" = founder; the rest is alread
 - [ ] A model key works (Bedrock or Anthropic) and `/api/health` shows `"ai": true`.
 - [ ] Vercel env vars set (docs/DEPLOY.md), including `CRON_SECRET`, `EMAIL_PROVIDER` and the three spend vars
       `LLM_PRICE_IN_USD_PER_M`, `LLM_PRICE_OUT_USD_PER_M`, `LLM_MONTHLY_BUDGET_USD`.
-- [ ] A working support mailbox (info@infinitmindai.co.in) listed on /contact and in the privacy notice.
+- [ ] A working support mailbox (info@infinitemindai.live) listed on /contact and in the privacy notice.
 - [ ] Supabase: paid plan or weekly manual export (docs/OPERATIONS.md); custom SMTP; auth emails per hour >= 30.
 - [ ] NCERT text decision (docs/COMPLIANCE.md): permission requested, or `NCERT_TEXT_MODE=extract`.
 - [ ] Lawyer read of privacy notice and terms (under-18 consent flow, refund page).

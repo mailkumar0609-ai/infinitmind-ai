@@ -19,7 +19,7 @@ let ready = false;
 export async function sendPush(sub: { endpoint: string; p256dh: string; auth: string }, payload: { title: string; body: string; url: string; tag: string }): Promise<PushResult> {
   if (!pushConfigured()) return "off";
   if (!ready) {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://www.infinitmindai.co.in", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://www.infinitemindai.live", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
     ready = true;
   }
   try {
