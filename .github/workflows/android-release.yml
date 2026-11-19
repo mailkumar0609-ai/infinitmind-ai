@@ -47,7 +47,7 @@ jobs:
             || { c=$(printf '%s' "$KS" | tr -d ' \r\n\t'); bad=$(printf '%s' "$c" | tr -d 'A-Za-z0-9+/=' | wc -c); \
                  echo "ANDROID_KEYSTORE_BASE64 is not valid base64 (length ${#c}, expected about 3,600; ${bad} characters that are not base64). Copy it again (docs/PLAY_STORE.md step 2)."; exit 1; }
           echo "Key file size: $(stat -c %s "$RUNNER_TEMP/upload.jks") bytes"
-          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KSP" -alias "$KA" 2>&1 | grep -iE "error|alias|entry|password" | head -3; [ "${PIPESTATUS[0]}" = 0 ] \
+          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KSP" -alias "$(printf %s "$KA" | tr -d " \r\n\t")" 2>&1 | grep -iE "error|alias|entry|password" | head -3; [ "${PIPESTATUS[0]}" = 0 ] \
             || { echo "The upload key does not open with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS: check those secrets."; exit 1; }
           echo "Upload key OK"
       - run: python3 scripts/release_config.py
