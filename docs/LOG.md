@@ -3035,3 +3035,10 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 ## 2026-11-19 — Next.js 16.4.2 → 16.4.6 (security)
 - The build flagged a known vulnerability in 16.4.2. Upgraded next and eslint-config-next to 16.4.6 (pinned).
   Typecheck, 738 tests, lint and build pass; the build no longer warns. Also: Razorpay webhook must use the www URL.
+
+## 2026-11-19 — Android: API 36 + Play Store bundle workflow
+- `mobile/scripts/release_config.py` (run after `cap add android`): compile/target SDK 36 (Play requirement), Android
+  Gradle Plugin 8.10.1, versionCode = run number, release signing from env when a keystore is given.
+- Test APK workflow uses it too; new `.github/workflows/android-release.yml` builds a signed .aab (manual run, private
+  artifact). Steps for the upload key and secrets: `docs/PLAY_STORE.md`.
+- Unsure: AGP 8.10.1 with Gradle 8.11.1 and Capacitor 7 plugins on API 36 - checked by the CI build.
