@@ -37,4 +37,4 @@ export const MONTH_DAYS = 30;
 export const PLAN_RANK: Record<PlanId, number> = { free: 0, plus: 1, pro: 2 };
 /** Refund window and contact shown next to the buy buttons (pricing doc: 7-day refund, no questions). */
 export const REFUND_DAYS = 7;
-export const SUPPORT_EMAIL = "admin@infinitemindai.live";
+export const SUPPORT_EMAIL = "info@infinitemindai.live";
