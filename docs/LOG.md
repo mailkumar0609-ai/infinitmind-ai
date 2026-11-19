@@ -3056,3 +3056,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   read the notice and terms before live payments.
 - Registered office added to `COMPANY.address` from the certificate (Vill-Bhadaura, Tola-Puran, Chak Panch-Bhadaura,
   Mashaurhi, Masaurhi, Patna - 804452, Bihar; spelling as printed). Shown on terms, contact and the privacy notice.
+
+## 2026-11-19 (address shortened)
+- `COMPANY.address` in `src/config/legal.ts` is now just "Patna, Bihar" (founder's request); the full registered address stays on the certificate. Next: deploy. Unsure: nothing.

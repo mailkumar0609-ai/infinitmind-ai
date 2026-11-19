@@ -8,7 +8,7 @@ export const COMPANY = {
   name: "Parkease Breakthrough Venture Private Limited",
   cin: "U26523BR2025PTC075795",
   /** Registered office as printed on the certificate / MCA master data. Empty = not shown yet. */
-  address: "Vill-Bhadaura, Tola-Puran, Chak Panch-Bhadaura, Mashaurhi, Masaurhi, Patna - 804452, Bihar",
+  address: "Patna, Bihar",
 };
 /** "Parkease Breakthrough Venture Private Limited (CIN U26523BR2025PTC075795), registered office: …" */
 export const companyLine = () => `${COMPANY.name} (CIN ${COMPANY.cin})${COMPANY.address ? `, registered office: ${COMPANY.address}` : ""}`;
