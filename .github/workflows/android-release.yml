@@ -44,7 +44,8 @@ jobs:
         run: |
           # Windows copy/paste adds line breaks (\r\n) and spaces: remove them before decoding.
           printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.jks" \
-            || { echo "ANDROID_KEYSTORE_BASE64 is not valid base64: copy it again (docs/PLAY_STORE.md step 2)."; exit 1; }
+            || { c=$(printf '%s' "$KS" | tr -d ' \r\n\t'); bad=$(printf '%s' "$c" | tr -d 'A-Za-z0-9+/=' | wc -c); \
+                 echo "ANDROID_KEYSTORE_BASE64 is not valid base64 (length ${#c}, expected about 3,600; ${bad} characters that are not base64). Copy it again (docs/PLAY_STORE.md step 2)."; exit 1; }
           keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KSP" -alias "$KA" > /dev/null \
             || { echo "The upload key does not open with ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS: check those secrets."; exit 1; }
           echo "Upload key OK"
