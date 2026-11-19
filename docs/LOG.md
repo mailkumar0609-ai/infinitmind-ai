@@ -3042,3 +3042,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Test APK workflow uses it too; new `.github/workflows/android-release.yml` builds a signed .aab (manual run, private
   artifact). Steps for the upload key and secrets: `docs/PLAY_STORE.md`.
 - Unsure: AGP 8.10.1 with Gradle 8.11.1 and Capacitor 7 plugins on API 36 - checked by the CI build.
+- 2026-11-19 later: first signed Play bundle built (run 44502994386, versionCode 8, API 36, artifact
+  InfiniteMind-AI-play-bundle-8, kept until 2026-12-19). Secrets fixes: key text must be the Notepad copy (~3,600 chars);
+  the workflow now strips spaces/line breaks around the key and the alias. Next: Play Console (Organization, D-U-N-S for
+  Parkease Breakthrough Venture Pvt Ltd), upload to closed testing; company name + address on privacy/terms pages.
