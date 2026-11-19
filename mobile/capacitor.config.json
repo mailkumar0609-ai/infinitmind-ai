@@ -7,6 +7,8 @@
     "allowNavigation": [
       "infinitemindai.live",
       "www.infinitemindai.live",
+      "infinitmindai.co.in",
+      "www.infinitmindai.co.in",
       "*.supabase.co"
     ],
     "errorPath": "offline.html"
