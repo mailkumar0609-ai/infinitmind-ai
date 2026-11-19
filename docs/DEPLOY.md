@@ -44,7 +44,7 @@ State checked 2026-10-29 (nothing to do here):
    | `LLM_MODEL` | e.g. `claude-sonnet-5-5` | |
    | `RAZORPAY_KEY_ID` | `rzp_test_…` (later `rzp_live_…`) | payments; without it the Plans page says "Payments open soon" |
    | `RAZORPAY_KEY_SECRET` | from Razorpay → API Keys | server-only; checks the checkout signature |
-   | `RAZORPAY_WEBHOOK_SECRET` | the secret you type when adding the webhook | server-only; webhook URL `https://infinitemindai.live/api/razorpay`, events `payment.captured`, `refund.processed` |
+   | `RAZORPAY_WEBHOOK_SECRET` | the secret you type when adding the webhook | server-only; webhook URL `https://www.infinitemindai.live/api/razorpay`, events `payment.captured`, `refund.processed` |
    | `LLM_FAST_MODEL` | e.g. `claude-haiku-5-5` | optional: cheaper model for explanation checks, the tutor's search rewrite and the study helper (falls back to `LLM_CHECK_MODEL`, then `LLM_MODEL`) |
    | `CRON_SECRET` | any long random string (e.g. from a password generator) | **secret**; lets the 6 am Study Agent run |
    | `NCERT_TEXT_MODE` | `extract` until NCERT gives permission, then `full` | short NCERT extracts + link to the official PDF (docs/COMPLIANCE.md) |
