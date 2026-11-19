@@ -3046,3 +3046,11 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   InfiniteMind-AI-play-bundle-8, kept until 2026-12-19). Secrets fixes: key text must be the Notepad copy (~3,600 chars);
   the workflow now strips spaces/line breaks around the key and the alias. Next: Play Console (Organization, D-U-N-S for
   Parkease Breakthrough Venture Pvt Ltd), upload to closed testing; company name + address on privacy/terms pages.
+
+## 2026-11-19 — Company named on the legal pages
+- `src/config/legal.ts` `COMPANY` (name, CIN from the Certificate of Incorporation; address empty until the founder sends it)
+  and `companyLine()`. Terms "Who we are", Contact "Company", and a new first section of the privacy notice (English and
+  Hindi: who is responsible for the data - the DPDP "data fiduciary"). PAN/TAN are not shown. Legal date and
+  PRIVACY_NOTICE_VERSION moved to 2026-11-19 (stored with parent consent records; asks nobody to consent again).
+- Next: add the registered office address to `COMPANY.address` (one line) and redeploy. Unsure: a lawyer should still
+  read the notice and terms before live payments.

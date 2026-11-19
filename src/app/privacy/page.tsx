@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { toLang, type Lang } from "@/lib/i18n";
 import { PRIVACY_NOTICE_VERSION } from "@/lib/consent";
 import { Shell, Loading } from "@/app/ui";
+import { COMPANY, companyLine } from "@/config/legal";
 
 /**
  * Privacy notice (DPDP Act 2023, s.5). DRAFT — to be reviewed by a lawyer before public launch.
@@ -21,6 +22,7 @@ const NOTICE: Record<Lang, { title: string; sections: [string, string][] }> = {
   en: {
     title: "Privacy notice",
     sections: [
+      ["Who is responsible for your data", `InfiniteMind AI is run by ${companyLine()}, India. This company decides why and how your data is used (the \u201cdata fiduciary\u201d under the Digital Personal Data Protection Act, 2023).`],
       ["What we collect", "Your email; first name (optional); language; class; target NEET year; whether you are under 18; for under-18s, a parent or guardian's email; and, once allowed, your test answers, scores, time taken and progress by topic."],
       ["Why", "To sign you in, mark your tests (+4 / −1), and suggest what to study next. Nothing else."],
       ["Under 18", "We do not save tests or progress for students under 18 until a parent or guardian agrees through the link we email them. When agreeing, the parent or guardian confirms who they are (parent or legal guardian) and their year of birth (they must be 18 or older). We keep a record of the decision: the date, this notice's version, and a scrambled (hashed) form of the IP address and browser name. The parent or guardian can withdraw at any time from the same link; we then delete the student's saved tests and progress."],
@@ -35,6 +37,7 @@ const NOTICE: Record<Lang, { title: string; sections: [string, string][] }> = {
   hi: {
     title: "गोपनीयता सूचना",
     sections: [
+      ["आपके डेटा की ज़िम्मेदारी किसकी है", `InfiniteMind AI को ${COMPANY.name} (CIN ${COMPANY.cin})${COMPANY.address ? `, पंजीकृत कार्यालय: ${COMPANY.address}` : ""}, भारत चलाती है। आपके डेटा का उपयोग क्यों और कैसे होगा, यह यही कंपनी तय करती है (डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 में \u201cडेटा फ़िड्यूशियरी\u201d)।`],
       ["हम क्या जानकारी लेते हैं", "आपका ईमेल; पहला नाम (वैकल्पिक); भाषा; कक्षा; लक्ष्य NEET वर्ष; आपकी उम्र 18 से कम है या नहीं; 18 से कम उम्र होने पर माता-पिता या अभिभावक का ईमेल; और अनुमति मिलने के बाद आपके टेस्ट के उत्तर, अंक, लिया गया समय और विषयवार प्रगति।"],
       ["क्यों", "आपको साइन इन कराने, टेस्ट जाँचने (+4 / −1) और आगे क्या पढ़ें यह सुझाने के लिए। और किसी काम के लिए नहीं।"],
       ["18 वर्ष से कम", "18 वर्ष से कम उम्र के विद्यार्थियों के टेस्ट या प्रगति हम तब तक सेव नहीं करते जब तक माता-पिता या अभिभावक ईमेल किए गए लिंक से सहमति न दें। सहमति देते समय माता-पिता या अभिभावक बताते हैं कि वे कौन हैं (माता-पिता या कानूनी अभिभावक) और उनका जन्म वर्ष (उम्र 18 वर्ष या अधिक होनी चाहिए)। हम इस निर्णय का रिकॉर्ड रखते हैं: तारीख, इस सूचना का संस्करण, और IP पते व ब्राउज़र के नाम का बदला हुआ (हैश) रूप। माता-पिता या अभिभावक उसी लिंक से कभी भी सहमति वापस ले सकते हैं; तब हम विद्यार्थी के सेव किए गए टेस्ट और प्रगति डिलीट कर देते हैं।"],

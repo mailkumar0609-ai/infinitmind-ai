@@ -1,8 +1,17 @@
 import { MONTH_DAYS, PLANS, REFUND_DAYS, SUPPORT_EMAIL } from "@/config/plans";
 
 /** Shared by the legal pages. Draft text: have a lawyer review before live payments. */
-export const LEGAL_VERSION = "2026-11-03";
+export const LEGAL_VERSION = "2026-11-19";
 export const BUSINESS_NAME = "InfiniteMind AI";
+/** The company that runs the app (Certificate of Incorporation, MCA, 6 May 2025). PAN/TAN are never shown publicly. */
+export const COMPANY = {
+  name: "Parkease Breakthrough Venture Private Limited",
+  cin: "U26523BR2025PTC075795",
+  /** Registered office as printed on the certificate / MCA master data. Empty = not shown yet. */
+  address: "",
+};
+/** "Parkease Breakthrough Venture Private Limited (CIN U26523BR2025PTC075795), registered office: …" */
+export const companyLine = () => `${COMPANY.name} (CIN ${COMPANY.cin})${COMPANY.address ? `, registered office: ${COMPANY.address}` : ""}`;
 /** The grievance officer (DPDP Act, IT Rules): set NEXT_PUBLIC_GRIEVANCE_EMAIL; falls back to support. */
 export const grievanceEmail = () => process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL || SUPPORT_EMAIL;
 
@@ -16,7 +25,7 @@ const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const TERMS: LegalPage = {
   title: "Terms of use",
   sections: [
-    ["Who we are", `${BUSINESS_NAME} is a study app for students preparing for NEET UG (Physics, Chemistry, Botany, Zoology). By using it you agree to these terms.`],
+    ["Who we are", `${BUSINESS_NAME} is a study app for students preparing for NEET UG (Physics, Chemistry, Botany, Zoology). It is run by ${companyLine()}, India. By using it you agree to these terms.`],
     ["Your account", "You must give true details and keep your password private. If you are under 18, a parent or guardian must agree before we save your progress (see the privacy notice). You are responsible for what happens in your account."],
     ["What the app gives you", "Practice questions, NCERT reading, study plans, mock tests and an AI study partner. The app suggests high-probability topics based on past papers. It does not know or promise which questions will come, and it does not promise any marks, rank or admission."],
     ["Our \u201c9 in 10\u201d figure", "This is a measured past result, not a promise. We ranked the syllabus line by line using only papers from earlier years, then checked each of the NEET 2022, 2023, 2024, 2025 and 2026 papers: reading the first 75% of the syllabus in our order would have covered about 91\u201392% of the questions that we could link to a textbook line (about 80 per paper; questions on removed topics or with no clear link are not counted). Reading 75% in any other order covers about 75%. Future papers may differ, and what any student scores depends on their own study. The full method and numbers are available on request."],
@@ -47,6 +56,7 @@ export const REFUND: LegalPage = {
 export const CONTACT: LegalPage = {
   title: "Contact us",
   sections: [
+    ["Company", `${BUSINESS_NAME} is run by ${companyLine()}.`],
     ["Support", `Email ${SUPPORT_EMAIL} for help with sign-in, payments or the app. We reply within 2 working days.`],
     ["Grievance officer", "For privacy or data complaints (DPDP Act): write to the address below. We acknowledge within 48 hours and resolve within 30 days."],
   ],

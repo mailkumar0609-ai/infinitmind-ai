@@ -9,7 +9,7 @@ import { createHash, randomBytes } from "node:crypto";
 export const CONSENT_TTL_DAYS = 7;
 /** Version of the privacy notice (src/app/privacy/page.tsx). Change it whenever the notice changes; every parent
  * decision records the version they were shown (migration 0025). */
-export const PRIVACY_NOTICE_VERSION = "2026-10-25";
+export const PRIVACY_NOTICE_VERSION = "2026-11-19";
 /** A parent or guardian must be an adult (DPDP Act s. 2(j): a child is under 18). */
 export const PARENT_MIN_AGE = 18;
 
