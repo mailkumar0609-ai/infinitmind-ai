@@ -3031,3 +3031,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Next: Supabase Site URL/redirects, Resend domain + EMAIL_FROM + Supabase SMTP sender, Razorpay webhook URL,
   admin@/info@ mailboxes on the new domain. Unsure: migrations 0044–0061 call the app by the old URL (pg_cron);
   they keep working through the redirect only if the cron HTTP call follows redirects - check the next cron runs.
+
+## 2026-11-19 — Next.js 16.4.2 → 16.4.6 (security)
+- The build flagged a known vulnerability in 16.4.2. Upgraded next and eslint-config-next to 16.4.6 (pinned).
+  Typecheck, 738 tests, lint and build pass; the build no longer warns. Also: Razorpay webhook must use the www URL.
