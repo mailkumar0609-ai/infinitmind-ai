@@ -3052,5 +3052,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
   and `companyLine()`. Terms "Who we are", Contact "Company", and a new first section of the privacy notice (English and
   Hindi: who is responsible for the data - the DPDP "data fiduciary"). PAN/TAN are not shown. Legal date and
   PRIVACY_NOTICE_VERSION moved to 2026-11-19 (stored with parent consent records; asks nobody to consent again).
-- Next: add the registered office address to `COMPANY.address` (one line) and redeploy. Unsure: a lawyer should still
+- Next: add the registered office address to `COMPANY.address`  Unsure: a lawyer should still
   read the notice and terms before live payments.
+- Registered office added to `COMPANY.address` from the certificate (Vill-Bhadaura, Tola-Puran, Chak Panch-Bhadaura,
+  Mashaurhi, Masaurhi, Patna - 804452, Bihar; spelling as printed). Shown on terms, contact and the privacy notice.
