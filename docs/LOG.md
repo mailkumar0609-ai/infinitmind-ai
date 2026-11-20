@@ -3062,3 +3062,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 ## 2026-11-20 (social links)
 - Added `SOCIAL_LINKS` (Instagram infinitemind.team05, X infinitemind_ai) in `src/config/legal.ts`; "Follow us" links show on terms, refund and contact pages (`LegalView`). Next: add Facebook when its Page exists; privacy page has its own layout and was not changed. Unsure: nothing.
+
+## 2026-11-20 (follow links on home page)
+- Home page now has a "Follow us" row with Instagram and X logos under the hero (from `SOCIAL_LINKS`). Next: check on the live site after deploy. Unsure: nothing.
