@@ -11,6 +11,12 @@ export const COMPANY = {
   address: "Patna, Bihar",
 };
 /** "Parkease Breakthrough Venture Private Limited (CIN U26523BR2025PTC075795), registered office: …" */
+/** Official social profiles, shown as "Follow us" links. Add Facebook here when its page is ready. */
+export const SOCIAL_LINKS: { name: string; url: string }[] = [
+  { name: "Instagram", url: "https://www.instagram.com/infinitemind.team05" },
+  { name: "X", url: "https://x.com/infinitemind_ai" },
+];
+
 export const companyLine = () => `${COMPANY.name} (CIN ${COMPANY.cin})${COMPANY.address ? `, registered office: ${COMPANY.address}` : ""}`;
 /** The grievance officer (DPDP Act, IT Rules): set NEXT_PUBLIC_GRIEVANCE_EMAIL; falls back to support. */
 export const grievanceEmail = () => process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL || SUPPORT_EMAIL;

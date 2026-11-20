@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LEGAL_VERSION, grievanceEmail, type LegalPage } from "@/config/legal";
+import { LEGAL_VERSION, SOCIAL_LINKS, grievanceEmail, type LegalPage } from "@/config/legal";
 import { Shell } from "@/app/ui";
 
 /** Plain public page (no sign-in needed): used by terms, refund and contact. */
@@ -20,6 +20,14 @@ export function LegalView({ page, showGrievance }: { page: LegalPage; showGrieva
           </a>
         </p>
       )}
+      <nav aria-label="Follow us" className="flex flex-wrap items-center gap-x-5 text-sm">
+        <span className="font-semibold">Follow us</span>
+        {SOCIAL_LINKS.map((l) => (
+          <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-brand-700 underline dark:text-brand-400">
+            {l.name}
+          </a>
+        ))}
+      </nav>
       <LegalLinks />
     </Shell>
   );

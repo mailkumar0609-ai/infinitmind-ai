@@ -3059,3 +3059,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 ## 2026-11-19 (address shortened)
 - `COMPANY.address` in `src/config/legal.ts` is now just "Patna, Bihar" (founder's request); the full registered address stays on the certificate. Next: deploy. Unsure: nothing.
+
+## 2026-11-20 (social links)
+- Added `SOCIAL_LINKS` (Instagram infinitemind.team05, X infinitemind_ai) in `src/config/legal.ts`; "Follow us" links show on terms, refund and contact pages (`LegalView`). Next: add Facebook when its Page exists; privacy page has its own layout and was not changed. Unsure: nothing.
