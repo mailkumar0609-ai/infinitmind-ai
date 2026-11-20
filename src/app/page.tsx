@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
 import { READ_FOR_NINETY } from "@/lib/lines";
+import { FollowUs } from "./FollowUs";
 import { Logo, LogoMark } from "./Logo";
 
 /** What a visitor gets, in plain words (each line is a real feature of the app today). */
@@ -60,6 +61,8 @@ export default function Home() {
           </Suspense>
           <p className="text-sm text-zinc-500">Free to start · Sign in with your email, no password</p>
         </section>
+
+        <FollowUs />
 
         <section aria-labelledby="ninety-title" className="flex flex-col gap-5 rounded-3xl bg-brand-950 px-6 py-8 text-white md:px-10 md:py-10">
           <div className="flex flex-col gap-2">

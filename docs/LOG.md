@@ -3071,3 +3071,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 ## 2026-11-20 (follow row removed from home)
 - Follow us row removed from the home page; it stays on sign-in and sign-up only (as requested). Next: confirm live. Unsure: nothing.
+
+## 2026-11-20 (follow row back on home page)
+- Founder asked to show the Follow us row on the home page again, alongside sign-in and sign-up. Next: confirm live. Unsure: nothing.
