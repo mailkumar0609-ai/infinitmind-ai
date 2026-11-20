@@ -11,6 +11,8 @@ import { GoogleSignIn } from "./GoogleSignIn";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
+import { FollowUs } from "@/app/FollowUs";
+
 export default function LoginPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
@@ -40,6 +42,7 @@ async function Login({ searchParams }: { searchParams: SP }) {
         <GoogleSignIn lang={lang} next={next} />
         <LoginForm lang={lang} next={next} />
       </div>
+      <FollowUs />
       <Link href={`/login?lang=${other}&next=${encodeURIComponent(next)}`} className="text-sm text-zinc-500 hover:text-brand-700 dark:hover:text-brand-300">
         {t(lang, "switchLang")}
       </Link>

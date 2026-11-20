@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getProfile, getSessionUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
 import { READ_FOR_NINETY } from "@/lib/lines";
-import { SOCIAL_LINKS } from "@/config/legal";
+import { FollowUs } from "./FollowUs";
 import { Logo, LogoMark } from "./Logo";
 
 /** What a visitor gets, in plain words (each line is a real feature of the app today). */
@@ -35,13 +35,6 @@ const FEATURES: { title: string; hi: string; text: string; icon: React.ReactNode
   },
 ];
 
-const ICON_IG = (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" /></svg>
-);
-const ICON_X = (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M18.2 2.25h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2.25h7l4.8 6.4 5.4-6.4Zm-1.2 18h1.9L7.1 4.2H5.1l11.9 16.05Z" /></svg>
-);
-
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-white dark:bg-zinc-950">
@@ -69,15 +62,7 @@ export default function Home() {
           <p className="text-sm text-zinc-500">Free to start · Sign in with your email, no password</p>
         </section>
 
-        <nav aria-label="Follow us" className="flex flex-wrap items-center justify-center gap-4 text-sm font-semibold text-brand-800 dark:text-brand-200">
-          <span>Follow us</span>
-          {SOCIAL_LINKS.map((l) => (
-            <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`InfiniteMind AI on ${l.name}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-200 px-4 hover:bg-brand-50 dark:border-brand-800 dark:hover:bg-brand-950/60">
-              {l.name === "X" ? ICON_X : ICON_IG}
-              {l.name}
-            </a>
-          ))}
-        </nav>
+        <FollowUs />
 
         <section aria-labelledby="ninety-title" className="flex flex-col gap-5 rounded-3xl bg-brand-950 px-6 py-8 text-white md:px-10 md:py-10">
           <div className="flex flex-col gap-2">
