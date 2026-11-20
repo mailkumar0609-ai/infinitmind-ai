@@ -3068,3 +3068,6 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 ## 2026-11-20 (follow row on sign-in and sign-up)
 - Shared `FollowUs` component (`src/app/FollowUs.tsx`) now used on the home, sign-in and sign-up pages. Next: confirm on live site. Unsure: nothing.
+
+## 2026-11-20 (follow row removed from home)
+- Follow us row removed from the home page; it stays on sign-in and sign-up only (as requested). Next: confirm live. Unsure: nothing.
