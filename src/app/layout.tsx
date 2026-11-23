@@ -11,8 +11,8 @@ const SITE_DESCRIPTION =
   "An agentic AI coach for NEET: plans your day, teaches what you're missing with AI teacher Vikram Sir, and checks every answer. No ads. Free beta for NEET 2027.";
 
 const OG_IMAGE = {
-  url: "https://infinitemindai.live/og-image.png",
-  secureUrl: "https://infinitemindai.live/og-image.png",
+  url: "https://infinitemindai.live/og-image.png?v=3",
+  secureUrl: "https://infinitemindai.live/og-image.png?v=3",
   type: "image/png",
   width: 1200,
   height: 630,

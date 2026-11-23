@@ -3084,3 +3084,4 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - `layout.tsx`: one `OG_IMAGE` object (absolute URL, secure_url, type, width/height, descriptive alt) used by Open Graph and Twitter; `applicationName`; `src/app/favicon.ico` added (from the app icon).
 - Unsure: description still says "No ads" and "Free beta for NEET 2027" while Plus/Pro plans exist; founder to confirm.
 - Same day: link preview image redone in InfiniteMind's own colours (white background, Signal blue #3A5BFF, mint #14B89A, deep ink #0E1440) with the same product-card layout; ~155 KB, no colour banding.
+- Same day: OG image URL versioned (`/og-image.png?v=3`) so WhatsApp/LinkedIn fetch the new brand-colour image instead of their cached one. Bump `v` whenever the image changes.
