@@ -3074,3 +3074,7 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 
 ## 2026-11-20 (follow row back on home page)
 - Founder asked to show the Follow us row on the home page again, alongside sign-in and sign-up. Next: confirm live. Unsure: nothing.
+
+## 2026-11-23 (link-preview metadata)
+- Open Graph and Twitter card metadata in `src/app/layout.tsx` (metadataBase https://infinitemindai.live); 1200x630 image at `public/og-image.png`. Favicon already present (`src/app/icon.svg`).
+- Unsure: the description copy says "No ads" and "Free beta for NEET 2027"; the app has paid plans (plus, pro) in `src/config/plans.ts`, so the founder should confirm these claims before sharing.
