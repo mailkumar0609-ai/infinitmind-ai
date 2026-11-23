@@ -10,10 +10,20 @@ const SITE_TITLE = "InfiniteMind AI — Your AI NEET coach in Hindi & English";
 const SITE_DESCRIPTION =
   "An agentic AI coach for NEET: plans your day, teaches what you're missing with AI teacher Vikram Sir, and checks every answer. No ads. Free beta for NEET 2027.";
 
+const OG_IMAGE = {
+  url: "https://infinitemindai.live/og-image.png",
+  secureUrl: "https://infinitemindai.live/og-image.png",
+  type: "image/png",
+  width: 1200,
+  height: 630,
+  alt: "InfiniteMind AI, your AI NEET coach in Hindi and English: a daily mission with a past-paper-style question marked +4, AI teacher Vikram Sir explaining the answer, and weak topics found. infinitemindai.live",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://infinitemindai.live"),
   title: "InfiniteMind AI",
   description: SITE_DESCRIPTION,
+  applicationName: "InfiniteMind AI",
   appleWebApp: { capable: true, title: "InfiniteMind", statusBarStyle: "default" },
   openGraph: {
     title: SITE_TITLE,
@@ -21,13 +31,13 @@ export const metadata: Metadata = {
     url: "https://infinitemindai.live",
     type: "website",
     siteName: "InfiniteMind AI",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "InfiniteMind AI: Your AI NEET coach in Hindi & English" }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [OG_IMAGE],
   },
 };
 

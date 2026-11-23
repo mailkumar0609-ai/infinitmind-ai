@@ -3078,3 +3078,8 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 ## 2026-11-23 (link-preview metadata)
 - Open Graph and Twitter card metadata in `src/app/layout.tsx` (metadataBase https://infinitemindai.live); 1200x630 image at `public/og-image.png`. Favicon already present (`src/app/icon.svg`).
 - Unsure: the description copy says "No ads" and "Free beta for NEET 2027"; the app has paid plans (plus, pro) in `src/config/plans.ts`, so the founder should confirm these claims before sharing.
+
+## 2026-11-23 (investor-ready link preview, same approach as Corella)
+- `public/og-image.png` redesigned as a product card (brand mark, headline, Vikram Sir explaining a sample question, "Example" label), rendered from HTML with Playwright at 1200x630, ~44 KB.
+- `layout.tsx`: one `OG_IMAGE` object (absolute URL, secure_url, type, width/height, descriptive alt) used by Open Graph and Twitter; `applicationName`; `src/app/favicon.ico` added (from the app icon).
+- Unsure: description still says "No ads" and "Free beta for NEET 2027" while Plus/Pro plans exist; founder to confirm.
