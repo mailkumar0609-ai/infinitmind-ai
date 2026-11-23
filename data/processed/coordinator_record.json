@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-11-16",
+  "updatedAt": "2026-11-23",
   "minPerArm": 30,
   "holdoutShare": 0.2,
   "trials": {
     "act": 0,
     "holdout": 0,
-    "always": 12,
+    "always": 16,
     "off": 0,
-    "waiting": 12
+    "waiting": 11
   },
   "rows": [
     {
@@ -111,7 +111,7 @@
     {
       "event": "missed_days",
       "measure": "missions_done",
-      "n": 4,
+      "n": 12,
       "mean": 0.0
     }
   ],
