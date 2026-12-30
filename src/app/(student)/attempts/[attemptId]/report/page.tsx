@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { QuestionPicture } from "@/app/QuestionPicture";
 import { numericKeyText, parseNumericKey } from "@/lib/numericAnswer";
-import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
+import { SUBJECTS, subjectOrder, type SubjectId } from "@/config/neetPattern";
 import { ReportProblem } from "@/app/(student)/report/ReportProblem";
 import { ExplainButton } from "@/app/(student)/ask/ExplainButton";
 import { ncertTextMode, type NcertTextMode } from "@/config/content";
@@ -68,6 +68,9 @@ async function Report({ params }: { params: Params }) {
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
   const ta = timeAnalysis(d.questions);
+  // short JEE tests use the plain chapter-test pattern, so the exam is read from the questions (JEE ones are pictures)
+  const jee = d.pattern.exam === "jee-main" || d.questions.some((q) => q.pictureOnly);
+  const quickWrong = d.questions.filter((q) => q.outcome === "wrong" && (q.timeTakenSec ?? QUICK_SEC) < QUICK_SEC).length;
 
   return (
     <Shell nav title={t(lang, "reportTitle")} lang={lang} wide>
@@ -107,7 +110,7 @@ async function Report({ params }: { params: Params }) {
                   <span>{t(lang, `mt_${s.type}` as MsgKey)}</span>
                   <span className="text-zinc-500">{tf(lang, "coachCount", { n: s.count, m: s.marksLost })}</span>
                 </p>
-                <p className="text-zinc-600 dark:text-zinc-400">{t(lang, `ma_${s.type}` as MsgKey)}</p>
+                <p className="text-zinc-600 dark:text-zinc-400">{t(lang, (jee && s.type === "concept-gap" ? "jeeMaConcept" : `ma_${s.type}`) as MsgKey)}</p>
               </li>
             ))}
           </ul>
@@ -122,14 +125,14 @@ async function Report({ params }: { params: Params }) {
           {t(lang, "pmOpen")}
         </Link>
       )}
-      {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} strategy={d.pattern.exam !== "jee-main"} />}
+      {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} strategy={!jee} />}
 
       {/* by subject */}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "bySubjectTitle")}</h2>
         <TallyTable
           lang={lang}
-          rows={(Object.entries(r.bySubject) as [SubjectId, Tally][]).map(([s, tally]) => ({ key: s, name: subj(s), tally }))}
+          rows={(Object.entries(r.bySubject) as [SubjectId, Tally][]).sort(([a], [b]) => subjectOrder(a) - subjectOrder(b)).map(([s, tally]) => ({ key: s, name: subj(s), tally }))}
         />
       </section>
 
@@ -193,7 +196,9 @@ async function Report({ params }: { params: Params }) {
                   sec: SLOW_WRONG_SEC,
                   time: formatDuration(ta.slowWrongSec),
                 })
-              : t(lang, "taNoSkip")}
+              : quickWrong >= 3
+                ? tf(lang, "taTooFast", { n: quickWrong, s: QUICK_SEC })
+                : t(lang, "taNoSkip")}
           </p>
         </section>
       )}
@@ -263,7 +268,7 @@ async function Report({ params }: { params: Params }) {
         />
       </section>
 
-      <p className="text-xs text-zinc-500">{t(lang, d.pattern.exam === "jee-main" ? "keyNoteJee" : "keyNote")}</p>
+      <p className="text-xs text-zinc-500">{t(lang, jee ? "keyNoteJee" : "keyNote")}</p>
 
       <div className="flex flex-wrap items-center gap-3">
         <form action={startTest}>

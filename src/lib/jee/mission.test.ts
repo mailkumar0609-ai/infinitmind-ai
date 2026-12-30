@@ -54,8 +54,8 @@ describe("jeeMissionQuestions", () => {
 
 describe("JEE dates", () => {
   it("counts to the next session and rolls over after April", () => {
-    expect(nextJeeMain(2027, "2026-12-30")).toMatchObject({ key: "jcSession1", from: "2027-01-22", confirmed: true });
-    expect(nextJeeMain(2027, "2027-02-10")).toMatchObject({ key: "jcSession2", confirmed: false });
+    expect(nextJeeMain(2027, "2026-12-30")).toMatchObject({ key: "jcSession1", from: "2027-01-20", confirmed: true });
+    expect(nextJeeMain(2027, "2027-02-10")).toMatchObject({ key: "jcSession2", from: "2027-04-02", confirmed: true });
     expect(nextJeeMain(2027, "2027-04-20")).toBeNull();
     expect(jeeYearFor("2026-12-30", null, false)).toBe(2027);
     expect(jeeYearFor("2026-12-30", null, true)).toBe(2028);

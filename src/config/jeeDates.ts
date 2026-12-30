@@ -1,6 +1,7 @@
 /**
- * JEE exam days. Session 1 of 2027: NTA's Examination Calendar 2026-27 (22–24 and 28–30 January 2027, 31 January as
- * buffer), read through news reports of that notice because nta.ac.in is not reachable from the build machine.
+ * JEE exam days. JEE Main 2027: NTA's revised Examination Calendar (nta.ac.in/Download/Notice/ExamcalendarRevised.pdf, read
+ * 30 Dec 2026; NTA says the dates may still change). It replaced the first calendar's 22–24 and 28–30 January, which many
+ * news pages still show. JEE Advanced 2027: 23 May, IIT Delhi (jeeadv.ac.in, 13 Nov 2026, through news reports).
  * `confirmed: false` = the usual time of year, shown as such until NTA / IIT publish the dates.
  */
 export interface JeeDate {
@@ -9,10 +10,16 @@ export interface JeeDate {
   from: string;
   to: string;
   confirmed: boolean;
+  /** Exam days inside from–to when there is a gap. */
+  days?: string[];
 }
 
 const KNOWN: Record<number, JeeDate[]> = {
-  2027: [{ key: "jcSession1", from: "2027-01-22", to: "2027-01-30", confirmed: true }],
+  2027: [
+    { key: "jcSession1", from: "2027-01-20", to: "2027-01-28", confirmed: true, days: ["2027-01-20", "2027-01-21", "2027-01-22", "2027-01-23", "2027-01-24", "2027-01-28"] },
+    { key: "jcSession2", from: "2027-04-02", to: "2027-04-07", confirmed: true },
+    { key: "jcAdvanced", from: "2027-05-23", to: "2027-05-23", confirmed: true },
+  ],
 };
 
 export function jeeDates(year: number): JeeDate[] {

@@ -19,7 +19,7 @@ export function JeeCalendar({ profile }: { profile: StudentProfile }) {
             <li key={d.key} className="flex flex-col gap-1 py-3">
               <span className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium">{t(lang, d.key)}</span>
-                <span className="text-sm tabular-nums">{d.confirmed ? `${day(d.from, false)} – ${day(d.to, false)}` : day(d.from, true)}</span>
+                <span className="text-sm tabular-nums">{!d.confirmed ? day(d.from, true) : d.from === d.to ? day(d.from, false) : `${d.days ? d.days.map((x) => Number(x.slice(8))).join(", ") : `${Number(d.from.slice(8))}–${Number(d.to.slice(8))}`} ${day(d.from, true)}`}</span>
               </span>
               <span className="text-xs text-zinc-600 dark:text-zinc-400">
                 {left > 0 ? `${d.confirmed ? "" : "≈ "}${tf(lang, "calInDays", { n: left })}` : t(lang, today <= d.to ? "jcNow" : "calPassed")} · {t(lang, d.confirmed ? "jcConfirmed" : "jcUsual")}

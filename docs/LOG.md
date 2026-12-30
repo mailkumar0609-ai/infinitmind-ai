@@ -3214,3 +3214,11 @@ upload them); the student picks NEET or JEE at signup.
   and Advanced are shown as "usual time". Dates: `src/config/jeeDates.ts`.
 - Not there yet: colleges/rank for JEE (needs official JoSAA cut-offs), Maths lessons, AI explanations of picture questions, welcome tour, JEE goal
   plan with checkpoints, JEE Advanced as its own goal. Not tried from a signed-in account yet.
+
+## 2026-12-30 — First JEE mission from a real account: checked and corrected
+
+- Founder's warm-up (15 questions, 3 right, 0/60): all 15 marks agree with the official keys; subjects, time and "21 more questions" are right; the
+  weekly JEE mock was made with 25 + 25 + 25 questions (5 numerical each). No server errors.
+- Fixed: **exam dates** (NTA's revised calendar: Session 1 = 20–24 and 28 Jan, Session 2 = 2–7 Apr; Advanced = 23 May); report footer said keys were
+  unchecked (NEET text) on short JEE tests; "read the NCERT passage below" where there is none; "Good time control" after many 5-second
+  guesses (NEET too); subject order now as in the paper.
