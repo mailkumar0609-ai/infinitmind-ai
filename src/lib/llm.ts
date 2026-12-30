@@ -118,7 +118,7 @@ export interface LLMProvider {
   completeWithTools?(req: LLMToolRequest): Promise<LLMToolResponse>;
 }
 
-/** Where Claude is called: Anthropic's own API (default) or Amazon Bedrock with a Bedrock API key (LLM_PROVIDER=bedrock). */
+/** Where Claude is called: Anthropic's own API (default), OpenRouter (LLM_PROVIDER=openrouter) or Amazon Bedrock with a Bedrock API key (LLM_PROVIDER=bedrock). */
 export interface ClaudeTransport {
   url(model: string): string;
   headers: Record<string, string>;
@@ -131,6 +131,21 @@ export function anthropicTransport(apiKey: string): ClaudeTransport {
     url: () => "https://api.anthropic.com/v1/messages",
     headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
     body: (model, payload) => ({ model, ...payload }),
+  };
+}
+
+/** Anthropic's model id → OpenRouter's: "claude-sonnet-5-5" → "anthropic/claude-sonnet-5.5". An OpenRouter id is kept. */
+export function openRouterModel(model: string): string {
+  if (model.includes("/")) return model;
+  return `anthropic/${model.replace(/-\d{8}$/, "").replace(/-(\d+)-(\d+)$/, "-$1.$2")}`;
+}
+
+/** OpenRouter's Anthropic-format endpoint. Only providers that do not keep or train on prompts (students may be minors). */
+export function openRouterTransport(apiKey: string): ClaudeTransport {
+  return {
+    url: () => "https://openrouter.ai/api/v1/messages",
+    headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}`, "anthropic-version": "2023-06-01", "x-title": "InfiniteMind AI" },
+    body: (model, payload) => ({ model: openRouterModel(model), ...payload, provider: { data_collection: "deny" } }),
   };
 }
 
@@ -369,6 +384,13 @@ export function getLLM(): LLMProvider {
     if (!model) throw new Error("LLM_MODEL is not set");
     return new AnthropicProvider(anthropicTransport(key), model);
   }
+  if (provider === "openrouter") {
+    const key = process.env.OPENROUTER_API_KEY?.trim();
+    const model = process.env.LLM_MODEL;
+    if (!key) throw new Error("OPENROUTER_API_KEY is not set");
+    if (!model) throw new Error("LLM_MODEL is not set");
+    return new AnthropicProvider(openRouterTransport(key), model);
+  }
   if (provider === "bedrock") {
     // Bedrock API key (AWS console → Bedrock → API keys). LLM_MODEL = a Bedrock model or inference-profile id.
     const token = process.env.AWS_BEARER_TOKEN_BEDROCK;
@@ -462,6 +484,6 @@ export async function embedTexts(texts: string[], timeoutMs = 8000): Promise<num
 /** True when an LLM provider is configured (the doubt tutor, explanations and the study agent need one). */
 export function llmConfigured(): boolean {
   const provider = process.env.LLM_PROVIDER ?? "anthropic";
-  const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : provider === "gemini" ? process.env.GEMINI_API_KEY : provider === "bedrock" ? process.env.AWS_BEARER_TOKEN_BEDROCK : undefined;
+  const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : provider === "openrouter" ? process.env.OPENROUTER_API_KEY?.trim() : provider === "gemini" ? process.env.GEMINI_API_KEY : provider === "bedrock" ? process.env.AWS_BEARER_TOKEN_BEDROCK : undefined;
   return Boolean(key && process.env.LLM_MODEL);
 }

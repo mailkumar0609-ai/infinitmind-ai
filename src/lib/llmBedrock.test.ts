@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anthropicTransport, bedrockTransport } from "./llm";
+import { anthropicTransport, bedrockTransport, openRouterModel, openRouterTransport } from "./llm";
 
 describe("Claude transports", () => {
   it("Anthropic: model in the body, x-api-key header", () => {
@@ -7,6 +7,15 @@ describe("Claude transports", () => {
     expect(t.url("m")).toBe("https://api.anthropic.com/v1/messages");
     expect(t.headers["x-api-key"]).toBe("k");
     expect(t.body("m", { max_tokens: 5 })).toEqual({ model: "m", max_tokens: 5 });
+  });
+  it("OpenRouter: bearer key, converted model id, no providers that collect data", () => {
+    const t = openRouterTransport("k");
+    expect(t.url("m")).toBe("https://openrouter.ai/api/v1/messages");
+    expect(t.headers.authorization).toBe("Bearer k");
+    expect(t.body("claude-sonnet-5-5", { max_tokens: 5 })).toEqual({ model: "anthropic/claude-sonnet-5.5", max_tokens: 5, provider: { data_collection: "deny" } });
+    expect(openRouterModel("claude-haiku-4-5-20251001")).toBe("anthropic/claude-haiku-4.5");
+    expect(openRouterModel("claude-sonnet-5")).toBe("anthropic/claude-sonnet-5");
+    expect(openRouterModel("anthropic/claude-haiku-5.5")).toBe("anthropic/claude-haiku-5.5");
   });
   it("Bedrock: model in the URL (encoded), bearer token, bedrock version, no model field", () => {
     const t = bedrockTransport("tok", "ap-southeast-2");

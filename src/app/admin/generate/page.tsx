@@ -1,3 +1,4 @@
+import { llmConfigured } from "@/lib/llm";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -16,7 +17,7 @@ export default function GeneratePage() {
 async function Generate() {
   await requireAdmin("/admin/generate");
   const sections = await listSections();
-  const llmReady = Boolean(process.env.ANTHROPIC_API_KEY && process.env.LLM_MODEL);
+  const llmReady = llmConfigured();
   const top = sections
     .filter((s) => s.forecast !== null)
     .sort((a, b) => (b.forecast ?? 0) - (a.forecast ?? 0))
@@ -30,7 +31,7 @@ async function Generate() {
       </p>
       {!llmReady && (
         <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
-          Set <code>ANTHROPIC_API_KEY</code> and <code>LLM_MODEL</code> in <code>.env.local</code> and restart the app.
+          Set the AI key (<code>OPENROUTER_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>) and <code>LLM_MODEL</code> in <code>.env.local</code> and restart the app.
         </p>
       )}
       {sections.length === 0 && (

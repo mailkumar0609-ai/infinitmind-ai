@@ -3168,3 +3168,12 @@ upload them); the student picks NEET or JEE at signup.
   answers in factorials of a letter (come out as "could not confirm").
 - Unsure: not tried with the live AI model (no key here). To watch: how often "maths doubt unverified" appears in the server
   log, and answer time (two solves run together, up to about 50 s).
+
+## 2026-12-30 — AI provider can be OpenRouter (founder decision)
+
+- Founder's test of the maths tutor failed: Anthropic answers 401 "invalid x-api-key". Last successful AI call: 8 Dec 2026, so all AI
+  features were down since about then. Founder chose OpenRouter instead of a new Anthropic key.
+- `LLM_PROVIDER=openrouter` + `OPENROUTER_API_KEY`: Claude through OpenRouter's Anthropic-format endpoint. LLM_MODEL and
+  LLM_FAST_MODEL stay as they are (names converted in `openRouterModel`). Requests ask for providers that do not collect data.
+- The "out of credit" alert also recognises OpenRouter's 402. A rejected key (401) still has no alert of its own.
+- Next: founder adds the key in Vercel and redeploys; then check a real answer. Not yet tried with a real key.
