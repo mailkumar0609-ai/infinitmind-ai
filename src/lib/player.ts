@@ -10,13 +10,21 @@ export type PaletteStatus = "not-visited" | "not-answered" | "answered" | "marke
 export interface PlayerResponse {
   chosen: OptionLabel | null;
   marked: boolean;
+  /** Typed answer to a numerical-value question (JEE Main); absent or "" = not answered. */
+  numeric?: string | null;
 }
+
+/** True when the response holds an answer that will be marked (an option, or a typed number). */
+export const hasAnswer = (r: PlayerResponse | undefined): boolean => Boolean(r && (r.chosen || (r.numeric && r.numeric.trim() !== "")));
+
+/** A typed numerical answer as the player may send it: digits, one dot, an optional minus, at most 20 characters. */
+export const NUMERIC_INPUT = /^-?\d{0,12}(\.\d{0,6})?$/;
 
 /** No row = never opened; a row with no answer = opened and left blank (red in the NTA palette). */
 export function paletteStatus(r: PlayerResponse | undefined): PaletteStatus {
   if (!r) return "not-visited";
-  if (r.chosen && r.marked) return "answered-marked";
-  if (r.chosen) return "answered";
+  if (hasAnswer(r) && r.marked) return "answered-marked";
+  if (hasAnswer(r)) return "answered";
   if (r.marked) return "marked";
   return "not-answered";
 }
@@ -31,7 +39,7 @@ export function paletteCounts(questionIds: string[], responses: Record<string, P
 
 /** Questions that will be marked: an answer is chosen (NTA also evaluates "answered and marked for review"). */
 export function answeredCount(questionIds: string[], responses: Record<string, PlayerResponse>): number {
-  return questionIds.filter((id) => responses[id]?.chosen).length;
+  return questionIds.filter((id) => hasAnswer(responses[id])).length;
 }
 
 export interface Section {
@@ -84,6 +92,8 @@ export function clampVisitSeconds(sec: number): number {
 export interface PendingSave {
   questionId: string;
   chosen: OptionLabel | null;
+  /** Typed answer to a numerical-value question; null when cleared. */
+  numeric?: string | null;
   marked: boolean;
   addSeconds: number;
 }

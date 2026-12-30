@@ -88,7 +88,8 @@ describe("form validation", () => {
     const r = parseOnboarding(form(adult), "asha@example.in", NOW);
     expect(r).toEqual({
       ok: true,
-      data: { displayName: "Asha", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null, targetScore: null },
+      data: { displayName: "Asha",
+        exam: "neet", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null, targetScore: null },
     });
   });
 

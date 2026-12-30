@@ -1,5 +1,6 @@
 "use client";
 
+import { EXAMS, EXAM_NAMES, type ExamId } from "@/config/neetPattern";
 import { useActionState } from "react";
 import { deleteAccount, resendConsent, updateProfile, type FormState } from "./actions";
 import { t, type Lang } from "@/lib/i18n";
@@ -18,6 +19,7 @@ export function EditProfileForm(props: {
   preferredLanguage: Lang;
   studyStage: string | null;
   targetYear: number | null;
+  exam: ExamId;
 }) {
   const { lang } = props;
   const [state, action, pending] = useActionState(updateProfile, empty);
@@ -35,6 +37,16 @@ export function EditProfileForm(props: {
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
+        {t(lang, "examLabel")}
+        <select name="exam" defaultValue={props.exam} className={inputCls}>
+          {EXAMS.map((e) => (
+            <option key={e} value={e}>
+              {EXAM_NAMES[e][lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-medium">
         {t(lang, "stageLabel")}
         <select name="studyStage" defaultValue={props.studyStage ?? "class12"} className={inputCls}>
           <option value="class11">{t(lang, "stageClass11")}</option>
@@ -47,7 +59,7 @@ export function EditProfileForm(props: {
         <select name="targetYear" defaultValue={props.targetYear ?? props.years[0]} className={inputCls}>
           {props.years.map((y) => (
             <option key={y} value={y}>
-              NEET {y}
+              {EXAM_NAMES[props.exam][lang]} {y}
             </option>
           ))}
         </select>

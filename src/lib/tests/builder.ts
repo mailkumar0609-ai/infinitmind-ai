@@ -3,7 +3,7 @@ import { pageAll } from "@/lib/db/pageAll";
 import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { CHAPTER_TEST_PATTERN, DIAGNOSTIC_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, SUBJECTS, type MockScope, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
 import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
@@ -35,14 +35,14 @@ interface ChapterRow {
 }
 
 /** Syllabus chapters are the same for every student: cached (see migration-free catalogue cache, cacheLife). */
-async function cachedChapters(): Promise<ChapterRow[]> {
+async function cachedChapters(exam: ExamId = "neet"): Promise<ChapterRow[]> {
   "use cache";
   cacheLife("minutes");
   const admin = getSupabaseAdminServer();
   const { data, error } = await admin
     .from("chapters")
     .select("id, subject_id, ncert_class, ncert_chapter_no, name_en, name_hi")
-    .in("subject_id", SUBJECTS)
+    .in("subject_id", EXAM_SUBJECTS[exam])
     .eq("in_current_syllabus", true)
     .order("ncert_class")
     .order("ncert_chapter_no");
@@ -50,32 +50,33 @@ async function cachedChapters(): Promise<ChapterRow[]> {
   return (data ?? []) as ChapterRow[];
 }
 
-async function loadChapters(_admin: SupabaseClient): Promise<ChapterRow[]> {
-  return cachedChapters();
+async function loadChapters(_admin: SupabaseClient, exam: ExamId = "neet"): Promise<ChapterRow[]> {
+  return cachedChapters(exam);
 }
 
  /** Approved, usable past-paper and generated questions: shared by every student, cached (cacheLife "minutes"). */
-export async function cachedApprovedQuestions(): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }[]> {
+export async function cachedApprovedQuestions(exam: ExamId = "neet"): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }[]> {
   "use cache";
   cacheLife("minutes");
   const admin = getSupabaseAdminServer();
   return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }>((from, to) =>
     admin
       .from("questions")
-      .select("id, q_no, subject_id, chapter_id, has_diagram").eq("exam", "neet")
+      .select("id, q_no, subject_id, chapter_id, has_diagram").eq("exam", exam)
       .eq("status", "approved")
-      .in("subject_id", SUBJECTS)
+      .in("subject_id", EXAM_SUBJECTS[exam])
       .neq("key_status", "disputed")
-      .not("answer", "is", null)
+      // a usable key: an option letter or BONUS, or a numerical-value key (JEE Main)
+      .or("answer.not.is.null,answer_numeric.not.is.null")
       .not("chapter_id", "is", null)
       .order("id")
       .range(from, to),
   );
 }
 
-async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null): Promise<PoolQuestion[]> {
+async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId: string | null, exam: ExamId = "neet"): Promise<PoolQuestion[]> {
   const orderOf = new Map(chapters.map((c, i) => [c.id, i]));
-  const rows = await cachedApprovedQuestions();
+  const rows = await cachedApprovedQuestions(exam);
   const seen = new Set<string>();
   if (studentId) {
     const answered = await pageAll<{ question_id: string }>((from, to) =>
@@ -83,7 +84,7 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
         .from("responses")
         .select("question_id, attempts!inner(student_id)")
         .eq("attempts.student_id", studentId)
-        .not("chosen", "is", null)
+        .or("chosen.not.is.null,numeric_answer.not.is.null")
         .order("question_id")
         .range(from, to),
     );
@@ -102,10 +103,10 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
     }));
 }
 
-export async function getBuilderChapters(lang: Lang): Promise<ChapterOption[]> {
+export async function getBuilderChapters(lang: Lang, exam: ExamId = "neet"): Promise<ChapterOption[]> {
   const admin = getSupabaseAdminServer();
-  const chapters = await loadChapters(admin);
-  const pool = await loadPool(admin, chapters, null);
+  const chapters = await loadChapters(admin, exam);
+  const pool = await loadPool(admin, chapters, null, exam);
   const count = new Map<string, number>();
   for (const q of pool) count.set(q.chapterId, (count.get(q.chapterId) ?? 0) + 1);
   return chapters.map((c) => ({
@@ -171,7 +172,7 @@ export async function createQuestionListTest(studentId: string, questionIds: str
   return { ok: true, testId: test.id as string, shortBy: questionIds.length - ids.length };
 }
 
-export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope | "diagnostic" = "full"): Promise<BuildOutcome> {
+export async function createBuiltTest(studentId: string, req: BuildRequest, lang: Lang, scope: MockScope | "diagnostic" = "full", exam: ExamId = "neet"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -182,13 +183,15 @@ export async function createBuiltTest(studentId: string, req: BuildRequest, lang
     .gte("created_at", since);
   if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
 
-  const chapters = await loadChapters(admin);
+  const chapters = await loadChapters(admin, exam);
+  // JEE Main has one mock: the full 75-question paper.
+  if (exam === "jee-main" && req.kind === "mock") req = { kind: "mock", sections: JEE_MAIN_PATTERN.sections };
   if (req.kind === "chapter") {
     const known = new Set(chapters.map((c) => c.id));
     req = { ...req, chapterIds: req.chapterIds.filter((id) => known.has(id)) };
     if (req.chapterIds.length === 0) return { ok: false, error: "errPickChapter" };
   }
-  const pool = await loadPool(admin, chapters, studentId);
+  const pool = await loadPool(admin, chapters, studentId, exam);
   const picked = pickQuestions(pool, req);
   const wanted = wantedBy(req);
   // A test with fewer than half the questions asked for is not worth starting.
@@ -197,7 +200,7 @@ export async function createBuiltTest(studentId: string, req: BuildRequest, lang
   const n = picked.ids.length;
   const names = new Map(chapters.map((c) => [c.id, (lang === "hi" && c.name_hi) || c.name_en]));
   const isMock = req.kind === "mock";
-  const mock = scope === "diagnostic" ? DIAGNOSTIC_PATTERN : MOCK_PATTERNS[scope];
+  const mock = exam === "jee-main" ? JEE_MAIN_PATTERN : scope === "diagnostic" ? DIAGNOSTIC_PATTERN : MOCK_PATTERNS[scope];
   const { data: test, error } = await admin
     .from("tests")
     .insert({

@@ -356,4 +356,6 @@ export const EXAM_NAMES: Record<ExamId, { en: string; hi: string }> = {
   "jee-main": { en: "JEE Main", hi: "JEE Main" },
 };
 
+PATTERNS[JEE_MAIN_PATTERN.id] = JEE_MAIN_PATTERN;
+
 export const isExamId = (x: unknown): x is ExamId => typeof x === "string" && (EXAMS as string[]).includes(x);

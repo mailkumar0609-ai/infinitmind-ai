@@ -3103,3 +3103,16 @@ upload them); the student picks NEET or JEE at signup.
 - Next (stage 2): exam choice at signup/settings, exam-aware subject lists and test builder, numerical answer box in
   the player and saving `numeric_answer`; stage 3: import JEE Main papers + keys. Unsure: `in_current_syllabus` of
   Physics/Chemistry chapters is NEET's; JEE needs its own flag when the JEE syllabus is mapped.
+
+## 2026-12-30 — JEE Main stage 2: exam choice, JEE home, builder, numerical answers
+- Migration 0066: students may insert/update `profiles.exam`, write `responses.numeric_answer`, read `questions.exam`.
+- Signup (`/onboarding`) asks "Which exam?" (NEET UG / JEE Main) first; target year and target score follow the exam
+  (JEE 30–300, `TARGET_RANGE` in `src/lib/goal.ts`). Profile lets a student change the exam; the target score is
+  cleared when the exam changes.
+- `/today` for a JEE student shows `JeeHome` (subjects, pattern, tests, doubts); the NEET day plan stays NEET-only.
+- Test builder (`src/lib/tests/builder.ts`) takes the exam: JEE chapters (Physics, Chemistry, Maths), JEE questions
+  only, keys may be numerical; the JEE mock is the full 75-question paper (`JEE_MAIN_PATTERN`, now in `PATTERNS`).
+- Player: a question with no options shows a number box (also in the OMR view); typed answers are saved in
+  `numeric_answer`, kept offline, count as answered in the palette, and are marked by the Marker.
+- Tests: `src/lib/jeeStudent.test.ts`. Next: stage 3 (import JEE Main papers + NTA keys). Unsure: NEET-only pages
+  (Plan, Progress, NCERT, forecasts) still show NEET content to a JEE student; JEE versions come after questions exist.

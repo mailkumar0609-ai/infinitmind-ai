@@ -20,9 +20,19 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
   if (!parsed.ok) return { error: parsed.error, done: null };
   const d = parsed.data;
   const supabase = await getSupabaseServer();
+  const before = await getProfile();
+  // A target score set for one exam means nothing for the other (720 vs 300 marks): drop it when the exam changes.
+  const examChanged = before !== null && before.exam !== d.exam;
   const { error } = await supabase
     .from("profiles")
-    .update({ display_name: d.displayName, preferred_language: d.preferredLanguage, study_stage: d.studyStage, target_year: d.targetYear })
+    .update({
+      display_name: d.displayName,
+      preferred_language: d.preferredLanguage,
+      study_stage: d.studyStage,
+      target_year: d.targetYear,
+      exam: d.exam,
+      ...(examChanged ? { target_score: null } : {}),
+    })
     .eq("id", user.id);
   if (error) return { error: "errSave", done: null };
   // Re-render the page (and the menu in the layout) so a new language shows at once, not after a manual reload.

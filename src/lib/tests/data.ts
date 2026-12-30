@@ -68,12 +68,12 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const [{ data: keyRows, error: e1 }, { data: respRows, error: e2 }] = await Promise.all([
     admin
       .from("test_questions")
-      .select("position, questions(id, q_no, subject_id, chapter_id, answer, key_status)")
+      .select("position, questions(id, q_no, subject_id, chapter_id, answer, key_status, answer_numeric)")
       .eq("test_id", a.test_id)
       .order("position"),
     admin
       .from("responses")
-      .select("question_id, chosen, time_taken_sec, confidence, answered_at, marked_for_review")
+      .select("question_id, chosen, time_taken_sec, confidence, answered_at, marked_for_review, numeric_answer")
       .eq("attempt_id", a.id),
   ]);
   if (e1 || e2) throw new Error(`Could not load attempt ${a.id} for marking`);
@@ -87,6 +87,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
       answer: r.questions!.answer,
       keyStatus: r.questions!.key_status,
       qNo: r.questions!.q_no,
+      answerNumeric: r.questions!.answer_numeric,
     }));
   const { test, responses } = toMarkingInput(a.test_id, pattern.id, keys, (respRows ?? []) as ResponseRow[]);
   const result = markTest(test, responses, pattern);
@@ -155,6 +156,7 @@ interface KeyJoin {
     chapter_id: string | null;
     answer: string | null;
     key_status: string | null;
+    answer_numeric: string | null;
   } | null;
 }
 
@@ -263,7 +265,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
       .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, stem_hi_source, diagram_path, question_options(label, text_en, text_hi))")
       .eq("test_id", a.test_id)
       .order("position"),
-    supabase.from("responses").select("question_id, chosen, marked_for_review").eq("attempt_id", a.id),
+    supabase.from("responses").select("question_id, chosen, marked_for_review, numeric_answer").eq("attempt_id", a.id),
   ]);
 
   const questions: PlayerQuestion[] = ((rows ?? []) as unknown as QRow[])
@@ -289,7 +291,11 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
 
   const responses: Record<string, PlayerResponse> = {};
   for (const r of resp ?? []) {
-    responses[r.question_id] = { chosen: isOptionLabel(r.chosen) ? r.chosen : null, marked: Boolean(r.marked_for_review) };
+    responses[r.question_id] = {
+      chosen: isOptionLabel(r.chosen) ? r.chosen : null,
+      marked: Boolean(r.marked_for_review),
+      ...(r.numeric_answer ? { numeric: r.numeric_answer as string } : {}),
+    };
   }
   return {
     attemptId: a.id,

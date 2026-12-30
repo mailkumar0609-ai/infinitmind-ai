@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { JeeHome } from "./JeeHome";
+import { cachedApprovedQuestions } from "@/lib/tests/builder";
 import { cookies } from "next/headers";
 /** AI helpers (photo, coach) can take several model calls. */
 export const maxDuration = 60;
@@ -51,6 +53,7 @@ export default function TodayPage() {
 async function Today() {
   const { user, profile } = await requireStudent("/today");
   const lang = profile.preferredLanguage;
+  if (profile.exam === "jee-main") return <JeeHome lang={lang} available={(await cachedApprovedQuestions("jee-main")).length} />;
   // first visit: the welcome walkthrough explains the app and the first days (shown once; /welcome marks it seen)
   const { data: seen } = await (await getSupabaseServer()).from("profiles").select("welcome_seen_at").eq("id", user.id).maybeSingle();
   if (seen && !seen.welcome_seen_at) redirect("/welcome");

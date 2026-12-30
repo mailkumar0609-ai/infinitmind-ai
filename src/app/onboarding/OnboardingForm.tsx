@@ -4,14 +4,29 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { saveOnboarding, type OnboardingState } from "./actions";
 import { t, type Lang } from "@/lib/i18n";
+import { EXAMS, EXAM_NAMES, type ExamId } from "@/config/neetPattern";
+import { TARGET_RANGE } from "@/lib/goal";
 import { inputCls, buttonCls, linkCls, ErrorText } from "@/app/ui";
 
 export function OnboardingForm({ lang, years }: { lang: Lang; years: number[] }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(saveOnboarding, { error: null });
   const [age, setAge] = useState<"adult" | "minor" | "">("");
+  const [exam, setExam] = useState<ExamId>("neet");
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t(lang, "obExamLabel")}</legend>
+        <div className="flex gap-3">
+          {EXAMS.map((e) => (
+            <label key={e} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border-2 px-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 text-sm font-semibold ${exam === e ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-200" : "border-zinc-300 dark:border-zinc-700"}`}>
+              <input type="radio" name="exam" value={e} checked={exam === e} onChange={() => setExam(e)} className="sr-only" />
+              {EXAM_NAMES[e][lang]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="flex flex-col gap-1 text-sm font-medium">
         {t(lang, "nameLabel")}
         <input name="displayName" maxLength={40} autoComplete="given-name" className={inputCls} />
@@ -39,15 +54,15 @@ export function OnboardingForm({ lang, years }: { lang: Lang; years: number[] })
         <select name="targetYear" defaultValue={years[0]} className={inputCls}>
           {years.map((y) => (
             <option key={y} value={y}>
-              NEET {y}
+              {EXAM_NAMES[exam][lang]} {y}
             </option>
           ))}
         </select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm font-medium">
-        {t(lang, "obTargetScore")}
-        <input name="targetScore" type="number" inputMode="numeric" min={100} max={720} step={1} placeholder="600" className={inputCls} />
+        {t(lang, exam === "jee-main" ? "obTargetScoreJee" : "obTargetScore")}
+        <input name="targetScore" type="number" inputMode="numeric" min={TARGET_RANGE[exam][0]} max={TARGET_RANGE[exam][1]} step={1} placeholder={exam === "jee-main" ? "200" : "600"} className={inputCls} />
         <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "obTargetScoreHelp")}</span>
       </label>
 

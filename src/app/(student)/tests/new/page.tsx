@@ -22,12 +22,12 @@ async function NewTest({ searchParams }: { searchParams: SP }) {
   const pre = [sp.chapter ?? []].flat().filter((c) => isChapterId(c));
   const { profile } = await requireStudent("/tests/new");
   const lang = profile.preferredLanguage;
-  const [consent, chapters] = await Promise.all([getConsentState(profile), getBuilderChapters(lang)]);
+  const [consent, chapters] = await Promise.all([getConsentState(profile), getBuilderChapters(lang, profile.exam)]);
   return (
     <Shell nav title={t(lang, "buildTitle")} lang={lang} wide>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "buildHelp")}</p>
       {consent.tracking ? (
-        <BuilderForm lang={lang} chapters={chapters} sizes={[...CHAPTER_TEST_SIZES]} preselected={pre} />
+        <BuilderForm lang={lang} exam={profile.exam} chapters={chapters} sizes={[...CHAPTER_TEST_SIZES]} preselected={pre} />
       ) : (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
           {t(lang, "needConsentForTests")}{" "}

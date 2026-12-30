@@ -6,21 +6,27 @@ import type { ChapterOption } from "@/lib/tests/builder";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { ErrorText, buttonCls, inputCls, secondaryButtonCls } from "@/app/ui";
 import {
+  EXAM_NAMES,
+  EXAM_SUBJECTS,
+  JEE_MAIN_PATTERN,
   MOCK_PATTERNS,
   MOCK_SCOPES,
-  SUBJECTS,
   totalQuestions,
+  type ExamId,
 } from "@/config/neetPattern";
 
 const initial: BuildState = { error: null };
 
 export function BuilderForm(props: {
   lang: Lang;
+  /** The student's exam: decides the subjects and the mock on offer. */
+  exam?: ExamId;
   chapters: ChapterOption[];
   sizes: number[];
   preselected?: string[];
 }) {
   const { lang, chapters, sizes } = props;
+  const exam = props.exam ?? "neet";
   const [state, action, pending] = useActionState(buildTest, initial);
   const [picked, setPicked] = useState<Set<string>>(
     () =>
@@ -34,7 +40,7 @@ export function BuilderForm(props: {
     .filter((c) => picked.has(c.id))
     .reduce((s, c) => s + c.available, 0);
 
-  const groups = SUBJECTS.flatMap((subject) =>
+  const groups = EXAM_SUBJECTS[exam].flatMap((subject) =>
     [11, 12].map((cls) => ({
       key: `${subject}-${cls}`,
       label: `${t(lang, subject)} · ${t(lang, cls === 11 ? "class11" : "class12")}`,
@@ -57,6 +63,11 @@ export function BuilderForm(props: {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {t(lang, "buildMockHelp")}
         </p>
+        {exam === "jee-main" ? (
+          <p className="text-sm">
+            {EXAM_NAMES["jee-main"][lang]} · {totalQuestions(JEE_MAIN_PATTERN)} · {JEE_MAIN_PATTERN.durationMin} min
+          </p>
+        ) : (
         <fieldset className="flex flex-col gap-1 text-sm">
           {MOCK_SCOPES.map((scope) => {
             const m = MOCK_PATTERNS[scope];
@@ -79,6 +90,7 @@ export function BuilderForm(props: {
             );
           })}
         </fieldset>
+        )}
         <button
           type="submit"
           disabled={pending}

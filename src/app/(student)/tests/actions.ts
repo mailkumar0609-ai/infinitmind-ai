@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
-import { clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
+import { NUMERIC_INPUT, clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
 import { CHAPTER_TEST_SIZES, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -72,7 +72,13 @@ export async function saveAnswers(attemptId: string, batch: PendingSave[]): Prom
   if (!user) return { saved: [], closed: true };
   const supabase = await getSupabaseServer();
 
-  const clean = batch.filter((s) => s && QID.test(String(s.questionId)) && (s.chosen === null || isOptionLabel(s.chosen)));
+  const clean = batch.filter(
+    (s) =>
+      s &&
+      QID.test(String(s.questionId)) &&
+      (s.chosen === null || isOptionLabel(s.chosen)) &&
+      (s.numeric === undefined || s.numeric === null || (typeof s.numeric === "string" && s.numeric.length <= 20 && NUMERIC_INPUT.test(s.numeric))),
+  );
   if (clean.length === 0) return { saved: [], closed: false };
 
   const { data: existing } = await supabase
@@ -85,7 +91,9 @@ export async function saveAnswers(attemptId: string, batch: PendingSave[]): Prom
   const rows = clean.map((s) => ({
     attempt_id: attemptId,
     question_id: s.questionId,
-    chosen: s.chosen,
+    // a numerical-value answer is saved in its own column; one row never holds both kinds (DB check)
+    chosen: s.numeric ? null : s.chosen,
+    numeric_answer: s.numeric ? s.numeric : null,
     marked_for_review: Boolean(s.marked),
     time_taken_sec: (prevTime.get(s.questionId) ?? 0) + clampVisitSeconds(Number(s.addSeconds)),
   }));
@@ -129,7 +137,7 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
     if (!(CHAPTER_TEST_SIZES as readonly number[]).includes(count)) return { error: "errBuildFailed" };
     req = { kind: "chapter", chapterIds, count };
   }
-  const out = await createBuiltTest(user.id, req, profile.preferredLanguage, scope);
+  const out = await createBuiltTest(user.id, req, profile.preferredLanguage, scope, profile.exam);
   if (!out.ok) return { error: out.error };
   await openAttempt(out.testId, user.id);
   return { error: null };

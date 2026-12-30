@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { saveAnswers, submitAttempt } from "@/app/(student)/tests/actions";
 import type { PlayerData, PlayerQuestion } from "@/lib/tests/data";
 import {
+  NUMERIC_INPUT,
   OPTION_LABELS,
+  hasAnswer,
   formatClock,
   paletteCounts,
   paletteStatus,
@@ -203,7 +205,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
       const updated = { ...prev, ...change };
       const secs = (Date.now() - visitStart.current) / 1000;
       setResponses((r) => ({ ...r, [q.id]: updated }));
-      enqueue({ questionId: q.id, chosen: updated.chosen, marked: updated.marked, addSeconds: mode === "question" ? secs : 0 });
+      enqueue({ questionId: q.id, chosen: updated.chosen, numeric: updated.numeric ?? null, marked: updated.marked, addSeconds: mode === "question" ? secs : 0 });
       visitStart.current = Date.now();
       setIdx(Math.max(0, Math.min(questions.length - 1, nextIdx)));
     },
@@ -213,9 +215,21 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
   const choose = useCallback(
     (q: PlayerQuestion, label: OptionLabel | null) => {
       const prev = responses[q.id] ?? { chosen: null, marked: false };
-      const updated = { ...prev, chosen: label };
+      const updated = { ...prev, chosen: label, numeric: null };
       setResponses((r) => ({ ...r, [q.id]: updated }));
-      enqueue({ questionId: q.id, chosen: label, marked: updated.marked, addSeconds: 0 });
+      enqueue({ questionId: q.id, chosen: label, numeric: null, marked: updated.marked, addSeconds: 0 });
+    },
+    [enqueue, responses],
+  );
+
+  /** Typed answer to a numerical-value question (no options). Only digits, one dot and a leading minus are kept. */
+  const typeNumber = useCallback(
+    (q: PlayerQuestion, value: string) => {
+      if (!NUMERIC_INPUT.test(value)) return;
+      const prev = responses[q.id] ?? { chosen: null, marked: false };
+      const updated = { ...prev, chosen: null, numeric: value === "" ? null : value };
+      setResponses((r) => ({ ...r, [q.id]: updated }));
+      enqueue({ questionId: q.id, chosen: null, numeric: updated.numeric, marked: updated.marked, addSeconds: 0 });
     },
     [enqueue, responses],
   );
@@ -297,13 +311,29 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                 {tf(lang, "sectionBNote", { n: current.group.evaluateFirst, m: current.group.size })}{" "}
                 <strong>
                   {tf(lang, "sectionBCount", {
-                    a: questions.filter((q) => q.group?.id === current.group!.id && responses[q.id]?.chosen).length,
+                    a: questions.filter((q) => q.group?.id === current.group!.id && hasAnswer(responses[q.id])).length,
                     n: current.group.evaluateFirst,
                   })}
                 </strong>
               </p>
             )}
             <QuestionBody q={current} lang={view} uiLang={lang} />
+            {current.options.length === 0 ? (
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                {t(lang, "numericAnswerLabel")}
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  maxLength={20}
+                  value={responses[current.id]?.numeric ?? ""}
+                  onChange={(e) => typeNumber(current, e.target.value.trim())}
+                  disabled={closed}
+                  className="min-h-11 w-48 rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-lg tabular-nums focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 dark:border-zinc-700 dark:bg-zinc-900"
+                />
+                <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "numericAnswerHelp")}</span>
+              </label>
+            ) : (
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
               {current.options.map((o) => {
@@ -327,6 +357,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                 );
               })}
             </fieldset>
+            )}
             <div className="flex flex-wrap gap-2">
               <button type="button" className={buttonCls} onClick={() => goTo(idx + 1, { marked: false })} disabled={closed}>
                 {t(lang, "saveNext")}
@@ -382,7 +413,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
           </aside>
         </div>
       ) : (
-        <OmrView questions={questions} responses={responses} lang={lang} view={view} closed={closed} onChoose={choose} />
+        <OmrView questions={questions} responses={responses} lang={lang} view={view} closed={closed} onChoose={choose} onType={typeNumber} />
       )}
 
       {confirm && (
@@ -436,8 +467,9 @@ function OmrView(props: {
   view: Lang;
   closed: boolean;
   onChoose: (q: PlayerQuestion, label: OptionLabel | null) => void;
+  onType: (q: PlayerQuestion, value: string) => void;
 }) {
-  const { questions, responses, lang, view, closed, onChoose } = props;
+  const { questions, responses, lang, view, closed, onChoose, onType } = props;
   const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
   const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   return (
@@ -455,6 +487,24 @@ function OmrView(props: {
               {sec.indexes.map((i) => {
                 const q = questions[i];
                 const chosen = responses[q.id]?.chosen ?? null;
+                if (q.options.length === 0) {
+                  return (
+                    <li key={q.id} className="flex items-center gap-2">
+                      <span className="w-6 text-right text-xs tabular-nums text-zinc-500">{i + 1}</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        maxLength={20}
+                        aria-label={`${t(lang, "questionWord")} ${i + 1}: ${t(lang, "numericAnswerLabel")}`}
+                        value={responses[q.id]?.numeric ?? ""}
+                        onChange={(e) => onType(q, e.target.value.trim())}
+                        disabled={closed}
+                        className="h-8 w-28 rounded-md border-2 border-zinc-400 px-2 text-sm tabular-nums"
+                      />
+                    </li>
+                  );
+                }
                 return (
                   <li key={q.id} className="flex items-center gap-2" role="radiogroup" aria-label={`${t(lang, "questionWord")} ${i + 1}`}>
                     <span className="w-6 text-right text-xs tabular-nums text-zinc-500">{i + 1}</span>

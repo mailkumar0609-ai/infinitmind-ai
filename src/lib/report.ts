@@ -16,6 +16,8 @@ export interface KeyRow {
   qNo?: number | null;
   /** questions.key_status: 'disputed' keys are not used for marking (rule 5: never guess a key). */
   keyStatus?: string | null;
+  /** questions.answer_numeric: key of a numerical-value question (JEE Main). */
+  answerNumeric?: string | null;
 }
 
 export interface ResponseRow {
@@ -25,6 +27,7 @@ export interface ResponseRow {
   confidence: number | null;
   answered_at: string | null;
   marked_for_review?: boolean | null;
+  numeric_answer?: string | null;
 }
 
 const LABELS = new Set(["A", "B", "C", "D"]);
@@ -61,6 +64,7 @@ export function toMarkingInput(
       chapterId: k.chapterId,
       answer: k.keyStatus === "disputed" ? null : toAnswerKey(k.answer),
       qNo: k.qNo ?? null,
+      ...(k.answerNumeric ? { numericKey: k.keyStatus === "disputed" ? null : k.answerNumeric } : {}),
     })),
   };
   const responses: StudentResponse[] = rows.map((r) => ({
@@ -70,6 +74,7 @@ export function toMarkingInput(
     ...(r.confidence != null ? { confidence: r.confidence } : {}),
     ...(r.answered_at ? { answeredAt: r.answered_at } : {}),
     ...(r.marked_for_review ? { marked: true } : {}),
+    ...(r.numeric_answer ? { numeric: r.numeric_answer } : {}),
   }));
   return { test, responses };
 }

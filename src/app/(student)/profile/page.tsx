@@ -109,6 +109,7 @@ async function Profile() {
           preferredLanguage={profile.preferredLanguage}
           studyStage={profile.studyStage}
           targetYear={profile.targetYear}
+          exam={profile.exam}
         />
       </Card>
 
