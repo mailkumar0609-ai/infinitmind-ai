@@ -80,7 +80,7 @@ export const NEET_UG_PATTERN: ExamPattern = {
 export const SUBJECTS: SubjectId[] = NEET_UG_PATTERN.sections.map((s) => s.subject);
 
 /** Position of a subject in the paper, for ordering a test. */
-export const subjectOrder = (s: SubjectId) => SUBJECTS.indexOf(s);
+export const subjectOrder = (s: SubjectId) => (s === "mathematics" ? -1 : SUBJECTS.indexOf(s)); // JEE Main prints Mathematics first
 
 /**
  * The three NEET subjects as students and forecasts see them: Biology is printed as Botany + Zoology but is one
@@ -322,15 +322,32 @@ export const JEE_MAIN_PATTERN: ExamPattern = {
   id: "jee-main-2026",
   name: "JEE Main Paper 1 (full paper)",
   exam: "jee-main",
-  verifiedFor: null,
+  verifiedFor: 2026,
   durationMin: 180,
   optionsPerQuestion: 4,
   sections: [
+    { subject: "mathematics", questions: 25, numerical: 5 },
     { subject: "physics", questions: 25, numerical: 5 },
     { subject: "chemistry", questions: 25, numerical: 5 },
-    { subject: "mathematics", questions: 25, numerical: 5 },
   ],
   marking: JEE_MARKING,
+};
+
+/**
+ * JEE Main 2021–2024 Paper 1: per subject 20 MCQs + 10 numerical-value questions of which any 5 are answered
+ * (90 questions printed, 75 evaluated, 300 marks). Question numbers as printed: Mathematics 1–30, Physics 31–60,
+ * Chemistry 61–90.
+ */
+export const JEE_MAIN_SECTION_B_PATTERN: ExamPattern = {
+  ...JEE_MAIN_PATTERN,
+  id: "jee-main-2024",
+  name: "JEE Main Paper 1 (2021–2024, Section B: any 5 of 10)",
+  verifiedFor: 2024,
+  optionalGroups: [
+    { id: "mathematics-b", subject: "mathematics", fromQ: 21, toQ: 30, evaluateFirst: 5 },
+    { id: "physics-b", subject: "physics", fromQ: 51, toQ: 60, evaluateFirst: 5 },
+    { id: "chemistry-b", subject: "chemistry", fromQ: 81, toQ: 90, evaluateFirst: 5 },
+  ],
 };
 
 /** Subjects of each exam, in the order the paper prints them. Use this, never a hard-coded list. */
@@ -345,6 +362,12 @@ export const EXAM_FULL_PATTERN: Record<ExamId, ExamPattern> = {
   "jee-main": JEE_MAIN_PATTERN,
 };
 
+/** Practice pace: NEET 1 minute a question; JEE Main 180 minutes for 75 questions. */
+export const EXAM_MINUTES_PER_QUESTION: Record<ExamId, number> = {
+  neet: MINUTES_PER_QUESTION,
+  "jee-main": JEE_MAIN_PATTERN.durationMin / 75,
+};
+
 /** Highest possible score in each exam (for target scores). */
 export const EXAM_MAX_SCORE: Record<ExamId, number> = {
   neet: NEET_UG_PATTERN.sections.reduce((n, s) => n + s.questions, 0) * NEET_UG_PATTERN.marking.correct,
@@ -357,5 +380,6 @@ export const EXAM_NAMES: Record<ExamId, { en: string; hi: string }> = {
 };
 
 PATTERNS[JEE_MAIN_PATTERN.id] = JEE_MAIN_PATTERN;
+PATTERNS[JEE_MAIN_SECTION_B_PATTERN.id] = JEE_MAIN_SECTION_B_PATTERN;
 
 export const isExamId = (x: unknown): x is ExamId => typeof x === "string" && (EXAMS as string[]).includes(x);

@@ -84,6 +84,9 @@ function latestResponses(
   return byId;
 }
 
+/** An option was chosen or a number typed. */
+const isAnswered = (r: StudentResponse | undefined): boolean => Boolean(r && (r.chosen !== null || (r.numeric ?? "").trim() !== ""));
+
 /** Questions not evaluated under the pattern's "answer any N" groups (see header). */
 function excludedByGroups(
   test: Test,
@@ -97,7 +100,7 @@ function excludedByGroups(
     const members = test.questions
       .filter((q) => !ids.has(q.questionId) && ids.add(q.questionId) && optionalGroupOf(pattern, q.subject, q.qNo)?.id === g.id)
       .sort((a, b) => (a.qNo ?? 0) - (b.qNo ?? 0));
-    const answered = members.filter((q) => (latest.get(q.questionId)?.chosen ?? null) !== null);
+    const answered = members.filter((q) => isAnswered(latest.get(q.questionId)));
     const extra = answered.slice(g.evaluateFirst);
     for (const q of extra) excluded.add(q.questionId);
     if (extra.length > 0) {
@@ -107,7 +110,7 @@ function excludedByGroups(
     }
     let freePlaces = g.evaluateFirst - Math.min(answered.length, g.evaluateFirst);
     for (const q of members) {
-      if ((latest.get(q.questionId)?.chosen ?? null) !== null) continue;
+      if (isAnswered(latest.get(q.questionId))) continue;
       if (freePlaces > 0) freePlaces--;
       else excluded.add(q.questionId);
     }

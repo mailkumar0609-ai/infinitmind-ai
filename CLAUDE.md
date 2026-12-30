@@ -19,6 +19,9 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    image (one rewrites the text and crops the figure, a second one compares it with the image again and must agree;
    `data/processed/pc_text_checks.jsonl`, applied by `scripts/data/apply_pc_checks.py`, figures in `public/diagrams/`).
    Answer flags (no answer, several answers) still keep it draft; the answer key is never changed by these checks.
+   Founder decision 2026-12-30: **JEE Main added** (`profiles.exam`, `questions.exam`). JEE questions come only from
+   official NTA papers with NTA's final key joined by question ID; they are shown as NTA's own pictures
+   (`picture_only`), never retyped. AI features must skip `picture_only` questions.
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
 3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
 4. **Students only see `approved` questions and cards.** Generated content is saved as `draft` and approved

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_MAX_SCORE, EXAM_SUBJECTS, JEE_MAIN_PATTERN } from "@/config/neetPattern";
+import { EXAM_MAX_SCORE, EXAM_SUBJECTS, JEE_MAIN_PATTERN, JEE_MAIN_SECTION_B_PATTERN } from "@/config/neetPattern";
 import { markTest } from "@/lib/agents/marker";
 import { acceptsNumeric, parseNumericKey, parseStudentNumber } from "@/lib/numericAnswer";
 import type { StudentResponse, Test, TestQuestion } from "@/lib/types";
@@ -25,8 +25,8 @@ const answers = (t: Test, mcq: "B" | "A" | null, num: string | null): StudentRes
   t.questions.map((q) => (q.numericKey ? { questionId: q.questionId, chosen: null, numeric: num } : { questionId: q.questionId, chosen: mcq }));
 
 describe("JEE Main pattern", () => {
-  it("has 75 questions, 300 marks, Physics-Chemistry-Maths", () => {
-    expect(EXAM_SUBJECTS["jee-main"]).toEqual(["physics", "chemistry", "mathematics"]);
+  it("has 75 questions, 300 marks, Maths-Physics-Chemistry as NTA prints it", () => {
+    expect(EXAM_SUBJECTS["jee-main"]).toEqual(["mathematics", "physics", "chemistry"]);
     expect(EXAM_MAX_SCORE["jee-main"]).toBe(300);
     expect(EXAM_MAX_SCORE.neet).toBe(720);
   });
@@ -81,5 +81,15 @@ describe("markTest with numerical-value questions", () => {
     const t: Test = { id: "x", patternId: JEE_MAIN_PATTERN.id, questions: [{ questionId: "q", subject: "physics", answer: null, numericKey: "2" }] };
     const r = markTest(t, [{ questionId: "q", chosen: "A" }], JEE_MAIN_PATTERN);
     expect(r.questions[0].outcome).toBe("unattempted");
+  });
+
+  it("2021–2024 papers: only the first 5 numerical answers per subject count", () => {
+    const questions: TestQuestion[] = Array.from({ length: 10 }, (_, i) => ({ questionId: `m${21 + i}`, subject: "mathematics" as const, answer: null, numericKey: "1", qNo: 21 + i }));
+    const t: Test = { id: "x", patternId: JEE_MAIN_SECTION_B_PATTERN.id, questions };
+    const seven = questions.slice(0, 7).map((q) => ({ questionId: q.questionId, chosen: null, numeric: "1" }));
+    const r = markTest(t, seven, JEE_MAIN_SECTION_B_PATTERN);
+    expect(r.total.score).toBe(20);
+    expect(r.total.maxScore).toBe(20);
+    expect(r.total.excluded).toBe(5);
   });
 });

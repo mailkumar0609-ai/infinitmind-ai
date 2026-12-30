@@ -17,7 +17,7 @@ export default function TestsPage() {
 async function Tests() {
   const { user, profile } = await requireStudent("/tests");
   const lang = profile.preferredLanguage;
-  const [consent, tests] = await Promise.all([getConsentState(profile), listTests(user.id)]);
+  const [consent, tests] = await Promise.all([getConsentState(profile), listTests(user.id, profile.exam)]);
   const mine = tests.filter((x) => x.mine).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const papers = tests.filter((x) => !x.mine);
 

@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { QuestionPicture } from "@/app/QuestionPicture";
+import { numericKeyText, parseNumericKey } from "@/lib/numericAnswer";
 import { SUBJECTS, type SubjectId } from "@/config/neetPattern";
 import { ReportProblem } from "@/app/(student)/report/ReportProblem";
 import { ExplainButton } from "@/app/(student)/ask/ExplainButton";
@@ -232,7 +234,7 @@ async function Report({ params }: { params: Params }) {
 
       {/* tutor: work through the one mistake that matters most, with guiding questions (no answer given away) */}
       {(() => {
-        const top = topMistake(d.questions);
+        const top = topMistake(d.questions.filter((q) => !q.pictureOnly)); // a tutor cannot read a picture-only question
         if (!top) return null;
         const text = [top.stemEn, ...top.options.map((o) => `(${o.label}) ${o.textEn}`)].join("\n").slice(0, 1400);
         return (
@@ -340,6 +342,7 @@ function ReviewGroup(props: { lang: Lang; label: MsgKey; items: ReviewQuestion[]
 
 function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; mode: NcertTextMode; sol: Solution | null; trap: { idea: string; byLabel: Map<string, string> } | null }) {
   const { q, lang, attemptId, mode, sol, trap } = props;
+  const numericKey = q.answer === "BONUS" ? null : parseNumericKey(q.numericKey);
   const tempting = trap && q.outcome === "wrong" && q.chosen ? (trap.byLabel.get(q.chosen) ?? null) : null;
   const optText = (label: string | null) => q.options.find((o) => o.label === label)?.textEn ?? "";
   const slip =
@@ -352,12 +355,9 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
         <span className="font-semibold">{q.n}.</span>
         <p className="whitespace-pre-line">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
       </div>
-      {q.diagramUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={q.diagramUrl} alt="" className="ml-6 max-h-64 w-auto max-w-full self-start rounded border border-zinc-200 bg-white" />
-      )}
+      {q.diagramUrl && <QuestionPicture src={(lang === "hi" && q.diagramUrlHi) || q.diagramUrl} whole={q.pictureOnly} alt={q.pictureOnly ? t(lang, "pictureQuestionAlt") : ""} className="ml-6" />}
       <ul className="ml-6 flex flex-col gap-1">
-        {q.options.map((o) => {
+        {!q.pictureOnly && q.options.map((o) => {
           const isKey = acceptsAnswer(q.answer, o.label);
           const isChosen = q.chosen === o.label;
           const cls = isKey
@@ -373,11 +373,17 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
         })}
       </ul>
       <p className="ml-6 text-xs text-zinc-600 dark:text-zinc-400">
-        {t(lang, "yourAnswer")}: <strong>{q.chosen ?? t(lang, "noAnswer")}</strong>
+        {t(lang, "yourAnswer")}: <strong>{q.chosen ?? (q.numeric || t(lang, "noAnswer"))}</strong>
         {q.answer && q.answer !== "BONUS" && (
           <>
             {" · "}
             {t(lang, "correctAnswer")}: <strong>{formatKey(q.answer, t(lang, "orWord"))}</strong>
+          </>
+        )}
+        {numericKey && (
+          <>
+            {" · "}
+            {t(lang, "correctAnswer")}: <strong>{numericKeyText(numericKey)}</strong>
           </>
         )}
         {q.timeTakenSec != null && q.timeTakenSec > 0 && <> · {tf(lang, "timeOnQuestion", { t: formatDuration(q.timeTakenSec) })}</>}
@@ -431,7 +437,7 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
           NCERT: {[q.chapterName, q.section && `${q.section.sectionNo} ${q.section.title}`, q.ncertRef].filter(Boolean).join(" · ")}
         </p>
       )}
-      {(q.outcome === "wrong" || q.outcome === "unattempted") && (
+      {!q.pictureOnly && (q.outcome === "wrong" || q.outcome === "unattempted") && (
         <div className="ml-6 flex flex-col">
           <ExplainButton attemptId={attemptId} questionId={q.questionId} lang={lang} mode={mode} />
         </div>

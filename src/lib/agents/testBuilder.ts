@@ -23,6 +23,8 @@ export interface PoolQuestion {
   seen: boolean;
   /** a Biology question built on a figure (has_diagram): every set carries these at the paper's rate (diagrams.ts) */
   diagram?: boolean;
+  /** numerical-value question (typed answer, JEE Main Section B) */
+  numeric?: boolean;
 }
 
 export type BuildRequest =
@@ -115,6 +117,7 @@ function pickBalanced(pool: PoolQuestion[], count: number, rng: Rng): PoolQuesti
 
 const order = (a: PoolQuestion, b: PoolQuestion) =>
   subjectOrder(a.subject) - subjectOrder(b.subject) ||
+  Number(a.numeric ?? false) - Number(b.numeric ?? false) ||
   a.chapterOrder - b.chapterOrder ||
   a.id.localeCompare(b.id);
 
@@ -128,13 +131,16 @@ export function pickQuestions(pool: PoolQuestion[], req: BuildRequest, rng: Rng 
   let wanted: number;
   if (req.kind === "mock") {
     wanted = wantedBy(req);
-    picked = req.sections.flatMap((s) =>
-      pickBalanced(
-        pool.filter((q) => q.subject === s.subject),
-        s.questions,
-        rng,
-      ),
-    );
+    picked = req.sections.flatMap((s) => {
+      const mine = pool.filter((q) => q.subject === s.subject);
+      // JEE Main: Section A options + Section B numerical-value questions, each at its own count
+      const nums = s.numerical ?? 0;
+      if (nums === 0) return pickBalanced(mine, s.questions, rng);
+      return [
+        ...pickBalanced(mine.filter((q) => !q.numeric), s.questions - nums, rng),
+        ...pickBalanced(mine.filter((q) => q.numeric), nums, rng),
+      ];
+    });
   } else {
     wanted = req.count;
     const chosen = new Set(req.chapterIds);

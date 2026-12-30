@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
-import { ANSWER_GRACE_SEC, getPattern, optionalGroupOf } from "@/config/neetPattern";
+import { ANSWER_GRACE_SEC, getPattern, optionalGroupOf, type ExamId } from "@/config/neetPattern";
 import { markTest } from "@/lib/agents/marker";
 import type { CoachReport } from "@/lib/agents/coach";
 import { applyCoach } from "./coach";
@@ -121,6 +121,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
     } catch (e) {
       console.error(`[weekly-mock] attempt ${a.id}:`, (e as Error).message);
     }
+    if (pattern.exam === "jee-main") return true; // the coordinator plans for NEET only
     // AI coordinator: after the response is sent, check for a mock far from the plan (and other events)
     const coordinate = () => coordinateAfterTest(studentId).catch((e) => console.error(`[coordinator] attempt ${a.id}:`, (e as Error).message));
     try {
@@ -160,19 +161,19 @@ interface KeyJoin {
   } | null;
 }
 
-export async function listTests(studentId: string): Promise<TestListItem[]> {
+export async function listTests(studentId: string, exam: ExamId = "neet"): Promise<TestListItem[]> {
   const supabase = await getSupabaseServer();
   const [{ data: allTests }, { data: attempts }, { data: weekly }] = await Promise.all([
     supabase
       .from("tests")
-      .select("id, title, duration_min, created_at, created_for, test_questions(count)")
+      .select("id, title, duration_min, created_at, created_for, exam, test_questions(count)")
       .order("title", { ascending: false }),
     supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
     supabase.from("weekly_mocks").select("test_id"),
   ]);
   // Weekly all-India mocks have their own page (/mock); daily missions live on /today.
   const weeklyIds = new Set((weekly ?? []).map((w) => w.test_id as string));
-  const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string));
+  const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string) && t.exam === exam);
   // Time limits of ALL visible tests (including weekly mocks), so open attempts are only closed when really expired.
   const durations = new Map((allTests ?? []).map((t) => [t.id as string, t.duration_min as number]));
   const now = new Date();
@@ -213,6 +214,9 @@ export interface PlayerQuestion {
   /** the Hindi is an AI translation (checked twice), not the official paper's */
   hiAi: boolean;
   diagramUrl: string | null;
+  /** The picture is the whole question with its options (JEE Main papers); option texts are empty. */
+  pictureOnly?: boolean;
+  diagramUrlHi?: string | null;
   options: { label: OptionLabel; textEn: string; textHi: string | null }[];
 }
 
@@ -238,6 +242,8 @@ interface QRow {
     stem_hi: string | null;
     stem_hi_source: string | null;
     diagram_path: string | null;
+    diagram_path_hi: string | null;
+    picture_only: boolean;
     question_options: { label: string; text_en: string; text_hi: string | null }[];
   } | null;
 }
@@ -262,7 +268,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
   const [{ data: rows }, { data: resp }] = await Promise.all([
     supabase
       .from("test_questions")
-      .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, stem_hi_source, diagram_path, question_options(label, text_en, text_hi))")
+      .select("position, questions(id, q_no, subject_id, stem_en, stem_hi, stem_hi_source, diagram_path, diagram_path_hi, picture_only, question_options(label, text_en, text_hi))")
       .eq("test_id", a.test_id)
       .order("position"),
     supabase.from("responses").select("question_id, chosen, marked_for_review, numeric_answer").eq("attempt_id", a.id),
@@ -282,6 +288,7 @@ export async function getPlayerData(attemptId: string, studentId: string): Promi
         stemHi: q.stem_hi,
         hiAi: q.stem_hi_source === "ai",
         diagramUrl: q.diagram_path ? `/${q.diagram_path.replace(/^\/+/, "")}` : null,
+        ...(q.picture_only ? { pictureOnly: true, diagramUrlHi: q.diagram_path_hi ? `/${q.diagram_path_hi.replace(/^\/+/, "")}` : null } : {}),
         options: [...q.question_options]
           .filter((o) => isOptionLabel(o.label))
           .sort((x, y) => x.label.localeCompare(y.label))

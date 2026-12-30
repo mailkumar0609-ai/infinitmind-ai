@@ -114,7 +114,8 @@ export async function runOutreach(now = new Date(), db: SupabaseClient = getSupa
     const { data: profiles } = await db
       .from("profiles")
       .select("id, display_name, preferred_language, mission_reminders, onboarded_at, is_minor, parental_consent_at")
-      .in("id", ids.slice(i, i + 100));
+      .in("id", ids.slice(i, i + 100))
+      .eq("exam", "neet"); // daily missions are NEET-only for now
     for (const p of profiles ?? []) {
       counts.checked++;
       if (!p.mission_reminders || !canTrack({ onboarded: p.onboarded_at !== null, isMinor: p.is_minor, parentalConsentAt: p.parental_consent_at })) {

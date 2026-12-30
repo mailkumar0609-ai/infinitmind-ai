@@ -20,6 +20,7 @@ import {
 } from "@/lib/player";
 import { overlayQueue, parseState, queueMap, readRaw, serializeState, writeState, type OfflineState } from "@/lib/offlineAttempt";
 import type { OptionLabel } from "@/lib/types";
+import { QuestionPicture } from "@/app/QuestionPicture";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { buttonCls, secondaryButtonCls } from "@/app/ui";
 
@@ -334,7 +335,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                 <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "numericAnswerHelp")}</span>
               </label>
             ) : (
-            <fieldset className="flex flex-col gap-2">
+            <fieldset className={current.pictureOnly ? "grid grid-cols-4 gap-2" : "flex flex-col gap-2"}>
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
               {current.options.map((o) => {
                 const on = responses[current.id]?.chosen === o.label;
@@ -448,9 +449,7 @@ function QuestionBody({ q, lang, uiLang }: { q: PlayerQuestion; lang: Lang; uiLa
       <p className="whitespace-pre-line text-base leading-relaxed">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
       {lang === "hi" && q.stemHi && q.hiAi && <p className="text-xs text-zinc-500">{t(uiLang, "aiTranslated")}</p>}
       {q.diagramUrl && (
-        // Diagrams are cropped question figures of varying size; a plain img keeps their natural aspect ratio.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={q.diagramUrl} alt="" className="max-h-80 w-auto max-w-full self-start rounded border border-zinc-200 bg-white" />
+        <QuestionPicture src={(lang === "hi" && q.diagramUrlHi) || q.diagramUrl} whole={q.pictureOnly} alt={q.pictureOnly ? t(uiLang, "pictureQuestionAlt") : ""} />
       )}
     </div>
   );
@@ -537,7 +536,7 @@ function OmrView(props: {
               <QuestionBody q={q} lang={view} uiLang={lang} />
             </div>
             <ul className="ml-6 flex flex-col gap-1 text-sm">
-              {q.options.map((o) => (
+              {!q.pictureOnly && q.options.map((o) => (
                 <li key={o.label} className="whitespace-pre-line">
                   ({o.label}) {(view === "hi" && o.textHi) || o.textEn}
                 </li>

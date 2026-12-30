@@ -3,7 +3,7 @@ import { pageAll } from "@/lib/db/pageAll";
 import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { CHAPTER_TEST_PATTERN, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
 import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
@@ -55,14 +55,14 @@ async function loadChapters(_admin: SupabaseClient, exam: ExamId = "neet"): Prom
 }
 
  /** Approved, usable past-paper and generated questions: shared by every student, cached (cacheLife "minutes"). */
-export async function cachedApprovedQuestions(exam: ExamId = "neet"): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }[]> {
+export async function cachedApprovedQuestions(exam: ExamId = "neet"): Promise<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean; answer_numeric: string | null }[]> {
   "use cache";
   cacheLife("minutes");
   const admin = getSupabaseAdminServer();
-  return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }>((from, to) =>
+  return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean; answer_numeric: string | null }>((from, to) =>
     admin
       .from("questions")
-      .select("id, q_no, subject_id, chapter_id, has_diagram").eq("exam", exam)
+      .select("id, q_no, subject_id, chapter_id, has_diagram, answer_numeric").eq("exam", exam)
       .eq("status", "approved")
       .in("subject_id", EXAM_SUBJECTS[exam])
       .neq("key_status", "disputed")
@@ -100,6 +100,7 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
       qNo: r.q_no,
       seen: seen.has(r.id),
       diagram: r.has_diagram,
+      numeric: r.answer_numeric !== null,
     }));
 }
 
@@ -211,7 +212,8 @@ export async function createBuiltTest(studentId: string, req: BuildRequest, lang
           ? `${mock.name} · ${new Date().toISOString().slice(0, 10)} (${n} questions)`
           : chapterTitle(req.chapterIds.map((id) => names.get(id) ?? id), n),
       created_for: studentId,
-      duration_min: isMock ? Math.max(1, Math.round((mock.durationMin * n) / wanted)) : Math.max(1, Math.round(n * MINUTES_PER_QUESTION)),
+      duration_min: isMock ? Math.max(1, Math.round((mock.durationMin * n) / wanted)) : Math.max(1, Math.round(n * EXAM_MINUTES_PER_QUESTION[exam])),
+      exam,
     })
     .select("id")
     .single();

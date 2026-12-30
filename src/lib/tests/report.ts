@@ -25,6 +25,8 @@ export interface ReviewQuestion extends QuestionResult {
   stemEn: string;
   stemHi: string | null;
   diagramUrl: string | null;
+  pictureOnly?: boolean;
+  diagramUrlHi?: string | null;
   ncertRef: string | null;
   chapterName: string | null;
   section: SectionRef | null;
@@ -71,6 +73,8 @@ interface QRow {
     stem_en: string;
     stem_hi: string | null;
     diagram_path: string | null;
+    diagram_path_hi: string | null;
+    picture_only: boolean;
     ncert_ref: string | null;
     question_options: { label: string; text_en: string; text_hi: string | null }[];
   } | null;
@@ -116,7 +120,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
   const [{ data: qRows }, { data: chRows }, { data: secRows }, { data: linkRows }] = await Promise.all([
     supabase
       .from("test_questions")
-      .select("position, questions(id, stem_en, stem_hi, diagram_path, ncert_ref, question_options(label, text_en, text_hi))")
+      .select("position, questions(id, stem_en, stem_hi, diagram_path, diagram_path_hi, picture_only, ncert_ref, question_options(label, text_en, text_hi))")
       .eq("test_id", a.test_id)
       .order("position"),
     supabase.from("chapters").select("id, name_en, name_hi"),
@@ -165,6 +169,7 @@ export async function getReport(attemptId: string, studentId: string, lang: Lang
       stemEn: q?.stem_en ?? "",
       stemHi: q?.stem_hi ?? null,
       diagramUrl: q?.diagram_path ? `/${q.diagram_path.replace(/^\/+/, "")}` : null,
+      ...(q?.picture_only ? { pictureOnly: true, diagramUrlHi: q.diagram_path_hi ? `/${q.diagram_path_hi.replace(/^\/+/, "")}` : null } : {}),
       ncertRef: q?.ncert_ref ?? null,
       chapterName: qr.chapterId ? (chapterNames.get(qr.chapterId) ?? null) : null,
       section: sectionOf.get(qr.questionId) ?? null,

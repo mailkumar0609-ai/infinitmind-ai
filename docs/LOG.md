@@ -3116,3 +3116,19 @@ upload them); the student picks NEET or JEE at signup.
   `numeric_answer`, kept offline, count as answered in the palette, and are marked by the Marker.
 - Tests: `src/lib/jeeStudent.test.ts`. Next: stage 3 (import JEE Main papers + NTA keys). Unsure: NEET-only pages
   (Plan, Progress, NCERT, forecasts) still show NEET content to a JEE student; JEE versions come after questions exist.
+
+## 2026-12-30 — JEE Main stage 3: official papers imported
+- Sources (all official): NTA site question papers (25 readable JEE Main B.Tech shifts: 1 Feb 2024 S2, Jan + Apr 2025,
+  Apr 2026) and NTA final keys (2024 S1, 2025 S1/S2, 2026 S2). One file NTA labels "JEE Main 2018" is really 24 Jan 2025 S2.
+- 1,643 questions live (Maths, Physics, Chemistry), shown as NTA's own pictures (English, Hindi where NTA printed it);
+  answers joined by NTA question ID; 4 dropped questions = bonus; two-answer keys kept. Not one answer guessed.
+- Left out: 22 Jan 2025 S1 (file corrupt at NTA), most of 28 Jan 2025 S2 and 4 Apr 2025 S1 (option IDs / pictures missing in
+  NTA's file), questions with only a Hindi picture, or without a key.
+- Migration 0067: `questions.picture_only`, `diagram_path_hi`, `tests.exam`. Loader: `supabase/data/jee_main_papers.sql`.
+  Pipeline: `scripts/extract/jee/` (README). Pictures: `public/jee/` (~39 MB).
+- JEE pattern now verified against the NTA 2026 bulletin (Maths, Physics, Chemistry order; +4/−1 both sections). New pattern
+  `jee-main-2024` (Section B: any 5 of 10). JEE mock = 20 options + 5 numerical per subject. Report shows typed answers.
+- Chapter tags: model/rules + ~600 read by hand from OCR text; wrong tags possible in a few, they never affect marks.
+- JEE Advanced / IIT-JEE papers 2007–2026 are on jeeadv.ac.in (40 PDFs, downloaded, not imported: needs multi-correct and partial
+  marking). No official source found online for 1988–2006 IIT-JEE, AIEEE 2002–2012 or JEE Main 2013–2023 papers.
+- Next: AI explanations for picture questions (needs checked transcription, rule 1), JEE plan/progress pages, JEE Advanced.

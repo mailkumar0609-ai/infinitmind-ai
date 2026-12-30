@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EXAM_SUBJECTS, JEE_MAIN_PATTERN } from "@/config/neetPattern";
-import { t, type Lang } from "@/lib/i18n";
+import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, buttonCls, secondaryButtonCls, linkCls } from "@/app/ui";
 
 /**
@@ -20,11 +20,12 @@ export function JeeHome({ lang, available }: { lang: Lang; available: number }) 
           </li>
         ))}
       </ul>
+      {available > 0 && <p className="text-sm font-medium">{tf(lang, "jeeHomeReady", { n: available })}</p>}
       {available === 0 && (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">{t(lang, "jeeHomeSoon")}</p>
       )}
       <div className="flex flex-wrap gap-3">
-        <Link href="/tests/new" className={buttonCls}>
+        <Link href="/tests" className={buttonCls}>
           {t(lang, "jeeHomeTests")}
         </Link>
         <Link href="/ask" className={secondaryButtonCls}>
