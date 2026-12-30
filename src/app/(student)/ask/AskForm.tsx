@@ -6,11 +6,12 @@ import type { TutorView } from "@/lib/rag/server";
 import type { NcertTextMode } from "@/config/content";
 import { t, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls } from "@/app/ui";
+import { MathsAnswer } from "./MathsAnswer";
 import { AiStatusText, GroundedAnswer } from "./GroundedAnswer";
 
-export function AskForm({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
+export function AskForm({ lang, mode, jee = false }: { lang: Lang; mode: NcertTextMode; jee?: boolean }) {
   const [state, action, pending] = useActionState<Guarded<TutorView> | null, FormData>(askAction, null);
-  const view = state && "outcome" in state ? (state as TutorView) : null;
+  const view = state && ("outcome" in state || "maths" in state) ? (state as TutorView) : null;
   return (
     <div className="flex flex-col gap-4">
       <form action={action} className="flex flex-col gap-2">
@@ -18,22 +19,28 @@ export function AskForm({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
           name="question"
           required
           minLength={8}
-          maxLength={500}
-          rows={3}
-          placeholder={t(lang, "askPlaceholder")}
+          maxLength={jee ? 1500 : 500}
+          rows={jee ? 4 : 3}
+          placeholder={t(lang, jee ? "jeeAskPlaceholder" : "askPlaceholder")}
           aria-label={t(lang, "askTitle")}
           className={inputCls}
         />
         <button type="submit" disabled={pending} className={`${buttonCls} self-start`}>
-          {pending ? t(lang, "askThinking") : t(lang, "askButton")}
+          {pending ? t(lang, jee ? "jeeAskThinking" : "askThinking") : t(lang, "askButton")}
         </button>
       </form>
 
       {state && state.status !== "ok" && <AiStatusText lang={lang} status={state.status} kind="tutor" />}
 
+      {view?.maths && (
+        <section aria-live="polite" className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <MathsAnswer lang={lang} result={view.maths} chapter={view.chapter} />
+        </section>
+      )}
+
       {view && view.outcome && (
         <section aria-live="polite" className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900 p-5">
-          {view.outcome.kind === "off_topic" && <p className="text-sm">{t(lang, "askOffTopic")}</p>}
+          {view.outcome.kind === "off_topic" && <p className="text-sm">{t(lang, jee ? "jeeOffTopic" : "askOffTopic")}</p>}
           {view.outcome.kind === "not_found" && <p className="text-sm">{t(lang, "askNotFound")}</p>}
           {view.outcome.kind !== "off_topic" && (
             <GroundedAnswer

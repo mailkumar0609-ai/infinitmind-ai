@@ -9,7 +9,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls } from "@/app/ui";
 import { AiStatusText } from "./GroundedAnswer";
 
-export function SocraticBox({ lang, initial = "", embedded = false }: { lang: Lang; initial?: string; embedded?: boolean }) {
+export function SocraticBox({ lang, initial = "", embedded = false, jee = false }: { lang: Lang; initial?: string; embedded?: boolean; jee?: boolean }) {
   const [turns, setTurns] = useState<SocraticTurn[]>([]);
   const [text, setText] = useState(initial);
   const [status, setStatus] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function SocraticBox({ lang, initial = "", embedded = false }: { lang: La
           setText(msg);
           return;
         }
-        setStatus(o.kind === "off_topic" ? "invalid" : "notfound");
+        setStatus(o.kind === "off_topic" ? (jee ? "jeeOffTopic" : "invalid") : "notfound");
       }
     });
   }
@@ -59,7 +59,7 @@ export function SocraticBox({ lang, initial = "", embedded = false }: { lang: La
   return (
     <section className={`flex flex-col gap-3 ${embedded ? "" : "border-t border-zinc-200 pt-4 dark:border-zinc-800"}`}>
       {!embedded && <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "socTitle")}</h2>}
-      {!embedded && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "socHelp")}</p>}
+      {!embedded && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, jee ? "jeeSocHelp" : "socHelp")}</p>}
       {turns.length > 0 && (
         <ol className="flex flex-col gap-2" aria-live="polite">
           {turns.map((x, i) => (
@@ -73,8 +73,8 @@ export function SocraticBox({ lang, initial = "", embedded = false }: { lang: La
         </ol>
       )}
       {status &&
-        (status === "notfound" || status === "unverified" ? (
-          <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, status === "notfound" ? "askNotFound" : "socUnverified")}</p>
+        (status === "notfound" || status === "unverified" || status === "jeeOffTopic" ? (
+          <p className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, status === "notfound" ? "askNotFound" : status === "jeeOffTopic" ? "jeeSocOffTopic" : "socUnverified")}</p>
         ) : (
           <AiStatusText lang={lang} status={status} kind="tutor" />
         ))}

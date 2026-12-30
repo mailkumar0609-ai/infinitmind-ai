@@ -18,6 +18,21 @@ const FUNCS: Record<string, (x: number) => number> = {
   tan: Math.tan,
   deg: (x) => (x * Math.PI) / 180,
 };
+/** Extra functions for Mathematics answers only (option `maths`), so step names used by the science solvers stay valid. */
+const MATHS_FUNCS: Record<string, (x: number) => number> = {
+  asin: Math.asin,
+  acos: Math.acos,
+  atan: Math.atan,
+  sec: (x) => 1 / Math.cos(x),
+  cosec: (x) => 1 / Math.sin(x),
+  cot: (x) => 1 / Math.tan(x),
+  fact: (n) => {
+    if (!Number.isInteger(n) || n < 0 || n > 100) throw new Error("fact needs a whole number from 0 to 100");
+    let v = 1;
+    for (let i = 2; i <= n; i++) v *= i;
+    return v;
+  },
+};
 const CONSTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
 export const MAX_EXPRESSION_LENGTH = 200;
@@ -59,6 +74,7 @@ class Parser {
   constructor(
     private tokens: Token[],
     private vars: Record<string, number> = {},
+    private funcs: Record<string, (x: number) => number> = FUNCS,
   ) {}
 
   parse(): number {
@@ -126,7 +142,7 @@ class Parser {
     if (t.t === "num") return t.v;
     if (t.t === "id") {
       if (this.isOp("(")) {
-        const fn = FUNCS[t.v];
+        const fn = Object.prototype.hasOwnProperty.call(this.funcs, t.v) ? this.funcs[t.v] : undefined;
         if (!fn) throw new Error(`Unknown function "${t.v}"`);
         this.i++;
         const arg = this.expr();
@@ -149,9 +165,9 @@ class Parser {
 }
 
 /** Value of the expression, or throws an Error with a short plain message. Never returns NaN or Infinity. */
-export function evaluate(expression: string, vars: Record<string, number> = {}): number {
-  if (expression.length > MAX_EXPRESSION_LENGTH) throw new Error("The expression is too long");
-  const v = new Parser(tokenize(expression), vars).parse();
+export function evaluate(expression: string, vars: Record<string, number> = {}, opts: { maths?: boolean } = {}): number {
+  if (expression.length > (opts.maths ? 2 * MAX_EXPRESSION_LENGTH : MAX_EXPRESSION_LENGTH)) throw new Error("The expression is too long");
+  const v = new Parser(tokenize(expression), vars, opts.maths ? { ...FUNCS, ...MATHS_FUNCS } : FUNCS).parse();
   if (!Number.isFinite(v)) throw new Error("The result is not a finite number (division by zero or overflow)");
   return v;
 }

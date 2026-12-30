@@ -45,6 +45,8 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    their sources are CC BY-NC-SA 4.0), credited on every use with "Download for free at https://openstax.org"
    (`scripts/data/openstax.py`, table `depth_passages`).
    Nothing else; never coaching material.
+   Mathematics doubts (JEE students, `src/lib/agents/mathsDoubt.ts`) have no NCERT text to cite: an answer is shown only when two
+   separate AI solves agree in code (concepts: when a strict checker passes), labelled as AI-written, never as NCERT.
 7. **All LLM calls go through `src/lib/llm.ts`** so the provider can be swapped in one place.
 8. **Minors' data:** collect the minimum; parental consent before tracking under-18s (DPDP Act).
 9. **Forecast language:** "high-probability topics", never "questions that will come".

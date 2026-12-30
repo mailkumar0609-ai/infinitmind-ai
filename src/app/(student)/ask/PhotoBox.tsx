@@ -7,6 +7,7 @@ import type { NcertTextMode } from "@/config/content";
 import { t, type Lang } from "@/lib/i18n";
 import { buttonCls, inputCls } from "@/app/ui";
 import { AiStatusText, GroundedAnswer } from "./GroundedAnswer";
+import { MathsAnswer } from "./MathsAnswer";
 import { SocraticBox } from "./SocraticBox";
 
 const MAX_SIDE = 1280;
@@ -25,7 +26,7 @@ async function shrink(file: File): Promise<string> {
 
 type ReadState = { question: string; options: string; kind: "numerical" | "theory"; ticket: string };
 
-export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
+export function PhotoBox({ lang, mode, jee = false }: { lang: Lang; mode: NcertTextMode; jee?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<PhotoView | { status: string } | null>(null);
   const [read, setRead] = useState<ReadState | null>(null);
@@ -72,14 +73,14 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
   return (
     <section className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
       <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "photoTitle")}</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "photoHelp")}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, jee ? "jeePhotoHelp" : "photoHelp")}</p>
       <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" id="photo-input" onChange={(e) => onFile(e.target.files?.[0])} />
       <button type="button" disabled={pending} onClick={() => input.current?.click()} className={`${buttonCls} self-start`}>
         {reading ? t(lang, "photoReadingTitle") : t(lang, "photoChoose")}
       </button>
 
       {notice === "unreadable" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoUnreadable")}</p>}
-      {notice === "off_topic" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoOffTopic")}</p>}
+      {notice === "off_topic" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, jee ? "jeeOffTopic" : "photoOffTopic")}</p>}
 
       {read && (
         <div className="flex flex-col gap-2 rounded-2xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-800 dark:bg-brand-950/30">
@@ -118,14 +119,14 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
               {t(lang, "photoGuide")}
             </button>
           </div>
-          {guide !== null && <SocraticBox key={guide} lang={lang} initial={guide} embedded />}
+          {guide !== null && <SocraticBox key={guide} lang={lang} initial={guide} embedded jee={jee} />}
         </div>
       )}
 
       {view && view.status !== "ok" && <AiStatusText lang={lang} status={view.status} kind="tutor" />}
 
       {o?.kind === "unreadable" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoUnreadable")}</p>}
-      {o?.kind === "off_topic" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, "photoOffTopic")}</p>}
+      {o?.kind === "off_topic" && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">{t(lang, jee ? "jeeOffTopic" : "photoOffTopic")}</p>}
       {o?.kind === "unverified" && (
         <div role="status" className="flex flex-col gap-1 rounded-md bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
           <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoQuestion")}</p>
@@ -191,6 +192,15 @@ export function PhotoBox({ lang, mode }: { lang: Lang; mode: NcertTextMode }) {
             )}
           </p>
           <p className="text-xs text-zinc-500">{t(lang, "photoCheckNote")}</p>
+        </div>
+      )}
+      {o?.kind === "maths" && (
+        <div aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div>
+            <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t(lang, "photoQuestion")}</p>
+            <p className="whitespace-pre-line text-sm">{o.question}</p>
+          </div>
+          <MathsAnswer lang={lang} result={o.result} chapter={(view as PhotoView).chapter} />
         </div>
       )}
       {o?.kind === "judged" && view && (

@@ -11,7 +11,9 @@ import { CHAPTER_TEST_SIZES, getBuilderChapters } from "@/lib/tests/builder";
 import { MINUTES_PER_QUESTION } from "@/config/neetPattern";
 import type { Lang } from "@/lib/i18n";
 import { searchPassages } from "./retrieve";
-import { answerDoubt, cleanQuestion } from "@/lib/agents/tutor";
+import { answerDoubt, cleanQuestion, TUTOR_MIN_CHARS } from "@/lib/agents/tutor";
+import { answerMaths, MATHS_MAX_CHARS, sortDoubt, splitOptions, type MathsChapter, type MathsDeps, type MathsResult } from "@/lib/agents/mathsDoubt";
+import { ncertPdfUrl } from "@/lib/ncertText";
 import type { DepthPassage } from "@/lib/agents/grounded";
 import { EXPLAIN_SOURCES, explainQuestion } from "@/lib/agents/explainer";
 import { addDepthSources, numberSources, type Grounded, type Source } from "@/lib/agents/grounded";
@@ -101,6 +103,46 @@ export interface TutorView {
   outcome?: Grounded;
   sources?: ShownSource[];
   related?: RelatedQuestion[];
+  /** a Mathematics doubt (JEE students): answered without NCERT passages, checked by a second solve */
+  maths?: MathsResult;
+  chapter?: MathsChapterLink | null;
+}
+
+export interface MathsChapterLink {
+  id: string;
+  name: string;
+  /** the official NCERT chapter PDF */
+  book: string | null;
+}
+
+// ── Mathematics (JEE students only) ─────────────────────────────────────────────────────────────────────────────
+
+async function mathsChapters(db: ReturnType<typeof getSupabaseAdminServer>, lang: Lang): Promise<(MathsChapter & { shown: string })[]> {
+  const { data } = await db.from("chapters").select("id, name_en, name_hi").like("id", "mat%").order("id");
+  return (data ?? []).map((c) => ({ id: c.id as string, name: c.name_en as string, shown: ((lang === "hi" && c.name_hi) || c.name_en) as string }));
+}
+
+/** The answer when the doubt is Mathematics; "other" when it is no study doubt; null when it is science (NCERT tutor). */
+async function mathsIfMaths(
+  db: ReturnType<typeof getSupabaseAdminServer>,
+  question: string,
+  options: { label: string; text: string }[],
+  lang: Lang,
+  plan: PlanId | null,
+): Promise<{ result: MathsResult; chapter: MathsChapterLink | null } | "other" | null> {
+  const chapters = await mathsChapters(db, lang);
+  const deps: MathsDeps = {
+    llm: plan && PLANS[plan].fastTutor ? fastLLM("maths") : budgetedLLM("maths", db),
+    checkLlm: budgetedLLM("maths-check", db),
+    fastLlm: fastLLM("maths-sort"),
+  };
+  const triage = await sortDoubt(question, chapters, deps);
+  if (triage.subject === "science") return null;
+  if (triage.subject === "other") return "other";
+  const result = await answerMaths(question, options, triage, lang, deps);
+  if (result.kind === "unverified") console.info("maths doubt unverified", triage.form);
+  const c = chapters.find((x) => x.id === result.chapterId);
+  return { result, chapter: c ? { id: c.id, name: c.shown, book: ncertPdfUrl(c.id) ?? null } : null };
 }
 
 async function relatedQuestions(chunkIds: string[]): Promise<RelatedQuestion[]> {
@@ -132,14 +174,22 @@ async function relatedQuestions(chunkIds: string[]): Promise<RelatedQuestion[]> 
     }));
 }
 
-export async function askTutor(studentId: string, raw: string, lang: Lang): Promise<TutorView> {
-  const question = cleanQuestion(raw);
+export async function askTutor(studentId: string, raw: string, lang: Lang, jee = false): Promise<TutorView> {
+  // JEE problems are often longer, with their options typed in the same box
+  const long = raw.replace(/\s+/g, " ").trim();
+  const question = jee ? (long.length >= TUTOR_MIN_CHARS && long.length <= MATHS_MAX_CHARS ? long : null) : cleanQuestion(raw);
   if (!question) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
   const quota = await takeQuota(studentId, "tutor");
   if (!quota.ok) return { status: quota.status };
   const db = getSupabaseAdminServer();
   try {
+    if (jee) {
+      const split = splitOptions(question);
+      const m = await mathsIfMaths(db, split.question, split.options, lang, quota.plan);
+      if (m === "other") return { status: "ok", outcome: { kind: "off_topic" }, sources: [] };
+      if (m) return { status: "ok", maths: m.result, chapter: m.chapter };
+    }
     const r = await answerDoubt(question, lang, {
       llm: PLANS[quota.plan].fastTutor ? fastLLM("tutor") : budgetedLLM("tutor", db),
       queryLlm: fastLLM("tutor-query"),
@@ -206,6 +256,7 @@ export async function askSocratic(studentId: string, rawHistory: unknown, lang: 
 
 export interface PhotoView {
   status: AiStatus;
+  chapter?: MathsChapterLink | null;
   outcome?: PhotoOutcome;
   sources?: ShownSource[];
 }
@@ -260,7 +311,7 @@ function photoLLM(db: ReturnType<typeof getSupabaseAdminServer>): LLMProvider {
   return budgetedLLM("photo", db, process.env.LLM_PHOTO_MODEL ? withFallback(withModel(getLLM(), process.env.LLM_PHOTO_MODEL), getLLM(), `photo:${process.env.LLM_PHOTO_MODEL}`) : getLLM());
 }
 
-export async function readPhotoForStudent(studentId: string, mediaType: string, base64: string, _lang: Lang): Promise<PhotoReadView> {
+export async function readPhotoForStudent(studentId: string, mediaType: string, base64: string, _lang: Lang, jee = false): Promise<PhotoReadView> {
   if (!(PHOTO_TYPES as readonly string[]).includes(mediaType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length * 0.75 > PHOTO_MAX_BYTES) {
     return { status: "invalid" };
   }
@@ -269,7 +320,7 @@ export async function readPhotoForStudent(studentId: string, mediaType: string, 
   if (!quota.ok) return { status: quota.status };
   const db = getSupabaseAdminServer();
   try {
-    const r = await readPhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, { llm: photoLLM(db) });
+    const r = await readPhoto({ mediaType: mediaType as (typeof PHOTO_TYPES)[number], data: base64 }, { llm: photoLLM(db) }, { maths: jee });
     if (!("question" in r)) return { status: "ok", reason: r.kind };
     return { status: "ok", transcription: r, ticket: photoTicket(studentId) };
   } catch (e) {
@@ -279,7 +330,7 @@ export async function readPhotoForStudent(studentId: string, mediaType: string, 
 }
 
 /** Photo: step 2 of 2. Solves the question the student checked. Does not use another doubt (the photo already did). */
-export async function solveCheckedForStudent(studentId: string, ticket: string, question: string, optionsText: string, kind: "numerical" | "theory", lang: Lang): Promise<PhotoView> {
+export async function solveCheckedForStudent(studentId: string, ticket: string, question: string, optionsText: string, kind: "numerical" | "theory", lang: Lang, jee = false): Promise<PhotoView> {
   const t = transcriptionFromEdit(question, optionsText, kind);
   if (!t) return { status: "invalid" };
   if (!llmConfigured()) return { status: "off" };
@@ -290,6 +341,11 @@ export async function solveCheckedForStudent(studentId: string, ticket: string, 
   }
   const db = getSupabaseAdminServer();
   try {
+    if (jee) {
+      const m = await mathsIfMaths(db, t.question, t.options, lang, null);
+      if (m === "other") return { status: "ok", outcome: { kind: "off_topic" } };
+      if (m) return { status: "ok", outcome: { kind: "maths", question: t.question, result: m.result }, chapter: m.chapter };
+    }
     const outcome = await solveTranscription(t, lang, photoDeps(db, lang, photoLLM(db)));
     if (outcome.kind === "unverified") console.info("photo doubt unverified", outcome.reason ?? "");
     if (outcome.kind === "unverified") return { status: "ok", outcome: { kind: "unverified", question: outcome.question } };

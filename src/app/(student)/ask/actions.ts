@@ -11,16 +11,16 @@ const QID = /^[A-Za-z0-9_\-]{1,80}$/;
 export type Guarded<T> = T | { status: "consent" | "error" | "busy" };
 
 /** Signed-in, onboarded student who may be tracked (parental consent for under-18s, DPDP Act), or null. */
-async function trackedStudent(): Promise<{ id: string; lang: Lang } | null> {
+async function trackedStudent(): Promise<{ id: string; lang: Lang; jee: boolean } | null> {
   const user = await getSessionUser();
   if (!user) return null;
   const profile = await getProfile();
   if (!profile?.onboarded) return null;
   if (!(await getConsentState(profile)).tracking) return null;
-  return { id: user.id, lang: profile.preferredLanguage };
+  return { id: user.id, lang: profile.preferredLanguage, jee: profile.exam === "jee-main" };
 }
 
-async function guarded<T>(fn: (s: { id: string; lang: Lang }) => Promise<T>): Promise<Guarded<T>> {
+async function guarded<T>(fn: (s: { id: string; lang: Lang; jee: boolean }) => Promise<T>): Promise<Guarded<T>> {
   const s = await trackedStudent();
   if (!s) return { status: "consent" };
   try {
@@ -34,7 +34,7 @@ async function guarded<T>(fn: (s: { id: string; lang: Lang }) => Promise<T>): Pr
 
 export async function askAction(_prev: Guarded<TutorView> | null, fd: FormData): Promise<Guarded<TutorView>> {
   const question = String(fd.get("question") ?? "");
-  return guarded((s) => askTutor(s.id, question, s.lang));
+  return guarded((s) => askTutor(s.id, question, s.lang, s.jee));
 }
 
 export async function explainAction(attemptId: string, questionId: string): Promise<Guarded<ExplanationView>> {
@@ -78,10 +78,10 @@ export async function coachAction(_prev: Guarded<CoachView> | null, fd: FormData
 
 /** Photo step 1: read it and return the text for the student to check. */
 export async function photoReadAction(mediaType: string, base64: string): Promise<Guarded<PhotoReadView>> {
-  return guarded((s) => readPhotoForStudent(s.id, String(mediaType), String(base64), s.lang));
+  return guarded((s) => readPhotoForStudent(s.id, String(mediaType), String(base64), s.lang, s.jee));
 }
 
 /** Photo step 2: solve the checked text. */
 export async function photoSolveAction(ticket: string, question: string, options: string, kind: "numerical" | "theory"): Promise<Guarded<PhotoView>> {
-  return guarded((s) => solveCheckedForStudent(s.id, String(ticket).slice(0, 300), String(question).slice(0, 2000), String(options).slice(0, 1200), kind === "theory" ? "theory" : "numerical", s.lang));
+  return guarded((s) => solveCheckedForStudent(s.id, String(ticket).slice(0, 300), String(question).slice(0, 2000), String(options).slice(0, 1200), kind === "theory" ? "theory" : "numerical", s.lang, s.jee));
 }

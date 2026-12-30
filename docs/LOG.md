@@ -3153,3 +3153,18 @@ upload them); the student picks NEET or JEE at signup.
 - NEET-only pages (predict, coverage, mock, colleges, calendar, cards, welcome, notebook, read-first, paragraphs) send JEE students to a JEE page.
 - Not there yet: Mathematics in the tutor, search and lessons; JEE Advanced as its own goal; mistakes notebook for picture questions.
 - Unsure: ncert.nic.in is not reachable from the build machine, so the Mathematics PDF links follow NCERT's file naming but were not opened.
+
+## 2026-12-30 — Mathematics in the doubt tutor (JEE students)
+
+- New `src/lib/agents/mathsDoubt.ts`. A JEE student's typed or photographed doubt is first sorted (maths / science / other).
+  Science goes to the NCERT tutor as before. A maths problem is solved twice, separately; code compares the two final answers
+  (numbers, formulas by substitution, antiderivatives up to a constant, intervals, options) and shows the steps only when they
+  agree, otherwise "could not confirm". Concept questions are explained, then must pass a strict AI check.
+- The steps themselves are not checked line by line, and the page says so. Answers say "written by AI, not from NCERT" and link
+  to practice questions and the NCERT chapter PDF. JEE students can type up to 1,500 characters, with options.
+- `safeMath.evaluate` has a `maths` option (inverse trig, sec/cosec/cot, factorial); the science solvers do not use it.
+- Free plan: the fast model solves, the main model checks. NEET behaviour is unchanged. No migration.
+- Not covered: guided (Socratic) questions in maths (the page says so), follow-up questions after a maths doubt, matrices and
+  answers in factorials of a letter (come out as "could not confirm").
+- Unsure: not tried with the live AI model (no key here). To watch: how often "maths doubt unverified" appears in the server
+  log, and answer time (two solves run together, up to about 50 s).
