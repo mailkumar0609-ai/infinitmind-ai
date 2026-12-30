@@ -22,6 +22,7 @@ const TOOLS: { href: string; label: MsgKey }[] = [
   { href: "/notebook", label: "notebookTitle" },
   { href: "/plan", label: "planTitle" },
   { href: "/calendar", label: "jcTitle" },
+  { href: "/colleges", label: "jcoTitle" },
 ];
 
 /** Today screen of a JEE student: days left, today's mission, mistakes to revise, progress. All from official questions; no AI. */
@@ -78,7 +79,7 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
       <nav aria-label={t(lang, "toolsTitle")}>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {TOOLS.map((x) => (
-            <li key={x.href} className="flex">
+            <li key={x.href} className="flex last:odd:col-span-2 sm:last:odd:col-span-1">
               <Link href={x.href} className="flex min-h-11 w-full items-center rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium leading-snug text-brand-950 hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
                 {t(lang, x.label)}
               </Link>

@@ -50,6 +50,9 @@ export async function JeePredict({ studentId, profile }: { studentId: string; pr
           </ul>
         </section>
       )}
+      <Link href="/colleges" className={linkCls}>
+        {t(lang, "jcoTitle")}
+      </Link>
       <Link href="/coverage" className={linkCls}>
         {t(lang, "jeeChancesTitle")}
       </Link>

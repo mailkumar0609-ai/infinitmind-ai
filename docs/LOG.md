@@ -3222,3 +3222,15 @@ upload them); the student picks NEET or JEE at signup.
 - Fixed: **exam dates** (NTA's revised calendar: Session 1 = 20–24 and 28 Jan, Session 2 = 2–7 Apr; Advanced = 23 May); report footer said keys were
   unchecked (NEET text) on short JEE tests; "read the NCERT passage below" where there is none; "Good time control" after many 5-second
   guesses (NEET too); subject order now as in the paper.
+
+## 2026-12-30 — College predictor for JEE (/colleges)
+
+- Official JoSAA closing ranks, downloaded from josaa.admissions.nic.in (final rounds 2026, 2025, 2024): `scripts/extract/josaa_ranks.py`
+  (fetch / build / check) → `data/processed/josaa_closing.json`, 12,460 seat groups at 135 institutes. Logic: `src/lib/admissions/josaa.ts` (pure, tested).
+- Student gives JEE Main or JEE Advanced rank (or an NTA percentile: rank ≈ share above × 15,38,468 candidates of 2026), category and category
+  rank, state of Class 12, seat pool. Home-state, Goa, Srinagar and union-territory rules follow the JoSAA business rules 2026.
+- Four chance labels, tested by using 2024 + 2025 for 2026: very likely 98%, good 86%, possible 57–61%, difficult 34–38% got the seat; the page shows
+  95 / 85 / 55 / 30. PwD seats are less steady and are shown one label lower.
+- Sent with a form post: rank, category and disability are not saved and not in the address. NEET page unchanged.
+- Not included: B.Arch / B.Plan / B.Des, state counselling, CSAB rounds, marks → percentile (NTA publishes no table).
+- Each summer: add the new year to ROUNDS, run fetch, build, check, and update the candidate count.

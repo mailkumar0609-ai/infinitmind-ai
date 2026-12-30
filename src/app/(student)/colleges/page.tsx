@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireNeetStudent } from "@/lib/auth/dal";
+import { requireStudent } from "@/lib/auth/dal";
 import { t, tf } from "@/lib/i18n";
 import { CATEGORY_OPTIONS, COURSE_OPTIONS, parseRank, type Category, type Course } from "@/lib/admissions/reachable";
 import { collegesFor, MCC_CLOSING } from "@/lib/admissions/mccClosing";
+import { statesOf } from "@/lib/admissions/josaa";
+import { JOSAA } from "@/lib/admissions/josaaServer";
+import { JeeColleges } from "./JeeColleges";
 import { Shell, Loading, buttonCls, inputCls, linkCls } from "@/app/ui";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -21,8 +24,23 @@ const LIMIT = 100;
 
 async function Colleges({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { profile } = await requireNeetStudent("/colleges", "/today");
+  const { profile } = await requireStudent("/colleges");
   const lang = profile.preferredLanguage;
+  if (profile.exam === "jee-main") {
+    const [a, b] = JOSAA.years;
+    return (
+      <Shell nav title={t(lang, "jcoTitle")} lang={lang}>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "jcoHelp", { a: a.year, b: b.year })}</p>
+        <JeeColleges lang={lang} states={statesOf(JOSAA)} years={[a.year, b.year]} />
+        <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {tf(lang, "jcoSource", { a: a.year, ra: a.round, b: b.year, rb: b.round })}{" "}
+          <a href="https://josaa.nic.in" className={linkCls} target="_blank" rel="noopener noreferrer">
+            josaa.nic.in
+          </a>
+        </p>
+      </Shell>
+    );
+  }
   const rank = parseRank(one(sp.rank));
   const cat = (CATEGORY_OPTIONS as readonly string[]).includes(one(sp.cat) ?? "") ? (one(sp.cat) as Category) : "General";
   const course = (COURSE_OPTIONS as readonly string[]).includes(one(sp.course) ?? "") ? (one(sp.course) as Course) : "MBBS";
