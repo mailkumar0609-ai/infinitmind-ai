@@ -3194,3 +3194,9 @@ upload them); the student picks NEET or JEE at signup.
 - Test mode has longer time limits (230 s; /ask maxDuration 300). 4 requests per maths problem, so about 12 a day on the free limit.
 - Google keeps Gemma prompts 55 days (not for training); acceptable only because the founder's account alone uses test mode.
 - Not yet tried live.
+
+## 2026-12-30 — Test mode: free models take over from each other
+
+- Founder's live try failed: Gemma's shared free pool answered 429. `OPENROUTER_TEST_MODEL` is now a list; `freeModelChain` moves a refused
+  call to the next free model (then GLM) and leaves the full one alone for a minute. "[llm] free model … refused" in the log shows it.
+- NVIDIA's free models store and may train on prompts: only for the founder's own test account.

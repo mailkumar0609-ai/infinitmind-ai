@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { anthropicTransport, bedrockTransport, freeTestModel, freeToughModel, mayUseTestAi, openRouterModel, openRouterTransport } from "./llm";
+import type { LLMProvider, LLMRequest } from "./llm";
+import { anthropicTransport, bedrockTransport, freeModelChain, freeTestModel, freeTestModels, freeToughModel, mayUseTestAi, openRouterModel, openRouterTransport } from "./llm";
 
 describe("Claude transports", () => {
   it("Anthropic: model in the body, x-api-key header", () => {
@@ -31,10 +32,36 @@ describe("Claude transports", () => {
     const t = openRouterTransport("k", "a/general:free");
     expect(t.body("claude-sonnet-5-5", { max_tokens: 9000 })).toEqual({ model: "a/general:free", max_tokens: 8000, thinking: { type: "enabled", budget_tokens: 3500 } });
     expect(t.body("claude-haiku-5-5", { max_tokens: 400, thinking: { type: "disabled" } })).toEqual({ model: "a/general:free", max_tokens: 400, thinking: { type: "disabled" } });
-    expect(t.body("b/tough:free", { max_tokens: 9000, thinking: { type: "disabled" } })).toEqual({ model: "b/tough:free", max_tokens: 16000, output_config: { effort: "high" }, provider: { data_collection: "deny" } });
+    expect(t.body("z-ai/glm-5.3:free", { max_tokens: 9000, thinking: { type: "disabled" } })).toEqual({ model: "z-ai/glm-5.3:free", max_tokens: 16000, output_config: { effort: "high" }, provider: { data_collection: "deny" } });
     expect(t.timeoutMs?.(10_000)).toBe(40_000);
     expect(t.timeoutMs?.(42_000)).toBe(230_000);
     expect(openRouterTransport("k").timeoutMs).toBeUndefined();
+  });
+  it("a full free model hands over to the next and is left alone for a minute", async () => {
+    expect(freeTestModels({ LLM_PROVIDER: "openrouter", OPENROUTER_TEST_MODEL: "a:free, b:free,paid" })).toEqual(["a:free", "b:free"]);
+    const asked: LLMRequest[] = [];
+    let time = 0;
+    const down = new Set(["a:free"]);
+    const inner: LLMProvider = {
+      complete: async (r) => {
+        asked.push(r);
+        if (down.has(r.model!)) throw new Error("LLM request failed: 429 busy");
+        return { text: r.model!, model: r.model!, inputTokens: 0, outputTokens: 0 };
+      },
+    };
+    const chain = freeModelChain(inner, ["a:free", "b:free"], () => time);
+    const ask = async (model?: string) => (await chain.complete({ messages: [], model })).text;
+    expect(await ask("claude-haiku-5-5")).toBe("b:free");
+    expect(asked.map((r) => r.model)).toEqual(["a:free", "b:free"]);
+    expect(asked[1].noThinking).toBe(true);
+    expect(await ask()).toBe("b:free");
+    expect(asked).toHaveLength(3);
+    down.clear();
+    time = 61_000;
+    expect(await ask()).toBe("a:free");
+    expect(await ask("b:free")).toBe("b:free");
+    down.add("a:free").add("b:free");
+    await expect(ask()).rejects.toThrow("429");
   });
   it("Bedrock: model in the URL (encoded), bearer token, bedrock version, no model field", () => {
     const t = bedrockTransport("tok", "ap-southeast-2");

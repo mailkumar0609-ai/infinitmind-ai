@@ -147,9 +147,40 @@ export function openRouterModel(model: string): string {
  * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls. For the founder's trials, never students.
  */
 export function freeTestModel(env: Record<string, string | undefined> = process.env): string | undefined {
-  const m = env.OPENROUTER_TEST_MODEL?.trim();
-  return env.LLM_PROVIDER === "openrouter" && m?.endsWith(":free") ? m : undefined;
+  return freeTestModels(env)[0];
 }
+/** All free models of test mode, in the order they are tried when one is busy (OPENROUTER_TEST_MODEL is a comma-separated list). */
+export function freeTestModels(env: Record<string, string | undefined> = process.env): string[] {
+  if (env.LLM_PROVIDER !== "openrouter") return [];
+  return (env.OPENROUTER_TEST_MODEL ?? "").split(",").map((m) => m.trim()).filter((m) => m.endsWith(":free"));
+}
+
+/** Free models are shared by everyone and often full: a refused call goes to the next one, and a full one is left alone for a minute. */
+export function freeModelChain(inner: LLMProvider, models: string[], now: () => number = Date.now): LLMProvider {
+  async function run<R>(wanted: string | undefined, call: (model: string) => Promise<R>): Promise<R> {
+    const first = wanted?.endsWith(":free") ? wanted : models[0];
+    const order = [first, ...models.filter((m) => m !== first)];
+    const free = order.filter((m) => (busyUntil.get(m) ?? 0) <= now());
+    let last: unknown;
+    for (const m of free.length ? free : order) {
+      try {
+        return await call(m);
+      } catch (e) {
+        // busy, taken down, or not allowed by the account's privacy settings: another model may still answer
+        if (!(e instanceof Error && /LLM request failed: (400|402|403|404|408|429|5\d\d)\b/.test(e.message))) throw e;
+        last = e;
+        busyUntil.set(m, now() + 60_000);
+        console.info(`[llm] free model ${m} refused: ${e.message.slice(20, 200)}`);
+      }
+    }
+    throw last;
+  }
+  return {
+    complete: (req) => run(req.model, (model) => inner.complete({ ...req, model, noThinking: req.noThinking || /haiku/i.test(req.model ?? "") })),
+    ...(inner.completeWithTools ? { completeWithTools: (req: LLMToolRequest) => run(req.model, (model) => inner.completeWithTools!({ ...req, model })) } : {}),
+  };
+}
+
 /** Test mode only: a second, stronger but slow free model that solves tough maths too, as a tie-breaker. */
 export function freeToughModel(env: Record<string, string | undefined> = process.env): string | undefined {
   const m = env.OPENROUTER_TEST_TOUGH_MODEL?.trim();
@@ -162,6 +193,7 @@ export function freeToughModel(env: Record<string, string | undefined> = process
  */
 function freeBody(target: string, payload: Record<string, unknown>, general: boolean): Record<string, unknown> {
   const { thinking, max_tokens, ...rest } = payload;
+  delete rest.temperature;
   const max = Number(max_tokens ?? 1024);
   if (!general) return { model: target, ...rest, max_tokens: Math.max(max, 16_000), output_config: { effort: "high" }, provider: { data_collection: "deny" } };
   const off = (thinking as { type?: string } | undefined)?.type === "disabled";
@@ -181,7 +213,7 @@ export function openRouterTransport(apiKey: string, testModel?: string): ClaudeT
     body: (model, payload) => {
       if (!testModel) return { model: openRouterModel(model), ...payload, provider: { data_collection: "deny" } };
       const target = model.endsWith(":free") ? model : testModel;
-      return freeBody(target, payload, target === testModel);
+      return freeBody(target, payload, !/\/glm-/.test(target));
     },
   };
 }
@@ -210,7 +242,7 @@ const sampling = (model: string, t: number | undefined) => (noTemperature(model)
 /** Sonnet/Opus 5.x may think first and the thinking counts toward max_tokens: a small limit gets room for both. */
 const roomToThink = (model: string, n: number, off = false) => (!off && noTemperature(model) && !/haiku/i.test(model) ? Math.max(n, 3000) : n);
 const is5x = (model: string) => /(?:haiku|sonnet|opus)-(?:[5-9]|\d{2,})/i.test(model);
-const thinkingOff = (model: string, off = false) => (/haiku-(?:[5-9]|\d{2,})/i.test(model) || (off && is5x(model)) ? { thinking: { type: "disabled" } } : {});
+const thinkingOff = (model: string, off = false) => (/haiku-(?:[5-9]|\d{2,})/i.test(model) || (off && (is5x(model) || model.endsWith(":free"))) ? { thinking: { type: "disabled" } } : {});
 
 class AnthropicProvider implements LLMProvider {
   constructor(
@@ -426,7 +458,9 @@ export function getLLM(): LLMProvider {
     const model = process.env.LLM_MODEL;
     if (!key) throw new Error("OPENROUTER_API_KEY is not set");
     if (!model) throw new Error("LLM_MODEL is not set");
-    return new AnthropicProvider(openRouterTransport(key, freeTestModel()), model);
+    const claude = new AnthropicProvider(openRouterTransport(key, freeTestModel()), model);
+    const tough = freeToughModel();
+    return freeTestModel() ? freeModelChain(claude, [...freeTestModels(), ...(tough ? [tough] : [])]) : claude;
   }
   if (provider === "bedrock") {
     // Bedrock API key (AWS console → Bedrock → API keys). LLM_MODEL = a Bedrock model or inference-profile id.
