@@ -3184,3 +3184,13 @@ upload them); the student picks NEET or JEE at signup.
   only `OPENROUTER_TEST_EMAILS` may use AI, everyone else sees "AI is off", and background jobs make no AI calls.
 - Prompt data collection stays denied. Limits: 50 requests a day for the whole account; no photo reading expected (text model).
 - **Before launch:** add credit, delete OPENROUTER_TEST_MODEL in Vercel and redeploy; Claude then comes back for all students.
+
+## 2026-12-30 — Test mode: two free models for tough maths
+
+- GLM-5.3:free alone was a poor choice (9-49 tokens/s, up to 35 s to start, 60-84% uptime; thinking cannot be switched off): it would
+  have hit the app's time limits. Now `OPENROUTER_TEST_MODEL` = google/gemma-4-31b-it:free (99.9% uptime, reads images) for everything,
+  and `OPENROUTER_TEST_TOUGH_MODEL` = z-ai/glm-5.3:free solves maths alongside it.
+- Maths: when the first two solves disagree, the third (other model) decides only if it equals one of them (`tieLlm`). Not used with Claude.
+- Test mode has longer time limits (230 s; /ask maxDuration 300). 4 requests per maths problem, so about 12 a day on the free limit.
+- Google keeps Gemma prompts 55 days (not for training); acceptable only because the founder's account alone uses test mode.
+- Not yet tried live.

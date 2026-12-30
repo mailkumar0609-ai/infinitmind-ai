@@ -1,5 +1,5 @@
-/** AI helpers (photo, coach) can take several model calls. */
-export const maxDuration = 60;
+/** AI helpers (photo, coach) can take several model calls; the free test models are slow. */
+export const maxDuration = 300;
 
 import { Suspense } from "react";
 import Link from "next/link";

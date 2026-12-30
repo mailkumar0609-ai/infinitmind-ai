@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anthropicTransport, bedrockTransport, freeTestModel, mayUseTestAi, openRouterModel, openRouterTransport } from "./llm";
+import { anthropicTransport, bedrockTransport, freeTestModel, freeToughModel, mayUseTestAi, openRouterModel, openRouterTransport } from "./llm";
 
 describe("Claude transports", () => {
   it("Anthropic: model in the body, x-api-key header", () => {
@@ -26,7 +26,15 @@ describe("Claude transports", () => {
     expect(mayUseTestAi("student@x.com", env)).toBe(false);
     expect(mayUseTestAi(null, env)).toBe(false);
     expect(mayUseTestAi("me@x.com", {})).toBe(false);
-    expect(openRouterTransport("k", freeTestModel(env)).body("claude-sonnet-5-5", {})).toEqual({ model: "z-ai/glm-5.3:free", provider: { data_collection: "deny" } });
+    expect(freeToughModel({ ...env, OPENROUTER_TEST_TOUGH_MODEL: "b/c:free" })).toBe("b/c:free");
+    expect(freeToughModel({ OPENROUTER_TEST_TOUGH_MODEL: "b/c:free" })).toBeUndefined();
+    const t = openRouterTransport("k", "a/general:free");
+    expect(t.body("claude-sonnet-5-5", { max_tokens: 9000 })).toEqual({ model: "a/general:free", max_tokens: 8000, thinking: { type: "enabled", budget_tokens: 3500 } });
+    expect(t.body("claude-haiku-5-5", { max_tokens: 400, thinking: { type: "disabled" } })).toEqual({ model: "a/general:free", max_tokens: 400, thinking: { type: "disabled" } });
+    expect(t.body("b/tough:free", { max_tokens: 9000, thinking: { type: "disabled" } })).toEqual({ model: "b/tough:free", max_tokens: 16000, output_config: { effort: "high" }, provider: { data_collection: "deny" } });
+    expect(t.timeoutMs?.(10_000)).toBe(40_000);
+    expect(t.timeoutMs?.(42_000)).toBe(230_000);
+    expect(openRouterTransport("k").timeoutMs).toBeUndefined();
   });
   it("Bedrock: model in the URL (encoded), bearer token, bedrock version, no model field", () => {
     const t = bedrockTransport("tok", "ap-southeast-2");

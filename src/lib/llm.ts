@@ -122,6 +122,8 @@ export interface LLMProvider {
 export interface ClaudeTransport {
   url(model: string): string;
   headers: Record<string, string>;
+  /** Another time limit for slow models (free test mode); without it the request's own limit is used. */
+  timeoutMs?(requested: number | undefined): number;
   /** The request body for this transport (Bedrock takes no "model" field and needs its own anthropic_version). */
   body(model: string, payload: Record<string, unknown>): Record<string, unknown>;
 }
@@ -148,6 +150,23 @@ export function freeTestModel(env: Record<string, string | undefined> = process.
   const m = env.OPENROUTER_TEST_MODEL?.trim();
   return env.LLM_PROVIDER === "openrouter" && m?.endsWith(":free") ? m : undefined;
 }
+/** Test mode only: a second, stronger but slow free model that solves tough maths too, as a tie-breaker. */
+export function freeToughModel(env: Record<string, string | undefined> = process.env): string | undefined {
+  const m = env.OPENROUTER_TEST_TOUGH_MODEL?.trim();
+  return freeTestModel(env) && m?.endsWith(":free") ? m : undefined;
+}
+
+/**
+ * Free models: the general one (Gemma) thinks only when told to, within a budget that fits its speed; any other
+ * (GLM) always thinks and refuses the off switch. Only the founder's own account uses these (mayUseTestAi).
+ */
+function freeBody(target: string, payload: Record<string, unknown>, general: boolean): Record<string, unknown> {
+  const { thinking, max_tokens, ...rest } = payload;
+  const max = Number(max_tokens ?? 1024);
+  if (!general) return { model: target, ...rest, max_tokens: Math.max(max, 16_000), output_config: { effort: "high" }, provider: { data_collection: "deny" } };
+  const off = (thinking as { type?: string } | undefined)?.type === "disabled";
+  return off ? { model: target, ...rest, max_tokens: max, thinking } : { model: target, ...rest, max_tokens: Math.max(Math.min(max, 8000), 7000), thinking: { type: "enabled", budget_tokens: 3500 } };
+}
 export function mayUseTestAi(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
   const list = (env.OPENROUTER_TEST_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
   return Boolean(email && list.includes(email.toLowerCase()));
@@ -158,7 +177,12 @@ export function openRouterTransport(apiKey: string, testModel?: string): ClaudeT
   return {
     url: () => "https://openrouter.ai/api/v1/messages",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}`, "anthropic-version": "2023-06-01", "x-title": "InfiniteMind AI" },
-    body: (model, payload) => ({ model: testModel ?? openRouterModel(model), ...payload, provider: { data_collection: "deny" } }),
+    ...(testModel ? { timeoutMs: (ms: number | undefined) => ((ms ?? DEFAULT_LLM_TIMEOUT_MS) <= 10_000 ? 40_000 : 230_000) } : {}),
+    body: (model, payload) => {
+      if (!testModel) return { model: openRouterModel(model), ...payload, provider: { data_collection: "deny" } };
+      const target = model.endsWith(":free") ? model : testModel;
+      return freeBody(target, payload, target === testModel);
+    },
   };
 }
 
@@ -207,7 +231,7 @@ class AnthropicProvider implements LLMProvider {
           system: req.system,
           messages: toApiMessages(req.messages),
         })),
-      }, req.timeoutMs);
+      }, this.transport.timeoutMs?.(req.timeoutMs) ?? req.timeoutMs);
     let res = await send(!!req.noThinking);
     if (!res.ok && req.noThinking && res.status === 400) {
       // a model that does not accept the switch: ask again once with its default thinking
@@ -259,7 +283,7 @@ class AnthropicProvider implements LLMProvider {
         messages,
         tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
       })),
-    }, req.timeoutMs);
+    }, this.transport.timeoutMs?.(req.timeoutMs) ?? req.timeoutMs);
     if (!res.ok) throw new Error(`LLM request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       model?: string;

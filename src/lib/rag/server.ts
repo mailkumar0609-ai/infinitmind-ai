@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { noteDoubt, notePhotoDoubt } from "@/lib/agent/doubtsServer";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { fastModel, freeTestModel, getLLM, mayUseTestAi, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
+import { fastModel, freeTestModel, freeToughModel, getLLM, mayUseTestAi, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
 import type { AiKind } from "@/config/content";
 import { PLANS, type PlanId } from "@/config/plans";
@@ -139,13 +139,15 @@ async function mathsIfMaths(
   const deps: MathsDeps = {
     llm: plan && PLANS[plan].fastTutor ? fastLLM("maths") : budgetedLLM("maths", db),
     checkLlm: budgetedLLM("maths-check", db),
+    ...(freeToughModel() ? { tieLlm: budgetedLLM("maths-tie", db, withModel(getLLM(), freeToughModel())) } : {}),
     fastLlm: fastLLM("maths-sort"),
   };
+  const started = Date.now();
   const triage = await sortDoubt(question, chapters, deps);
   if (triage.subject === "science") return null;
   if (triage.subject === "other") return "other";
   const result = await answerMaths(question, options, triage, lang, deps);
-  if (result.kind === "unverified") console.info("maths doubt unverified", triage.form);
+  console.info("maths doubt", result.kind, triage.form, `${Math.round((Date.now() - started) / 1000)}s`);
   const c = chapters.find((x) => x.id === result.chapterId);
   return { result, chapter: c ? { id: c.id, name: c.shown, book: ncertPdfUrl(c.id) ?? null } : null };
 }

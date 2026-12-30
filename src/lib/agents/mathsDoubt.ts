@@ -47,6 +47,8 @@ export interface MathsDeps {
   llm: LLMProvider;
   /** solves again on its own, and judges explanations: the main model */
   checkLlm: LLMProvider;
+  /** optional third solver, another model: when the first two disagree, its answer decides if it equals one of them */
+  tieLlm?: LLMProvider;
   /** sorts the doubt: a cheaper model is fine */
   fastLlm: LLMProvider;
 }
@@ -318,12 +320,33 @@ export async function answerMaths(question: string, options: MathsOption[], tria
     const check = jsonObject((await deps.checkLlm.complete(conceptCheckRequest(question, text))).text);
     return check?.correct === true && check.answers === true ? { kind: "concept", text, chapterId } : { kind: "unverified", chapterId };
   }
-  // both at the same time: neither sees the other's work, and the student waits only once
-  const [first, second] = await Promise.all([deps.llm.complete(mathsSolveRequest(question, options, lang)), deps.checkLlm.complete(mathsBlindRequest(question, options))]);
-  const solution = jsonObject(first.text);
-  const a = parseAnswer(solution?.answer, options);
-  const b = parseAnswer(jsonObject(second.text)?.answer, options);
-  const steps = (Array.isArray(solution?.steps) ? solution.steps : []).map((s) => str(s, 500)).filter(Boolean).slice(0, 12);
-  if (!a || !b || steps.length === 0 || !sameAnswer(a, b)) return { kind: "unverified", chapterId };
-  return { kind: "solved", steps, ...answerText(a, options), chapterId };
+  // all at the same time: none sees the others' work, and the student waits only once
+  const solve = mathsSolveRequest(question, options, lang);
+  const third = deps.tieLlm?.complete(solve).then((r) => r.text, () => "") ?? null;
+  const [one, two] = await Promise.allSettled([deps.llm.complete(solve), deps.checkLlm.complete(mathsBlindRequest(question, options))]);
+  const failed = [one, two].find((r) => r.status === "rejected");
+  if (failed && !third) throw failed.reason;
+  const first = one.status === "fulfilled" ? readSolution(one.value.text, options) : null;
+  const blind = two.status === "fulfilled" ? parseAnswer(jsonObject(two.value.text)?.answer, options) : null;
+  const shown = (s: Solution): MathsResult => ({ kind: "solved", steps: s.steps, ...answerText(s.answer, options), chapterId });
+  if (first && blind && sameAnswer(first.answer, blind)) return shown(first);
+  if (third) {
+    const tie = readSolution(await third, options);
+    if (tie && ((first && sameAnswer(tie.answer, first.answer)) || (blind && sameAnswer(tie.answer, blind)))) return shown(tie);
+    if (!tie && failed) throw failed.reason;
+  }
+  return { kind: "unverified", chapterId };
+}
+
+interface Solution {
+  steps: string[];
+  answer: MathsAnswer;
+}
+
+/** The steps and answer of a solver's reply; null when either is missing or unreadable. */
+function readSolution(reply: string, options: MathsOption[]): Solution | null {
+  const j = jsonObject(reply);
+  const answer = parseAnswer(j?.answer, options);
+  const steps = (Array.isArray(j?.steps) ? j.steps : []).map((s) => str(s, 500)).filter(Boolean).slice(0, 12);
+  return answer && steps.length ? { steps, answer } : null;
 }

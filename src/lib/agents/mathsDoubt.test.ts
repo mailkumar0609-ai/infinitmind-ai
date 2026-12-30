@@ -98,6 +98,18 @@ describe("answerMaths", () => {
     const bad = stub(solve("pi/4"), blind("pi/2"));
     expect(await answerMaths("q", [], problem, "en", { llm: bad, checkLlm: bad, fastLlm: bad })).toEqual({ kind: "unverified", chapterId: "mat12-ch07" });
   });
+  it("lets a third solver decide when the first two disagree", async () => {
+    const run = (a: string, b: string, c: LLMProvider) => answerMaths("q", [], problem, "en", { llm: stub(a), checkLlm: stub(b), tieLlm: c, fastLlm: stub() });
+    expect(await run(solve("2"), blind("3"), stub(solve("3")))).toMatchObject({ kind: "solved", answer: "3" });
+    expect((await run(solve("2"), blind("3"), stub(solve("4")))).kind).toBe("unverified");
+    const down: LLMProvider = { complete: async () => { throw new Error("LLM request failed: 429"); } };
+    expect((await run(solve("2"), blind("2"), down)).kind).toBe("solved");
+    expect((await run(solve("2"), blind("3"), down)).kind).toBe("unverified");
+    // one of the first two is busy: the other and the third are enough; with only one answer left, it stays "busy"
+    const half = (tie: LLMProvider) => answerMaths("q", [], problem, "en", { llm: down, checkLlm: stub(blind("5")), tieLlm: tie, fastLlm: stub() });
+    expect((await half(stub(solve("5")))).kind).toBe("solved");
+    await expect(half(down)).rejects.toThrow("429");
+  });
   it("never shows the second solver the first one's work", async () => {
     const llm = stub(solve("1"), blind("1"));
     await answerMaths("Find x", [], problem, "en", { llm, checkLlm: llm, fastLlm: llm });
