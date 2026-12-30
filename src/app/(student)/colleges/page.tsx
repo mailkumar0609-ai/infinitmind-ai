@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireStudent } from "@/lib/auth/dal";
+import { requireNeetStudent } from "@/lib/auth/dal";
 import { t, tf } from "@/lib/i18n";
 import { CATEGORY_OPTIONS, COURSE_OPTIONS, parseRank, type Category, type Course } from "@/lib/admissions/reachable";
 import { collegesFor, MCC_CLOSING } from "@/lib/admissions/mccClosing";
@@ -21,7 +21,7 @@ const LIMIT = 100;
 
 async function Colleges({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { profile } = await requireStudent("/colleges");
+  const { profile } = await requireNeetStudent("/colleges", "/today");
   const lang = profile.preferredLanguage;
   const rank = parseRank(one(sp.rank));
   const cat = (CATEGORY_OPTIONS as readonly string[]).includes(one(sp.cat) ?? "") ? (one(sp.cat) as Category) : "General";

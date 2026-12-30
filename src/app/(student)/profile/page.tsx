@@ -60,7 +60,7 @@ async function Profile() {
         </span>
       </section>
 
-      <section className="flex flex-col gap-3">
+      {profile.exam === "neet" && <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "studyToolsTitle")}</h2>
         <ul className="grid grid-cols-3 gap-2.5 sm:gap-4">
           {[
@@ -93,7 +93,7 @@ async function Profile() {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
       {!consent.tracking && (
         <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">

@@ -10,6 +10,7 @@ import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { highlight } from "@/lib/report";
 import Link from "next/link";
+import { JeeRead } from "@/app/jee/JeeRead";
 import { t, type Lang } from "@/lib/i18n";
 import { Shell, Loading, Tile, buttonCls, inputCls } from "@/app/ui";
 import { ncertTextMode } from "@/config/content";
@@ -47,6 +48,7 @@ async function Ncert({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const { profile } = await requireStudent("/ncert");
   const lang = profile.preferredLanguage;
+  if (profile.exam === "jee-main") return <JeeRead q={one(sp.q).trim().slice(0, 300)} profile={profile} />;
   const mode = ncertTextMode();
   const q = one(sp.q).trim().slice(0, 300);
   const chapter = isChapterId(one(sp.chapter)) ? one(sp.chapter) : "";

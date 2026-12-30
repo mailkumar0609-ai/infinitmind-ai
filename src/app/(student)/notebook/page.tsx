@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { getConsentState, requireNeetStudent } from "@/lib/auth/dal";
 import { getNotebook, NOTEBOOK_LIMIT } from "@/lib/notebook";
 import { t, tf } from "@/lib/i18n";
 import { SUBJECTS } from "@/config/neetPattern";
@@ -18,7 +18,7 @@ export default function NotebookPage() {
 }
 
 async function Notebook() {
-  const { user, profile } = await requireStudent("/notebook");
+  const { user, profile } = await requireNeetStudent("/notebook", "/progress");
   const lang = profile.preferredLanguage;
   const items = await getNotebook(user.id);
   const tracking = (await getConsentState(profile)).tracking;

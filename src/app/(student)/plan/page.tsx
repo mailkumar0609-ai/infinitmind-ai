@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { JeePlan } from "@/app/jee/JeePlan";
 import { requireStudent } from "@/lib/auth/dal";
 import { getPlan } from "@/lib/tests/plan";
 import { getCourse } from "@/lib/course/server";
@@ -24,6 +25,7 @@ export default function PlanPage() {
 async function Plan() {
   const { user, profile } = await requireStudent("/plan");
   const lang = profile.preferredLanguage;
+  if (profile.exam === "jee-main") return <JeePlan studentId={user.id} profile={profile} />;
   const [plan, course] = await Promise.all([getPlan(lang), getCourse(user.id, profile, lang)]);
   const pct = (x: number) => Math.round(x * 100);
 

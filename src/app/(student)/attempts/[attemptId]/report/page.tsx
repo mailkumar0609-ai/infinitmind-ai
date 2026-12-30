@@ -263,7 +263,7 @@ async function Report({ params }: { params: Params }) {
         />
       </section>
 
-      <p className="text-xs text-zinc-500">{t(lang, "keyNote")}</p>
+      <p className="text-xs text-zinc-500">{t(lang, d.pattern.exam === "jee-main" ? "keyNoteJee" : "keyNote")}</p>
 
       <div className="flex flex-wrap items-center gap-3">
         <form action={startTest}>

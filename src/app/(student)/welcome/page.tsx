@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { after, connection } from "next/server";
-import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { getConsentState, requireNeetStudent } from "@/lib/auth/dal";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { examDate, examYearFor } from "@/config/tracks";
 import { daysLeft } from "@/lib/plans";
@@ -20,7 +20,7 @@ export default function WelcomePage() {
 
 async function Welcome() {
   await connection();
-  const { user, profile } = await requireStudent("/welcome");
+  const { user, profile } = await requireNeetStudent("/welcome", "/today");
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
   const admin = getSupabaseAdminServer();

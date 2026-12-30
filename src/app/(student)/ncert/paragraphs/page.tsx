@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { GROUPS, groupOfChapter, isChapterId } from "@/config/neetPattern";
-import { requireStudent } from "@/lib/auth/dal";
+import { requireNeetStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { hotParagraphs, hotParagraphSummary } from "@/lib/lines/server";
 import { HOT_PARAGRAPH_BACKTEST } from "@/lib/lines";
@@ -39,7 +39,7 @@ function Bar({ done, fading, total }: { done: number; fading: number; total: num
 
 async function Hot({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { profile } = await requireStudent("/ncert/paragraphs");
+  const { profile } = await requireNeetStudent("/ncert/paragraphs", "/ncert");
   const lang = profile.preferredLanguage;
   const raw = Array.isArray(sp.chapter) ? sp.chapter[0] : sp.chapter;
   const chapter = raw && isChapterId(raw) ? raw : undefined;

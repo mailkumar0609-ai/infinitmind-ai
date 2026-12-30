@@ -3144,3 +3144,12 @@ upload them); the student picks NEET or JEE at signup.
 - Unsure: 2018 keys may predate IIT's last corrections; marks for 2007–2015 follow the published schemes (not printed in the files);
   partial marks of 2010 not modelled; 737 questions have no chapter tag (only confident tags are kept).
 - Loader: `supabase/data/jee_advanced_papers.sql`. JEE Advanced questions are used in past papers only, not in the JEE Main mock builder.
+
+## 2026-12-30 — JEE students get their own Plan, Progress and NCERT pages
+- `src/lib/jee/progress.ts` (pure, tested): chapter weight = official JEE Main questions of that chapter in the app; plan = 6 days with one chapter per
+  subject (often asked × still wrong first) + a full paper; progress = average of the last 3 full JEE Main papers out of 300 (not a forecast),
+  subjects, weakest chapters (3+ questions seen), last tests. JEE Advanced results count for subjects and chapters, not for the 300 average.
+- Today shows the day's chapters. NCERT page: JEE chapters with question counts, NCERT book links (Mathematics added), Physics/Chemistry search and lessons.
+- NEET-only pages (predict, coverage, mock, colleges, calendar, cards, welcome, notebook, read-first, paragraphs) send JEE students to a JEE page.
+- Not there yet: Mathematics in the tutor, search and lessons; JEE Advanced as its own goal; mistakes notebook for picture questions.
+- Unsure: ncert.nic.in is not reachable from the build machine, so the Mathematics PDF links follow NCERT's file naming but were not opened.

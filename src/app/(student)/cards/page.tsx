@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getConsentState, requireStudent } from "@/lib/auth/dal";
+import { getConsentState, requireNeetStudent } from "@/lib/auth/dal";
 import { dueCards, paragraphCards, repeatCards } from "@/lib/lines/server";
 import { CHUNK_ID_RE, REPEAT_LINE_SHARE } from "@/lib/lines";
 import { t, tf, type Lang } from "@/lib/i18n";
@@ -44,7 +44,7 @@ async function Cards({ searchParams }: { searchParams: SP }) {
   const rawP = Array.isArray(sp.p) ? sp.p[0] : sp.p;
   const chunk = rawP && CHUNK_ID_RE.test(rawP) ? rawP : undefined;
   const pack: Pack = sp.pack === "repeat" ? "repeat" : sp.pack === "paragraph" && chunk ? "paragraph" : "due";
-  const { user, profile } = await requireStudent("/cards");
+  const { user, profile } = await requireNeetStudent("/cards", "/ncert");
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
   if (!consent.tracking) {

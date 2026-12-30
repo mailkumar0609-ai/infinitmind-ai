@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
-import { SUBJECTS, subjectOrder, type SubjectId } from "@/config/neetPattern";
+import { EXAM_SUBJECTS, SUBJECTS, subjectOrder, type SubjectId } from "@/config/neetPattern";
 import { t, tf, type Lang } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls } from "@/app/ui";
 import { classSchedule, type ClassSchedule, type ScheduledClass } from "@/lib/agent/classSessionServer";
@@ -36,7 +36,7 @@ async function Classes() {
     db.from("class_sessions").select("section_id").limit(1000),
   ]);
   const finished = new Set((done ?? []).map((d) => d.section_id as string));
-  const list = ((rows ?? []) as unknown as Row[]).filter((r) => r.ncert_sections && r.chapters && SUBJECTS.includes(r.chapters.subject_id as SubjectId));
+  const list = ((rows ?? []) as unknown as Row[]).filter((r) => r.ncert_sections && r.chapters && EXAM_SUBJECTS[profile.exam].includes(r.chapters.subject_id as SubjectId));
   // printed order: 5.2 before 5.10
   const secKey = (n: string) => n.split(".").map((x) => x.padStart(3, "0")).join(".");
   const bySubject = new Map<string, Map<string, Row[]>>();
@@ -48,7 +48,7 @@ async function Classes() {
   const subjects = [...bySubject.keys()].sort((a, b) => subjectOrder(a as SubjectId) - subjectOrder(b as SubjectId));
   return (
     <Shell nav title={t(lang, "schedTitle")} lang={lang}>
-      {schedule ? <Schedule lang={lang} s={schedule} /> : <p className="text-sm">{t(lang, "classLibNone")}</p>}
+      {profile.exam !== "neet" ? <p className="text-sm">{t(lang, "jeeLessonsNote")}</p> : schedule ? <Schedule lang={lang} s={schedule} /> : <p className="text-sm">{t(lang, "classLibNone")}</p>}
       {list.length > 0 && (
         <details className="group rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <summary className="flex min-h-14 cursor-pointer items-center justify-between px-5 font-semibold text-brand-950 dark:text-white">

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { JeeProgress } from "@/app/jee/JeeProgress";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getDashboardStats } from "@/lib/agent/dashboard";
 import { getPlan } from "@/lib/tests/plan";
@@ -21,6 +22,7 @@ const sectionCls = "flex flex-col gap-2 rounded-xl border border-zinc-200 bg-whi
 async function Progress() {
   const { user, profile } = await requireStudent("/progress");
   const lang = profile.preferredLanguage;
+  if (profile.exam === "jee-main") return <JeeProgress studentId={user.id} profile={profile} />;
   const consent = await getConsentState(profile);
   if (!consent.tracking) {
     return (

@@ -278,7 +278,7 @@ export const maxScore = (p: ExamPattern) => totalQuestions(p) * p.marking.correc
  * NCERT chapter ids of every subject: bio11-ch05, phy12-ch03, che11-ch07; "x" chapters are NEET syllabus topics with
  * no chapter in the current NCERT books (che12-x07 p-Block 15–18, che12-x17 practical chemistry).
  */
-export const CHAPTER_ID_RE = /^(bio|phy|che)1[12]-(ch|x)\d{2}$/;
+export const CHAPTER_ID_RE = /^(bio|phy|che|mat)1[12]-(ch|x)\d{2}$/;
 export const SECTION_ID_RE = /^(bio|phy|che)1[12]-(ch|x)\d{2}-s[\d.]{1,10}$/;
 export const isChapterId = (v: string): boolean => CHAPTER_ID_RE.test(v);
 

@@ -20,11 +20,11 @@ export function ncertExcerptAround(text: string, query: string, mode: NcertTextM
 }
 
 /**
- * The official NCERT PDF of a textbook chapter (bio11-ch05 → kebo105.pdf; phy11-ch08 → keph201.pdf, part 2).
+ * The official NCERT PDF of a textbook chapter (bio11-ch05 → kebo105.pdf; mat12-ch07 → lemh201.pdf; phy11-ch08 → keph201.pdf, part 2).
  * Null for sections that are not textbook chapters (NCERT Exemplar, lab notes: "-x" ids).
  */
 export function ncertPdfUrl(chapterId: string): string | null {
-  const m = /^((?:bio|phy|che)1[12])-ch(\d{2})$/.exec(chapterId);
+  const m = /^((?:bio|phy|che|mat)1[12])-ch(\d{2})$/.exec(chapterId);
   if (!m) return null;
   const code = NCERT_BOOK_CODES[m[1]];
   const no = Number(m[2]);

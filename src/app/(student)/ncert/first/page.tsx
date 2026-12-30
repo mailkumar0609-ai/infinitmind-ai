@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { GROUPS, groupOfChapter, isChapterId } from "@/config/neetPattern";
 import Link from "next/link";
-import { requireStudent } from "@/lib/auth/dal";
+import { requireNeetStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { readFirstLines, readFirstSummary } from "@/lib/lines/server";
 import {
@@ -87,7 +87,7 @@ function BudgetSwitch({
 
 async function ReadFirst({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { profile } = await requireStudent("/ncert/first");
+  const { profile } = await requireNeetStudent("/ncert/first", "/ncert");
   const lang = profile.preferredLanguage;
   const budget = parseBudget(sp.b);
   const rawChapter = Array.isArray(sp.chapter) ? sp.chapter[0] : sp.chapter;

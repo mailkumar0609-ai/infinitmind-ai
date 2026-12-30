@@ -27,6 +27,9 @@ async function Ask() {
   return (
     <Shell nav title={t(lang, "askTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "askHelp")}</p>
+      {profile.exam === "jee-main" && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">{t(lang, "jeeAskNote")}</p>
+      )}
       {consent.tracking ? (
         <>
           <AskForm lang={lang} mode={ncertTextMode()} />

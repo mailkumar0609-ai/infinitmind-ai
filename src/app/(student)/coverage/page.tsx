@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { GROUPS, groupOfChapter } from "@/config/neetPattern";
 import Link from "next/link";
-import { requireStudent } from "@/lib/auth/dal";
+import { requireNeetStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import {
   DEFAULT_BUDGET,
@@ -37,7 +37,7 @@ function Bar({ share, fading = 0 }: { share: number; fading?: number }) {
 }
 
 async function Coverage() {
-  const { profile } = await requireStudent("/coverage");
+  const { profile } = await requireNeetStudent("/coverage", "/ncert");
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();
   const [{ data }, { data: chapters }, first] = await Promise.all([

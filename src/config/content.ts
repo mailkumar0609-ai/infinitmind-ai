@@ -19,11 +19,11 @@ export const NCERT_EXTRACT_WORDS = 30;
 export const NCERT_PDF_BASE = "https://ncert.nic.in/textbook/pdf/";
 
 /** Chapters in part 1 of each two-part book (part 2 continues the numbering): Physics 11/12, Chemistry 11/12. */
-export const NCERT_PART1_CHAPTERS: Record<string, number> = { phy11: 7, phy12: 8, che11: 6, che12: 5 };
+export const NCERT_PART1_CHAPTERS: Record<string, number> = { phy11: 7, phy12: 8, che11: 6, che12: 5, mat12: 6 };
 
 /** Book code prefix per subject and class (kebo = Class 11 Biology, lech = Class 12 Chemistry, …). */
 export const NCERT_BOOK_CODES: Record<string, string> = {
-  bio11: "kebo", bio12: "lebo", phy11: "keph", phy12: "leph", che11: "kech", che12: "lech",
+  bio11: "kebo", bio12: "lebo", phy11: "keph", phy12: "leph", che11: "kech", che12: "lech", mat11: "kemh", mat12: "lemh",
 };
 
 /** AI helpers with a daily limit per student (doubt tutor, NCERT explanations, study agent). Limits per plan: src/config/plans.ts. */

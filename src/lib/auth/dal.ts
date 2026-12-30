@@ -84,6 +84,13 @@ export async function requireStudent(next = "/"): Promise<{ user: SessionUser; p
   return { user, profile };
 }
 
+/** Pages built only from NEET data (forecasts, NCERT line cards, NEET mock, colleges): a JEE student is sent to `to`. */
+export async function requireNeetStudent(next: string, to = "/today"): Promise<{ user: SessionUser; profile: StudentProfile }> {
+  const s = await requireStudent(next);
+  if (s.profile.exam !== "neet") redirect(to);
+  return s;
+}
+
 export async function getConsentState(profile: StudentProfile): Promise<{ view: ConsentView; parentEmail: string | null; tracking: boolean }> {
   const user = await getSessionUser();
   let latest: { status: ConsentStatus; expiresAt: string; parentEmail: string } | null = null;

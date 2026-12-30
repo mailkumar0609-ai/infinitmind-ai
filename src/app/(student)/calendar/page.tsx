@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { requireStudent } from "@/lib/auth/dal";
+import { requireNeetStudent } from "@/lib/auth/dal";
 import { examDate, examYearFor } from "@/config/tracks";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading } from "@/app/ui";
@@ -24,7 +24,7 @@ const MILESTONES: { key: "calRegister" | "calAdmit" | "calExam" | "calResult"; m
 ];
 
 async function Calendar() {
-  const { profile } = await requireStudent("/calendar");
+  const { profile } = await requireNeetStudent("/calendar", "/plan");
   const lang = profile.preferredLanguage;
   const now = new Date();
   const year = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
