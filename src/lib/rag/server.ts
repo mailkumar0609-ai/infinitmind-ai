@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { noteDoubt, notePhotoDoubt } from "@/lib/agent/doubtsServer";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { fastModel, getLLM, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
+import { fastModel, freeTestModel, getLLM, mayUseTestAi, llmConfigured, withFallback, withModel, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, BudgetExceeded } from "@/lib/llmBudget";
 import type { AiKind } from "@/config/content";
 import { PLANS, type PlanId } from "@/config/plans";
@@ -49,8 +49,13 @@ export async function isUnlimitedTester(db: ReturnType<typeof getSupabaseAdminSe
   return yes;
 }
 
-export async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" }> {
+export async function takeQuota(studentId: string, kind: AiKind): Promise<{ ok: true; plan: PlanId } | { ok: false; status: "limit" | "plan" | "off" }> {
   const db = getSupabaseAdminServer();
+  if (freeTestModel()) {
+    // the free test model is for the founder's own trials: AI is off for every other account
+    const { data } = await db.auth.admin.getUserById(studentId);
+    return mayUseTestAi(data.user?.email) ? { ok: true, plan: "pro" } : { ok: false, status: "off" };
+  }
   if (await isUnlimitedTester(db, studentId)) return { ok: true, plan: "pro" };
   const { plan } = await getPlanState(db, studentId);
   const limit = PLANS[plan].limits[kind];

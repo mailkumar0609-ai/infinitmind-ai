@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getLLM, type LLMProvider, type LLMToolRequest } from "@/lib/llm";
+import { freeTestModel, getLLM, type LLMProvider, type LLMToolRequest } from "@/lib/llm";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { flag, setFlag } from "@/lib/ops";
 import { isBackground, isQuotaRefusal, nextQuotaReset, saverModel } from "@/lib/agents/healer";
@@ -106,6 +106,7 @@ async function guard(db: SupabaseClient) {
  */
 export async function healed<R extends { inputTokens: number; outputTokens: number }, Q extends { model?: string }>(purpose: string, db: SupabaseClient, req: Q, call: (req: Q) => Promise<R>): Promise<R> {
   const background = isBackground(purpose);
+  if (background && freeTestModel()) throw new Error("free test model on: background AI work is paused (quota)");
   const backup = saverModel(process.env.LLM_PROVIDER, process.env);
   const saver = await flag("ai_saver", db);
   if (saver.on && background) throw new Error(`AI saver on: today's quota is used; background work waits for the reset (quota)`);

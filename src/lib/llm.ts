@@ -140,12 +140,25 @@ export function openRouterModel(model: string): string {
   return `anthropic/${model.replace(/-\d{8}$/, "").replace(/-(\d+)-(\d+)$/, "-$1.$2")}`;
 }
 
+/**
+ * Free test mode (OPENROUTER_TEST_MODEL, an id ending in ":free"): every call goes to that one free model, only the
+ * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls. For the founder's trials, never students.
+ */
+export function freeTestModel(env: Record<string, string | undefined> = process.env): string | undefined {
+  const m = env.OPENROUTER_TEST_MODEL?.trim();
+  return env.LLM_PROVIDER === "openrouter" && m?.endsWith(":free") ? m : undefined;
+}
+export function mayUseTestAi(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
+  const list = (env.OPENROUTER_TEST_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+  return Boolean(email && list.includes(email.toLowerCase()));
+}
+
 /** OpenRouter's Anthropic-format endpoint. Only providers that do not keep or train on prompts (students may be minors). */
-export function openRouterTransport(apiKey: string): ClaudeTransport {
+export function openRouterTransport(apiKey: string, testModel?: string): ClaudeTransport {
   return {
     url: () => "https://openrouter.ai/api/v1/messages",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}`, "anthropic-version": "2023-06-01", "x-title": "InfiniteMind AI" },
-    body: (model, payload) => ({ model: openRouterModel(model), ...payload, provider: { data_collection: "deny" } }),
+    body: (model, payload) => ({ model: testModel ?? openRouterModel(model), ...payload, provider: { data_collection: "deny" } }),
   };
 }
 
@@ -389,7 +402,7 @@ export function getLLM(): LLMProvider {
     const model = process.env.LLM_MODEL;
     if (!key) throw new Error("OPENROUTER_API_KEY is not set");
     if (!model) throw new Error("LLM_MODEL is not set");
-    return new AnthropicProvider(openRouterTransport(key), model);
+    return new AnthropicProvider(openRouterTransport(key, freeTestModel()), model);
   }
   if (provider === "bedrock") {
     // Bedrock API key (AWS console → Bedrock → API keys). LLM_MODEL = a Bedrock model or inference-profile id.

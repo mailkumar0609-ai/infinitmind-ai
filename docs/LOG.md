@@ -3177,3 +3177,10 @@ upload them); the student picks NEET or JEE at signup.
   LLM_FAST_MODEL stay as they are (names converted in `openRouterModel`). Requests ask for providers that do not collect data.
 - The "out of credit" alert also recognises OpenRouter's 402. A rejected key (401) still has no alert of its own.
 - Next: founder adds the key in Vercel and redeploys; then check a real answer. Not yet tried with a real key.
+
+## 2026-12-30 — Free test mode for OpenRouter (founder decision: free model for testing only)
+
+- The OpenRouter account has no credit (402). `OPENROUTER_TEST_MODEL` (z-ai/glm-5.3:free) sends every AI call to one free model;
+  only `OPENROUTER_TEST_EMAILS` may use AI, everyone else sees "AI is off", and background jobs make no AI calls.
+- Prompt data collection stays denied. Limits: 50 requests a day for the whole account; no photo reading expected (text model).
+- **Before launch:** add credit, delete OPENROUTER_TEST_MODEL in Vercel and redeploy; Claude then comes back for all students.

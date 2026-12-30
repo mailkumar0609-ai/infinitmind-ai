@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anthropicTransport, bedrockTransport, openRouterModel, openRouterTransport } from "./llm";
+import { anthropicTransport, bedrockTransport, freeTestModel, mayUseTestAi, openRouterModel, openRouterTransport } from "./llm";
 
 describe("Claude transports", () => {
   it("Anthropic: model in the body, x-api-key header", () => {
@@ -16,6 +16,17 @@ describe("Claude transports", () => {
     expect(openRouterModel("claude-haiku-4-5-20251001")).toBe("anthropic/claude-haiku-4.5");
     expect(openRouterModel("claude-sonnet-5")).toBe("anthropic/claude-sonnet-5");
     expect(openRouterModel("anthropic/claude-haiku-5.5")).toBe("anthropic/claude-haiku-5.5");
+  });
+  it("OpenRouter free test mode: one free model, listed accounts only", () => {
+    const env = { LLM_PROVIDER: "openrouter", OPENROUTER_TEST_MODEL: "z-ai/glm-5.3:free", OPENROUTER_TEST_EMAILS: "Me@x.com, b@x.com" };
+    expect(freeTestModel(env)).toBe("z-ai/glm-5.3:free");
+    expect(freeTestModel({ ...env, OPENROUTER_TEST_MODEL: "z-ai/glm-5.3" })).toBeUndefined();
+    expect(freeTestModel({ ...env, LLM_PROVIDER: "anthropic" })).toBeUndefined();
+    expect(mayUseTestAi("me@X.com", env)).toBe(true);
+    expect(mayUseTestAi("student@x.com", env)).toBe(false);
+    expect(mayUseTestAi(null, env)).toBe(false);
+    expect(mayUseTestAi("me@x.com", {})).toBe(false);
+    expect(openRouterTransport("k", freeTestModel(env)).body("claude-sonnet-5-5", {})).toEqual({ model: "z-ai/glm-5.3:free", provider: { data_collection: "deny" } });
   });
   it("Bedrock: model in the URL (encoded), bearer token, bedrock version, no model field", () => {
     const t = bedrockTransport("tok", "ap-southeast-2");
