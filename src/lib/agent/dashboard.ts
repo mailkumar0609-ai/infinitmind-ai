@@ -25,7 +25,7 @@ export async function getDashboardStats(studentId: string, tracking: boolean): P
   const [prediction, coverage, mockRow, cards] = await Promise.all([
     getPrediction(),
     supabase.rpc("line_coverage"),
-    supabase.from("weekly_mocks").select("id").eq("week_start", weekStart()).maybeSingle(),
+    supabase.from("weekly_mocks").select("id").eq("week_start", weekStart()).eq("exam", "neet").maybeSingle(),
     tracking ? dueCards(studentId, 0) : Promise.resolve({ dueTotal: 0 }),
   ]);
   const tiers = coverageByTier((coverage.data ?? []) as CoverageRow[]);

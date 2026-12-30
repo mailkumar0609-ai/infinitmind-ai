@@ -1,0 +1,70 @@
+import { writeFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { StudentProfile } from "@/lib/auth/dal";
+import type { JeeMistake } from "@/lib/jee/server";
+import type { MarkingResult } from "@/lib/types";
+
+/** The JEE pages with made-up data: they render in both languages, with every text key filled in. */
+vi.mock("server-only", () => ({}));
+const S = ["mathematics", "physics", "chemistry"] as const;
+const stats = S.flatMap((s, k) => Array.from({ length: 10 }, (_, i) => ({ id: `${["mat", "phy", "che"][k]}12-ch${String(i + 1).padStart(2, "0")}`, subject: s, name: `${s} chapter ${i + 1}`, available: 50 - 4 * i, seen: i % 3 ? 6 : 0, right: 2, accuracy: i % 3 ? 2 / 6 : null })));
+const questions = S.flatMap((subject, k) => Array.from({ length: 30 }, (_, i) => ({ questionId: `${subject}${i}`, subject, chapterId: `${["mat", "phy", "che"][k]}12-ch01`, outcome: i % 3 ? "correct" : "wrong", marks: 0 })));
+
+vi.mock("@/lib/auth/dal", () => ({ getConsentState: async () => ({ tracking: true }) }));
+vi.mock("@/lib/jee/server", async () => {
+  const { predictSections } = await import("@/lib/agents/predictor");
+  const { jeePlan, weakestChapters } = await import("@/lib/jee/progress");
+  const mistakes = [
+    { attemptId: "a", testTitle: "JEE Main 2026", subject: "physics", picture: "jee/x.webp", stem: "", result: { questionId: "q1", chosen: "B", answer: "C", marks: -1, numericKey: null } },
+    { attemptId: "a", testTitle: "JEE Advanced 2024", subject: "mathematics", picture: "jee/y.webp", stem: "", result: { questionId: "q2", chosen: null, chosenMulti: ["A"], multiKey: [["A", "D"]], partial: true, answer: null, marks: 1 } },
+    { attemptId: "a", testTitle: "JEE Main 2025", subject: "chemistry", picture: null, stem: "Find n", result: { questionId: "q3", chosen: null, numeric: "7", numericKey: "5..5", answer: null, marks: -1 } },
+  ] as unknown as JeeMistake[];
+  return {
+    getJeeStudy: async () => ({
+      tests: 2, stats, plan: jeePlan(stats, [...S]), weakest: weakestChapters(stats), summary: null,
+      prediction: predictSections([{ questions } as unknown as MarkingResult], S.map((subject) => ({ subject, questions: 25, weights: new Map(stats.filter((c) => c.subject === subject).map((c) => [c.id, c.available])) }))),
+    }),
+    getJeeMistakes: async () => mistakes,
+  };
+});
+vi.mock("@/lib/practiceServer", () => ({ getPracticeState: async () => ({ due: [{ questionId: "q1", dueAt: "2026-12-30T00:00:00Z", recall: 0.5 }], nextDue: null, tracked: 3, weak: [{ chapterId: "phy12-ch01", name: "Electric Charges and Fields", seen: 5, accuracy: 0.4 }] }) }));
+vi.mock("@/lib/lines/server", () => ({ dueCards: async () => ({ cards: [], dueTotal: 12 }) }));
+vi.mock("@/lib/agent/weeklyMock", () => ({
+  getMockView: async () => ({ mockId: "m", testId: "t", title: "All-India JEE Main Mock · week of 28 Dec 2026", closesAt: "2027-01-03T18:30:00Z", state: "new", attemptId: null, rank: null, histogram: [], past: [] }),
+}));
+vi.mock("@/lib/agent/today", () => ({
+  getToday: async () => ({
+    streak: 2, openAttemptId: null, week: Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-${24 + i}`, status: i > 4 ? "done" : "none" })),
+    mission: { id: "m", kind: "focus", status: "ready", testId: "t", attemptId: null, focus: S.map((s) => ({ conceptId: s, chapterId: s, name: `${s} chapter 1`, mastery: 0, probability: 0 })), reasons: [{ key: "rsReview", vars: { n: 2 } }, { key: "rsJeeOften", vars: { name: "Matrices", n: 40 } }, { key: "rsJeeWeak", vars: { name: "Optics", p: 33, n: 40 } }], reviewCount: 2, questions: 15, minutes: 36, score: null, maxScore: null, teach: null, teachSeen: false },
+  }),
+}));
+vi.mock("@/app/(student)/tests/actions", () => ({ startTest: async () => {}, startMistakeRevision: async () => {}, startWeakPractice: async () => {} }));
+vi.mock("@/app/(student)/today/pushActions", () => ({ savePushSubscription: async () => {}, removePushSubscription: async () => {} }));
+
+const profile = (lang: "en" | "hi") => ({ preferredLanguage: lang, displayName: "Asha Rani", exam: "jee-main", targetYear: 2027, studyStage: "class12", missionReminders: false }) as unknown as StudentProfile;
+
+describe("JEE pages", () => {
+  it.each(["en", "hi"] as const)("render in %s", async (lang) => {
+    const [{ JeeHome }, { JeePredict }, { JeeChances }, { JeeMock }, { JeeNotebook }, { JeeCalendar }] = await Promise.all([
+      import("@/app/(student)/today/JeeHome"), import("./JeePredict"), import("./JeeChances"), import("./JeeMock"), import("./JeeNotebook"), import("./JeeCalendar"),
+    ]);
+    const p = profile(lang);
+    const html = {
+      home: renderToStaticMarkup(await JeeHome({ studentId: "s", profile: p })),
+      predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
+      chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
+      mock: renderToStaticMarkup(await JeeMock({ profile: p })),
+      notebook: renderToStaticMarkup(await JeeNotebook({ studentId: "s", profile: p })),
+      calendar: renderToStaticMarkup(JeeCalendar({ profile: p })),
+    };
+    for (const [name, h] of Object.entries(html)) {
+      expect(h, name).not.toMatch(/undefined|NaN|\{[a-z]+\}|NEET(?! instead)(?! की)/);
+      if (process.env.JEE_HTML) writeFileSync(`${process.env.JEE_HTML}/${name}-${lang}.html`, h);
+    }
+    expect(html.home).toContain("36");
+    expect(html.notebook).toContain("A, D");
+    expect(html.notebook).toContain("/jee/x.webp");
+    expect(html.predict).toContain("/ 300");
+  });
+});

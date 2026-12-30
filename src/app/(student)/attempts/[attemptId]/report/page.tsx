@@ -122,7 +122,7 @@ async function Report({ params }: { params: Params }) {
           {t(lang, "pmOpen")}
         </Link>
       )}
-      {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} />}
+      {r.questions.length >= SKILL_MIN_QUESTIONS && <ExamSkillsCard lang={lang} sk={skillMarks(r)} strategy={d.pattern.exam !== "jee-main"} />}
 
       {/* by subject */}
       <section className="flex flex-col gap-2">
@@ -467,7 +467,7 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
 /** Exam skills: shown for papers of 45+ questions (a subject part or more); short chapter tests are not judged as exams. */
 const SKILL_MIN_QUESTIONS = 45;
 
-function ExamSkillsCard({ lang, sk }: { lang: Lang; sk: SkillMarks }) {
+function ExamSkillsCard({ lang, sk, strategy }: { lang: Lang; sk: SkillMarks; strategy: boolean }) {
   const rows: { key: MsgKey; vars: Record<string, string | number>; marks: number; est?: boolean }[] = [];
   if (sk.quickGuesses.count) rows.push({ key: "esQuick", vars: { n: sk.quickGuesses.count, s: QUICK_SEC }, marks: sk.quickGuesses.marks });
   if (sk.unsure.count) rows.push({ key: sk.unsure.marks > 0 ? "esUnsureLost" : "esUnsureOk", vars: { n: sk.unsure.count, r: sk.unsure.right }, marks: sk.unsure.marks });
@@ -491,9 +491,11 @@ function ExamSkillsCard({ lang, sk }: { lang: Lang; sk: SkillMarks }) {
         </ul>
       )}
       <p className="text-xs text-amber-900 dark:text-amber-200">{t(lang, "esMarkHint")}</p>
-      <Link href="/mock/strategy" className={`${buttonCls} self-start`}>
-        {t(lang, "esStrategyLink")}
-      </Link>
+      {strategy && (
+        <Link href="/mock/strategy" className={`${buttonCls} self-start`}>
+          {t(lang, "esStrategyLink")}
+        </Link>
+      )}
     </section>
   );
 }

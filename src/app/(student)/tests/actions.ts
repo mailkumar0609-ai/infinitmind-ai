@@ -167,11 +167,11 @@ export async function startPredictionTest(): Promise<void> {
 /** Revise the mistakes that are due today (spaced revision). The list is worked out again here, never sent by the page. */
 export async function startMistakeRevision(): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
-  const state = await getPracticeState(user.id, profile.preferredLanguage);
+  const state = await getPracticeState(user.id, profile.preferredLanguage, new Date(), profile.exam);
   const ids = state.due.slice(0, MAX_REVISION).map((d) => d.questionId);
   if (ids.length === 0) redirect("/notebook");
   const title = profile.preferredLanguage === "hi" ? "गलतियों का दोहराव" : "Mistake revision";
-  const out = await createQuestionListTest(user.id, ids, title);
+  const out = await createQuestionListTest(user.id, ids, title, undefined, profile.exam);
   if (!out.ok) redirect("/notebook");
   await openAttempt(out.testId, user.id);
 }
@@ -179,9 +179,9 @@ export async function startMistakeRevision(): Promise<void> {
 /** A 15-question test on the student's weakest chapters (lowest accuracy so far). */
 export async function startWeakPractice(): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
-  const state = await getPracticeState(user.id, profile.preferredLanguage);
+  const state = await getPracticeState(user.id, profile.preferredLanguage, new Date(), profile.exam);
   if (state.weak.length === 0) redirect("/tests/new");
-  const out = await createBuiltTest(user.id, { kind: "chapter", chapterIds: state.weak.map((w) => w.chapterId), count: 15 }, profile.preferredLanguage);
+  const out = await createBuiltTest(user.id, { kind: "chapter", chapterIds: state.weak.map((w) => w.chapterId), count: 15 }, profile.preferredLanguage, "full", profile.exam);
   if (!out.ok) redirect("/tests/new");
   await openAttempt(out.testId, user.id);
 }

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { QuestionPicture } from "@/app/QuestionPicture";
+import { givenText, keyText } from "@/lib/jee/answers";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
@@ -36,6 +38,7 @@ async function PostMortem({ params, searchParams }: { params: Promise<{ attemptI
   const { e } = await searchParams;
   const v = await postMortemFor(user.id, attemptId, lang).catch(() => null);
   if (!v) notFound();
+  const jee = v.items.some((i) => i.q.pictureOnly);
   const mode = ncertTextMode();
   const opt = (q: (typeof v.items)[number]["q"], key: unknown) => {
     const label = Array.isArray(key) ? key[0] : key;
@@ -51,7 +54,7 @@ async function PostMortem({ params, searchParams }: { params: Promise<{ attemptI
         <>
           <section className="flex flex-col gap-2 rounded-2xl bg-brand-50 p-4 text-brand-950 dark:bg-brand-950/50 dark:text-brand-100">
             <p className="text-lg font-semibold">{tf(lang, "pmHead", { n: v.items.length, m: v.pm.winBack })}</p>
-            <p className="text-sm leading-relaxed">{t(lang, "pmHow")}</p>
+            <p className="text-sm leading-relaxed">{t(lang, jee ? "jeePmHow" : "pmHow")}</p>
           </section>
 
           <ol className="flex flex-col gap-3">
@@ -65,13 +68,14 @@ async function PostMortem({ params, searchParams }: { params: Promise<{ attemptI
                     {t(lang, `pmKind_${i.kind}` as MsgKey)} · {tf(lang, "pmMarks", { m: i.marks })}
                   </span>
                 </div>
+                {i.q.pictureOnly && i.q.diagramUrl && <QuestionPicture src={(lang === "hi" && i.q.diagramUrlHi) || i.q.diagramUrl} whole alt={t(lang, "pictureQuestionAlt")} />}
                 <p className="text-sm leading-relaxed">{((lang === "hi" && i.q.stemHi) || i.q.stemEn).slice(0, 260)}</p>
                 <p className="text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">{t(lang, "pmYours")}</span> {opt(i.q, i.q.chosen)}
+                  <span className="text-zinc-600 dark:text-zinc-400">{t(lang, "pmYours")}</span> {i.q.pictureOnly ? (givenText(i.q) ?? t(lang, "pmBlank")) : opt(i.q, i.q.chosen)}
                   <br />
-                  <span className="text-zinc-600 dark:text-zinc-400">{t(lang, "pmRight")}</span> <span className="font-semibold">{opt(i.q, i.q.answer)}</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">{t(lang, "pmRight")}</span> <span className="font-semibold">{i.q.pictureOnly ? keyText(i.q, t(lang, "orWord")) : opt(i.q, i.q.answer)}</span>
                 </p>
-                <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{t(lang, `pmWhy_${i.kind}` as MsgKey)}</p>
+                <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{t(lang, (jee && (i.kind === "easy_skip" || i.kind === "concept") ? `jeePmWhy_${i.kind}` : `pmWhy_${i.kind}`) as MsgKey)}</p>
                 {i.q.passages[0] && (
                   <blockquote className="border-l-4 border-brand-300 pl-3 text-sm leading-relaxed text-zinc-700 dark:border-brand-700 dark:text-zinc-300">
                     <span className="block text-xs font-semibold">NCERT · {i.q.passages[0].heading}</span>
@@ -86,7 +90,7 @@ async function PostMortem({ params, searchParams }: { params: Promise<{ attemptI
           </ol>
 
           <section className={card}>
-            <p className="text-sm">{tf(lang, "pmRetryHelp", { n: v.items.filter((i) => i.retryId).length })}</p>
+            <p className="text-sm">{tf(lang, jee ? "jeePmRetryHelp" : "pmRetryHelp", { n: v.items.filter((i) => i.retryId).length })}</p>
             {e && <p className="text-sm text-red-700 dark:text-red-400">{t(lang, e === "errBuildLimit" ? "errBuildLimit" : "pmRetryNone")}</p>}
             <form action={startPostMortemRetry}>
               <input type="hidden" name="attempt" value={attemptId} />

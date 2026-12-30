@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getConsentState, requireNeetStudent } from "@/lib/auth/dal";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { dueCards, paragraphCards, repeatCards } from "@/lib/lines/server";
 import { CHUNK_ID_RE, REPEAT_LINE_SHARE } from "@/lib/lines";
 import { t, tf, type Lang } from "@/lib/i18n";
@@ -43,8 +43,10 @@ async function Cards({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const rawP = Array.isArray(sp.p) ? sp.p[0] : sp.p;
   const chunk = rawP && CHUNK_ID_RE.test(rawP) ? rawP : undefined;
-  const pack: Pack = sp.pack === "repeat" ? "repeat" : sp.pack === "paragraph" && chunk ? "paragraph" : "due";
-  const { user, profile } = await requireNeetStudent("/cards", "/ncert");
+  const { user, profile } = await requireStudent("/cards");
+  const jee = profile.exam === "jee-main";
+  // the other packs are about lines NEET has asked
+  const pack: Pack = jee ? "due" : sp.pack === "repeat" ? "repeat" : sp.pack === "paragraph" && chunk ? "paragraph" : "due";
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
   if (!consent.tracking) {
@@ -64,16 +66,16 @@ async function Cards({ searchParams }: { searchParams: SP }) {
       ? await paragraphCards(user.id, chunk!, 20)
       : pack === "repeat"
         ? await repeatCards(user.id, 10)
-        : await dueCards(user.id, 10);
+        : await dueCards(user.id, 10, jee ? ["physics", "chemistry"] : undefined);
   return (
     <Shell nav title={t(lang, "cardsTitle")} lang={lang}>
-      <PackSwitch lang={lang} pack={pack} />
+      {!jee && <PackSwitch lang={lang} pack={pack} />}
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {pack === "repeat"
           ? tf(lang, "cardsRepeatHelp", { lo: REPEAT_LINE_SHARE.low, hi: REPEAT_LINE_SHARE.high })
           : pack === "paragraph"
             ? t(lang, "cardsParagraphHelp")
-            : t(lang, "cardsHelp")}
+            : t(lang, jee ? "jeeCardsHelp" : "cardsHelp")}
       </p>
       {cards.length === 0 ? (
         <p className="text-sm">

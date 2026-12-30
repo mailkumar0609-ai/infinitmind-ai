@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { examStrategyFor, DRILL_QUESTIONS, DRILL_MINUTES_PER_QUESTION } from "@/lib/agent/examSkillsServer";
 import { ATTEMPT_FROM, QUICK_SEC } from "@/lib/agents/examSkills";
@@ -27,6 +28,7 @@ const time12 = (lang: Lang, hhmm: string) => {
 async function Strategy({ searchParams }: { searchParams: Promise<{ drill?: string }> }) {
   await connection();
   const { user, profile } = await requireStudent("/mock/strategy");
+  if (profile.exam !== "neet") redirect("/mock"); // built from NEET papers
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
   const { drill } = await searchParams;

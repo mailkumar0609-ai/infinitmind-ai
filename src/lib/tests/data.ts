@@ -55,13 +55,13 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const admin = getSupabaseAdminServer();
   const { data: a } = await admin
     .from("attempts")
-    .select("id, test_id, started_at, submitted_at, result, coach_report, tests(pattern_id, duration_min)")
+    .select("id, test_id, started_at, submitted_at, result, coach_report, tests(pattern_id, duration_min, exam)")
     .eq("id", attemptId)
     .eq("student_id", studentId)
     .maybeSingle();
   if (!a) return false;
   if (a.result) return true;
-  const testRow = a.tests as unknown as { pattern_id: string; duration_min: number };
+  const testRow = a.tests as unknown as { pattern_id: string; duration_min: number; exam: string };
   const patternId = testRow.pattern_id;
   const pattern = getPattern(patternId);
   if (!pattern) throw new Error(`Unknown exam pattern "${patternId}" for test ${a.test_id}`);
@@ -127,7 +127,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
     } catch (e) {
       console.error(`[weekly-mock] attempt ${a.id}:`, (e as Error).message);
     }
-    if (pattern.exam === "jee-main") return true; // the coordinator plans for NEET only
+    if (testRow.exam !== "neet") return true; // the coordinator plans for NEET only
     // AI coordinator: after the response is sent, check for a mock far from the plan (and other events)
     const coordinate = () => coordinateAfterTest(studentId).catch((e) => console.error(`[coordinator] attempt ${a.id}:`, (e as Error).message));
     try {

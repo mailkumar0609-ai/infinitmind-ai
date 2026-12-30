@@ -1,51 +1,118 @@
 import Link from "next/link";
-import { EXAM_SUBJECTS, JEE_MAIN_PATTERN } from "@/config/neetPattern";
-import { t, tf, type Lang } from "@/lib/i18n";
+import { jeeYearFor, daysBetween, nextJeeMain } from "@/config/jeeDates";
+import { indiaDate } from "@/lib/agents/studyAgent";
+import { getMockView } from "@/lib/agent/weeklyMock";
+import { getToday } from "@/lib/agent/today";
+import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
+import { t, tf, type MsgKey } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
+import { dueCards } from "@/lib/lines/server";
+import { getPracticeState } from "@/lib/practiceServer";
 import { ChapterLinks } from "@/app/jee/ChapterLinks";
-import { Shell, buttonCls, secondaryButtonCls, linkCls } from "@/app/ui";
+import { Shell, Tile, linkCls, secondaryButtonCls } from "@/app/ui";
+import { MissionCard, WeekDays } from "./MissionCard";
+import { PracticeForYou } from "./PracticeForYou";
+import { Reminders } from "./Reminders";
 
-/**
- * Today screen for a JEE Main student. The NEET day plan (missions, forecasts, NCERT lines) is NEET-only, so a JEE
- * student sees what JEE Main practice there is; tests open as soon as approved JEE questions exist.
- */
-export async function JeeHome({ lang, studentId, available }: { lang: Lang; studentId: string; available: number }) {
-  const today = available > 0 ? (await getJeeStudy(studentId, lang)).plan[0] : null;
-  const total = JEE_MAIN_PATTERN.sections.reduce((n, s) => n + s.questions, 0);
+const h2 = "mt-3 text-lg font-semibold text-brand-950 dark:text-white";
+const TOOLS: { href: string; label: MsgKey }[] = [
+  { href: "/ask", label: "jeeHomeAsk" },
+  { href: "/tests", label: "jeeToolPapers" },
+  { href: "/coverage", label: "jeeChancesTitle" },
+  { href: "/notebook", label: "notebookTitle" },
+  { href: "/plan", label: "planTitle" },
+  { href: "/calendar", label: "jcTitle" },
+];
+
+/** Today screen of a JEE student: days left, today's mission, mistakes to revise, progress. All from official questions; no AI. */
+export async function JeeHome({ studentId, profile }: { studentId: string; profile: StudentProfile }) {
+  const lang = profile.preferredLanguage;
+  const { tracking } = await getConsentState(profile);
+  const today = indiaDate();
+  const next = nextJeeMain(jeeYearFor(today, profile.targetYear, profile.studyStage === "class11"), today);
+  const [v, study, practice, mock, cards] = await Promise.all([
+    getToday(studentId, tracking),
+    getJeeStudy(studentId, lang),
+    tracking ? getPracticeState(studentId, lang, new Date(), "jee-main") : null,
+    getMockView("jee-main").catch(() => null),
+    tracking ? dueCards(studentId, 1, ["physics", "chemistry"]).catch(() => null) : null,
+  ]);
+  const p = study.prediction;
+  const name = (profile.displayName ?? "").trim().split(/\s+/)[0];
   return (
-    <Shell nav title={t(lang, "jeeHomeTitle")} lang={lang}>
-      <p className="text-sm text-zinc-700 dark:text-zinc-300">{t(lang, "jeeHomeIntro")}</p>
-      <ul className="grid grid-cols-3 gap-3" aria-label={t(lang, "examLabel")}>
-        {EXAM_SUBJECTS["jee-main"].map((s) => (
-          <li key={s} className="rounded-xl border border-zinc-200 p-3 text-center dark:border-zinc-800">
-            <span className="block text-sm font-semibold">{t(lang, s)}</span>
-            <span className="text-xs text-zinc-600 dark:text-zinc-400">{total / 3} · 20 + 5</span>
-          </li>
-        ))}
-      </ul>
-      {available > 0 && <p className="text-sm font-medium">{tf(lang, "jeeHomeReady", { n: available })}</p>}
-      {available > 0 && <p className="text-sm">{t(lang, "jeeHomeAdvanced")}</p>}
-      {today && today.kind === "chapters" && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
-          <h2 className="font-semibold text-brand-950 dark:text-white">{t(lang, "jeeTodayTitle")}</h2>
-          <ChapterLinks lang={lang} chapters={today.chapters} />
-          <Link href="/plan" className={`${linkCls} self-start text-sm`}>
-            {t(lang, "jeeSeePlan")}
+    <Shell nav title={t(lang, "todayTitle")} lang={lang}>
+      <section className="flex flex-col gap-3 rounded-3xl bg-[#0E1440] p-6 text-white shadow-[0_8px_30px_rgba(14,20,64,0.18)] md:p-8">
+        {name && <p className="text-sm font-medium text-[#B9C1E6]">{tf(lang, "jeeHello", { name })}</p>}
+        {next && (
+          <div className="flex items-end gap-3">
+            <span className="text-6xl font-bold leading-none tracking-tight">{daysBetween(today, next.from)}</span>
+            <span className="pb-1.5 text-base font-semibold leading-tight text-[#B9C1E6]">{tf(lang, "jeeDaysTo", { s: t(lang, next.key) })}</span>
+          </div>
+        )}
+        {next && <p className="text-xs text-[#B9C1E6]">{t(lang, next.confirmed ? "jcConfirmed" : "jcUsual")}</p>}
+        <p className="text-sm leading-relaxed">
+          {p.enoughData ? tf(lang, "predictRange", { lo: p.low!, hi: p.high!, max: p.maxScore }) : tf(lang, "jeeHeroNeed", { n: p.needed })}
+        </p>
+      </section>
+
+      <h2 className={h2}>{t(lang, "todayDoNow")}</h2>
+      {!tracking ? (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
+          {t(lang, "needConsentForTests")}{" "}
+          <Link href="/profile" className={linkCls}>
+            {t(lang, "openProfile")}
+          </Link>
+        </p>
+      ) : v.mission ? (
+        <MissionCard lang={lang} m={v.mission} openAttemptId={v.openAttemptId} strategy={false} />
+      ) : (
+        <p className="text-sm">
+          {t(lang, "missionNone")}{" "}
+          <Link href="/tests/new" className={linkCls}>
+            {t(lang, "buildYourOwn")}
+          </Link>
+        </p>
+      )}
+      {tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
+
+      <nav aria-label={t(lang, "toolsTitle")}>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {TOOLS.map((x) => (
+            <li key={x.href} className="flex">
+              <Link href={x.href} className="flex min-h-11 w-full items-center rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium leading-snug text-brand-950 hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800">
+                {t(lang, x.label)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {practice && <PracticeForYou lang={lang} state={practice} />}
+
+      <h2 className={h2}>{t(lang, "todayProgressOnly")}</h2>
+      <div className="grid grid-cols-2 gap-3">
+        <Tile href="/today" label={t(lang, "tileStreak")} value={v.streak === 1 ? t(lang, "tileDay1") : tf(lang, "tileDays", { n: v.streak })} tone={v.streak > 0 ? "good" : "default"} />
+        <Tile href="/predict" label={t(lang, "jeePredictTile")} value={p.enoughData ? `${p.low}–${p.high}` : "—"} detail={p.enoughData ? `/ ${p.maxScore}` : tf(lang, "tilePredictedNeed", { n: p.needed })} />
+        <Tile
+          href="/mock"
+          label={t(lang, "tileMock")}
+          value={mock?.rank ? tf(lang, "tileMockRank", { r: mock.rank.rank, n: mock.rank.participants }) : t(lang, mock?.state === "submitted" ? "mockSeeReport" : "tileMockNotTaken")}
+          tone={mock?.state === "submitted" ? "good" : "warn"}
+        />
+        <Tile href="/cards" label={t(lang, "jeeCardsTile")} value={cards ? String(cards.dueTotal) : "—"} />
+      </div>
+      <WeekDays lang={lang} week={v.week} />
+
+      {study.weakest.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="font-semibold text-brand-950 dark:text-white">{t(lang, "jeeWeakTitle")}</h2>
+          <ChapterLinks lang={lang} chapters={study.weakest.slice(0, 3)} />
+          <Link href="/progress" className={`${secondaryButtonCls} self-start`}>
+            {t(lang, "progressTitle")}
           </Link>
         </section>
       )}
-      {available === 0 && (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">{t(lang, "jeeHomeSoon")}</p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <Link href="/tests" className={buttonCls}>
-          {t(lang, "jeeHomeTests")}
-        </Link>
-        <Link href="/ask" className={secondaryButtonCls}>
-          {t(lang, "jeeHomeAsk")}
-        </Link>
-      </div>
-      <Link href="/profile" className={linkCls}>
+      <Link href="/profile" className={`${linkCls} text-sm`}>
         {t(lang, "jeeHomeSwitch")}
       </Link>
     </Shell>

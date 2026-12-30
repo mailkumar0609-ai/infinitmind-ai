@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { requireNeetStudent } from "@/lib/auth/dal";
+import { requireStudent } from "@/lib/auth/dal";
 import { examDate, examYearFor } from "@/config/tracks";
+import { JeeCalendar } from "@/app/jee/JeeCalendar";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading } from "@/app/ui";
 
@@ -24,7 +25,8 @@ const MILESTONES: { key: "calRegister" | "calAdmit" | "calExam" | "calResult"; m
 ];
 
 async function Calendar() {
-  const { profile } = await requireNeetStudent("/calendar", "/plan");
+  const { profile } = await requireStudent("/calendar");
+  if (profile.exam === "jee-main") return <JeeCalendar profile={profile} />;
   const lang = profile.preferredLanguage;
   const now = new Date();
   const year = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);

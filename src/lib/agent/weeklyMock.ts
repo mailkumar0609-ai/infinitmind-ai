@@ -3,7 +3,8 @@ import { cacheLife } from "next/cache";
 import { activeModels, modelsFor } from "@/lib/models";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
-import { GROUPS, NEET_UG_PATTERN, groupOf, totalQuestions, type SubjectGroup } from "@/config/neetPattern";
+import { getExamPool } from "@/lib/tests/builder";
+import { GROUPS, JEE_MAIN_PATTERN, NEET_UG_PATTERN, groupOf, totalQuestions, type ExamId, type SubjectGroup } from "@/config/neetPattern";
 import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
 import { addDays, weekStart } from "@/lib/agents/studyAgent";
 import { chapterWeightsFromForecast, predictPaper, type PaperPrediction } from "@/lib/agents/predictor";
@@ -25,19 +26,21 @@ const IST_OFFSET_MS = 5.5 * 3_600_000;
 
 const istMidnight = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - IST_OFFSET_MS);
 
-export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServer(), shared?: Shared): Promise<{ id: string; testId: string }> {
+export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServer(), shared?: Shared, exam: ExamId = "neet"): Promise<{ id: string; testId: string }> {
   const week = weekStart();
-  const { data: existing } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).maybeSingle();
+  const { data: existing } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).eq("exam", exam).maybeSingle();
   if (existing) return { id: existing.id, testId: existing.test_id };
 
-  const s = shared ?? (await loadShared(db));
-  const { data: recent } = await db.from("weekly_mocks").select("test_id").order("week_start", { ascending: false }).limit(RECENT_WEEKS);
+  const jee = exam === "jee-main";
+  const pattern = jee ? JEE_MAIN_PATTERN : NEET_UG_PATTERN;
+  const { data: recent } = await db.from("weekly_mocks").select("test_id").eq("exam", exam).order("week_start", { ascending: false }).limit(RECENT_WEEKS);
   const used = new Set<string>();
   for (const r of recent ?? []) {
     const { data: tq } = await db.from("test_questions").select("question_id").eq("test_id", r.test_id);
     for (const q of tq ?? []) used.add(q.question_id as string);
   }
-  const pool: PoolQuestion[] = s.pool.map((q) => ({
+  const s = jee ? null : (shared ?? (await loadShared(db)));
+  const pool: PoolQuestion[] = !s ? (await getExamPool(exam, null)).map((q) => ({ ...q, seen: used.has(q.id) })) : s.pool.map((q) => ({
     id: q.id,
     subject: q.subject,
     chapterId: q.chapterId,
@@ -46,12 +49,12 @@ export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServ
     diagram: q.diagram,
     seen: used.has(q.id), // "seen" by the whole cohort recently: used only if fresh ones run out
   }));
-  const ids = pickQuestions(pool, { kind: "mock", sections: NEET_UG_PATTERN.sections }).ids;
-  const duration = Math.max(1, Math.round((NEET_UG_PATTERN.durationMin * ids.length) / totalQuestions(NEET_UG_PATTERN)));
+  const ids = pickQuestions(pool, { kind: "mock", sections: pattern.sections }).ids;
+  const duration = Math.max(1, Math.round((pattern.durationMin * ids.length) / totalQuestions(pattern)));
   const label = new Date(`${week}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const { data: test, error } = await db
     .from("tests")
-    .insert({ kind: "mock", pattern_id: NEET_UG_PATTERN.id, title: `All-India NEET Mock · week of ${label}`, created_for: null, duration_min: duration })
+    .insert({ kind: "mock", pattern_id: pattern.id, title: `All-India ${jee ? "JEE Main" : "NEET"} Mock · week of ${label}`, created_for: null, duration_min: duration, exam })
     .select("id")
     .single();
   if (error || !test) throw new Error("could not create the weekly mock");
@@ -62,16 +65,16 @@ export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServ
   }
   const { data: mock, error: e3 } = await db
     .from("weekly_mocks")
-    .insert({ week_start: week, test_id: test.id, opens_at: istMidnight(week).toISOString(), closes_at: istMidnight(addDays(week, 7)).toISOString() })
+    .insert({ week_start: week, exam, test_id: test.id, opens_at: istMidnight(week).toISOString(), closes_at: istMidnight(addDays(week, 7)).toISOString() })
     .select("id, test_id")
     .single();
   if (e3 || !mock) {
     // Another request created this week's mock first: keep theirs.
     await db.from("tests").delete().eq("id", test.id);
-    const { data: again } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).single();
+    const { data: again } = await db.from("weekly_mocks").select("id, test_id").eq("week_start", week).eq("exam", exam).single();
     return { id: again!.id, testId: again!.test_id };
   }
-  await logEvent(db, null, "mock", "weekly_mock_created", { week, questions: ids.length });
+  await logEvent(db, null, "mock", "weekly_mock_created", { week, exam, questions: ids.length });
   return { id: mock.id, testId: mock.test_id };
 }
 
@@ -101,11 +104,11 @@ export interface MockView {
   past: { title: string; rank: number | null; participants: number | null; score: number | null; maxScore: number | null; attemptId: string | null }[];
 }
 
-export async function getMockView(): Promise<MockView> {
-  const current = await ensureWeeklyMock();
+export async function getMockView(exam: ExamId = "neet"): Promise<MockView> {
+  const current = await ensureWeeklyMock(undefined, undefined, exam);
   const supabase = await getSupabaseServer();
   const [{ data: mocks }, { data: attempts }] = await Promise.all([
-    supabase.from("weekly_mocks").select("id, test_id, closes_at, week_start, tests(title)").order("week_start", { ascending: false }).limit(6),
+    supabase.from("weekly_mocks").select("id, test_id, closes_at, week_start, tests(title)").eq("exam", exam).order("week_start", { ascending: false }).limit(6),
     supabase.from("attempts").select("id, test_id, submitted_at").order("started_at", { ascending: true }),
   ]);
   const firstAttempt = new Map<string, { id: string; submitted_at: string | null }>();

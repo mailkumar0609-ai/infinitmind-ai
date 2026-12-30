@@ -1,7 +1,7 @@
 import "server-only";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { getReport, type ReviewQuestion } from "@/lib/tests/report";
-import { createQuestionListTest } from "@/lib/tests/builder";
+import { createQuestionListTest, getExamPool } from "@/lib/tests/builder";
 import { postMortem, type PmItem, type PostMortem } from "@/lib/agents/postMortem";
 import type { Lang } from "@/lib/i18n";
 
@@ -28,9 +28,26 @@ export async function postMortemFor(studentId: string, attemptId: string, lang: 
   const pm = postMortem(
     r.questions.map((q) => ({ questionId: q.questionId, chapterId: q.chapterId, outcome: q.outcome, timeTakenSec: q.timeTakenSec, mistake: q.mistake, pCorrect: p.get(q.questionId) ?? null })),
   );
-  const retry = await similarQuestions(pm.items.map((i) => i.questionId), new Set(ids));
+  const jee = r.questions.some((q) => q.pictureOnly);
+  const retry = jee
+    ? await sameChapterJee(studentId, pm.items.map((i) => r.questions.find((q) => q.questionId === i.questionId)!), new Set(ids))
+    : await similarQuestions(pm.items.map((i) => i.questionId), new Set(ids));
   const byId = new Map(r.questions.map((q) => [q.questionId, q]));
   return { attemptId, title: r.title, pm, items: pm.items.map((i) => ({ ...i, q: byId.get(i.questionId)!, retryId: retry.get(i.questionId) ?? null })) };
+}
+
+/** JEE: another official JEE Main question of the same chapter, one the student has not answered yet when there is one. */
+async function sameChapterJee(studentId: string, items: Pick<ReviewQuestion, "questionId" | "chapterId">[], exclude: Set<string>): Promise<Map<string, string>> {
+  const pool = (await getExamPool("jee-main", studentId)).sort((a, b) => Number(a.seen) - Number(b.seen) || a.id.localeCompare(b.id));
+  const used = new Set(exclude);
+  const out = new Map<string, string>();
+  for (const i of items) {
+    const pick = pool.find((q) => q.chapterId === i.chapterId && !used.has(q.id));
+    if (!pick) continue;
+    out.set(i.questionId, pick.id);
+    used.add(pick.id);
+  }
+  return out;
 }
 
 /** For each question: another approved question on the same NCERT line(s), not in the mock, each used once. */
@@ -64,6 +81,7 @@ async function similarQuestions(qids: string[], exclude: Set<string>): Promise<M
 export async function postMortemRetryTest(studentId: string, attemptId: string, lang: Lang) {
   const v = await postMortemFor(studentId, attemptId, lang);
   const ids = (v?.items ?? []).map((i) => i.retryId).filter((x): x is string => !!x);
+  const jee = (v?.items ?? []).some((i) => i.q.pictureOnly);
   if (ids.length < 3) return { ok: false as const, error: "errNotEnough" as const };
-  return createQuestionListTest(studentId, ids, `Mock post-mortem retry (${ids.length} questions)`, 1.5);
+  return createQuestionListTest(studentId, ids, `Mock post-mortem retry`, jee ? undefined : 1.5, jee ? "jee-main" : "neet");
 }

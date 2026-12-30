@@ -1,11 +1,11 @@
 import "server-only";
+import { groupOfChapter, type SubjectGroup } from "@/config/neetPattern";
 import { pageAll } from "@/lib/db/pageAll";
 import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { GUESS_SECONDS } from "@/lib/agents/coach";
 import { activeModels, kindFor, modelVersions, modelsFor } from "@/lib/models";
-import { groupOfChapter } from "@/config/neetPattern";
 import {
   MASTERY_COLUMNS,
   answerMatches,
@@ -191,8 +191,9 @@ const toDueQ = (x: { item: CardRow; status: LineStatus }): DueCard => toDue({ c:
  * Today's deck for gold/high lines: every line that is due for revision (about to be forgotten), most at risk first,
  * then up to NEW_PER_DAY new lines a day, in reading order. Lines not yet due are skipped (see reviewQueue).
  */
-export async function dueCards(studentId: string, limit = 10): Promise<{ cards: DueCard[]; dueTotal: number }> {
-  const { db, cards, states } = await approvedCardsAndMastery(studentId);
+export async function dueCards(studentId: string, limit = 10, groups?: SubjectGroup[]): Promise<{ cards: DueCard[]; dueTotal: number }> {
+  const { db, cards: every, states } = await approvedCardsAndMastery(studentId);
+  const cards = groups ? every.filter((c) => groups.includes(groupOfChapter(c.ncert_lines!.chapter_id))) : every;
   const now = new Date();
   const rank = await readingRanks(db, cards.map((c) => c.line_id));
   const deck = firstPerLineQ(

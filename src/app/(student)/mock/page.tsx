@@ -1,6 +1,7 @@
 import { Suspense } from "react";
+import { JeeMock } from "@/app/jee/JeeMock";
 import Link from "next/link";
-import { getConsentState, requireNeetStudent } from "@/lib/auth/dal";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getMockView } from "@/lib/agent/weeklyMock";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
@@ -17,7 +18,8 @@ export default function MockPage({ searchParams }: { searchParams: Promise<{ ym?
 }
 
 async function Mock({ searchParams }: { searchParams: Promise<{ ym?: string }> }) {
-  const { user, profile } = await requireNeetStudent("/mock", "/tests");
+  const { user, profile } = await requireStudent("/mock");
+  if (profile.exam === "jee-main") return <JeeMock profile={profile} />;
   const { ym } = await searchParams;
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);

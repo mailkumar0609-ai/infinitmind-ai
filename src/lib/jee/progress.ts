@@ -8,6 +8,8 @@ import type { MarkingResult, QuestionResult } from "@/lib/types";
 export interface JeeAttempt {
   id: string;
   title: string;
+  /** tests.exam: "jee-main" or "jee-advanced" */
+  exam?: string;
   submittedAt: string;
   result: MarkingResult;
 }
@@ -27,6 +29,9 @@ const PRIOR_QUESTIONS = 2;
 /** A full JEE Main paper for the average: the shared papers have 61–90 usable questions, the built mock 75. */
 const FULL_PAPER_QUESTIONS = 60;
 export const JEE_MIN_SEEN = 3;
+
+export const isFullJeeMain = (a: JeeAttempt): boolean =>
+  a.result.patternId.startsWith("jee-main") && a.result.questions.length >= FULL_PAPER_QUESTIONS && a.result.total.maxScore > 0;
 
 export interface ChapterStat extends JeeChapter {
   seen: number;
@@ -104,7 +109,7 @@ export interface JeeSummary {
 export function jeeSummary(attempts: JeeAttempt[], stats: ChapterStat[], subjects: SubjectId[]): JeeSummary {
   const newest = [...attempts].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const last = newest.slice(0, 5);
-  const full = newest.filter((a) => a.result.patternId.startsWith("jee-main") && a.result.questions.length >= FULL_PAPER_QUESTIONS && a.result.total.maxScore > 0).slice(0, 3);
+  const full = newest.filter(isFullJeeMain).slice(0, 3);
   return {
     recent: newest.slice(0, 8).map((a) => ({ id: a.id, title: a.title, submittedAt: a.submittedAt, score: a.result.total.score, maxScore: a.result.total.maxScore })),
     subjects: subjects.map((subject) => {
@@ -121,4 +126,20 @@ export function jeeSummary(attempts: JeeAttempt[], stats: ChapterStat[], subject
       ? { score: Math.round((full.reduce((n, a) => n + a.result.total.score / a.result.total.maxScore, 0) / full.length) * 300), papers: full.length }
       : null,
   };
+}
+
+/** Chapters called high-probability per subject. In 2026 the 8 most asked of 2024–25 brought 40% (Physics) to 57% (Chemistry) of the questions. */
+export const HIGH_PROBABILITY_CHAPTERS = 8;
+
+export interface ChapterChance extends ChapterStat {
+  /** Questions of this chapter in an average paper: its share of the subject's official questions × the section's length. */
+  perPaper: number;
+  high: boolean;
+}
+
+/** Chapters of one subject, most asked first. */
+export function chapterChances(stats: ChapterStat[], subject: SubjectId, sectionQuestions: number): ChapterChance[] {
+  const mine = stats.filter((c) => c.subject === subject).sort((a, b) => b.available - a.available || a.id.localeCompare(b.id));
+  const total = mine.reduce((n, c) => n + c.available, 0);
+  return mine.map((c, i) => ({ ...c, perPaper: Math.round((c.available / total) * sectionQuestions * 10) / 10, high: i < HIGH_PROBABILITY_CHAPTERS }));
 }

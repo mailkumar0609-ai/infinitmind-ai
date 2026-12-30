@@ -3200,3 +3200,17 @@ upload them); the student picks NEET or JEE at signup.
 - Founder's live try failed: Gemma's shared free pool answered 429. `OPENROUTER_TEST_MODEL` is now a list; `freeModelChain` moves a refused
   call to the next free model (then GLM) and leaves the full one alone for a minute. "[llm] free model … refused" in the log shows it.
 - NVIDIA's free models store and may train on prompts: only for the founder's own test account.
+
+## 2026-12-30 — JEE gets the same daily system as NEET
+
+- Daily mission for JEE students (`src/lib/jee/mission.ts`, pure and tested; `missionServer.ts`): 15 official questions, one chapter per subject
+  (often asked × still wrong), due mistakes back, review days, a full 75-question paper every 7 days (every 4 days in the last 30). No AI.
+- New JEE versions of Today, likely score (range out of 300, `predictSections`), high-probability chapters, weekly all-India mock (migration
+  0069: one per exam and week), mistake notebook with NTA/IIT pictures, revision cards (Physics/Chemistry), exam calendar, mock post-mortem, reminders.
+- Bugs fixed: the morning job made NEET missions for JEE students; mistake revision and weak-chapter practice searched NEET questions only; the NEET
+  coordinator ran after JEE chapter tests.
+- High-probability check: the 8 most asked chapters of 2024–25 per subject brought 57% (Chemistry), 56% (Maths), 40% (Physics) of the 2026 questions.
+- JEE Main 2027 Session 1 (22–24, 28–30 Jan) comes from news reports of NTA's calendar (nta.ac.in not reachable here); one site lists other dates. Session 2
+  and Advanced are shown as "usual time". Dates: `src/config/jeeDates.ts`.
+- Not there yet: colleges/rank for JEE (needs official JoSAA cut-offs), Maths lessons, AI explanations of picture questions, welcome tour, JEE goal
+  plan with checkpoints, JEE Advanced as its own goal. Not tried from a signed-in account yet.

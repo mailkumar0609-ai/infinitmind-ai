@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { GROUPS, groupOfChapter } from "@/config/neetPattern";
+import { JeeChances } from "@/app/jee/JeeChances";
 import Link from "next/link";
-import { requireNeetStudent } from "@/lib/auth/dal";
+import { requireStudent } from "@/lib/auth/dal";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import {
   DEFAULT_BUDGET,
@@ -37,7 +38,8 @@ function Bar({ share, fading = 0 }: { share: number; fading?: number }) {
 }
 
 async function Coverage() {
-  const { profile } = await requireNeetStudent("/coverage", "/ncert");
+  const { user, profile } = await requireStudent("/coverage");
+  if (profile.exam === "jee-main") return <JeeChances studentId={user.id} profile={profile} />;
   const lang = profile.preferredLanguage;
   const supabase = await getSupabaseServer();
   const [{ data }, { data: chapters }, first] = await Promise.all([

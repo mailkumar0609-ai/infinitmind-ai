@@ -24,6 +24,7 @@ import {
 import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
+import { createJeeMission } from "@/lib/jee/missionServer";
 import { mistakeQueue } from "@/lib/practiceInsights";
 import { goalFor, planFocusFor, mockRulesFor } from "./goal";
 import { activeAdjustments, coordinateDaily } from "./coordinatorServer";
@@ -339,15 +340,29 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
   const today = indiaDate();
   const { data: existing } = await db
     .from("daily_missions")
-    .select("id")
+    .select("id, status, test_id, tests(exam)")
     .eq("student_id", studentId)
     .eq("mission_date", today)
     .maybeSingle();
-  if (existing) return "exists";
+  const { data: who } = await db.from("profiles").select("exam").eq("id", studentId).maybeSingle();
+  const jee = who?.exam === "jee-main";
+  if (existing) {
+    const madeFor = (existing.tests as unknown as { exam: string } | null)?.exam ?? "neet";
+    // the student changed exam today and has not opened the other exam's mission: replace it
+    if (existing.status !== "ready" || (madeFor === "jee-main") === jee) return "exists";
+    await db.from("daily_missions").delete().eq("id", existing.id).eq("status", "ready");
+    if (existing.test_id) await db.from("tests").delete().eq("id", existing.test_id).eq("created_for", studentId);
+  }
   if (!(await mayTrack(db, studentId))) return "not_tracked";
 
   // Yesterday's unfinished missions expire, so "missed yesterday" is visible to the agent and the student.
   await db.from("daily_missions").update({ status: "expired" }).eq("student_id", studentId).lt("mission_date", today).in("status", ["ready", "started"]);
+
+  if (jee) {
+    const m = await createJeeMission(db, studentId, today);
+    if (m.outcome !== "exists") await logEvent(db, studentId, "study", m.outcome === "created" ? "mission_created" : "no_questions", { date: today, kind: m.kind, questions: m.questions, exam: "jee-main" });
+    return m.outcome;
+  }
 
   // AI coordinator, rules part: missed days, a missed checkpoint, burnout vs push → bounded plan changes before today's mission
   await coordinateDaily(studentId, new Date(), db).catch((e) => console.error(`[coordinator] ${studentId}:`, (e as Error).message));

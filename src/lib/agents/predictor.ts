@@ -15,7 +15,7 @@
  * otherwise it says there is not enough data yet.
  */
 import type { MarkingResult } from "@/lib/types";
-import { GROUPS, NEET_UG_PATTERN, SUBJECT_GROUPS, groupOf, type SubjectGroup } from "@/config/neetPattern";
+import { GROUPS, NEET_UG_PATTERN, SUBJECT_GROUPS, groupOf, type SubjectGroup, type SubjectId } from "@/config/neetPattern";
 
 export const MIN_ANSWERED = 40;
 export const SHRINK = 5;
@@ -166,6 +166,46 @@ export function chapterWeightsFromForecast(
 export interface PaperPrediction extends Prediction {
   /** Each subject group's part, in paper order (Physics, Chemistry, Biology). */
   parts: { group: SubjectGroup; prediction: Prediction }[];
+}
+
+export interface SectionsPrediction extends Omit<Prediction, "chapters"> {
+  parts: { subject: SubjectId; prediction: Prediction }[];
+}
+
+/** The same estimate for a paper made of plain subjects (JEE Main: Mathematics, Physics, Chemistry). */
+export function predictSections(
+  results: MarkingResult[],
+  sections: { subject: SubjectId; questions: number; weights: Map<string, number> }[],
+  correctMarks = 4,
+  wrongMarks = -1,
+): SectionsPrediction {
+  const parts = sections.map((s) => {
+    const only = results.map((r) => ({ ...r, questions: r.questions.filter((q) => q.subject === s.subject) }));
+    return { subject: s.subject, part: predictPart(only, s.weights, s.questions, correctMarks, wrongMarks) };
+  });
+  const all = results.flatMap((r) => r.questions);
+  const correct = all.filter((q) => q.outcome === "correct").length;
+  const answered = parts.reduce((n, p) => n + p.part.answered, 0);
+  const gradable = all.filter((q) => q.outcome === "correct" || q.outcome === "wrong" || q.outcome === "unattempted").length;
+  const enough = parts.every((p) => p.part.enoughData);
+  const maxScore = parts.reduce((n, p) => n + p.part.maxScore, 0);
+  const minScore = sections.reduce((n, s) => n + s.questions * wrongMarks, 0);
+  const mean = parts.reduce((n, p) => n + p.part.mean, 0);
+  const sd = Math.sqrt(parts.reduce((n, p) => n + p.part.variance, 0));
+  const clamp = (x: number) => Math.max(minScore, Math.min(maxScore, round5(x)));
+  return {
+    enoughData: enough,
+    answered,
+    accuracy: answered ? correct / answered : null,
+    attemptRate: gradable ? answered / gradable : null,
+    score: enough ? clamp(mean) : null,
+    low: enough ? clamp(mean - Z90 * sd) : null,
+    high: enough ? clamp(mean + Z90 * sd) : null,
+    maxScore,
+    needed: parts.reduce((n, p) => n + p.part.needed, 0),
+    gains: parts.flatMap((p) => p.part.gains).sort((a, b) => b.marks - a.marks).slice(0, 5),
+    parts: parts.map((p) => ({ subject: p.subject, prediction: strip(p.part) })),
+  };
 }
 
 /**

@@ -3,7 +3,7 @@ import { pageAll } from "@/lib/db/pageAll";
 import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MINUTES_PER_QUESTION, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
+import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
 import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
@@ -104,6 +104,18 @@ async function loadPool(admin: SupabaseClient, chapters: ChapterRow[], studentId
     }));
 }
 
+/** Every usable question of an exam with the student's "already answered" marks (missions, weekly mocks). */
+export async function getExamPool(exam: ExamId, studentId: string | null): Promise<PoolQuestion[]> {
+  const admin = getSupabaseAdminServer();
+  return loadPool(admin, await loadChapters(admin, exam), studentId, exam);
+}
+
+/** Which of these JEE questions (Main or Advanced) can still be asked. */
+async function usableJee(admin: SupabaseClient, ids: string[]): Promise<Set<string>> {
+  const { data } = await admin.from("questions").select("id").in("id", ids).in("exam", ["jee-main", "jee-advanced"]).eq("status", "approved").neq("key_status", "disputed");
+  return new Set((data ?? []).map((q) => q.id as string));
+}
+
 export async function getBuilderChapters(lang: Lang, exam: ExamId = "neet"): Promise<ChapterOption[]> {
   const admin = getSupabaseAdminServer();
   const chapters = await loadChapters(admin, exam);
@@ -143,13 +155,14 @@ export function diagnosticRequest(): BuildRequest {
  * A test from a fixed list of questions (mistake revision). Only questions that are still approved and usable are
  * kept, in the order given; same daily build limit as other built tests.
  */
-export async function createQuestionListTest(studentId: string, questionIds: string[], title: string, minutesPerQuestion = MINUTES_PER_QUESTION): Promise<BuildOutcome> {
+export async function createQuestionListTest(studentId: string, questionIds: string[], title: string, minutesPerQuestion?: number, exam: ExamId = "neet"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", since);
   if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
 
-  const usable = new Set((await cachedApprovedQuestions()).map((q) => q.id));
+  const perQuestion = minutesPerQuestion ?? EXAM_MINUTES_PER_QUESTION[exam];
+  const usable = exam === "jee-main" ? await usableJee(admin, questionIds) : new Set((await cachedApprovedQuestions()).map((q) => q.id));
   const ids = [...new Set(questionIds)].filter((id) => usable.has(id));
   if (ids.length === 0) return { ok: false, error: "errNotEnough" };
 
@@ -160,7 +173,8 @@ export async function createQuestionListTest(studentId: string, questionIds: str
       pattern_id: CHAPTER_TEST_PATTERN.id,
       title: `${title} (${ids.length} questions)`,
       created_for: studentId,
-      duration_min: Math.max(1, Math.round(ids.length * minutesPerQuestion)),
+      duration_min: Math.max(1, Math.round(ids.length * perQuestion)),
+      exam,
     })
     .select("id")
     .single();

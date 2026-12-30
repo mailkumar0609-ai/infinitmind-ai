@@ -53,6 +53,9 @@ export async function JeeProgress({ studentId, profile }: { studentId: string; p
               <p className="text-sm">{avg.score >= target ? tf(lang, "jeeTargetMet", { t: target }) : tf(lang, "jeeTargetGap", { t: target, g: target - avg.score })}</p>
             )}
             <p className="text-xs text-zinc-600 dark:text-zinc-400">{tf(lang, "jeeMainAvgHelp", { n: avg.papers })}</p>
+            <Link href="/predict" className={`${linkCls} self-start text-sm`}>
+              {t(lang, "jeePredictTitle")}
+            </Link>
           </>
         ) : (
           <p className="text-sm">{t(lang, "jeeMainAvgNone")}</p>

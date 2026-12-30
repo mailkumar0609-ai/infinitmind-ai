@@ -1,6 +1,7 @@
 import { Suspense } from "react";
+import { JeePredict } from "@/app/jee/JeePredict";
 import Link from "next/link";
-import { requireNeetStudent } from "@/lib/auth/dal";
+import { requireStudent } from "@/lib/auth/dal";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
@@ -17,7 +18,8 @@ const pct = (x: number | null) =>
   x === null ? "–" : `${Math.round(x * 100)}%`;
 
 async function Predict() {
-  const { profile } = await requireNeetStudent("/predict", "/progress");
+  const { user, profile } = await requireStudent("/predict");
+  if (profile.exam === "jee-main") return <JeePredict studentId={user.id} profile={profile} />;
   const lang = profile.preferredLanguage;
   const p = await getPrediction();
   return (

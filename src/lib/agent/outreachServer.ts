@@ -35,7 +35,9 @@ async function factsFor(db: SupabaseClient, studentId: string, now: Date): Promi
   const past: PastMission[] = (missions.data ?? []).map((m) => ({ date: m.mission_date as string, kind: m.kind, status: m.status, focusIds: [] }));
   const todays = (missions.data ?? []).find((m) => m.mission_date === today);
   const tq = todays?.tests as unknown as { duration_min: number; test_questions: { count: number }[] } | null;
-  const goal = await goalFor(studentId, now, db).catch(() => null);
+  // checkpoints come from the NEET goal plan; a JEE student gets mission, streak and comeback messages
+  const { data: who } = await db.from("profiles").select("exam").eq("id", studentId).maybeSingle();
+  const goal = who?.exam !== "neet" ? null : await goalFor(studentId, now, db).catch(() => null);
   const next = goal?.roadmap?.checkpoints.find((c) => c.state === "next") ?? null;
   return {
     hour: istHour(now),
@@ -114,8 +116,7 @@ export async function runOutreach(now = new Date(), db: SupabaseClient = getSupa
     const { data: profiles } = await db
       .from("profiles")
       .select("id, display_name, preferred_language, mission_reminders, onboarded_at, is_minor, parental_consent_at")
-      .in("id", ids.slice(i, i + 100))
-      .eq("exam", "neet"); // daily missions are NEET-only for now
+      .in("id", ids.slice(i, i + 100));
     for (const p of profiles ?? []) {
       counts.checked++;
       if (!p.mission_reminders || !canTrack({ onboarded: p.onboarded_at !== null, isMinor: p.is_minor, parentalConsentAt: p.parental_consent_at })) {

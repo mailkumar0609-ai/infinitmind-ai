@@ -25,6 +25,8 @@ export async function JeeRead({ q, profile }: { q: string; profile: StudentProfi
   return (
     <Shell nav title={t(lang, "navNcert")} lang={lang} wide>
       <div className="grid grid-cols-2 gap-3">
+        <Tile href="/coverage" label={t(lang, "jeeChancesTitle")} value={t(lang, "jeeChancesValue")} tone="good" />
+        <Tile href="/cards" label={t(lang, "jeeCardsTile")} value={t(lang, "jeeCardsValue")} tone="good" />
         <Tile href="/teach" label={t(lang, "jeeReadLessons")} value={t(lang, "jeeReadLessonsHelp")} tone="good" />
         <Tile href="/ask" label={t(lang, "askTitle")} value={t(lang, "askHubValue")} tone="good" />
       </div>

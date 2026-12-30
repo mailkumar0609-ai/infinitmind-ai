@@ -9,7 +9,7 @@ type Mission = NonNullable<TodayView["mission"]>;
 const big = `${buttonCls} min-h-12 w-full text-base`;
 
 /** Today's mission: the one bold card on the page, with a single full-width action. */
-export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission; openAttemptId: string | null }) {
+export function MissionCard({ lang, m, openAttemptId, strategy = true }: { lang: Lang; m: Mission; openAttemptId: string | null; strategy?: boolean }) {
   const names = m.focus.map((f) => f.name);
   const shown = names.slice(0, 2);
   const more = names.length - shown.length;
@@ -40,7 +40,7 @@ export function MissionCard({ lang, m, openAttemptId }: { lang: Lang; m: Mission
         </ul>
       )}
 
-      {m.kind === "mock" && m.status !== "done" && (
+      {strategy && m.kind === "mock" && m.status !== "done" && (
         <Link href="/mock/strategy" className="rounded-2xl bg-amber-50 p-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-100">
           {t(lang, "esMockDayLink")}
         </Link>

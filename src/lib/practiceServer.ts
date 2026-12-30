@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseServer } from "@/lib/supabaseServer";
+import type { ExamId } from "@/config/neetPattern";
 import type { Lang } from "@/lib/i18n";
 import type { QuestionResult } from "@/lib/types";
 import { mistakeQueue, weakChapters, type AnswerEvent, type DueMistake } from "@/lib/practiceInsights";
@@ -15,12 +16,13 @@ export interface PracticeState {
 }
 
 /** Reads only the student's own marked attempts (RLS). */
-export async function getPracticeState(studentId: string, lang: Lang, now = new Date()): Promise<PracticeState> {
+export async function getPracticeState(studentId: string, lang: Lang, now = new Date(), exam: ExamId = "neet"): Promise<PracticeState> {
   const supabase = await getSupabaseServer();
   const { data } = await supabase
     .from("attempts")
-    .select("submitted_at, result")
+    .select("submitted_at, result, tests!inner(exam)")
     .eq("student_id", studentId)
+    .in("tests.exam", exam === "jee-main" ? ["jee-main", "jee-advanced"] : ["neet"])
     .not("submitted_at", "is", null)
     .not("result", "is", null)
     .order("submitted_at", { ascending: false })
