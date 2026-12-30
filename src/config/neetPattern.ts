@@ -4,7 +4,11 @@
  * When NTA publishes a new information bulletin, update this file only.
  */
 
-export type SubjectId = "physics" | "chemistry" | "botany" | "zoology";
+export type SubjectId = "physics" | "chemistry" | "botany" | "zoology" | "mathematics";
+
+/** Exams the app prepares students for (profiles.exam, questions.exam). Founder decision 2026-12-30: JEE Main added. */
+export type ExamId = "neet" | "jee-main";
+export const EXAMS: ExamId[] = ["neet", "jee-main"];
 
 export interface MarkingScheme {
   correct: number;
@@ -18,6 +22,8 @@ export interface SubjectSection {
   subject: SubjectId;
   /** Questions that count towards the score. */
   questions: number;
+  /** Of those, how many are numerical-value questions (typed answer, no options). JEE Main Section B. */
+  numerical?: number;
 }
 
 /**
@@ -35,6 +41,8 @@ export interface OptionalGroup {
 
 export interface ExamPattern {
   id: string;
+  /** Exam this pattern belongs to; defaults to NEET when left out. */
+  exam?: ExamId;
   name: string;
   /** Year the pattern was confirmed against the official NTA bulletin. */
   verifiedFor: number | null;
@@ -297,3 +305,55 @@ export const YEAR_MOCK_MIN_ORIGINAL = 120;
  */
 export const BIO_DIAGRAM_SHARE = 0.06;
 export const BIO_DIAGRAM_MIN_SET = 5;
+
+
+// ─────────────────────────────────────────────────────────────
+// JEE Main (Paper 1, B.E./B.Tech)
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * JEE Main 2026 Paper 1 as described for the 2026 sessions: per subject 20 MCQs (Section A) + 5 numerical-value
+ * questions (Section B), all compulsory; +4 / −1 / 0 for both kinds; 75 questions, 300 marks, 3 hours.
+ * verifiedFor stays null until the NTA Information Bulletin itself is checked (pattern taken from 2026 summaries).
+ */
+export const JEE_MARKING: MarkingScheme = { correct: 4, wrong: -1, unattempted: 0, bonus: 4 };
+
+export const JEE_MAIN_PATTERN: ExamPattern = {
+  id: "jee-main-2026",
+  name: "JEE Main Paper 1 (full paper)",
+  exam: "jee-main",
+  verifiedFor: null,
+  durationMin: 180,
+  optionsPerQuestion: 4,
+  sections: [
+    { subject: "physics", questions: 25, numerical: 5 },
+    { subject: "chemistry", questions: 25, numerical: 5 },
+    { subject: "mathematics", questions: 25, numerical: 5 },
+  ],
+  marking: JEE_MARKING,
+};
+
+/** Subjects of each exam, in the order the paper prints them. Use this, never a hard-coded list. */
+export const EXAM_SUBJECTS: Record<ExamId, SubjectId[]> = {
+  neet: NEET_UG_PATTERN.sections.map((s) => s.subject),
+  "jee-main": JEE_MAIN_PATTERN.sections.map((s) => s.subject),
+};
+
+/** Full-paper pattern of each exam. */
+export const EXAM_FULL_PATTERN: Record<ExamId, ExamPattern> = {
+  neet: NEET_UG_PATTERN,
+  "jee-main": JEE_MAIN_PATTERN,
+};
+
+/** Highest possible score in each exam (for target scores). */
+export const EXAM_MAX_SCORE: Record<ExamId, number> = {
+  neet: NEET_UG_PATTERN.sections.reduce((n, s) => n + s.questions, 0) * NEET_UG_PATTERN.marking.correct,
+  "jee-main": JEE_MAIN_PATTERN.sections.reduce((n, s) => n + s.questions, 0) * JEE_MAIN_PATTERN.marking.correct,
+};
+
+export const EXAM_NAMES: Record<ExamId, { en: string; hi: string }> = {
+  neet: { en: "NEET UG", hi: "NEET UG" },
+  "jee-main": { en: "JEE Main", hi: "JEE Main" },
+};
+
+export const isExamId = (x: unknown): x is ExamId => typeof x === "string" && (EXAMS as string[]).includes(x);

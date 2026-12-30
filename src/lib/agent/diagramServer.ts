@@ -67,7 +67,7 @@ export async function runDiagramGate(db: SupabaseClient = getSupabaseAdminServer
 
   const { data: todo } = await db
     .from("questions")
-    .select("id, stem_en, chapter_id, subject_id, answer, diagram_path, ncert_ref")
+    .select("id, stem_en, chapter_id, subject_id, answer, diagram_path, ncert_ref").eq("exam", "neet")
     .eq("source", "generated")
     .eq("style", "diagram")
     .eq("status", "draft")
@@ -79,7 +79,7 @@ export async function runDiagramGate(db: SupabaseClient = getSupabaseAdminServer
   if (!rows.length) return out;
 
   // real NEET diagram questions (text) for the level comparison: same chapter first, then same subject
-  const { data: real } = await db.from("questions").select("id, stem_en, chapter_id, subject_id").eq("source", "pyq").eq("status", "approved").eq("has_diagram", true).limit(500);
+  const { data: real } = await db.from("questions").select("id, stem_en, chapter_id, subject_id").eq("exam", "neet").eq("source", "pyq").eq("status", "approved").eq("has_diagram", true).limit(500);
   const realRows = (real ?? []) as { id: string; stem_en: string; chapter_id: string | null; subject_id: string }[];
   const ids = [...realRows.map((r) => r.id), ...rows.map((r) => r.id)];
   const opts = new Map<string, Opt[]>();

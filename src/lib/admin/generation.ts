@@ -132,12 +132,12 @@ export async function generateDrafts(
   if (!p) return { created: 0, autoApproved: 0, rejected: [], error: "No NCERT passages for this section. Run npm run db:load-ncert first." };
 
   const existing = await pageAll<{ stem_en: string }>((f, t) =>
-    db.from("questions").select("stem_en").eq("chapter_id", p.chapter_id).neq("status", "rejected").order("id").range(f, t),
+    db.from("questions").select("stem_en").eq("exam", "neet").eq("chapter_id", p.chapter_id).neq("status", "rejected").order("id").range(f, t),
   );
   // Official NCERT Exemplar questions of this chapter, shown to the generator for style only.
   const { data: ex } = await db
     .from("questions")
-    .select("id, stem_en, style, answer, question_options(label, text_en)")
+    .select("id, stem_en, style, answer, question_options(label, text_en)").eq("exam", "neet")
     .eq("chapter_id", p.chapter_id)
     .eq("source", "exemplar")
     .eq("status", "approved")
@@ -362,7 +362,7 @@ export async function reviewDraft(
 async function realExamples(db: SupabaseClient, chapterId: string): Promise<ExampleQuestion[]> {
   const { data } = await db
     .from("questions")
-    .select("stem_en, papers(year), question_options(label, text_en)")
+    .select("stem_en, papers(year), question_options(label, text_en)").eq("exam", "neet")
     .eq("source", "pyq")
     .eq("status", "approved")
     .eq("chapter_id", chapterId)

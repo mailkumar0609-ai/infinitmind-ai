@@ -62,7 +62,7 @@ export async function cachedApprovedQuestions(): Promise<{ id: string; q_no: num
   return pageAll<{ id: string; q_no: number | null; subject_id: SubjectId; chapter_id: string; has_diagram: boolean }>((from, to) =>
     admin
       .from("questions")
-      .select("id, q_no, subject_id, chapter_id, has_diagram")
+      .select("id, q_no, subject_id, chapter_id, has_diagram").eq("exam", "neet")
       .eq("status", "approved")
       .in("subject_id", SUBJECTS)
       .neq("key_status", "disputed")

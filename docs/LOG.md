@@ -3085,3 +3085,21 @@ mastery updated for 3 concepts, mission_created + mission_done logged).
 - Unsure: description still says "No ads" and "Free beta for NEET 2027" while Plus/Pro plans exist; founder to confirm.
 - Same day: link preview image redone in InfiniteMind's own colours (white background, Signal blue #3A5BFF, mint #14B89A, deep ink #0E1440) with the same product-card layout; ~155 KB, no colour banding.
 - Same day: OG image URL versioned (`/og-image.png?v=3`) so WhatsApp/LinkedIn fetch the new brand-colour image instead of their cached one. Bump `v` whenever the image changes.
+
+## 2026-12-30 — JEE Main added (stage 1: foundation)
+Founder decision: expand to IIT-JEE. JEE Main first; questions from official NTA past papers + keys only (founder will
+upload them); the student picks NEET or JEE at signup.
+- Database restored (it had been auto-paused); Corella's Supabase project paused to free the slot.
+- Migration 0064: Mathematics subject + 27 rationalised NCERT Maths chapters (`mat11-chNN`, `mat12-chNN`; Linear
+  Inequalities and Linear Programming marked out of the JEE Main syllabus); `profiles.exam` and `questions.exam`
+  ('neet' default, 'jee-main'); numerical-value keys in `questions.answer_numeric` ('5', '5|6' or '2.4..2.6');
+  `responses.numeric_answer`; target_score now 1–720 (checked per exam in the app).
+- Migration 0065: students read approved questions of their own exam only (`my_exam()` in the RLS policy).
+- `neetPattern.ts`: `ExamId`, `JEE_MAIN_PATTERN` (3 × (20 MCQ + 5 numerical), +4/−1/0, 300 marks, 180 min;
+  verifiedFor null until checked against the NTA bulletin), `EXAM_SUBJECTS`, `EXAM_MAX_SCORE`, `EXAM_NAMES`.
+- Marker: numerical-value questions marked deterministically (`src/lib/numericAnswer.ts`), with tests.
+- NEET server jobs that list questions now filter `exam = 'neet'`, so JEE Physics/Chemistry never enter NEET
+  forecasts, missions, generation or tests.
+- Next (stage 2): exam choice at signup/settings, exam-aware subject lists and test builder, numerical answer box in
+  the player and saving `numeric_answer`; stage 3: import JEE Main papers + keys. Unsure: `in_current_syllabus` of
+  Physics/Chemistry chapters is NEET's; JEE needs its own flag when the JEE syllabus is mapped.

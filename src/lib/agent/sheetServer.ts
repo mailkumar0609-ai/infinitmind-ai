@@ -110,7 +110,7 @@ export async function sheetTestIds(chapterId: string, studentId: string, db: Sup
 
 /** NEET weight of a chapter: past-paper questions per year since 2016 (approved, any status of the key). */
 export async function chapterYearly(chapterId: string, db: SupabaseClient = getSupabaseAdminServer()): Promise<number | null> {
-  const { data } = await db.from("questions").select("id, papers!inner(year)").eq("chapter_id", chapterId).eq("source", "pyq").gte("papers.year", 2016);
+  const { data } = await db.from("questions").select("id, papers!inner(year)").eq("exam", "neet").eq("chapter_id", chapterId).eq("source", "pyq").gte("papers.year", 2016);
   const years = new Set((data ?? []).map((q) => (q.papers as unknown as { year: number }).year));
   return data?.length ? Math.round((data.length / Math.max(1, new Date().getFullYear() - 2016)) * 10) / 10 : years.size ? 0 : null;
 }

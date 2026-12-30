@@ -53,6 +53,8 @@ export interface TestQuestion {
   answer: AnswerKey;
   /** Question number as printed in the source paper; needed for "answer any N" groups (Section B). */
   qNo?: number | null;
+  /** Official key of a numerical-value question (questions.answer_numeric, see lib/numericAnswer.ts). */
+  numericKey?: string | null;
 }
 
 export interface Test {
@@ -72,6 +74,8 @@ export interface StudentResponse {
   confidence?: number;
   /** The student marked it for review ("not sure"); exam-skills analysis only, never affects marks. */
   marked?: boolean;
+  /** Typed answer to a numerical-value question (JEE Main); null/absent = left blank. */
+  numeric?: string | null;
 }
 
 /** excluded = not evaluated under an "answer any N" rule (Section B): neither marks nor max marks. */
@@ -89,6 +93,9 @@ export interface QuestionResult {
   confidence: number | null;
   /** Present (true) when the student marked the question for review; exam-skills analysis only. */
   marked?: true;
+  /** Typed answer and official key text of a numerical-value question. */
+  numeric?: string | null;
+  numericKey?: string | null;
 }
 
 export interface Tally {

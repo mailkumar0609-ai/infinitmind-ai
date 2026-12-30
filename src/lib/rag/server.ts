@@ -216,7 +216,7 @@ export async function findBankCandidates(db: ReturnType<typeof getSupabaseAdminS
   if (safe.length === 0) return [];
   const { data } = await db
     .from("questions")
-    .select("id, stem_en, answer, question_options(label, text_en)")
+    .select("id, stem_en, answer, question_options(label, text_en)").eq("exam", "neet")
     .eq("status", "approved")
     .ilike("stem_en", `%${safe[0]}%`)
     .limit(40);

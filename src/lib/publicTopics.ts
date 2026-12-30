@@ -36,7 +36,7 @@ export async function getPublicTopics(): Promise<PublicTopic[]> {
   const rows = await pageAll<{ chapter_id: string; papers: { year: number } | { year: number }[] | null }>((from, to) =>
     db
       .from("questions")
-      .select("chapter_id, papers!inner(year)")
+      .select("chapter_id, papers!inner(year)").eq("exam", "neet")
       .eq("status", "approved")
       .eq("source", "pyq")
       .not("chapter_id", "is", null)
@@ -67,5 +67,5 @@ export async function getPublicTopics(): Promise<PublicTopic[]> {
   });
 }
 
-export const SUBJECT_LABEL: Record<SubjectId, string> = { physics: "Physics", chemistry: "Chemistry", botany: "Botany", zoology: "Zoology" };
+export const SUBJECT_LABEL: Record<SubjectId, string> = { physics: "Physics", chemistry: "Chemistry", botany: "Botany", zoology: "Zoology", mathematics: "Mathematics" };
 export const siteUrl = () => (process.env.APP_URL || "https://infinitemindai.live").replace(/\/$/, "");

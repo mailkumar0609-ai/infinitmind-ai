@@ -27,7 +27,7 @@ type QRow = { id: string; subject_id: string; chapter_id: string | null; stem_en
 
 async function todo(db: SupabaseClient, n: number): Promise<QRow[]> {
   const rows = await pageAll<QRow>((f, t) =>
-    db.from("questions").select("id, subject_id, chapter_id, stem_en, answer, question_options(label, text_en), chapters(in_current_syllabus)").eq("status", "approved").eq("source", "pyq").eq("has_diagram", false).order("id").range(f, t),
+    db.from("questions").select("id, subject_id, chapter_id, stem_en, answer, question_options(label, text_en), chapters(in_current_syllabus)").eq("exam", "neet").eq("status", "approved").eq("source", "pyq").eq("has_diagram", false).order("id").range(f, t),
   );
   const linked = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_lines").select("question_id").order("question_id").range(f, t))).map((r) => r.question_id));
   const tried = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_link_tries").select("question_id").gte("at", RETRY_BEFORE).order("question_id").range(f, t))).map((r) => r.question_id));

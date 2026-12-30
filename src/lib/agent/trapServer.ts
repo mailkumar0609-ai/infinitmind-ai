@@ -27,7 +27,7 @@ type Row = { id: string; chapter_id: string | null; stem_en: string | null; answ
 async function nextQuestions(db: SupabaseClient, n: number): Promise<TrapQuestion[]> {
   const done = new Set((await pageAll<{ question_id: string }>((f, t) => db.from("question_traps").select("question_id").order("question_id").range(f, t))).map((r) => r.question_id));
   const rows = await pageAll<Row>((f, t) =>
-    db.from("questions").select("id, chapter_id, stem_en, answer, key_status, has_diagram, papers(year)").eq("status", "approved").order("id").range(f, t),
+    db.from("questions").select("id, chapter_id, stem_en, answer, key_status, has_diagram, papers(year)").eq("exam", "neet").eq("status", "approved").order("id").range(f, t),
   );
   const todo = rows
     .filter((r) => !done.has(r.id) && r.stem_en && /^[A-D]$/.test(r.answer ?? "") && r.key_status !== "disputed" && !r.has_diagram)

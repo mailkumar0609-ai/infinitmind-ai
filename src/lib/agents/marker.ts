@@ -7,6 +7,8 @@
  *  - blank    -> pattern.marking.unattempted (0)
  *  - BONUS    -> pattern.marking.bonus to everyone, whatever they answered
  *  - several accepted options (official key) -> any of them is correct
+ *  - numerical-value question (JEE Main, q.numericKey): the typed number must match an accepted value or lie in
+ *    the accepted range (lib/numericAnswer.ts); same +4 / −1 / 0; a malformed key is "ungraded"
  *  - no key   -> "ungraded": excluded from score and max score, with a warning
  *  - "answer any N of M" groups (Section B, pattern.optionalGroups): only the first N attempted questions,
  *    in question-number order, are evaluated; extra answers are "excluded". If fewer than N are attempted,
@@ -14,6 +16,7 @@
  */
 
 import { optionalGroupOf, type ExamPattern } from "@/config/neetPattern";
+import { acceptsNumeric, parseNumericKey, parseStudentNumber } from "@/lib/numericAnswer";
 import type {
   AnswerKey,
   MarkingResult,
@@ -145,20 +148,39 @@ export function markTest(
     counted.add(q.questionId);
 
     const resp = latest.get(q.questionId);
-    const chosen = resp?.chosen ?? null;
+    const isNumeric = q.numericKey !== undefined && q.numericKey !== null;
+    const chosen = isNumeric ? null : (resp?.chosen ?? null);
+    const typed = isNumeric ? (resp?.numeric ?? null) : null;
+    const numericKey = isNumeric ? parseNumericKey(q.numericKey) : null;
 
     let outcome: QuestionOutcome;
     let marks: number;
     if (excludedIds.has(q.questionId)) {
       outcome = "excluded";
       marks = 0;
+    } else if (q.answer === "BONUS") {
+      outcome = "bonus";
+      marks = marking.bonus;
+    } else if (isNumeric) {
+      if (numericKey === null) {
+        outcome = "ungraded";
+        marks = 0;
+        warnings.push(`Question "${q.questionId}" has an unreadable numerical key; it was not graded.`);
+      } else if (typed === null || typed.trim() === "") {
+        outcome = "unattempted";
+        marks = marking.unattempted;
+      } else if (acceptsNumeric(numericKey, typed)) {
+        outcome = "correct";
+        marks = marking.correct;
+      } else {
+        if (parseStudentNumber(typed) === null) warnings.push(`Answer to "${q.questionId}" is not a number; marked wrong.`);
+        outcome = "wrong";
+        marks = marking.wrong;
+      }
     } else if (q.answer === null) {
       outcome = "ungraded";
       marks = 0;
       warnings.push(`Question "${q.questionId}" has no answer key; it was not graded.`);
-    } else if (q.answer === "BONUS") {
-      outcome = "bonus";
-      marks = marking.bonus;
     } else if (chosen === null) {
       outcome = "unattempted";
       marks = marking.unattempted;
@@ -185,6 +207,7 @@ export function markTest(
       confidence: resp?.confidence ?? null,
       // passed through for the exam-skills report; never used in scoring
       ...(resp?.marked ? { marked: true as const } : {}),
+      ...(isNumeric ? { numeric: typed, numericKey: q.numericKey ?? null } : {}),
     };
     results.push(result);
 

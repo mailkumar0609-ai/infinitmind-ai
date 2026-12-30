@@ -13,7 +13,7 @@ export async function loadJobs(db: SupabaseClient, chapter: string, only?: strin
     db.from("ncert_sections").select("id, section_no, title_en, in_current_syllabus").eq("chapter_id", chapter).order("id"),
     db.from("ncert_chunks").select("id, section_id, heading, content, seq").eq("chapter_id", chapter).eq("language", "en").order("seq"),
     db.from("depth_passages").select("id, section, content, credit, url").eq("chapter_id", chapter).limit(400),
-    db.from("questions").select("stem_en, papers(year), question_options(label, text_en)").eq("source", "pyq").eq("status", "approved").eq("chapter_id", chapter).eq("has_diagram", false).limit(60),
+    db.from("questions").select("stem_en, papers(year), question_options(label, text_en)").eq("exam", "neet").eq("source", "pyq").eq("status", "approved").eq("chapter_id", chapter).eq("has_diagram", false).limit(60),
   ]);
   if (!ch) throw new Error("unknown chapter");
   const examples = (pyq ?? [])

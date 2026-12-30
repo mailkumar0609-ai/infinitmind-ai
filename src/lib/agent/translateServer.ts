@@ -193,7 +193,7 @@ export async function runTranslationsAtNight(db: SupabaseClient = getSupabaseAdm
       first = (tq ?? []).map((r) => r.question_id as string);
     }
   }
-  const { data: bank } = await db.from("questions").select("id, papers(year)").eq("status", "approved").is("stem_hi", null).limit(1000);
+  const { data: bank } = await db.from("questions").select("id, papers(year)").eq("exam", "neet").eq("status", "approved").is("stem_hi", null).limit(1000);
   const year = (r: { papers: unknown }) => (r.papers as { year?: number } | null)?.year ?? 0;
   const rest = (bank ?? []).sort((a, b) => year(b) - year(a)).map((r) => r.id as string);
   const ids = [...new Set([...first, ...rest])].slice(0, 6 * left);

@@ -42,7 +42,7 @@ export async function runSolutions(db: SupabaseClient = getSupabaseAdminServer()
   for (let from = 0; ; from += 1000) {
     const { data } = await db
       .from("questions")
-      .select("id, stem_en, chapter_id, paper_id, answer")
+      .select("id, stem_en, chapter_id, paper_id, answer").eq("exam", "neet")
       .eq("status", "approved")
       .in("subject_id", SUBJECTS)
       .in("answer", ["A", "B", "C", "D"])

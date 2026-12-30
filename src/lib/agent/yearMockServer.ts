@@ -15,7 +15,7 @@ async function bank(): Promise<{ qs: PaperQ[]; papers: PaperInfo[] }> {
   const rows = await pageAll<Row>((from, to) =>
     admin
       .from("questions")
-      .select("id, paper_id, q_no, subject_id, chapter_id, status, answer, key_status")
+      .select("id, paper_id, q_no, subject_id, chapter_id, status, answer, key_status").eq("exam", "neet")
       .eq("source", "pyq")
       .in("subject_id", SUBJECTS)
       .order("id")

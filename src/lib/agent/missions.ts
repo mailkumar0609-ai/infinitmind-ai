@@ -90,7 +90,7 @@ export async function loadShared(db: SupabaseClient): Promise<Shared> {
     pageAll<{ id: string; subject_id: SubjectId; chapter_id: string; q_no: number | null; has_diagram: boolean }>((f, t) =>
       db
         .from("questions")
-        .select("id, subject_id, chapter_id, q_no, has_diagram")
+        .select("id, subject_id, chapter_id, q_no, has_diagram").eq("exam", "neet")
         .eq("status", "approved")
         .in("subject_id", SUBJECTS)
         .neq("key_status", "disputed")

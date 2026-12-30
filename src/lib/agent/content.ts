@@ -142,7 +142,7 @@ async function liveQuestionsByChapter(): Promise<Map<string, number>> {
   const db = getSupabaseAdminServer();
   const out = new Map<string, number>();
   for (let from = 0; ; from += 1000) {
-    const { data } = await db.from("questions").select("chapter_id").eq("status", "approved").not("chapter_id", "is", null).order("id").range(from, from + 999);
+    const { data } = await db.from("questions").select("chapter_id").eq("exam", "neet").eq("status", "approved").not("chapter_id", "is", null).order("id").range(from, from + 999);
     for (const r of data ?? []) out.set(r.chapter_id as string, (out.get(r.chapter_id as string) ?? 0) + 1);
     if (!data || data.length < 1000) break;
   }
