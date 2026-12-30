@@ -3132,3 +3132,5 @@ upload them); the student picks NEET or JEE at signup.
 - JEE Advanced / IIT-JEE papers 2007–2026 are on jeeadv.ac.in (40 PDFs, downloaded, not imported: needs multi-correct and partial
   marking). No official source found online for 1988–2006 IIT-JEE, AIEEE 2002–2012 or JEE Main 2013–2023 papers.
 - Next: AI explanations for picture questions (needs checked transcription, rule 1), JEE plan/progress pages, JEE Advanced.
+- Checked in a phone-width browser after import and fixed: the picture stretched the test page sideways (option D hidden), the
+  subject name showed as "mathematics", and the OMR sheet was offered for JEE (a computer test). Loader run: 1,643 questions, 19 full papers as tests.

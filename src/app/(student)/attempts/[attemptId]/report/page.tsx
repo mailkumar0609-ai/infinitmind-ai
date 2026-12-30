@@ -63,7 +63,7 @@ async function Report({ params }: { params: Params }) {
   const traps: Traps = new Map(
     [...rawTraps].map(([id, x]) => [id, { idea: trapHi.get(`${id}/idea`) ?? x.idea, byLabel: new Map(x.traps.map((tr) => [tr.label, trapHi.get(`${id}/${tr.label}`) ?? tr.trap])) }]),
   );
-  const subj = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
+  const subj = (s: string) => (s === "mathematics" || SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   const lost = negativeMarksLost(r, d.pattern);
   const missed = marksMissed(r, d.pattern);
   const ta = timeAnalysis(d.questions);
@@ -355,7 +355,7 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
         <span className="font-semibold">{q.n}.</span>
         <p className="whitespace-pre-line">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
       </div>
-      {q.diagramUrl && <QuestionPicture src={(lang === "hi" && q.diagramUrlHi) || q.diagramUrl} whole={q.pictureOnly} alt={q.pictureOnly ? t(lang, "pictureQuestionAlt") : ""} className="ml-6" />}
+      {q.diagramUrl && <QuestionPicture src={(lang === "hi" && q.diagramUrlHi) || q.diagramUrl} whole={q.pictureOnly} alt={q.pictureOnly ? t(lang, "pictureQuestionAlt") : ""} className={q.pictureOnly ? "" : "ml-6"} />}
       <ul className="ml-6 flex flex-col gap-1">
         {!q.pictureOnly && q.options.map((o) => {
           const isKey = acceptsAnswer(q.answer, o.label);

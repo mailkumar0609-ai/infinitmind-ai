@@ -237,7 +237,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
 
   const counts = paletteCounts(ids, responses);
   const lowTime = left <= 300;
-  const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
+  const subjectName = (s: string) => (s === "mathematics" || SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-3 py-3">
@@ -295,13 +295,16 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
             </button>
           ))}
         </div>
-        <button type="button" className="text-sm underline" onClick={() => setMode(mode === "question" ? "omr" : "question")}>
-          {t(lang, mode === "question" ? "omrMode" : "questionMode")}
-        </button>
+        {/* JEE Main is a computer test with typed answers: no OMR sheet */}
+        {!questions.some((q) => q.pictureOnly) && (
+          <button type="button" className="text-sm underline" onClick={() => setMode(mode === "question" ? "omr" : "question")}>
+            {t(lang, mode === "question" ? "omrMode" : "questionMode")}
+          </button>
+        )}
       </div>
 
       {mode === "question" ? (
-        <div className="grid flex-1 gap-4 md:grid-cols-[1fr_17rem]">
+        <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_17rem]">
           {/* question */}
           <section className="flex flex-col gap-4">
             <p className="text-sm text-zinc-500">
@@ -335,7 +338,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
                 <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "numericAnswerHelp")}</span>
               </label>
             ) : (
-            <fieldset className={current.pictureOnly ? "grid grid-cols-4 gap-2" : "flex flex-col gap-2"}>
+            <fieldset className={current.pictureOnly ? "grid min-w-0 grid-cols-4 gap-2" : "flex flex-col gap-2"}>
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
               {current.options.map((o) => {
                 const on = responses[current.id]?.chosen === o.label;
@@ -447,7 +450,7 @@ function QuestionBody({ q, lang, uiLang }: { q: PlayerQuestion; lang: Lang; uiLa
   return (
     <div className="flex flex-col gap-3">
       <p className="whitespace-pre-line text-base leading-relaxed">{(lang === "hi" && q.stemHi) || q.stemEn}</p>
-      {lang === "hi" && q.stemHi && q.hiAi && <p className="text-xs text-zinc-500">{t(uiLang, "aiTranslated")}</p>}
+      {lang === "hi" && q.stemHi && q.hiAi && !q.pictureOnly && <p className="text-xs text-zinc-500">{t(uiLang, "aiTranslated")}</p>}
       {q.diagramUrl && (
         <QuestionPicture src={(lang === "hi" && q.diagramUrlHi) || q.diagramUrl} whole={q.pictureOnly} alt={q.pictureOnly ? t(uiLang, "pictureQuestionAlt") : ""} />
       )}
@@ -470,9 +473,9 @@ function OmrView(props: {
 }) {
   const { questions, responses, lang, view, closed, onChoose, onType } = props;
   const sections = useMemo(() => sectionsOf(questions.map((q) => q.subject)), [questions]);
-  const subjectName = (s: string) => (SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
+  const subjectName = (s: string) => (s === "mathematics" || SUBJECTS.includes(s as SubjectId) ? t(lang, s as SubjectId) : s);
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_17rem]">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_17rem]">
       <aside
         aria-label={t(lang, "omrSheet")}
         className="order-first flex flex-col gap-3 rounded-md border border-zinc-300 bg-white p-3 md:sticky md:top-16 md:order-none md:max-h-[calc(100vh-5rem)] md:self-start md:overflow-y-auto dark:border-zinc-700 dark:bg-zinc-900"

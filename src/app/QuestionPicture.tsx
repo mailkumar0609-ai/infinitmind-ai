@@ -10,9 +10,9 @@ export function QuestionPicture({ src, whole, alt = "", className = "" }: { src:
   }
   return (
     <a href={src} target="_blank" rel="noopener" className={`block max-w-full self-start overflow-x-auto rounded border border-zinc-200 bg-white ${className}`}>
-      {/* cut at 2x print size; 1.6x density keeps the text ~14px on every screen, long lines scroll sideways on phones */}
+      {/* cut at 2x print size; shown at 1/1.6 so the text is ~14px on every screen, long lines scroll sideways on phones */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} srcSet={`${src} 1.6x`} alt={alt} className="h-auto max-w-none" />
+      <img src={src} alt={alt} className="h-auto max-w-none" style={{ zoom: 0.625 }} />
     </a>
   );
 }
