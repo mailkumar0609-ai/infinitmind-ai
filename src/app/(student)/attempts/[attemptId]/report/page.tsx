@@ -10,7 +10,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
 import { getReport, type ReviewQuestion } from "@/lib/tests/report";
 import { acceptsAnswer } from "@/lib/agents/marker";
-import { formatDuration, formatKey, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
+import { formatDuration, formatKey,
+  formatMultiKey, marksMissed, negativeMarksLost, percent, scoreShare, tallyQuestions } from "@/lib/report";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
@@ -373,11 +374,24 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
         })}
       </ul>
       <p className="ml-6 text-xs text-zinc-600 dark:text-zinc-400">
-        {t(lang, "yourAnswer")}: <strong>{q.chosen ?? (q.numeric || t(lang, "noAnswer"))}</strong>
+        {t(lang, "yourAnswer")}: <strong>{q.chosen ?? (q.chosenMulti?.length ? q.chosenMulti.join(", ") : q.numeric || t(lang, "noAnswer"))}</strong>
         {q.answer && q.answer !== "BONUS" && (
           <>
             {" · "}
             {t(lang, "correctAnswer")}: <strong>{formatKey(q.answer, t(lang, "orWord"))}</strong>
+          </>
+        )}
+        {q.multiKey && (
+          <>
+            {" · "}
+            {t(lang, "correctAnswer")}: <strong>{formatMultiKey(q.multiKey, t(lang, "orWord"))}</strong>
+          </>
+        )}
+        {q.marksCorrect !== undefined && (
+          <>
+            {" · "}
+            {tf(lang, "marksGot", { m: q.marks, c: q.marksCorrect })}
+            {q.partial && ` (${t(lang, "partlyRight")})`}
           </>
         )}
         {numericKey && (

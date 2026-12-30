@@ -18,6 +18,12 @@ export interface KeyRow {
   keyStatus?: string | null;
   /** questions.answer_numeric: key of a numerical-value question (JEE Main). */
   answerNumeric?: string | null;
+  /** JEE Advanced: one-or-more-correct question, its official key, and the marks printed for its section. */
+  multiCorrect?: boolean;
+  answerMulti?: string | null;
+  marksCorrect?: number | null;
+  marksWrong?: number | null;
+  marksPartial?: boolean;
 }
 
 export interface ResponseRow {
@@ -28,6 +34,7 @@ export interface ResponseRow {
   answered_at: string | null;
   marked_for_review?: boolean | null;
   numeric_answer?: string | null;
+  chosen_multi?: string | null;
 }
 
 const LABELS = new Set(["A", "B", "C", "D"]);
@@ -44,6 +51,22 @@ export function toAnswerKey(v: string | null | undefined): AnswerKey {
   const labels = (parts as OptionLabel[]).sort();
   return labels.length === 1 ? labels[0] : labels;
 }
+
+/** "A,C" -> ["A","C"]; anything unexpected -> []. */
+export function toLabels(v: string | null | undefined): OptionLabel[] {
+  const parts = v ? [...new Set(v.split(","))] : [];
+  return parts.every((x) => LABELS.has(x)) ? (parts as OptionLabel[]).sort() : [];
+}
+
+/** Official one-or-more-correct key: "A,D|D" -> [["A","D"],["D"]]; null when missing or unreadable. */
+export function toMultiKey(v: string | null | undefined): OptionLabel[][] | null {
+  if (!v) return null;
+  const sets = v.split("|").map(toLabels);
+  return sets.every((x) => x.length > 0) ? sets : null;
+}
+
+/** "A, D" or "A, D or D". */
+export const formatMultiKey = (k: OptionLabel[][], or = "or"): string => k.map((x) => x.join(", ")).join(` ${or} `);
 
 /** How a key is shown to the student: "B", "A or C". */
 export const formatKey = (k: AnswerKey, or = "or"): string =>
@@ -65,6 +88,10 @@ export function toMarkingInput(
       answer: k.keyStatus === "disputed" ? null : toAnswerKey(k.answer),
       qNo: k.qNo ?? null,
       ...(k.answerNumeric ? { numericKey: k.keyStatus === "disputed" ? null : k.answerNumeric } : {}),
+      ...(k.multiCorrect && k.answer !== "BONUS" ? { multiKey: k.keyStatus === "disputed" ? null : toMultiKey(k.answerMulti) } : {}),
+      ...(k.marksCorrect != null && k.marksWrong != null
+        ? { marks: { correct: k.marksCorrect, wrong: k.marksWrong, ...(k.marksPartial ? { partial: true } : {}) } }
+        : {}),
     })),
   };
   const responses: StudentResponse[] = rows.map((r) => ({
@@ -75,6 +102,7 @@ export function toMarkingInput(
     ...(r.answered_at ? { answeredAt: r.answered_at } : {}),
     ...(r.marked_for_review ? { marked: true } : {}),
     ...(r.numeric_answer ? { numeric: r.numeric_answer } : {}),
+    ...(r.chosen_multi ? { chosenMulti: toLabels(r.chosen_multi) } : {}),
   }));
   return { test, responses };
 }
@@ -118,11 +146,15 @@ export function chapterTable(byChapter: MarkingResult["byChapter"], names: Map<s
 }
 
 /** Marks lost to negative marking (wrong answers only). */
-export const negativeMarksLost = (r: MarkingResult, p: ExamPattern) => r.total.wrong * Math.abs(p.marking.wrong);
+export const negativeMarksLost = (r: MarkingResult, p: ExamPattern) => r.questions.some((q) => q.marksCorrect !== undefined)
+    ? r.questions.reduce((n, q) => n + Math.max(0, -q.marks), 0) // JEE Advanced: every question has its own marks
+    : r.total.wrong * Math.abs(p.marking.wrong);
 
 /** Marks left on the table: wrong + skipped questions × marks for a correct answer. */
 export const marksMissed = (r: MarkingResult, p: ExamPattern) =>
-  (r.total.wrong + r.total.unattempted) * p.marking.correct + negativeMarksLost(r, p);
+  r.questions.some((q) => q.marksCorrect !== undefined)
+    ? r.total.maxScore - r.total.score
+    : (r.total.wrong + r.total.unattempted) * p.marking.correct + negativeMarksLost(r, p);
 
 export interface SectionRef {
   id: string;

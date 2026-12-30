@@ -55,6 +55,10 @@ export interface TestQuestion {
   qNo?: number | null;
   /** Official key of a numerical-value question (questions.answer_numeric, see lib/numericAnswer.ts). */
   numericKey?: string | null;
+  /** Present for a one-or-more-correct question (JEE Advanced): the accepted sets of options; null = no usable key. */
+  multiKey?: OptionLabel[][] | null;
+  /** This question's own marks when they differ from the pattern; partial = +1 per correct option ticked. */
+  marks?: { correct: number; wrong: number; partial?: boolean } | null;
 }
 
 export interface Test {
@@ -76,6 +80,8 @@ export interface StudentResponse {
   marked?: boolean;
   /** Typed answer to a numerical-value question (JEE Main); null/absent = left blank. */
   numeric?: string | null;
+  /** Options ticked in a one-or-more-correct question (JEE Advanced). */
+  chosenMulti?: OptionLabel[];
 }
 
 /** excluded = not evaluated under an "answer any N" rule (Section B): neither marks nor max marks. */
@@ -96,6 +102,13 @@ export interface QuestionResult {
   /** Typed answer and official key text of a numerical-value question. */
   numeric?: string | null;
   numericKey?: string | null;
+  /** One-or-more-correct question: options ticked and the accepted sets of the official key. */
+  chosenMulti?: OptionLabel[];
+  multiKey?: OptionLabel[][] | null;
+  /** Only correct options ticked, but not all of them (outcome stays "wrong" for the analysis, marks are positive). */
+  partial?: true;
+  /** This question's own marks, when they differ from the pattern (JEE Advanced). */
+  marksCorrect?: number;
 }
 
 export interface Tally {

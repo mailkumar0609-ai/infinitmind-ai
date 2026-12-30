@@ -21,6 +21,7 @@ export function JeeHome({ lang, available }: { lang: Lang; available: number }) 
         ))}
       </ul>
       {available > 0 && <p className="text-sm font-medium">{tf(lang, "jeeHomeReady", { n: available })}</p>}
+      {available > 0 && <p className="text-sm">{t(lang, "jeeHomeAdvanced")}</p>}
       {available === 0 && (
         <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">{t(lang, "jeeHomeSoon")}</p>
       )}

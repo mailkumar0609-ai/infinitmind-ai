@@ -350,6 +350,19 @@ export const JEE_MAIN_SECTION_B_PATTERN: ExamPattern = {
   ],
 };
 
+/**
+ * IIT-JEE 2007–2012 and JEE Advanced 2013–2026, one paper (Paper 1 or 2) at a time: 3 hours, three subjects. Question
+ * types and marks change every year and section, so every question carries its own marks (questions.marks_*); the
+ * marks here are only a fallback. JEE students see these papers beside JEE Main; they are not a separate goal yet.
+ */
+export const JEE_ADVANCED_PATTERN: ExamPattern = {
+  ...JEE_MAIN_PATTERN,
+  id: "jee-advanced",
+  name: "IIT-JEE / JEE Advanced past paper",
+  verifiedFor: null,
+  marking: { correct: 4, wrong: -1, unattempted: 0, bonus: 4 },
+};
+
 /** Subjects of each exam, in the order the paper prints them. Use this, never a hard-coded list. */
 export const EXAM_SUBJECTS: Record<ExamId, SubjectId[]> = {
   neet: NEET_UG_PATTERN.sections.map((s) => s.subject),
@@ -380,6 +393,7 @@ export const EXAM_NAMES: Record<ExamId, { en: string; hi: string }> = {
 };
 
 PATTERNS[JEE_MAIN_PATTERN.id] = JEE_MAIN_PATTERN;
+PATTERNS[JEE_ADVANCED_PATTERN.id] = JEE_ADVANCED_PATTERN;
 PATTERNS[JEE_MAIN_SECTION_B_PATTERN.id] = JEE_MAIN_SECTION_B_PATTERN;
 
 export const isExamId = (x: unknown): x is ExamId => typeof x === "string" && (EXAMS as string[]).includes(x);

@@ -9,6 +9,9 @@
  *  - several accepted options (official key) -> any of them is correct
  *  - numerical-value question (JEE Main, q.numericKey): the typed number must match an accepted value or lie in
  *    the accepted range (lib/numericAnswer.ts); same +4 / −1 / 0; a malformed key is "ungraded"
+ *  - one-or-more-correct question (JEE Advanced, q.multiKey): full marks for exactly the official set; where the year's
+ *    rules say so (q.marks.partial) +1 per ticked option when only correct ones are ticked; otherwise the wrong marks
+ *  - q.marks overrides the pattern's marks for that question (JEE Advanced sections carry different marks)
  *  - no key   -> "ungraded": excluded from score and max score, with a warning
  *  - "answer any N of M" groups (Section B, pattern.optionalGroups): only the first N attempted questions,
  *    in question-number order, are evaluated; extra answers are "excluded". If fewer than N are attempted,
@@ -32,6 +35,22 @@ import type {
 export function acceptsAnswer(key: AnswerKey, label: OptionLabel | null): boolean {
   if (label === null || key === null || key === "BONUS") return false;
   return Array.isArray(key) ? key.includes(label) : key === label;
+}
+
+/** Marks for a set of ticked options against the accepted sets; the best alternative counts. */
+export function scoreMulti(
+  keys: OptionLabel[][],
+  ticked: OptionLabel[],
+  m: { correct: number; wrong: number; partial?: boolean },
+): { marks: number; full: boolean } {
+  const set = [...new Set(ticked)];
+  let best = m.wrong;
+  for (const key of keys) {
+    const onlyRight = set.every((l) => key.includes(l));
+    if (onlyRight && set.length === key.length) return { marks: m.correct, full: true };
+    if (onlyRight && m.partial) best = Math.max(best, set.length);
+  }
+  return { marks: best, full: false };
 }
 
 const emptyTally = (): Tally => ({
@@ -85,7 +104,7 @@ function latestResponses(
 }
 
 /** An option was chosen or a number typed. */
-const isAnswered = (r: StudentResponse | undefined): boolean => Boolean(r && (r.chosen !== null || (r.numeric ?? "").trim() !== ""));
+const isAnswered = (r: StudentResponse | undefined): boolean => Boolean(r && (r.chosen !== null || (r.chosenMulti?.length ?? 0) > 0 || (r.numeric ?? "").trim() !== ""));
 
 /** Questions not evaluated under the pattern's "answer any N" groups (see header). */
 function excludedByGroups(
@@ -152,7 +171,11 @@ export function markTest(
 
     const resp = latest.get(q.questionId);
     const isNumeric = q.numericKey !== undefined && q.numericKey !== null;
-    const chosen = isNumeric ? null : (resp?.chosen ?? null);
+    const isMulti = q.multiKey !== undefined;
+    const ticked = isMulti ? (resp?.chosenMulti ?? []) : [];
+    const own = q.marks ?? { correct: marking.correct, wrong: marking.wrong };
+    let partial = false;
+    const chosen = isNumeric || isMulti ? null : (resp?.chosen ?? null);
     const typed = isNumeric ? (resp?.numeric ?? null) : null;
     const numericKey = isNumeric ? parseNumericKey(q.numericKey) : null;
 
@@ -163,7 +186,7 @@ export function markTest(
       marks = 0;
     } else if (q.answer === "BONUS") {
       outcome = "bonus";
-      marks = marking.bonus;
+      marks = q.marks ? q.marks.correct : marking.bonus;
     } else if (isNumeric) {
       if (numericKey === null) {
         outcome = "ungraded";
@@ -174,11 +197,21 @@ export function markTest(
         marks = marking.unattempted;
       } else if (acceptsNumeric(numericKey, typed)) {
         outcome = "correct";
-        marks = marking.correct;
+        marks = own.correct;
       } else {
         if (parseStudentNumber(typed) === null) warnings.push(`Answer to "${q.questionId}" is not a number; marked wrong.`);
         outcome = "wrong";
-        marks = marking.wrong;
+        marks = own.wrong;
+      }
+    } else if (isMulti && q.multiKey) {
+      if (ticked.length === 0) {
+        outcome = "unattempted";
+        marks = marking.unattempted;
+      } else {
+        const s = scoreMulti(q.multiKey, ticked, own);
+        outcome = s.full ? "correct" : "wrong";
+        marks = s.marks;
+        partial = !s.full && s.marks > 0;
       }
     } else if (q.answer === null) {
       outcome = "ungraded";
@@ -189,10 +222,10 @@ export function markTest(
       marks = marking.unattempted;
     } else if (acceptsAnswer(q.answer, chosen)) {
       outcome = "correct";
-      marks = marking.correct;
+      marks = own.correct;
     } else {
       outcome = "wrong";
-      marks = marking.wrong;
+      marks = own.wrong;
     }
 
     const timeTakenSec = resp?.timeTakenSec ?? null;
@@ -211,12 +244,15 @@ export function markTest(
       // passed through for the exam-skills report; never used in scoring
       ...(resp?.marked ? { marked: true as const } : {}),
       ...(isNumeric ? { numeric: typed, numericKey: q.numericKey ?? null } : {}),
+      ...(isMulti ? { chosenMulti: ticked, multiKey: q.multiKey ?? null } : {}),
+      ...(partial ? { partial: true as const } : {}),
+      ...(q.marks ? { marksCorrect: q.marks.correct } : {}),
     };
     results.push(result);
 
-    addToTally(total, result, marking.correct);
-    addToTally((bySubject[q.subject] ??= emptyTally()), result, marking.correct);
-    if (result.chapterId) addToTally((byChapter[result.chapterId] ??= emptyTally()), result, marking.correct);
+    addToTally(total, result, own.correct);
+    addToTally((bySubject[q.subject] ??= emptyTally()), result, own.correct);
+    if (result.chapterId) addToTally((byChapter[result.chapterId] ??= emptyTally()), result, own.correct);
   }
 
   const attempted = total.correct + total.wrong;

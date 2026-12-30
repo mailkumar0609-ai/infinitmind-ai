@@ -22,6 +22,8 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    Founder decision 2026-12-30: **JEE Main added** (`profiles.exam`, `questions.exam`). JEE questions come only from
    official NTA papers with NTA's final key joined by question ID; they are shown as NTA's own pictures
    (`picture_only`), never retyped. AI features must skip `picture_only` questions.
+   IIT-JEE / JEE Advanced papers 2007–2026 (`exam = 'jee-advanced'`) come from jeeadv.ac.in with IIT's own answers; each question
+   carries its year's marks (`marks_*`) and may have several correct options (`multi_correct`, `answer_multi`).
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.
 3. **Exam rules live in config** (`src/config/neetPattern.ts`), never hard-coded in logic.
 4. **Students only see `approved` questions and cards.** Generated content is saved as `draft` and approved

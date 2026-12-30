@@ -12,10 +12,12 @@ export interface PlayerResponse {
   marked: boolean;
   /** Typed answer to a numerical-value question (JEE Main); absent or "" = not answered. */
   numeric?: string | null;
+  /** Options ticked in a one-or-more-correct question (JEE Advanced). */
+  multi?: OptionLabel[];
 }
 
 /** True when the response holds an answer that will be marked (an option, or a typed number). */
-export const hasAnswer = (r: PlayerResponse | undefined): boolean => Boolean(r && (r.chosen || (r.numeric && r.numeric.trim() !== "")));
+export const hasAnswer = (r: PlayerResponse | undefined): boolean => Boolean(r && (r.chosen || (r.multi?.length ?? 0) > 0 || (r.numeric && r.numeric.trim() !== "")));
 
 /** A typed numerical answer as the player may send it: digits, one dot, an optional minus, at most 20 characters. */
 export const NUMERIC_INPUT = /^-?\d{0,12}(\.\d{0,6})?$/;
@@ -94,6 +96,8 @@ export interface PendingSave {
   chosen: OptionLabel | null;
   /** Typed answer to a numerical-value question; null when cleared. */
   numeric?: string | null;
+  /** Options ticked in a one-or-more-correct question. */
+  multi?: OptionLabel[];
   marked: boolean;
   addSeconds: number;
 }
@@ -106,6 +110,11 @@ export function queueSave(queue: Map<string, PendingSave>, s: PendingSave): Map<
 }
 
 export const OPTION_LABELS: OptionLabel[] = ["A", "B", "C", "D"];
+
+/** A list of 1–4 different option letters, as ticked in a one-or-more-correct question. */
+export function isLabelList(v: unknown): v is OptionLabel[] {
+  return Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every(isOptionLabel) && new Set(v).size === v.length;
+}
 
 export function isOptionLabel(v: unknown): v is OptionLabel {
   return v === "A" || v === "B" || v === "C" || v === "D";

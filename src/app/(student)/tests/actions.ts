@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
-import { NUMERIC_INPUT, clampVisitSeconds, isOptionLabel, type PendingSave } from "@/lib/player";
+import { NUMERIC_INPUT, clampVisitSeconds, isLabelList, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
 import { CHAPTER_TEST_SIZES, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
 import { getPracticeState } from "@/lib/practiceServer";
@@ -77,7 +77,8 @@ export async function saveAnswers(attemptId: string, batch: PendingSave[]): Prom
       s &&
       QID.test(String(s.questionId)) &&
       (s.chosen === null || isOptionLabel(s.chosen)) &&
-      (s.numeric === undefined || s.numeric === null || (typeof s.numeric === "string" && s.numeric.length <= 20 && NUMERIC_INPUT.test(s.numeric))),
+      (s.numeric === undefined || s.numeric === null || (typeof s.numeric === "string" && s.numeric.length <= 20 && NUMERIC_INPUT.test(s.numeric))) &&
+      (s.multi === undefined || (Array.isArray(s.multi) && s.multi.length === 0) || isLabelList(s.multi)),
   );
   if (clean.length === 0) return { saved: [], closed: false };
 
@@ -92,8 +93,9 @@ export async function saveAnswers(attemptId: string, batch: PendingSave[]): Prom
     attempt_id: attemptId,
     question_id: s.questionId,
     // a numerical-value answer is saved in its own column; one row never holds both kinds (DB check)
-    chosen: s.numeric ? null : s.chosen,
-    numeric_answer: s.numeric ? s.numeric : null,
+    chosen: s.numeric || s.multi?.length ? null : s.chosen,
+    numeric_answer: s.numeric && !s.multi?.length ? s.numeric : null,
+    chosen_multi: s.multi?.length ? [...s.multi].sort().join(",") : null,
     marked_for_review: Boolean(s.marked),
     time_taken_sec: (prevTime.get(s.questionId) ?? 0) + clampVisitSeconds(Number(s.addSeconds)),
   }));

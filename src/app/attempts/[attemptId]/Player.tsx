@@ -206,7 +206,7 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
       const updated = { ...prev, ...change };
       const secs = (Date.now() - visitStart.current) / 1000;
       setResponses((r) => ({ ...r, [q.id]: updated }));
-      enqueue({ questionId: q.id, chosen: updated.chosen, numeric: updated.numeric ?? null, marked: updated.marked, addSeconds: mode === "question" ? secs : 0 });
+      enqueue({ questionId: q.id, chosen: updated.chosen, numeric: updated.numeric ?? null, multi: updated.multi ?? [], marked: updated.marked, addSeconds: mode === "question" ? secs : 0 });
       visitStart.current = Date.now();
       setIdx(Math.max(0, Math.min(questions.length - 1, nextIdx)));
     },
@@ -216,9 +216,21 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
   const choose = useCallback(
     (q: PlayerQuestion, label: OptionLabel | null) => {
       const prev = responses[q.id] ?? { chosen: null, marked: false };
-      const updated = { ...prev, chosen: label, numeric: null };
+      const updated = { ...prev, chosen: label, numeric: null, multi: [] };
       setResponses((r) => ({ ...r, [q.id]: updated }));
-      enqueue({ questionId: q.id, chosen: label, numeric: null, marked: updated.marked, addSeconds: 0 });
+      enqueue({ questionId: q.id, chosen: label, numeric: null, multi: [], marked: updated.marked, addSeconds: 0 });
+    },
+    [enqueue, responses],
+  );
+
+  /** Tick or untick one option of a one-or-more-correct question. */
+  const toggle = useCallback(
+    (q: PlayerQuestion, label: OptionLabel) => {
+      const prev = responses[q.id] ?? { chosen: null, marked: false };
+      const had = prev.multi ?? [];
+      const multi = (had.includes(label) ? had.filter((l) => l !== label) : [...had, label]).sort();
+      setResponses((r) => ({ ...r, [q.id]: { ...prev, chosen: null, numeric: null, multi } }));
+      enqueue({ questionId: q.id, chosen: null, numeric: null, multi, marked: prev.marked, addSeconds: 0 });
     },
     [enqueue, responses],
   );
@@ -322,6 +334,13 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
               </p>
             )}
             <QuestionBody q={current} lang={view} uiLang={lang} />
+            {current.marks && (
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                {current.multi && <strong>{t(lang, "multiCorrectNote")} </strong>}
+                {tf(lang, "questionMarks", { c: current.marks.correct, w: current.marks.wrong === 0 ? "0" : `−${Math.abs(current.marks.wrong)}` })}
+                {current.marks.partial && ` ${t(lang, "partialMarksNote")}`}
+              </p>
+            )}
             {current.options.length === 0 ? (
               <label className="flex flex-col gap-1 text-sm font-medium">
                 {t(lang, "numericAnswerLabel")}
@@ -341,18 +360,18 @@ function PlayerInner({ data, lang, stored }: { data: PlayerData; lang: Lang; sto
             <fieldset className={current.pictureOnly ? "grid min-w-0 grid-cols-4 gap-2" : "flex flex-col gap-2"}>
               <legend className="sr-only">{t(lang, "questionWord")} {idx + 1}</legend>
               {current.options.map((o) => {
-                const on = responses[current.id]?.chosen === o.label;
+                const on = current.multi ? Boolean(responses[current.id]?.multi?.includes(o.label)) : responses[current.id]?.chosen === o.label;
                 return (
                   <label
                     key={o.label}
                     className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${on ? "border-brand-600 bg-brand-50 dark:bg-brand-950/40" : "border-zinc-300 dark:border-zinc-700"}`}
                   >
                     <input
-                      type="radio"
+                      type={current.multi ? "checkbox" : "radio"}
                       name={`q-${current.id}`}
                       className="mt-1"
                       checked={on}
-                      onChange={() => choose(current, o.label)}
+                      onChange={() => (current.multi ? toggle(current, o.label) : choose(current, o.label))}
                       disabled={closed}
                     />
                     <span className="font-semibold">({o.label})</span>

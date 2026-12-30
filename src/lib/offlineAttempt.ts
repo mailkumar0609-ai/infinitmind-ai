@@ -4,7 +4,7 @@
  * Only answers, review marks, time per question and the clock offset are stored: nothing is marked here (marking is
  * done on the server when the test is submitted). The entry is removed after submitting and after 7 days.
  */
-import { NUMERIC_INPUT, clampVisitSeconds, isOptionLabel, type PendingSave, type PlayerResponse } from "@/lib/player";
+import { NUMERIC_INPUT, clampVisitSeconds, isLabelList, isOptionLabel, type PendingSave, type PlayerResponse } from "@/lib/player";
 
 export const ATTEMPT_PREFIX = "im-attempt-";
 /** localStorage key of a lesson the student saved for offline use; the value is its title. */
@@ -44,7 +44,7 @@ export function parseState(raw: string | null | undefined): OfflineState {
       if (!s || typeof s.questionId !== "string" || !QID.test(s.questionId)) continue;
       if (!(s.chosen === null || isOptionLabel(s.chosen))) continue;
       const numeric = typeof s.numeric === "string" && s.numeric.length <= 20 && NUMERIC_INPUT.test(s.numeric) ? s.numeric : null;
-      queue.push({ questionId: s.questionId, chosen: s.chosen, ...(numeric ? { numeric } : {}), marked: Boolean(s.marked), addSeconds: clampVisitSeconds(Number(s.addSeconds)) });
+      queue.push({ questionId: s.questionId, chosen: s.chosen, ...(numeric ? { numeric } : {}), ...(isLabelList(s.multi) ? { multi: s.multi } : {}), marked: Boolean(s.marked), addSeconds: clampVisitSeconds(Number(s.addSeconds)) });
     }
     return {
       v: 1,
@@ -66,7 +66,7 @@ export function serializeState(queue: Iterable<PendingSave>, offset: number | nu
 /** The answers on screen: what the server sent, with locally stored (newer) answers on top. */
 export function overlayQueue(responses: Record<string, PlayerResponse>, queue: PendingSave[]): Record<string, PlayerResponse> {
   const out = { ...responses };
-  for (const s of queue) out[s.questionId] = { chosen: s.chosen, marked: s.marked, ...(s.numeric ? { numeric: s.numeric } : {}) };
+  for (const s of queue) out[s.questionId] = { chosen: s.chosen, marked: s.marked, ...(s.numeric ? { numeric: s.numeric } : {}), ...(s.multi?.length ? { multi: s.multi } : {}) };
   return out;
 }
 

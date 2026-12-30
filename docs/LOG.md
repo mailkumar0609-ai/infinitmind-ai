@@ -3134,3 +3134,13 @@ upload them); the student picks NEET or JEE at signup.
 - Next: AI explanations for picture questions (needs checked transcription, rule 1), JEE plan/progress pages, JEE Advanced.
 - Checked in a phone-width browser after import and fixed: the picture stretched the test page sideways (option D hidden), the
   subject name showed as "mathematics", and the OMR sheet was offered for JEE (a computer test). Loader run: 1,643 questions, 19 full papers as tests.
+
+## 2026-12-30 — IIT-JEE / JEE Advanced 2007–2026 added (2,116 questions, 38 papers)
+- Papers from jeeadv.ac.in. Answers: printed by IIT in the 2007–2017, 2025, 2026 files; IIT's own key PDFs for 2018–2022 and 2024
+  (no longer on jeeadv.ac.in, fetched from education sites; details and checks in `scripts/extract/jee_advanced/README.md`).
+- New: questions with one or more correct options (tick boxes), partial marks, marks per question for each year (migration 0068).
+- Left out: 2023 (no key could be fetched), matrix-match questions 2007–2015, 2007 questions whose passage is missing in IIT's file, one damaged
+  print, two questions with "zero marks to all". 16 "marks to all" questions are bonus.
+- Unsure: 2018 keys may predate IIT's last corrections; marks for 2007–2015 follow the published schemes (not printed in the files);
+  partial marks of 2010 not modelled; 737 questions have no chapter tag (only confident tags are kept).
+- Loader: `supabase/data/jee_advanced_papers.sql`. JEE Advanced questions are used in past papers only, not in the JEE Main mock builder.
