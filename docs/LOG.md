@@ -3234,3 +3234,22 @@ upload them); the student picks NEET or JEE at signup.
 - Sent with a form post: rank, category and disability are not saved and not in the address. NEET page unchanged.
 - Not included: B.Arch / B.Plan / B.Des, state counselling, CSAB rounds, marks → percentile (NTA publishes no table).
 - Each summer: add the new year to ROUNDS, run fetch, build, check, and update the candidate count.
+
+## 2026-12-31: college predictor, the four gaps of the first version
+
+- **Architecture, Planning, Design:** now in the JoSAA data (12,759 seat groups). B.Arch outside the IITs is compared only with the JEE Main
+  Paper 2A rank, B.Planning with Paper 2B, IIT B.Arch with JEE Advanced (plus AAT, said on the page), B.Des with Paper 1. The backtest was much weaker
+  for Paper 2 (80 / 46 / 23 / 11%), so its labels go one step down and show their own percentages.
+- **Other counselling** (`scripts/extract/state_ranks.py` → `data/processed/state_closing.json`, `src/lib/admissions/otherSeats.ts`): CSAB special
+  round 2 (2026), JAC Delhi round 4 (2026), MP DTE round 2 (2026), Odisha OJEE (2025), Bihar UGEAC round 2 (2026). All official files. Bihar uses its own
+  UGEAC merit rank, so the student types that rank. 2025 → 2026 test, lowest of CSAB, Delhi and MP: 88 / 65 / 30% (shown as 85 / 60 / 30). Odisha and
+  Bihar have only one year, and the page says "not tested". Other states: a line on how they fill seats (`src/config/stateCounselling.ts`).
+- **Percentile → rank:** a range, from NTA's own counts at the General cut-off in 2024, 2025 and 2026 (the plain formula was off by -4%, -4% and +2%).
+- **Marks → rank** (`src/config/jeeRank.ts`): NTA publishes no table; it only said 99 percentile needed 165 to 196 marks in Session 2 of 2026. The rest is
+  the widest range over several public shift estimates. Always a range, called unofficial, nothing under 72 marks. Also on the full JEE Main report and
+  the score forecast page.
+- **Remember on this phone:** off by default, only in the browser, per student, never the PwD rank; unticking deletes it. The server stores nothing.
+- Unsure: MP rows without a residence mark are read as seats for MP students (cautious). Some MP branch codes are shown as codes because the official
+  list does not explain them. NTA's shift-wise notice of 23 April 2026 could not be opened.
+- Each year: add the new round to `ROUNDS` / `FILES`, run fetch, build and check for both scripts, and update `src/config/jeeRank.ts`.
+- Next: UP (UPTAC), Haryana, Jharkhand and Rajasthan closing ranks, if their official sites can be reached or the founder supplies the files.

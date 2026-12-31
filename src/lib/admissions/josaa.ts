@@ -1,6 +1,7 @@
 /**
  * Which JoSAA seats a JEE rank can reach (pure: no I/O). Compares the student's rank with the final-round closing ranks
- * of the last two years. IITs (and IISc) take JEE Advanced ranks; NITs, IIITs and the other institutes JEE Main ranks.
+ * of the last two years. IITs (and IISc) take JEE Advanced ranks; NITs, IIITs and the other institutes JEE Main ranks:
+ * Paper 1 for B.Tech, B.Sc and B.Des, Paper 2A for B.Arch and Paper 2B for B.Planning.
  * OPEN seats use the common rank list (CRL), reserved seats the student's rank in that category's own list.
  */
 export type InstituteKind = "IIT" | "NIT" | "IIIT" | "GFTI";
@@ -13,6 +14,15 @@ export interface JosaaData {
   rows: JosaaRow[];
 }
 
+/** The rank a seat is given on. */
+export const RANK_LISTS = ["main", "advanced", "arch", "plan"] as const;
+export type RankList = (typeof RANK_LISTS)[number];
+export function rankListOf(kind: InstituteKind, program: string): RankList {
+  if (kind === "IIT") return "advanced";
+  if (program.includes("Bachelor of Architecture")) return "arch";
+  return program.includes("Bachelor of Planning") ? "plan" : "main";
+}
+
 export const JEE_CATEGORIES = ["OPEN", "EWS", "OBC-NCL", "SC", "ST"] as const;
 export type JeeCategory = (typeof JEE_CATEGORIES)[number];
 
@@ -23,6 +33,13 @@ export type Chance = (typeof CHANCES)[number];
  * check; ordinary seats, ranks near the cut-off; the lower of JEE Main and JEE Advanced, rounded down to 5).
  */
 export const CHANCE_HELD: Record<Chance, number> = { high: 95, good: 85, maybe: 55, low: 30 };
+
+/**
+ * B.Arch and B.Planning lists are short and jump more: the same check gave 80 / 46 / 23 / 11%. So each label goes one
+ * step down, the last one is not shown, and these are the shares for the labels as shown.
+ */
+export const CHANCE_HELD_PAPER2: Partial<Record<Chance, number>> = { good: 80, maybe: 45, low: 20 };
+const PAPER2: Record<Chance, Chance | null> = { high: "good", good: "maybe", maybe: "low", low: null };
 
 export function chanceOf(rank: number, newest: number, before: number | null): Chance | null {
   const lo = Math.min(newest, before ?? newest);
@@ -62,7 +79,7 @@ export function quotaOpen(quota: string, institute: string, home: string | null,
 }
 
 export interface JosaaQuery {
-  exam: "main" | "advanced";
+  exam: RankList;
   /** Common rank list (CRL). */
   rank: number;
   category: JeeCategory;
@@ -94,15 +111,16 @@ export function reachableSeats(d: JosaaData, q: JosaaQuery): Reach[] {
   const words = (q.branch ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   for (const [i, p, quota, seat, pool, closing, before] of d.rows) {
     const [institute, kind, home] = d.institutes[i];
-    if ((kind === "IIT") !== (q.exam === "advanced") || (q.kind && kind !== q.kind)) continue;
+    const program = d.programs[p];
+    if (rankListOf(kind, program) !== q.exam || (q.kind && kind !== q.kind)) continue;
     if (pool === "F" && !q.female) continue;
     const rank = seat === "OPEN" ? q.rank : seat === `${q.category} (PwD)` ? q.pwdRank : seat === q.category ? q.categoryRank : null;
     if (rank === null || !quotaOpen(quota, institute, home, q.state)) continue;
-    const program = d.programs[p];
     if (words.length && !words.every((w) => program.toLowerCase().includes(w))) continue;
     const plain = chanceOf(rank, closing, before);
-    if (!plain) continue;
-    const chance = seat.endsWith("(PwD)") ? CAUTIOUS[plain] : plain;
+    const list = plain && (q.exam === "arch" || q.exam === "plan") ? PAPER2[plain] : plain;
+    if (!list) continue;
+    const chance = seat.endsWith("(PwD)") ? CAUTIOUS[list] : list;
     const room = Math.min(closing, before ?? closing) / rank;
     const key = `${i}|${p}`;
     const prev = best.get(key);
@@ -112,13 +130,4 @@ export function reachableSeats(d: JosaaData, q: JosaaQuery): Reach[] {
   return [...best.values()]
     .sort((a, b) => CHANCES.indexOf(a.chance) - CHANCES.indexOf(b.chance) || a.room - b.room || a.institute.localeCompare(b.institute))
     .map(({ room, ...r }) => (void room, r));
-}
-
-/** Candidates who took JEE Main 2026 Paper 1 in at least one session (NTA press release, 20 April 2026). */
-export const JEE_MAIN_CANDIDATES = { year: 2026, appeared: 1_538_468 };
-
-/** NTA percentile → approximate CRL: the share of candidates above it. Real ranks also depend on ties and on next year's number. */
-export function rankFromPercentile(p: number): number | null {
-  if (!(p >= 0 && p <= 100)) return null;
-  return Math.max(1, Math.ceil(((100 - p) / 100) * JEE_MAIN_CANDIDATES.appeared - 1e-6));
 }

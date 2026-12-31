@@ -3,6 +3,7 @@ import type { StudentProfile } from "@/lib/auth/dal";
 import { t, tf } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
 import { Shell, linkCls } from "@/app/ui";
+import { JeeMarksRank } from "./JeeMarksRank";
 
 /** Score range out of 300 from the student's own JEE Main answers (lib/agents/predictor.ts). Always a range. */
 export async function JeePredict({ studentId, profile }: { studentId: string; profile: StudentProfile }) {
@@ -25,6 +26,7 @@ export async function JeePredict({ studentId, profile }: { studentId: string; pr
           <p className="text-xs text-zinc-600 dark:text-zinc-400">{tf(lang, "predictBasis", { n: p.answered, a: pct(p.accuracy), r: pct(p.attemptRate) })}</p>
         </section>
       )}
+      {p.enoughData && p.maxScore === 300 && <JeeMarksRank lang={lang} low={p.low!} high={p.high!} />}
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "predictPartsTitle")}</h2>
         <ul className="flex flex-col gap-1 text-sm">

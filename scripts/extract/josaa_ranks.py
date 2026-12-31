@@ -5,8 +5,9 @@
   python scripts/extract/josaa_ranks.py check <folder>   how often the chance labels were right in the newest year
 
 Source: https://josaa.admissions.nic.in (Opening and Closing Ranks: current year, and previous years' archive).
-Each year: add (year, final round) to ROUNDS. Left out: B.Arch, B.Planning and B.Des (other rank lists), preparatory
-ranks ("123P") and rows without a whole-number closing rank.
+Each year: add (year, final round) to ROUNDS. Left out: preparatory ranks ("123P") and rows without a whole-number
+closing rank. B.Arch and B.Planning outside the IITs use their own rank lists (JEE Main Paper 2A and 2B): the page
+compares them only with that rank (src/lib/admissions/josaa.ts rankListOf).
 """
 import csv, json, math, random, re, sys, time
 from pathlib import Path
@@ -54,6 +55,12 @@ def kind(name):
     return "GFTI"
 
 
+def rank_list(name, prog):
+    if kind(name) == "IIT":
+        return "Advanced"
+    return "Paper 2A" if "Bachelor of Architecture" in prog else "Paper 2B" if "Bachelor of Planning" in prog else "Main"
+
+
 def fetch(folder):
     import requests
     from bs4 import BeautifulSoup
@@ -92,7 +99,7 @@ def load(folder, year):
     out = {}
     for x in csv.DictReader(open(Path(folder) / f"orcr_{year}.csv")):
         prog = x["Academic Program Name"]
-        if not x["Closing Rank"].isdigit() or re.search(r"Bachelor of (Architecture|Planning|Design)", prog):
+        if not x["Closing Rank"].isdigit():
             continue
         out[(x["Institute"], prog, x["Quota"], x["Seat Type"], "F" if x["Gender"].startswith("Female") else "N")] = int(x["Closing Rank"])
     return out
@@ -129,11 +136,11 @@ def check(folder):
         for _ in range(20):
             r = max(1, int(a[k] * math.exp(random.uniform(-0.7, 0.7))))
             label = "high" if r <= 0.85 * lo else "good" if r <= lo else "maybe" if r <= hi else "low" if r <= 1.1 * hi else "none"
-            n = t.setdefault((kind(k[0]) == "IIT", label), [0, 0])
+            n = t.setdefault((rank_list(k[0], k[1]), label), [0, 0])
             n[0] += 1
             n[1] += r <= real
     for k in sorted(t):
-        print("Advanced" if k[0] else "Main", k[1], t[k][0], f"{t[k][1] / t[k][0]:.0%}")
+        print(k[0], k[1], t[k][0], f"{t[k][1] / t[k][0]:.0%}")
 
 
 if __name__ == "__main__":

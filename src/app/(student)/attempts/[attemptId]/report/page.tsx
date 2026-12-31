@@ -17,6 +17,7 @@ import type { Tally } from "@/lib/types";
 import { Shell, Loading, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 import { SLOW_WRONG_SEC, timeAnalysis } from "@/lib/practiceInsights";
 import { RankCard } from "@/app/RankEstimate";
+import { JeeMarksRank } from "@/app/jee/JeeMarksRank";
 import { startTest } from "@/app/(student)/tests/actions";
 import { ForgetAttempt } from "@/app/ForgetAttempt";
 import { detectMisconception } from "@/lib/misconception";
@@ -157,6 +158,7 @@ async function Report({ params }: { params: Params }) {
       )}
 
       {r.total.maxScore === 720 && <RankCard lang={lang} score={r.total.score} />}
+      {d.pattern.exam === "jee-main" && r.total.maxScore === 300 && <JeeMarksRank lang={lang} low={r.total.score} />}
 
       {ta && (
         <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900">

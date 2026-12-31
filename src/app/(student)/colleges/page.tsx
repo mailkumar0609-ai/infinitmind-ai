@@ -24,14 +24,14 @@ const LIMIT = 100;
 
 async function Colleges({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { profile } = await requireStudent("/colleges");
+  const { user, profile } = await requireStudent("/colleges");
   const lang = profile.preferredLanguage;
   if (profile.exam === "jee-main") {
     const [a, b] = JOSAA.years;
     return (
       <Shell nav title={t(lang, "jcoTitle")} lang={lang}>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "jcoHelp", { a: a.year, b: b.year })}</p>
-        <JeeColleges lang={lang} states={statesOf(JOSAA)} years={[a.year, b.year]} />
+        <JeeColleges lang={lang} states={statesOf(JOSAA)} years={[a.year, b.year]} userId={user.id} marks={/^\d{1,3}$/.test(one(sp.marks) ?? "") ? one(sp.marks) : undefined} />
         <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {tf(lang, "jcoSource", { a: a.year, ra: a.round, b: b.year, rb: b.round })}{" "}
           <a href="https://josaa.nic.in" className={linkCls} target="_blank" rel="noopener noreferrer">

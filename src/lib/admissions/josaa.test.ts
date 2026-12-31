@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import raw from "../../../data/processed/josaa_closing.json";
-import { chanceOf, quotaOpen, rankFromPercentile, reachableSeats, statesOf, type JosaaData, type JosaaQuery } from "./josaa";
+import { chanceOf, quotaOpen, rankListOf, reachableSeats, statesOf, type JosaaData, type JosaaQuery } from "./josaa";
 
 const d = raw as unknown as JosaaData;
 const GOA = "National Institute of Technology Goa";
@@ -60,12 +60,16 @@ describe("official data", () => {
     expect(pwd.length).toBeGreaterThan(20);
     expect(pwd.every((r) => r.seat === "OPEN (PwD)" && r.chance !== "high")).toBe(true);
   });
-  it("leaves out architecture and planning (another rank list)", () => expect(d.programs.some((p) => /Bachelor of (Architecture|Planning|Design)/.test(p))).toBe(false));
-});
-
-it("turns a percentile into an approximate rank", () => {
-  expect(rankFromPercentile(99)).toBe(15385);
-  expect(rankFromPercentile(100)).toBe(1);
-  expect(rankFromPercentile(101)).toBeNull();
-  expect(rankFromPercentile(Number("x"))).toBeNull();
+  it("compares B.Arch and B.Planning only with their own rank, one label lower", () => {
+    const arch = reachableSeats(d, { ...q, exam: "arch", rank: 300 });
+    expect(arch.length).toBeGreaterThan(10);
+    expect(arch.every((r) => r.program.includes("Bachelor of Architecture") && r.kind !== "IIT" && r.chance !== "high")).toBe(true);
+    const plan = reachableSeats(d, { ...q, exam: "plan", rank: 150 });
+    expect(plan.map((r) => r.institute)).toContain("School of Planning & Architecture, New Delhi");
+    expect(plan.every((r) => r.program.includes("Bachelor of Planning"))).toBe(true);
+    expect(reachableSeats(d, q).some((r) => /Bachelor of (Architecture|Planning)/.test(r.program))).toBe(false);
+    expect(reachableSeats(d, { ...q, exam: "advanced", rank: 15000, branch: "architecture (5" }).length).toBeGreaterThan(0);
+    expect(rankListOf("IIT", "Architecture (5 Years, Bachelor of Architecture)")).toBe("advanced");
+    expect(rankListOf("NIT", "Naval Architecture (4 Years, Bachelor of Technology)")).toBe("main");
+  });
 });
