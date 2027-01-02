@@ -62,12 +62,17 @@ describe("who sees what", () => {
     expect(new Set(s.map((x) => x.seat))).toEqual(new Set(["OPEN", "BC-I", "BC-II"]));
     expect(d.institutes.map((i) => i[0]).join(" ")).not.toMatch(/\d{7,}/);
   });
+  it("Maharashtra: all-India seats for every state, the percentile turned into a rank", () => {
+    // COEP computer science, round 4 of 2026: 98.9463580 percentile = about rank 16,211
+    expect(of({ rank: 13000 }, "maharashtra").find((s) => s.institute.startsWith("COEP") && s.program === "Computer Science and Engineering")).toMatchObject({ closing: 16211, fit: "clear", quota: "AI" });
+    expect(of({ rank: 1_400_000 }, "maharashtra").every((s) => s.closing === 0 || s.closing > 1_200_000)).toBe(true);
+  });
   it("keeps architecture apart, and has nothing for JEE Advanced", () => {
     expect(of({ exam: "arch", rank: 500 }, "csab").every((s) => s.program.includes("Bachelor of Architecture"))).toBe(true);
     expect(of({}, "csab").some((s) => s.program.includes("Bachelor of Architecture"))).toBe(false);
     expect(otherSeats(d, { ...q, exam: "advanced" })).toEqual([]);
   });
-  it("names no route for a state whose list is in the app", () => expect(d.sources.some((s) => s.state && s.state in STATE_ROUTES)).toBe(false));
+  it("names no route for a state whose list is in the app (Maharashtra: only its all-India seats are)", () => expect(d.sources.some((s) => s.state && s.state !== "Maharashtra" && s.state in STATE_ROUTES)).toBe(false));
 });
 
 describe("remember on this phone", () => {

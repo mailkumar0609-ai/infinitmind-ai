@@ -2,7 +2,7 @@
 
   python scripts/extract/state_ranks.py fetch <folder>   official files → <folder>
   python scripts/extract/state_ranks.py build <folder>   → data/processed/state_closing.json
-  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP, Chandigarh)
+  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP, Chandigarh, Maharashtra)
 
 Every list here except Bihar's is on the JEE Main common rank (CRL), for every category; the official files say so
 (Delhi: "Based on JEE(Main) - All India Over All Rank", MP: "Based on JEE Main Common Merit Rank") or the numbers show it.
@@ -29,6 +29,10 @@ FILES = {
     "ojee_2025": "https://cdnbbsr.s3waas.gov.in/s36832a7b24bc06775d02b7406880b93fc/uploads/2026/05/202605181631301089.pdf",
     "bihar_2026": "https://bceceboard.bihar.gov.in/pdf_Web/UGEAC26_OCR_R2.pdf",
     **{f"jharkhand_2026_{n}": f"https://jceceb.jharkhand.gov.in/download/{k}.pdf" for n, k in (("merit", 2039), (1, 2040), (2, 2050), (3, 2064), (4, 2078))},
+    **{f"maharashtra_2026_{n}": f"https://cappublicdocs2026.blob.core.windows.net/documents/2026ENGG_CAP{n}_AI_CutOff.pdf" for n in (1, 2, 3, 4)},
+    "maharashtra_2026_names1": "https://cappublicdocs2026.blob.core.windows.net/documents/2026ENGG_CAP1_MH_CutOff_V1.pdf",
+    "maharashtra_2026_names2": "https://cappublicdocs2026.blob.core.windows.net/documents/2026ENGG_CAP2_MH_CutOff.pdf",
+    **{f"maharashtra_2025_{n}": f"https://fe2026.mahacet.org/2025/2025ENGG_CAP{n}_AI_CutOff.pdf" for n in (1, 2, 3, 4)},
 }
 SOURCES = [
     {"id": "csab", "state": None, "year": NOW, "round": "special round 2", "url": "https://csab.nic.in", "ranks": "crl"},
@@ -39,9 +43,12 @@ SOURCES = [
     {"id": "odisha", "state": "Odisha", "year": BEFORE, "round": "final", "url": "https://ojee.nic.in", "ranks": "crl"},
     {"id": "bihar", "state": "Bihar", "year": NOW, "round": "round 2", "url": "https://bceceboard.bihar.gov.in", "ranks": "own"},
     {"id": "jharkhand", "state": "Jharkhand", "year": NOW, "round": "rounds 1 to 4", "url": "https://jceceb.jharkhand.gov.in", "ranks": "crl"},
+    {"id": "maharashtra", "state": "Maharashtra", "year": NOW, "round": "rounds 1 to 4", "url": "https://fe2026.mahacet.org", "ranks": "crl"},
 ]
 # JEE Main 2025 had 14,75,103 candidates; higher numbers in Odisha's list belong to the Special OJEE list, used after JEE Main ranks ran out
 JEE_LAST_2025 = 1_475_103
+# students of JEE Main Paper 1 (NTA press releases; same numbers as src/config/jeeRank.ts)
+JEE_CANDIDATES = {2026: 1_538_468, 2025: 1_475_103}
 
 
 def fetch(folder):
@@ -381,6 +388,41 @@ def jharkhand(folder, year):
     print("Jharkhand: rows without a JEE Main rank in the merit list:", lost)
 
 
+def maharashtra(folder, year):
+    """All-India seats. The list prints the JEE Main percentile of the last student, turned into a rank by NTA's own formula, so these ranks
+    are approximate. Seats go to JEE Main students first; a seat that went to an MHT-CET student was open to every JEE Main rank."""
+    import pdfplumber, subprocess
+    names, close, full = {}, {}, {}
+    for n in (1, 2):  # the lists of the state's own seats print every branch name in full, under the same code
+        text = subprocess.run(["pdftotext", "-layout", str(Path(folder) / f"maharashtra_{NOW}_names{n}.pdf"), "-"], capture_output=True, text=True, check=True).stdout
+        full.update({m[1]: re.sub(r"\s+", " ", m[2]).strip() for m in re.finditer(r"^ *(\d{10}) - (.+)$", text, re.M)})
+    for n in (1, 2, 3, 4):
+        with pdfplumber.open(Path(folder) / f"maharashtra_{year}_{n}.pdf") as pdf:
+            for page in pdf.pages:
+                for t in page.extract_tables():
+                    for r in t:
+                        r = [re.sub(r"\s+", " ", c or "").strip() for c in r]
+                        m = re.fullmatch(r"\d+ \(([\d.]+)\)", r[1]) if len(r) == 8 else None
+                        if not m or not r[6].startswith("AI to AI") or r[5].startswith("NEET"):
+                            continue
+                        if r[4]:  # a long college name can run into the next cell: the code finds the clean one
+                            names.setdefault(r[2], {}).setdefault((re.sub(r"^\d+ - ", "", r[3]), r[4]), 0)
+                            names[r[2]][(re.sub(r"^\d+ - ", "", r[3]), r[4])] += 1
+                        rank = 0 if r[5].startswith("MHT-CET") else round((100 - float(m[1])) / 100 * JEE_CANDIDATES[year]) + 1
+                        close[r[2]] = 0 if rank == 0 or close.get(r[2]) == 0 else max(rank, close.get(r[2], 0))
+    print("Maharashtra: seats dropped because no clean name was found:", len(close.keys() - names.keys()))
+    cut = 0
+    for code, rank in close.items():
+        if code in names:
+            inst, prog = max(names[code], key=lambda k: names[code][k])
+            prog = full.get(code, prog)
+            if prog.count("(") != prog.count(")"):
+                cut += 1
+                continue
+            yield inst, re.sub(r"\bEngg\b\.?", "Engineering", nice(re.sub(r"(?<=\w)\(", " (", prog).replace("( ", "("))), "AI", "OPEN", "N", rank
+    print("Maharashtra: seats dropped because the branch name is cut off:", cut)
+
+
 def build(folder):
     rows, inst, prog = [], {}, {}
     for s, src in enumerate(SOURCES):
@@ -403,12 +445,12 @@ def build(folder):
 
 def check(folder):
     random.seed(1)
-    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp), ("chandigarh", chandigarh)]:
+    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp), ("chandigarh", chandigarh), ("maharashtra", maharashtra)]:
         try:
             old, new = {}, {}
             for year, got in ((BEFORE, old), (NOW, new)):
                 for x in f(folder, year):  # some files have a row for every round
-                    got[x[:5]] = max(x[5], got.get(x[:5], 0))
+                    got[x[:5]] = max(x[5], got.get(x[:5], 0)) if x[5] else 0
         except FileNotFoundError:
             print(name, "no older file")
             continue
@@ -420,7 +462,7 @@ def check(folder):
                 if label:
                     n = t.setdefault(label, [0, 0])
                     n[0] += 1
-                    n[1] += r <= new[k]
+                    n[1] += new[k] == 0 or r <= new[k]
         print(name, len(old.keys() & new.keys()), "groups in both years", {k: f"{v[1] / v[0]:.0%}" for k, v in sorted(t.items())})
 
 
