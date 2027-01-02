@@ -189,8 +189,8 @@ export async function checkAnswers(testId: string, rows: ResponseRow[]): Promise
 export interface Why {
   /** checked worked solution (may hold maths between $ signs) */
   solution: string | null;
-  /** written by AI and matched with the official key (not proved by code or NCERT passages) */
-  byAi: boolean;
+  /** how the solution was proved: every step by code, from cited NCERT passages, or AI-written and equal to the official key */
+  proof: "code" | "ncert" | "ai";
   passage: { heading: string; content: string; chapterId: string } | null;
 }
 
@@ -202,10 +202,11 @@ export async function whyFor(questionId: string, lang: Lang): Promise<Why> {
     db.from("question_chunks").select("rank, score, linked_by, ncert_chunks(heading, content, chapter_id)").eq("question_id", questionId),
   ]);
   const stored = (ex ?? []).find((x) => x.lang === lang) ?? ex?.[0];
+  const by = String(stored?.checked_by ?? "");
   const solution = stored?.body ?? jeeSolution(questionId)?.body ?? null;
   const best = passagesToShow(
     (links ?? []).filter((l) => l.ncert_chunks).map((l) => ({ rank: l.rank as number, score: l.score as number | null, linkedBy: l.linked_by as string | null, chunk: l.ncert_chunks as unknown as { heading: string | null; content: string; chapter_id: string } })),
     1,
   )[0]?.chunk;
-  return { solution, byAi: !stored || String(stored.checked_by ?? "").endsWith("official-key"), passage: best ? { heading: best.heading ?? "", content: best.content, chapterId: best.chapter_id } : null };
+  return { solution, proof: !stored || by.endsWith("official-key") ? "ai" : by.startsWith("code:") ? "code" : "ncert", passage: best ? { heading: best.heading ?? "", content: best.content, chapterId: best.chapter_id } : null };
 }

@@ -94,7 +94,7 @@ export async function answerRound(attemptId: string, a: RoundAnswer): Promise<Fe
     why: why.solution ? (
       <>
         <MathText>{why.solution}</MathText>
-        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">{t(lang, why.byAi ? "solJeeChecked" : "solConceptChecked")}</p>
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">{t(lang, why.proof === "ai" ? "solJeeChecked" : why.proof === "code" ? "solCalcChecked" : "solConceptChecked")}</p>
       </>
     ) : why.passage ? (
       <>
