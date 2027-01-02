@@ -3308,3 +3308,11 @@ upload them); the student picks NEET or JEE at signup.
   so 2024–2026 stay unseen; unseen questions first, chapters spread. Results of both papers are added and compared with the official 2026 qualifying percentages (jeeadv.ac.in press release).
   Sections with too few questions of the printed marks use the same type from other years, so the maximum differs a little from 360; percentages are used.
 - Not done: nobody has taken a mock on the live site yet. Next: more Advanced questions per chapter, JEE Advanced as its own goal, a teacher's look at the content.
+
+## 2027-01-02: every JEE chapter now has an Advanced-type question
+
+- 52 more original "one or more correct" questions (`src/content/jee/advanced2.ts`), so all 73 chapters with notes have at least one exam-type question (76 in all with `advanced.ts`).
+  Each option has its own reason. Keys are made from the truth of each option and worked out again in `checks.advanced2.ts` (numerical or by counting; a few chemistry facts are
+  only stated or compared with measured values). The number of true options varies (2 to 4), so it cannot be guessed.
+- Sets like linear programming that no official JEE question in our bank covers have no question.
+- Solver: two solutions by Gemini Helium and four by Particle-1 so far, no failures. Next: teacher's look, JEE Advanced as its own goal, Hindi notes.
