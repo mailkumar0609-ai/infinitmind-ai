@@ -180,10 +180,10 @@ export async function listTests(studentId: string, exam: ExamId = "neet"): Promi
       .select("id, title, duration_min, created_at, created_for, exam, is_round, test_questions(count)")
       .order("title", { ascending: false }),
     supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
-    supabase.from("weekly_mocks").select("test_id"),
+    supabase.from("weekly_mocks").select("test_id, test2_id"),
   ]);
   // Weekly all-India mocks have their own page (/mock); daily missions live on /today.
-  const weeklyIds = new Set((weekly ?? []).map((w) => w.test_id as string));
+  const weeklyIds = new Set((weekly ?? []).flatMap((w) => [w.test_id as string, w.test2_id as string | null]));
   const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string) && !t.is_round && (t.exam === exam || (exam === "jee-main" && t.exam === "jee-advanced")));
   // Time limits of ALL visible tests (including weekly mocks), so open attempts are only closed when really expired.
   const durations = new Map((allTests ?? []).map((t) => [t.id as string, t.duration_min as number]));

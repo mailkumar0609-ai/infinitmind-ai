@@ -8,6 +8,7 @@ import type { MarkingResult } from "@/lib/types";
 
 /** The JEE pages with made-up data: they render in both languages, with every text key filled in. */
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/jee/advancedWeeklyServer", () => ({ getAdvancedWeekly: async () => ({ closesAt: "2027-01-03T18:30:00Z", total: null, rank: { rank: 3, participants: 7 }, papers: [1, 2].map((paper) => ({ testId: `w${paper}`, paper, state: "new", attemptId: null, score: null, maxScore: null })) }) }));
 vi.mock("next/server", () => ({ after: () => undefined }));
 vi.mock("@/lib/realResultsServer", () => ({
   keepPrediction: async () => undefined,

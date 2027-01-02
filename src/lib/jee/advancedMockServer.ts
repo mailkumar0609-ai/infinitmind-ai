@@ -8,7 +8,7 @@ import { MAX_BUILDS_PER_DAY } from "@/lib/tests/builder";
 import type { MarkingResult } from "@/lib/types";
 
 /** Official questions with a usable key and a chapter of the current syllabus. Shared by all students. */
-async function mockPool(): Promise<AdvancedQuestion[]> {
+export async function mockPool(): Promise<AdvancedQuestion[]> {
   "use cache";
   cacheLife("minutes");
   const db = getSupabaseAdminServer();

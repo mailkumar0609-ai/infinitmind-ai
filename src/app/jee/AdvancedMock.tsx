@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { JEE_ADVANCED_MOCK } from "@/config/neetPattern";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
+import { PLACE_MIN } from "@/app/MockPlace";
+import type { AdvancedWeeklyView } from "@/lib/jee/advancedWeeklyServer";
 import type { AdvancedMockView } from "@/lib/jee/advancedMockServer";
 import { startAdvancedMock, startTest } from "@/app/(student)/tests/actions";
 import { buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
@@ -38,11 +40,24 @@ export function AdvancedMock({ lang, mocks, canStart, error }: { lang: Lang; moc
   );
 }
 
+/** This week's papers, the same for every student. The place is shown from PLACE_MIN students on. */
+export function AdvancedWeekly({ lang, w, canStart }: { lang: Lang; w: AdvancedWeeklyView; canStart: boolean }) {
+  const closes = new Date(Date.parse(w.closesAt) - 1000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return (
+    <section id="advanced-weekly" className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
+      <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "jaWeekTitle")}</h2>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{tf(lang, "jaWeekHelp", { d: closes })}</p>
+      {w.rank && <p className="font-semibold tabular-nums">{w.rank.participants >= PLACE_MIN ? tf(lang, "mockRank", { r: w.rank.rank, n: w.rank.participants }) : tf(lang, "jaWeekFew", { n: w.rank.participants, min: PLACE_MIN })}</p>}
+      <MockResult lang={lang} m={{ n: 0, papers: w.papers, total: w.total }} canStart={canStart} />
+    </section>
+  );
+}
+
 function MockResult({ lang, m, canStart }: { lang: Lang; m: AdvancedMockView; canStart: boolean }) {
   const { year, lists } = JEE_ADVANCED_MOCK.qualify;
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-semibold">{tf(lang, "jaMockN", { n: m.n })}</p>
+      {m.n > 0 && <p className="font-semibold">{tf(lang, "jaMockN", { n: m.n })}</p>}
       <ul className="flex flex-col divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
         {m.papers.map((p) => (
           <li key={p.testId} className="flex min-h-12 items-center justify-between gap-3 py-2">

@@ -11,6 +11,7 @@ import { chapterWeightsFromForecast, predictPaper, type PaperPrediction } from "
 import type { MarkingResult } from "@/lib/types";
 import { loadShared, logEvent, type Shared } from "./missions";
 import { getSessionUser } from "@/lib/auth/dal";
+import { recordAdvancedWeekly } from "@/lib/jee/advancedWeeklyServer";
 import { predictionIsFresh } from "@/lib/agents/predictionFreshness";
 
 /**
@@ -80,8 +81,9 @@ export async function ensureWeeklyMock(db: SupabaseClient = getSupabaseAdminServ
 
 /** After marking: the student's first attempt submitted inside the week counts for rank. */
 export async function recordMockResult(db: SupabaseClient, studentId: string, attemptId: string, testId: string, result: MarkingResult, submittedAt: string) {
-  const { data: mock } = await db.from("weekly_mocks").select("id, opens_at, closes_at").eq("test_id", testId).maybeSingle();
+  const { data: mock } = await db.from("weekly_mocks").select("id, opens_at, closes_at, test_id, test2_id").or(`test_id.eq.${testId},test2_id.eq.${testId}`).maybeSingle();
   if (!mock) return;
+  if (mock.test2_id) return recordAdvancedWeekly(db, studentId, mock);
   const t = Date.parse(submittedAt);
   if (t < Date.parse(mock.opens_at) || t > Date.parse(mock.closes_at)) return;
   await db

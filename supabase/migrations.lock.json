@@ -72,5 +72,6 @@
  "0071_journey.sql": "31959074aac7bff7b1d7fc21a069d235aa34eba3c92b0433b6ac0dad36ae55ef",
  "0072_challenge_rescue.sql": "93512356296f9f2f960ebf344d19e9b3d118998996635212f03ecdf1ad9d335e",
  "0073_drafts_difficulty_results_reviews.sql": "cd0e509600a33983078ef3bf1b8b8c017111153869f30943abc61e5bf2ff59ad",
- "0074_teacher_ok.sql": "7d2be06eb8778c8287cd4bba6cc2af699d11b8d1e1248e76cccf6ea3a6297bca"
+ "0074_teacher_ok.sql": "7d2be06eb8778c8287cd4bba6cc2af699d11b8d1e1248e76cccf6ea3a6297bca",
+ "0075_weekly_advanced_mock.sql": "554089f0f5cffb4b0c1c77a6d8d78b1156228705dc1b138361b1b87742a4bc0e"
 }

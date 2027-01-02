@@ -4,14 +4,15 @@ import { getMockView } from "@/lib/agent/weeklyMock";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { getAdvancedMocks } from "@/lib/jee/advancedMockServer";
 import { MockPlace } from "@/app/MockPlace";
-import { AdvancedMock } from "./AdvancedMock";
+import { getAdvancedWeekly } from "@/lib/jee/advancedWeeklyServer";
+import { AdvancedMock, AdvancedWeekly } from "./AdvancedMock";
 import { startTest } from "@/app/(student)/tests/actions";
 import { Shell, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 
 /** The weekly all-India JEE Main mock: one 75-question paper of official questions for every JEE student. */
 export async function JeeMock({ profile, userId, error }: { profile: StudentProfile; userId: string; error?: string }) {
   const lang = profile.preferredLanguage;
-  const [consent, v, advanced] = await Promise.all([getConsentState(profile), getMockView("jee-main"), getAdvancedMocks(userId)]);
+  const [consent, v, advanced, weekly] = await Promise.all([getConsentState(profile), getMockView("jee-main"), getAdvancedMocks(userId), profile.jeeGoal === "advanced" ? getAdvancedWeekly().catch(() => null) : null]);
   const known = (["errBuildLimit", "errNotEnough", "errBuildFailed"] as MsgKey[]).find((k) => k === error) ?? null;
   const closes = v.closesAt
     ? new Date(Date.parse(v.closesAt) - 1000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
@@ -20,6 +21,7 @@ export async function JeeMock({ profile, userId, error }: { profile: StudentProf
   const advancedMock = <AdvancedMock lang={lang} mocks={advanced} canStart={consent.tracking} error={known} />;
   return (
     <Shell nav title={t(lang, first ? "tileMock" : "jeeMockTitle")} lang={lang}>
+      {weekly && <AdvancedWeekly lang={lang} w={weekly} canStart={consent.tracking} />}
       {first && advancedMock}
       {first && <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "jeeMockTitle")}</h2>}
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "jeeMockHelp")}</p>
