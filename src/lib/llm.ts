@@ -156,7 +156,7 @@ export function freeTestModels(env: Record<string, string | undefined> = process
 }
 
 /** Free OpenRouter models that can read a picture (checked 2027-01-02); a text-only one refuses, and a refusal uses up a request. */
-export const FREE_PICTURE_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
+export const FREE_PICTURE_MODELS = ["particle-ai/particle-1:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
 const readsPictures = (m: string) => m.startsWith("gemini-") || FREE_PICTURE_MODELS.includes(m);
 
 /** Free models are shared by everyone and often full: a refused call goes to the next one, and a full one is left alone for a minute. */
