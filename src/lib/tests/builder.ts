@@ -4,7 +4,7 @@ import { cacheLife } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, DIAGNOSTIC_PATTERN, EXAM_SUBJECTS, JEE_MAIN_PATTERN, MOCK_PATTERNS, type ExamId, type MockScope, type SubjectId } from "@/config/neetPattern";
-import { pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
+import { pickAdvanced, pickQuestions, wantedBy, type BuildRequest, type PoolQuestion } from "@/lib/agents/testBuilder";
 import type { Lang } from "@/lib/i18n";
 
 /**
@@ -151,18 +151,63 @@ export function diagnosticRequest(): BuildRequest {
   return { kind: "mock", sections: DIAGNOSTIC_PATTERN.sections };
 }
 
+/** JEE Advanced: two papers of 180 minutes with about 54 questions each. */
+const ADVANCED_MINUTES_PER_QUESTION = 180 / 54;
+
+/** Official JEE Advanced questions that can be asked, by chapter, newest paper first. Shared by all students. */
+async function cachedAdvanced(): Promise<{ id: string; chapter_id: string }[]> {
+  "use cache";
+  cacheLife("minutes");
+  const admin = getSupabaseAdminServer();
+  const rows = await pageAll<{ id: string; chapter_id: string }>((from, to) =>
+    admin
+      .from("questions")
+      .select("id, chapter_id")
+      .eq("exam", "jee-advanced")
+      .eq("status", "approved")
+      .neq("key_status", "disputed")
+      .or("answer.not.is.null,answer_numeric.not.is.null,answer_multi.not.is.null")
+      .not("chapter_id", "is", null)
+      .order("id", { ascending: false })
+      .range(from, to),
+  );
+  return rows;
+}
+
+/** How many JEE Advanced questions each chapter has. */
+export async function getAdvancedCounts(): Promise<Record<string, number>> {
+  const n: Record<string, number> = {};
+  for (const q of await cachedAdvanced()) n[q.chapter_id] = (n[q.chapter_id] ?? 0) + 1;
+  return n;
+}
+
+/** A chapter test of official JEE Advanced questions: unseen ones first, newest papers first, chapters in turn. */
+export async function createAdvancedTest(studentId: string, chapterIds: string[], count: number, lang: Lang): Promise<BuildOutcome> {
+  const admin = getSupabaseAdminServer();
+  const pool = (await cachedAdvanced()).filter((q) => chapterIds.includes(q.chapter_id));
+  const answered = await pageAll<{ question_id: string }>((from, to) =>
+    admin.from("responses").select("question_id, attempts!inner(student_id)").eq("attempts.student_id", studentId).or("chosen.not.is.null,numeric_answer.not.is.null,chosen_multi.not.is.null").order("question_id").range(from, to),
+  );
+  const ids = pickAdvanced(pool, new Set(answered.map((a) => a.question_id)), count);
+  if (ids.length < Math.min(count, 5)) return { ok: false, error: "errNotEnough" };
+  const names = new Map((await loadChapters(admin, "jee-main")).map((c) => [c.id, (lang === "hi" && c.name_hi) || c.name_en]));
+  const shown = chapterIds.filter((c) => pool.some((q) => q.chapter_id === c)).map((c) => names.get(c) ?? c);
+  const out = await createQuestionListTest(studentId, ids, `JEE Advanced · ${shown.slice(0, 2).join(", ")}${shown.length > 2 ? ` +${shown.length - 2}` : ""}`, undefined, "jee-advanced");
+  return out.ok ? { ...out, shortBy: count - ids.length } : out;
+}
+
 /**
  * A test from a fixed list of questions (mistake revision). Only questions that are still approved and usable are
  * kept, in the order given; same daily build limit as other built tests.
  */
-export async function createQuestionListTest(studentId: string, questionIds: string[], title: string, minutesPerQuestion?: number, exam: ExamId = "neet"): Promise<BuildOutcome> {
+export async function createQuestionListTest(studentId: string, questionIds: string[], title: string, minutesPerQuestion?: number, exam: ExamId | "jee-advanced" = "neet"): Promise<BuildOutcome> {
   const admin = getSupabaseAdminServer();
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", since);
   if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
 
-  const perQuestion = minutesPerQuestion ?? EXAM_MINUTES_PER_QUESTION[exam];
-  const usable = exam === "jee-main" ? await usableJee(admin, questionIds) : new Set((await cachedApprovedQuestions()).map((q) => q.id));
+  const perQuestion = minutesPerQuestion ?? (exam === "jee-advanced" ? ADVANCED_MINUTES_PER_QUESTION : EXAM_MINUTES_PER_QUESTION[exam]);
+  const usable = exam !== "neet" ? await usableJee(admin, questionIds) : new Set((await cachedApprovedQuestions()).map((q) => q.id));
   const ids = [...new Set(questionIds)].filter((id) => usable.has(id));
   if (ids.length === 0) return { ok: false, error: "errNotEnough" };
 

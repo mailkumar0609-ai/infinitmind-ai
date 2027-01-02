@@ -28,13 +28,28 @@ interface Solved {
   picture: string;
 }
 
-/** Official questions of the chapter that have a worked solution (RLS: approved questions of the student's exam only). */
-async function solvedQuestions(chapterId: string): Promise<Solved[]> {
-  const { data } = await (await getSupabaseServer()).from("questions").select("id, diagram_path").eq("chapter_id", chapterId).eq("picture_only", true).in("id", JEE_SOLVED_IDS).order("id", { ascending: false });
-  return (data ?? []).flatMap((x) => {
-    const s = jeeSolution(x.id as string);
-    return s && x.diagram_path ? [{ id: s.id, body: s.body, picture: `/${(x.diagram_path as string).replace(/^\/+/, "")}` }] : [];
-  });
+const SOLVED_SHOWN = 20;
+
+/** Official questions of the chapter with a worked solution, newest first (RLS: approved questions of the student's exam, live solutions). */
+async function solvedQuestions(chapterId: string, lang: Lang): Promise<Solved[]> {
+  const db = await getSupabaseServer();
+  const [{ data: own }, { data: stored }] = await Promise.all([
+    db.from("questions").select("id, diagram_path").eq("chapter_id", chapterId).eq("picture_only", true).in("id", JEE_SOLVED_IDS),
+    db
+      .from("question_explanations")
+      .select("question_id, lang, body, questions!inner(chapter_id, diagram_path, picture_only)")
+      .eq("questions.chapter_id", chapterId)
+      .eq("questions.picture_only", true)
+      .like("checked_by", "%official-key")
+      .is("withdrawn_at", null)
+      .order("question_id", { ascending: false })
+      .limit(SOLVED_SHOWN * 2),
+  ]);
+  const out = new Map<string, Solved>();
+  const add = (id: string, body: string | undefined, path: string | null) => body && path && out.set(id, { id, body, picture: `/${path.replace(/^\/+/, "")}` });
+  for (const x of stored ?? []) if (x.lang === lang || !out.has(x.question_id as string)) add(x.question_id as string, x.body as string, (x.questions as unknown as { diagram_path: string | null }).diagram_path);
+  for (const x of own ?? []) if (!out.has(x.id as string)) add(x.id as string, jeeSolution(x.id as string)?.body, x.diagram_path as string | null);
+  return [...out.values()].sort((a, b) => b.id.localeCompare(a.id)).slice(0, SOLVED_SHOWN);
 }
 
 async function Note({ params }: { params: Promise<{ chapterId: string }> }) {
@@ -45,7 +60,7 @@ async function Note({ params }: { params: Promise<{ chapterId: string }> }) {
   if (!note) notFound();
   const lang = profile.preferredLanguage;
   const db = await getSupabaseServer();
-  const [{ data: ch }, solved] = await Promise.all([db.from("chapters").select("name_en, name_hi").eq("id", chapterId).maybeSingle(), solvedQuestions(chapterId)]);
+  const [{ data: ch }, solved] = await Promise.all([db.from("chapters").select("name_en, name_hi").eq("id", chapterId).maybeSingle(), solvedQuestions(chapterId, profile.preferredLanguage)]);
   const name = ((lang === "hi" && ch?.name_hi) || ch?.name_en || t(lang, "jnTitle")) as string;
   return (
     <Shell nav title={name} lang={lang}>
@@ -133,6 +148,9 @@ export function NoteBody({ lang, note, solved }: { lang: Lang; note: JeeNote; so
       <div className="flex flex-wrap items-center gap-4">
         <Link href={`/tests/new?chapter=${note.chapterId}`} className={buttonCls}>
           {t(lang, "jnTest")}
+        </Link>
+        <Link href={`/tests/new?chapter=${note.chapterId}&level=advanced`} className={linkCls}>
+          {t(lang, "jnTestAdv")}
         </Link>
         <Link href="/notes" className={linkCls}>
           {t(lang, "jnTitle")}

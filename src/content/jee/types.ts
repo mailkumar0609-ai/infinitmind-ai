@@ -25,3 +25,16 @@ export interface JeeNote {
   practice: Practice[];
 }
 export const r = String.raw;
+
+/** Short ways to write the chapter files. Ideas: [heading, ...points]. */
+export const num = (id: string, level: Practice["level"], q: string, key: number | [number, number], sol: string): Practice => ({ id, level, kind: "num", q, key: typeof key === "number" ? [key, key] : key, sol });
+export const one = (id: string, level: Practice["level"], q: string, options: Practice["options"], key: string, sol: string): Practice => ({ id, level, kind: "one", q, options, key, sol });
+export const multi = (id: string, level: Practice["level"], q: string, options: Practice["options"], key: string, sol: string): Practice => ({ id, level, kind: "multi", q, options, key, sol });
+export const note = (chapterId: string, asks: string, ideas: string[][], spot: [string, string][], traps: string[], practice: Practice[]): JeeNote => ({
+  chapterId,
+  asks,
+  ideas: ideas.map(([h, ...p]) => ({ h, p })),
+  spot,
+  traps,
+  practice,
+});

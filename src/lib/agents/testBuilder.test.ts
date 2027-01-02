@@ -81,3 +81,11 @@ describe("pickQuestions", () => {
     expect(r.shortBy).toBe(10);
   });
 });
+
+it("JEE Advanced test: chapters in turn, unseen first", async () => {
+  const { pickAdvanced } = await import("./testBuilder");
+  const pool = [["a1", "x"], ["a2", "x"], ["a3", "x"], ["b1", "y"]].map(([id, chapter_id]) => ({ id, chapter_id }));
+  expect(pickAdvanced(pool, new Set(["a1"]), 3)).toEqual(["a2", "b1", "a3"]);
+  expect(pickAdvanced(pool, new Set(), 10)).toHaveLength(4);
+  expect(pickAdvanced([], new Set(), 5)).toEqual([]);
+});

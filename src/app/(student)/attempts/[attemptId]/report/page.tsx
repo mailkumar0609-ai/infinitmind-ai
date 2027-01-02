@@ -533,13 +533,13 @@ async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, S
   const { data } = await (await getSupabaseServer()).from("question_explanations").select("question_id, lang, answer, body, sources, checked_by").in("question_id", ids).is("withdrawn_at", null);
   for (const r of data ?? []) {
     const prev = out.get(r.question_id as string);
-    if (prev && prev.lang === lang) continue;
+    if (prev && (prev.lang === lang || (prev.official && r.lang !== lang))) continue;
     out.set(r.question_id as string, {
       body: r.body as string,
       answer: r.answer as string,
       lang: r.lang as string,
       calc: String(r.checked_by ?? "").startsWith("code:"),
-      official: false,
+      official: String(r.checked_by ?? "").endsWith("official-key"),
       sources: ((r.sources as { n: number; heading: string | null }[]) ?? []).map((x) => ({ n: x.n, heading: x.heading })),
     });
   }

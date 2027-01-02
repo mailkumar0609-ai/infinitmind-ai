@@ -3267,3 +3267,16 @@ upload them); the student picks NEET or JEE at signup.
 - Maths is drawn with KaTeX on the server (`src/app/MathText.tsx`). 2024 Advanced P2 Q41 (peroxide link) moved to p-block.
 - Not there: Hindi text of these notes, the other ~55 chapters, 3,725 official solutions, 737 official questions without a chapter.
 - Unsure: no teacher has read the notes. Level was judged by comparison with real papers, not by student results.
+
+## 2027-01-02: JEE for the whole syllabus
+
+- **Notes and practice for 73 chapters** (20 + 25 + 19 new: `maths2.ts`, `physics2.ts`, `chemistry2.ts`). 2 new questions per new chapter (one Main, one
+  Advanced level); 164 practice questions in all. Second way to every key in `checks.*.ts`; fact questions in Chemistry are checked against a separate table.
+  Not written: 3D introduction and Probability of Class 11 (joined with the Class 12 chapters, no official questions filed there).
+- **JEE Advanced chapter tests:** `/tests/new` has a level choice; `createAdvancedTest` uses official questions, unseen first, with their own marks
+  (single, multiple-correct, numerical). Saved as `tests.exam = 'jee-advanced'`, so they do not change the JEE Main score forecast.
+- **JEE solver** (`agents/jeeSolver.ts`, `agent/jeeSolutionsServer.ts`): reads the picture without the key; kept only when its answer equals the official
+  key, a second check finds no mistake and every formula can be drawn. Also files questions without a chapter. Shares /api/agent/solutions (every
+  second run). **Not run yet:** it needs paid AI credit, `OPENROUTER_TEST_MODEL` removed, and the cron job `solutions-at-night` switched on.
+- CLAUDE.md rule 1: exception for this solver written down. The founder asked for solutions to the whole JEE bank; confirm if this rule should read differently.
+- Not there: Hindi notes, teacher's review, JEE Advanced as its own goal with a score forecast, welcome tour for JEE.

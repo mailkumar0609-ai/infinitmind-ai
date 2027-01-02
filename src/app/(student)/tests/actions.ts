@@ -12,7 +12,7 @@ import { getConsentState, getProfile, getSessionUser } from "@/lib/auth/dal";
 import { finishAttempt } from "@/lib/tests/data";
 import { NUMERIC_INPUT, clampVisitSeconds, isLabelList, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
-import { CHAPTER_TEST_SIZES, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
+import { CHAPTER_TEST_SIZES, createAdvancedTest, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
 import { getPracticeState } from "@/lib/practiceServer";
 import { MAX_REVISION } from "@/lib/practiceInsights";
 import type { BuildRequest } from "@/lib/agents/testBuilder";
@@ -137,6 +137,11 @@ export async function buildTest(_prev: BuildState, fd: FormData): Promise<BuildS
     const count = Number(fd.get("count"));
     if (chapterIds.length === 0) return { error: "errPickChapter" };
     if (!(CHAPTER_TEST_SIZES as readonly number[]).includes(count)) return { error: "errBuildFailed" };
+    if (fd.get("level") === "advanced" && profile.exam === "jee-main") {
+      const adv = await createAdvancedTest(user.id, chapterIds, count, profile.preferredLanguage);
+      if (!adv.ok) return { error: adv.error };
+      await openAttempt(adv.testId, user.id);
+    }
     req = { kind: "chapter", chapterIds, count };
   }
   const out = await createBuiltTest(user.id, req, profile.preferredLanguage, scope, profile.exam);

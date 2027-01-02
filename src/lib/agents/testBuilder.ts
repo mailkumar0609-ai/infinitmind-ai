@@ -161,3 +161,12 @@ export function pickQuestions(pool: PoolQuestion[], req: BuildRequest, rng: Rng 
   picked.sort(order);
   return { ids: picked.map((q) => q.id), shortBy: Math.max(0, wanted - picked.length), repeats: picked.filter((q) => q.seen).length };
 }
+
+/** JEE Advanced chapter test: takes one question per chapter in turn; questions the student has not answered come first, the given order decides the rest. */
+export function pickAdvanced(pool: { id: string; chapter_id: string }[], seen: Set<string>, count: number): string[] {
+  const by = new Map<string, string[]>();
+  for (const q of [...pool.filter((x) => !seen.has(x.id)), ...pool.filter((x) => seen.has(x.id))]) by.set(q.chapter_id, [...(by.get(q.chapter_id) ?? []), q.id]);
+  const out: string[] = [];
+  for (let i = 0; out.length < count && [...by.values()].some((l) => i < l.length); i++) for (const l of by.values()) if (i < l.length && out.length < count) out.push(l[i]);
+  return out;
+}

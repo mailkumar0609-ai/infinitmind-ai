@@ -21,7 +21,9 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    Answer flags (no answer, several answers) still keep it draft; the answer key is never changed by these checks.
    Founder decision 2026-12-30: **JEE Main added** (`profiles.exam`, `questions.exam`). JEE questions come only from
    official NTA papers with NTA's final key joined by question ID; they are shown as NTA's own pictures
-   (`picture_only`), never retyped. AI features must skip `picture_only` questions.
+   (`picture_only`), never retyped. AI features must skip `picture_only` questions, except
+   the JEE solver (2027-01-02, `src/lib/agents/jeeSolver.ts`): it reads the picture without the key, and a solution is kept only when its
+   answer equals the official key and a second check finds no mistake.
    IIT-JEE / JEE Advanced papers 2007–2026 (`exam = 'jee-advanced'`) come from jeeadv.ac.in with IIT's own answers; each question
    carries its year's marks (`marks_*`) and may have several correct options (`multi_correct`, `answer_multi`).
 2. **Marking is deterministic code** (`src/lib/agents/marker.ts`). Never use an LLM to score.

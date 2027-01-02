@@ -24,15 +24,20 @@ export function BuilderForm(props: {
   chapters: ChapterOption[];
   sizes: number[];
   preselected?: string[];
+  /** JEE: number of official JEE Advanced questions per chapter; turns on the choice of level. */
+  advanced?: Record<string, number>;
+  startAdvanced?: boolean;
 }) {
-  const { lang, chapters, sizes } = props;
+  const { lang, sizes, advanced } = props;
+  const [level, setLevel] = useState<"main" | "advanced">(advanced && props.startAdvanced ? "advanced" : "main");
+  const chapters = advanced && level === "advanced" ? props.chapters.map((c) => ({ ...c, available: advanced[c.id] ?? 0 })) : props.chapters;
   const exam = props.exam ?? "neet";
   const [state, action, pending] = useActionState(buildTest, initial);
   const [picked, setPicked] = useState<Set<string>>(
     () =>
       new Set(
         (props.preselected ?? []).filter((id) =>
-          chapters.some((c) => c.id === id && c.available > 0),
+          props.chapters.some((c) => c.id === id && (c.available > 0 || (advanced?.[id] ?? 0) > 0)),
         ),
       ),
   );
@@ -108,9 +113,20 @@ export function BuilderForm(props: {
         <div>
           <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "buildChapter")}</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {t(lang, "buildChapterHelp")}
+            {t(lang, exam === "jee-main" ? "buildChapterHelpJee" : "buildChapterHelp")}
           </p>
         </div>
+        {advanced && (
+          <fieldset className="flex flex-col gap-1 text-sm">
+            <legend className="mb-1 font-semibold">{t(lang, "buildLevel")}</legend>
+            {(["main", "advanced"] as const).map((x) => (
+              <label key={x} className="flex min-h-9 items-center gap-2">
+                <input type="radio" name="level" value={x} checked={level === x} onChange={() => setLevel(x)} />
+                {t(lang, x === "main" ? "buildLevelMain" : "buildLevelAdv")}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {groups.map(
           (g) =>
             g.items.length > 0 && (
@@ -170,7 +186,7 @@ export function BuilderForm(props: {
           </label>
           <button
             type="submit"
-            disabled={pending || picked.size === 0}
+            disabled={pending || available === 0}
             className={buttonCls}
           >
             {pending ? "…" : t(lang, "buildStart")}

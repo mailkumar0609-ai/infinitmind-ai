@@ -5,6 +5,9 @@ import solutions from "../../../data/processed/jee_solutions.json";
 import mainQ from "../../../data/processed/jee_main_questions.json";
 import advQ from "../../../data/processed/jee_advanced_questions.json";
 import { JEE_NOTES } from "./index";
+import { CHEMISTRY_CHECKS } from "./checks.chemistry";
+import { PHYSICS_CHECKS } from "./checks.physics";
+import { MATHS_CHECKS } from "./checks.maths";
 import type { Practice } from "./types";
 
 /**
@@ -113,6 +116,8 @@ const CHECK: Record<string, () => number | boolean[] | { options: number[]; valu
   "thr-3": () => [true, true, near(log(2), 0), near(integral((v) => 1 / v, 1, 2), log(2))],
   "thr-4": () => { let [a, b] = [100, 300]; const g = (T: number) => 1.5 * (T - 300) + (T - 60); for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (g(m) > 0) b = m; else a = m; } return a; },
 };
+
+Object.assign(CHECK, MATHS_CHECKS, PHYSICS_CHECKS, CHEMISTRY_CHECKS);
 
 const all: Practice[] = JEE_NOTES.flatMap((n) => n.practice);
 
