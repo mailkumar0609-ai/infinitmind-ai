@@ -44,6 +44,6 @@ export const DEMO_LESSON = {
 /** 2026 hold-out: the share of the paper inside the top 25% of NCERT read in our ranking order (docs/PREDICTION_RESULTS.md). */
 export const DEMO_FORECAST = [
   { subject: "Biology", ours: 44, random: 25 },
-  { subject: "Physics", ours: 57, random: 25 },
-  { subject: "Chemistry", ours: 51, random: 22 },
+  { subject: "Physics", ours: 55, random: 25 },
+  { subject: "Chemistry", ours: 52, random: 22 },
 ];

@@ -3403,3 +3403,5 @@ upload them); the student picks NEET or JEE at signup.
 - JEE search: one wrong letter in a long word is forgiven, and the chapter's name counts.
 - Unsure: lesson pass rate on free models is not known yet; free models are often busy (503).
 - Next: watch the jobs for a day; review what the note audit finds.
+- Lessons on free models ignore `LESSON_FOCUS_CHAPTERS` and try the 80 lessons rejected in November once more (they cost nothing now).
+- The pipeline measured the forecast again after the key and text fixes: Physics top 25% for 2026 is 55% (was 57%), Chemistry 52% (was 51%); `/demo` shows the new numbers.

@@ -29,6 +29,8 @@ const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel()
 const MAX_CALLS_PER_LESSON = 12;
 /** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
 const RETRY_REJECTED_BEFORE = "2026-11-08T13:20:00Z";
+/** On free models the lessons rejected in 2026 cost nothing to try once more, so they are. */
+const FREE_RETRY_REJECTED_BEFORE = "2027-01-02T13:00:00Z";
 
 /** The next `n` sections to write: highest-weight chapters first, inside a chapter the most-asked sections first. */
 async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId: string; sectionId: string }[]> {
@@ -38,11 +40,12 @@ async function nextSections(db: SupabaseClient, n: number): Promise<{ chapterId:
   const rows = await pageAll<{ section_id: string; status: string; created_at: string; idea: unknown }>((f, t) =>
     db.from("lessons").select("section_id, status, created_at, idea:content->idea").eq("lang", "en").eq("prompt_version", LESSON_PROMPT_VERSION).order("section_id").range(f, t),
   );
-  const tried = new Set(rows.filter((r) => r.status === "approved" || r.created_at >= RETRY_REJECTED_BEFORE || !r.idea).map((r) => r.section_id));
+  const tried = new Set(rows.filter((r) => r.status === "approved" || r.created_at >= (freeTestModel() ? FREE_RETRY_REJECTED_BEFORE : RETRY_REJECTED_BEFORE) || !r.idea).map((r) => r.section_id));
   const out: { chapterId: string; sectionId: string }[] = [];
   // LESSON_FOCUS_CHAPTERS (comma-separated chapter ids, in order): a small budget finishes these whole chapters first
   // and writes nothing else; empty = every chapter, highest forecast weight first
-  const focus = (process.env.LESSON_FOCUS_CHAPTERS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  // (the focus list only saves paid credit, so free models ignore it)
+  const focus = (freeTestModel() ? "" : (process.env.LESSON_FOCUS_CHAPTERS ?? "")).split(",").map((x) => x.trim()).filter(Boolean);
   const all = (chapters ?? []).map((c) => c.id as string);
   const order = focus.length ? focus.filter((c) => all.includes(c)) : all.sort((a, b) => chapterWeight(b) - chapterWeight(a));
   for (const ch of order) {
