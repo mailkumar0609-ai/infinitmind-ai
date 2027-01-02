@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { describe, expect, it, vi } from "vitest";
 import type { StudentProfile } from "@/lib/auth/dal";
 import type { JeeMistake } from "@/lib/jee/server";
@@ -51,6 +52,15 @@ vi.mock("@/app/(student)/plan/actions", () => ({ setTargetScore: async () => {} 
 vi.mock("@/app/(student)/tests/actions", () => ({ startTest: async () => {}, startAdvancedMock: async () => {}, startMistakeRevision: async () => {}, startWeakPractice: async () => {} }));
 vi.mock("@/app/(student)/today/pushActions", () => ({ savePushSubscription: async () => {}, removePushSubscription: async () => {} }));
 
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "ABCDEFGH" }) }) }));
+vi.mock("@/app/challenge/actions", () => ({ forgetChallenge: async () => {} }));
+vi.mock("@/app/(student)/journey/actions", () => ({ playLevel: async () => {} }));
+vi.mock("@/lib/journeyServer", () => ({ getJourney: async () => ({}), nextStep: () => ({ chapter: { id: "phy12-ch01", name: "Electric Charges and Fields" }, level: 2 }) }));
+vi.mock("@/lib/supabaseServer", () => ({ getSupabaseServer: async () => ({ from: () => ({ select: () => ({ eq: () => ({ not: async () => ({ count: 3 }) }) }) }) }) }));
+
+/** Whole page with the parts that load later (Today's fold). */
+const full = async (el: React.ReactNode) => new Response((await prerender(el)).prelude).text();
+
 const profile = (lang: "en" | "hi", jeeGoal = "main") => ({ jeeGoal, targetScore: 180, preferredLanguage: lang, displayName: "Asha Rani", exam: "jee-main", targetYear: 2027, studyStage: "class12", missionReminders: false }) as unknown as StudentProfile;
 
 describe("JEE pages", () => {
@@ -60,7 +70,7 @@ describe("JEE pages", () => {
     ]);
     const p = profile(lang);
     const html = {
-      home: renderToStaticMarkup(await JeeHome({ studentId: "s", profile: p })),
+      home: await full(await JeeHome({ studentId: "s", profile: p })),
       predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
       chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
       mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),
@@ -72,6 +82,9 @@ describe("JEE pages", () => {
       if (process.env.JEE_HTML) writeFileSync(`${process.env.JEE_HTML}/${name}-${lang}.html`, h);
     }
     expect(html.home).toContain("36");
+    expect(html.home).toContain("/challenge/ABCDEFGH");
+    expect(html.home).toContain("/progress"); // the fold is rendered too
+    expect(html.home.indexOf('id="mission"')).toBeLessThan(html.home.indexOf('id="more-tools"'));
     expect(html.notebook).toContain("A, D");
     expect(html.notebook).toContain("/jee/x.webp");
     expect(html.predict).toContain("/ 300");
@@ -84,7 +97,7 @@ describe("JEE pages", () => {
     ]);
     const p = profile(lang, "advanced");
     const html = {
-      home: renderToStaticMarkup(await JeeHome({ studentId: "s", profile: p })),
+      home: await full(await JeeHome({ studentId: "s", profile: p })),
       predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
       chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
       mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),

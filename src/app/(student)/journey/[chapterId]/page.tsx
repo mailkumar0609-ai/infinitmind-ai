@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BOSS_LEVEL, JOURNEY_LEVELS, ROUND_SIZE, type JourneyLevel } from "@/config/journey";
+import { labForChapter } from "@/lib/labs/defs";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
 import { beaten, isOpen, nextLevel, type Stars as StarMap } from "@/lib/journey";
@@ -31,10 +32,16 @@ async function Chapter({ params, searchParams }: { params: Promise<{ chapterId: 
   const ch = j.chapters.find((c) => c.id === chapterId);
   if (!ch) notFound();
   const learn = learnHref(profile.exam, chapterId);
+  const lab = labForChapter(chapterId);
   return (
     <Shell nav title={ch.name} lang={lang}>
       <ErrorText lang={lang} error={ERRORS.find((x) => x === e)} />
       <Path lang={lang} chapterId={chapterId} stars={j.stars.get(chapterId)} learn={learn} canPlay={tracking} />
+      {lab && (
+        <Link href={`/lab/${lab.id}`} className={linkCls}>
+          {tf(lang, "lbFromChapter", { t: lab.title[lang] })}
+        </Link>
+      )}
       <Link href="/journey" className={linkCls}>
         {t(lang, "joAll")}
       </Link>

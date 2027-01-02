@@ -15,7 +15,7 @@ export function MissionCard({ lang, m, openAttemptId, strategy = true }: { lang:
   const more = names.length - shown.length;
   return (
     <section
-      id="mission"
+      id="mission-detail"
       className="scroll-mt-20 flex flex-col gap-4 overflow-hidden rounded-3xl border border-brand-200 bg-white p-5 shadow-[0_10px_30px_-12px_rgba(37,56,214,0.35)] md:p-6 dark:border-brand-900 dark:bg-zinc-900"
     >
       <div className="flex flex-wrap items-center gap-2">

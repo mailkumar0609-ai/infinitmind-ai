@@ -9,6 +9,7 @@ import type { Lang } from "@/lib/i18n";
 import { bestStars, isOpen, nextChapter, nextLevel, pickRound, type JourneyQuestion, type Stars } from "@/lib/journey";
 import { deadlineOf } from "@/lib/player";
 import { passagesToShow, toMarkingInput, type KeyRow, type ResponseRow } from "@/lib/report";
+import type { RescueKind } from "@/lib/rescue";
 import { jeeSolution } from "@/lib/jee/solutions";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { getAdvancedCounts, getBuilderChapters, type ChapterOption } from "@/lib/tests/builder";
@@ -97,29 +98,14 @@ export type StartOutcome = { ok: true; attemptId: string } | { ok: false; error:
 
 /** Open the student's unfinished round of this level, or make a new one with fresh questions. */
 export async function startRound(student: { id: string; exam: ExamId; goal: JeeGoal; lang: Lang }, chapterId: string, level: JourneyLevel): Promise<StartOutcome> {
-  const db = await getSupabaseServer();
   const j = await getJourney(student.id, student.lang, student.exam);
   const chapter = j.chapters.find((c) => c.id === chapterId);
   if (!chapter || !isOpen(j.stars.get(chapterId), level)) return { ok: false, error: "errNotEnough" };
 
-  const { data: open } = await db
-    .from("attempts")
-    .select("id, started_at, tests!inner(journey_chapter, journey_level, duration_min)")
-    .eq("student_id", student.id)
-    .eq("tests.journey_chapter", chapterId)
-    .eq("tests.journey_level", level)
-    .is("submitted_at", null);
-  for (const a of open ?? []) {
-    const end = Date.parse(deadlineOf(a.started_at as string, (a.tests as unknown as { duration_min: number }).duration_min));
-    if (Date.now() < end - 5 * 60_000) return { ok: true, attemptId: a.id as string };
-    if (Date.now() > end + ANSWER_GRACE_SEC * 1000) await finishAttempt(a.id as string, student.id);
-  }
+  const open = await openRound(student.id, { journey_chapter: chapterId, journey_level: level });
+  if (open) return { ok: true, attemptId: open };
 
   const admin = getSupabaseAdminServer();
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", student.id).not("journey_level", "is", null).gte("created_at", since);
-  if ((count ?? 0) >= MAX_ROUNDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
-
   const jee = student.exam === "jee-main";
   const [main, advanced] = await Promise.all([cachedPool(chapterId, student.exam), jee ? cachedPool(chapterId, "jee-advanced") : []]);
   const bank = roundBank(student.exam, student.goal, level, { main: main.length, advanced: advanced.length });
@@ -132,28 +118,55 @@ export async function startRound(student: { id: string; exam: ExamId; goal: JeeG
   const ids = pickRound(pool, level, seen, `${student.id}:${Date.now()}`);
   if (ids.length < MIN_ROUND) return { ok: false, error: "errNotEnough" };
 
-  const { data: test, error } = await admin
-    .from("tests")
-    .insert({ kind: "chapter", pattern_id: CHAPTER_TEST_PATTERN.id, title: `${chapter.name} · ${level === 4 ? "Boss round" : `Level ${level}`}`, created_for: student.id, duration_min: ROUND_MINUTES, exam: bank, journey_chapter: chapterId, journey_level: level })
-    .select("id")
-    .single();
-  if (error || !test) return { ok: false, error: "errBuildFailed" };
-  const { error: e2 } = await admin.from("test_questions").insert(ids.map((question_id, i) => ({ test_id: test.id, question_id, position: i + 1 })));
+  return makeRound(student.id, ids, { title: `${chapter.name} · ${level === 4 ? "Boss round" : `Level ${level}`}`, exam: bank, journey_chapter: chapterId, journey_level: level });
+}
+
+type RoundTest = { title: string; exam: string } & ({ journey_chapter: string; journey_level: number } | { rescue: RescueKind });
+
+/** Save a round (an ordinary test) and open it for the student. Daily limit for all kinds of rounds together. */
+export async function makeRound(studentId: string, questionIds: string[], test: RoundTest): Promise<StartOutcome> {
+  const admin = getSupabaseAdminServer();
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).eq("is_round", true).gte("created_at", since);
+  if ((count ?? 0) >= MAX_ROUNDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
+  const { data, error } = await admin.from("tests").insert({ kind: "chapter", pattern_id: CHAPTER_TEST_PATTERN.id, created_for: studentId, duration_min: ROUND_MINUTES, ...test }).select("id").single();
+  if (error || !data) return { ok: false, error: "errBuildFailed" };
+  const { error: e2 } = await admin.from("test_questions").insert(questionIds.map((question_id, i) => ({ test_id: data.id, question_id, position: i + 1 })));
   // the attempt is made as the student, so the database checks parental consent again
-  const { data: attempt, error: e3 } = e2 ? { data: null, error: e2 } : await db.from("attempts").insert({ test_id: test.id, student_id: student.id }).select("id").single();
+  const db = await getSupabaseServer();
+  const { data: attempt, error: e3 } = e2 ? { data: null, error: e2 } : await db.from("attempts").insert({ test_id: data.id, student_id: studentId }).select("id").single();
   if (e3 || !attempt) {
-    await admin.from("tests").delete().eq("id", test.id).eq("created_for", student.id);
+    await admin.from("tests").delete().eq("id", data.id).eq("created_for", studentId);
     return { ok: false, error: "errBuildFailed" };
   }
   return { ok: true, attemptId: attempt.id as string };
 }
 
-/** Journey step of one of the student's own attempts (RLS); null for an ordinary test. */
-export async function roundOf(attemptId: string): Promise<{ chapterId: string; level: JourneyLevel; testId: string; submitted: boolean } | null> {
+/** An unfinished round that can still be answered; one whose time is over is closed here. */
+export async function openRound(studentId: string, where: { journey_chapter: string; journey_level: number } | { rescue: RescueKind }): Promise<string | null> {
   const db = await getSupabaseServer();
-  const { data } = await db.from("attempts").select("test_id, submitted_at, tests!inner(journey_chapter, journey_level)").eq("id", attemptId).maybeSingle();
-  const x = data?.tests as unknown as { journey_chapter: string | null; journey_level: number | null } | undefined;
-  return data && x?.journey_chapter && x.journey_level ? { chapterId: x.journey_chapter, level: x.journey_level as JourneyLevel, testId: data.test_id as string, submitted: data.submitted_at !== null } : null;
+  let q = db.from("attempts").select("id, started_at, tests!inner(duration_min, journey_chapter, journey_level, rescue)").eq("student_id", studentId).is("submitted_at", null);
+  for (const [k, v] of Object.entries(where)) q = q.eq(`tests.${k}`, v);
+  const { data } = await q;
+  for (const a of data ?? []) {
+    const end = Date.parse(deadlineOf(a.started_at as string, (a.tests as unknown as { duration_min: number }).duration_min));
+    if (Date.now() < end - 5 * 60_000) return a.id as string;
+    if (Date.now() > end + ANSWER_GRACE_SEC * 1000) await finishAttempt(a.id as string, studentId);
+  }
+  return null;
+}
+
+export type RoundInfo = { testId: string; submitted: boolean } & ({ kind: "journey"; chapterId: string; level: JourneyLevel } | { kind: "rescue"; rescue: RescueKind });
+
+/** What kind of round one of the student's own attempts is (RLS); null for an ordinary test. */
+export async function roundOf(attemptId: string): Promise<RoundInfo | null> {
+  const db = await getSupabaseServer();
+  const { data } = await db.from("attempts").select("test_id, submitted_at, tests!inner(journey_chapter, journey_level, rescue)").eq("id", attemptId).maybeSingle();
+  if (!data) return null;
+  const x = data.tests as unknown as { journey_chapter: string | null; journey_level: number | null; rescue: RescueKind | null };
+  const base = { testId: data.test_id as string, submitted: data.submitted_at !== null };
+  if (x.journey_chapter && x.journey_level) return { ...base, kind: "journey", chapterId: x.journey_chapter, level: x.journey_level as JourneyLevel };
+  return x.rescue ? { ...base, kind: "rescue", rescue: x.rescue } : null;
 }
 
 /** Marks the answers given so far in an open round with the same Marker as every test. Only answered questions are returned. */

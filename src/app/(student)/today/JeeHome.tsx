@@ -2,24 +2,23 @@ import Link from "next/link";
 import { jeeFocus } from "@/config/jeeDates";
 import { indiaDate } from "@/lib/agents/studyAgent";
 import { getMockView } from "@/lib/agent/weeklyMock";
-import { getToday } from "@/lib/agent/today";
+import { getToday, type TodayView } from "@/lib/agent/today";
 import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
 import { dueCards } from "@/lib/lines/server";
-import { getPracticeState } from "@/lib/practiceServer";
-import { JourneyCard } from "@/app/(student)/journey/JourneyCard";
-import { getJourney, nextStep } from "@/lib/journeyServer";
+import { getPracticeState, type PracticeState } from "@/lib/practiceServer";
+import { Doors } from "./MainCard";
+import { More, TodayTop } from "./TodayTop";
 import { ChapterLinks } from "@/app/jee/ChapterLinks";
 import { Shell, Tile, linkCls, secondaryButtonCls } from "@/app/ui";
 import { MissionCard, WeekDays } from "./MissionCard";
 import { PracticeForYou } from "./PracticeForYou";
 import { Reminders } from "./Reminders";
 
-const h2 = "mt-3 text-lg font-semibold text-brand-950 dark:text-white";
+const h2 = "text-lg font-semibold text-brand-950 dark:text-white";
 const TOOLS: { href: string; label: MsgKey }[] = [
   { href: "/notes", label: "jnTitle" },
-  { href: "/ask", label: "jeeHomeAsk" },
   { href: "/tests", label: "jeeToolPapers" },
   { href: "/coverage", label: "jeeChancesTitle" },
   { href: "/notebook", label: "notebookTitle" },
@@ -35,15 +34,7 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
   const today = indiaDate();
   const adv = profile.jeeGoal === "advanced";
   const { exam: next, days, mainSoon } = jeeFocus(today, { goal: profile.jeeGoal, targetYear: profile.targetYear, class11: profile.studyStage === "class11" });
-  const [v, study, practice, mock, cards] = await Promise.all([
-    getToday(studentId, tracking),
-    getJeeStudy(studentId, lang, profile.jeeGoal),
-    tracking ? getPracticeState(studentId, lang, new Date(), "jee-main") : null,
-    getMockView("jee-main").catch(() => null),
-    tracking ? dueCards(studentId, 1, ["physics", "chemistry"]).catch(() => null) : null,
-  ]);
-  const journey = tracking ? await getJourney(studentId, lang, "jee-main").then((j) => nextStep(j, practice?.weak.map((w) => w.chapterId) ?? [])).catch(() => null) : null;
-  const p = study.advanced ?? study.prediction;
+  const [v, practice] = await Promise.all([getToday(studentId, tracking), tracking ? getPracticeState(studentId, lang, new Date(), "jee-main") : null]);
   const name = (profile.displayName ?? "").trim().split(/\s+/)[0];
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -57,37 +48,46 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
         )}
         {next && <p className="text-xs text-[#B9C1E6]">{t(lang, next.confirmed ? "jcConfirmed" : "jcUsual")}</p>}
         {adv && mainSoon !== null && <p className="text-sm leading-relaxed">{tf(lang, "jaMainFirst", { d: mainSoon })}</p>}
-        <p className="text-sm leading-relaxed">
-          {p.enoughData ? tf(lang, "predictRange", { lo: p.low!, hi: p.high!, max: p.maxScore }) : tf(lang, adv ? "jaHeroNeed" : "jeeHeroNeed", { n: p.needed })}
-        </p>
       </section>
 
-      <h2 className={h2}>{t(lang, "todayDoNow")}</h2>
-      {!tracking ? (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
-          {t(lang, "needConsentForTests")}{" "}
-          <Link href="/profile" className={linkCls}>
-            {t(lang, "openProfile")}
-          </Link>
-        </p>
-      ) : v.mission ? (
-        <MissionCard lang={lang} m={v.mission} openAttemptId={v.openAttemptId} strategy={false} />
+      {tracking ? (
+        <TodayTop lang={lang} studentId={studentId} exam="jee-main" view={v} practice={practice} />
       ) : (
-        <p className="text-sm">
-          {t(lang, "missionNone")}{" "}
-          <Link href="/tests/new" className={linkCls}>
-            {t(lang, "buildYourOwn")}
-          </Link>
-        </p>
-      )}
-      {journey && (
         <>
-          <h2 className={h2}>{t(lang, "joToday")}</h2>
-          <JourneyCard lang={lang} next={journey} />
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
+            {t(lang, "needConsentForTests")}{" "}
+            <Link href="/profile" className={linkCls}>
+              {t(lang, "openProfile")}
+            </Link>
+          </p>
+          <Doors lang={lang} />
         </>
       )}
-      {tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
+      <More lang={lang}>
+        <Rest studentId={studentId} profile={profile} tracking={tracking} v={v} practice={practice} />
+      </More>
+    </Shell>
+  );
+}
 
+/** Mission details, tools and progress: folded away, loaded after the main button. */
+async function Rest({ studentId, profile, tracking, v, practice }: { studentId: string; profile: StudentProfile; tracking: boolean; v: TodayView; practice: PracticeState | null }) {
+  const lang = profile.preferredLanguage;
+  const adv = profile.jeeGoal === "advanced";
+  const [study, mock, cards] = await Promise.all([
+    getJeeStudy(studentId, lang, profile.jeeGoal),
+    getMockView("jee-main").catch(() => null),
+    tracking ? dueCards(studentId, 1, ["physics", "chemistry"]).catch(() => null) : null,
+  ]);
+  const p = study.advanced ?? study.prediction;
+  return (
+    <>
+      {v.mission && (
+        <>
+          <h2 className={h2}>{t(lang, "tmMission")}</h2>
+          <MissionCard lang={lang} m={v.mission} openAttemptId={v.openAttemptId} strategy={false} />
+        </>
+      )}
       <nav aria-label={t(lang, "toolsTitle")}>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {TOOLS.map((x) => (
@@ -100,6 +100,7 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
         </ul>
       </nav>
 
+      {tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {practice && <PracticeForYou lang={lang} state={practice} />}
 
       <h2 className={h2}>{t(lang, "todayProgressOnly")}</h2>
@@ -128,6 +129,6 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
       <Link href="/profile" className={`${linkCls} text-sm`}>
         {t(lang, adv ? "jaHomeSwitch" : "jeeHomeSwitch")}
       </Link>
-    </Shell>
+    </>
   );
 }

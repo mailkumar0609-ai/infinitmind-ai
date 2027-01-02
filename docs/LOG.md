@@ -3348,3 +3348,15 @@ upload them); the student picks NEET or JEE at signup.
 - Start from Today, Practice or /journey. Checked: 360 px in both languages with made-up data; the database accepts a round and refuses a second answer (rolled back). Not checked: signed in on the live site; no student has played it.
 - There is no difficulty rating for official questions, so levels differ by question format and paper year, not by measured difficulty. Next: friend challenge.
 - Explanations are thin: a stored solution or a confident NCERT passage exists for about 1,740 of 5,890 NEET questions and almost no JEE question; the rest show the right answer and a link to the chapter's main points.
+
+## 2027-01-02: Challenge a friend, See it move, Rescue my marks, one-button Today
+
+- **Challenge** (`/challenge/CODE`, `src/lib/challenge*.ts`, migration 0072): a finished journey round shared by link (WhatsApp or copy, the app sends nothing). Friends of the same exam get the same questions.
+  Results show only to someone who has finished the round. Adults by first name, under-18s without a name; link takes new players for 7 days, 20 at most. A friend who must sign up first finds it on Today (cookie, 1 day).
+  Privacy notice updated in both languages (version 2027-01-02).
+- **See it move** (`/lab`, `src/lib/labs`): 12 hands-on concepts (5 physics, 2 chemistry, 3 biology, 2 maths), each with three things to make happen. Original; a test walks through every slider position: each task can be done and none is done at the start.
+- **Rescue my marks** (`/rescue`, `src/lib/rescue.ts`): marks lost in 90 days as sure-but-wrong, slips, not learnt yet, left blank. A question counts by its latest answer; rounds use the student's own questions again, 20 hours later at the earliest.
+- **Today**: one main button (`src/lib/todayMain.ts`: open test, first round for a new student, mission, due mistakes, journey), four doors, everything else in one fold that loads afterwards. The 4-step start card and the predicted score are in the fold.
+- An answer in a round can no longer be changed (database rule): the right answer has been shown.
+- Checked: 360 px in both languages with made-up data; database rules with rolled-back rows (no change of a round answer, ordinary tests unchanged, other students see nothing). Not checked: signed in on the live site, two real players.
+- Next: real students; explanations for more questions (about 30% of NEET, almost no JEE).

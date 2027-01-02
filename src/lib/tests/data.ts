@@ -55,13 +55,13 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
   const admin = getSupabaseAdminServer();
   const { data: a } = await admin
     .from("attempts")
-    .select("id, test_id, started_at, submitted_at, result, coach_report, tests(pattern_id, duration_min, exam, journey_level)")
+    .select("id, test_id, started_at, submitted_at, result, coach_report, tests(pattern_id, duration_min, exam, is_round)")
     .eq("id", attemptId)
     .eq("student_id", studentId)
     .maybeSingle();
   if (!a) return false;
   if (a.result) return true;
-  const testRow = a.tests as unknown as { pattern_id: string; duration_min: number; exam: string; journey_level: number | null };
+  const testRow = a.tests as unknown as { pattern_id: string; duration_min: number; exam: string; is_round: boolean };
   const patternId = testRow.pattern_id;
   const pattern = getPattern(patternId);
   if (!pattern) throw new Error(`Unknown exam pattern "${patternId}" for test ${a.test_id}`);
@@ -127,7 +127,7 @@ export async function finishAttempt(attemptId: string, studentId: string): Promi
     } catch (e) {
       console.error(`[weekly-mock] attempt ${a.id}:`, (e as Error).message);
     }
-    if (testRow.exam !== "neet" || testRow.journey_level !== null) return true; // NEET only, and not after every 5-question round
+    if (testRow.exam !== "neet" || testRow.is_round) return true; // NEET only, and not after every 5-question round
     // AI coordinator: after the response is sent, check for a mock far from the plan (and other events)
     const coordinate = () => coordinateAfterTest(studentId).catch((e) => console.error(`[coordinator] attempt ${a.id}:`, (e as Error).message));
     try {
@@ -177,14 +177,14 @@ export async function listTests(studentId: string, exam: ExamId = "neet"): Promi
   const [{ data: allTests }, { data: attempts }, { data: weekly }] = await Promise.all([
     supabase
       .from("tests")
-      .select("id, title, duration_min, created_at, created_for, exam, journey_level, test_questions(count)")
+      .select("id, title, duration_min, created_at, created_for, exam, is_round, test_questions(count)")
       .order("title", { ascending: false }),
     supabase.from("attempts").select("id, test_id, started_at, submitted_at").order("started_at", { ascending: false }),
     supabase.from("weekly_mocks").select("test_id"),
   ]);
   // Weekly all-India mocks have their own page (/mock); daily missions live on /today.
   const weeklyIds = new Set((weekly ?? []).map((w) => w.test_id as string));
-  const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string) && t.journey_level === null && (t.exam === exam || (exam === "jee-main" && t.exam === "jee-advanced")));
+  const tests = (allTests ?? []).filter((t) => !weeklyIds.has(t.id as string) && !t.is_round && (t.exam === exam || (exam === "jee-main" && t.exam === "jee-advanced")));
   // Time limits of ALL visible tests (including weekly mocks), so open attempts are only closed when really expired.
   const durations = new Map((allTests ?? []).map((t) => [t.id as string, t.duration_min as number]));
   const now = new Date();

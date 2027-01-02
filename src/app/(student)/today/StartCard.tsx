@@ -98,7 +98,7 @@ export function StartCard({ lang, s }: { lang: Lang; s: StartState }) {
                     </form>
                   )}
                   {i === 2 && (
-                    <a href="#mission" className={`${buttonCls} self-start`}>
+                    <a href="#mission-detail" className={`${buttonCls} self-start`}>
                       {t(lang, "stMissionGo")}
                     </a>
                   )}

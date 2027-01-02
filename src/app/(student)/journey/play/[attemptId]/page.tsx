@@ -3,9 +3,11 @@ import Link from "next/link";
 import { after } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { BOSS_LEVEL, SURE, type JourneyLevel } from "@/config/journey";
+import { makeChallenge } from "@/app/challenge/actions";
 import { translateAttemptQuestions } from "@/lib/agent/translateServer";
 import { requireStudent } from "@/lib/auth/dal";
 import { t, tf, type Lang } from "@/lib/i18n";
+import { challengeOfAttempt } from "@/lib/challengeServer";
 import { nextLevel, starsFor } from "@/lib/journey";
 import { checkAnswers, getJourney, roundOf } from "@/lib/journeyServer";
 import type { ResponseRow } from "@/lib/report";
@@ -48,16 +50,24 @@ async function Play({ params }: { params: Promise<{ attemptId: string }> }) {
 
   const [{ data: a }, j] = await Promise.all([db.from("attempts").select("result").eq("id", attemptId).maybeSingle(), getJourney(user.id, lang, profile.exam)]);
   if (!a?.result) redirect(`/attempts/${attemptId}/report`);
+  const result = a.result as MarkingResult;
+  if (round.kind === "rescue")
+    return (
+      <Shell nav title={data.title} lang={lang}>
+        <RescueResult lang={lang} attemptId={attemptId} result={result} />
+      </Shell>
+    );
   const chapter = j.chapters.find((c) => c.id === round.chapterId);
+  const code = await challengeOfAttempt(attemptId, user.id);
   return (
     <Shell nav title={chapter?.name ?? data.title} lang={lang}>
-      <RoundResult lang={lang} attemptId={attemptId} chapterId={round.chapterId} level={round.level} result={a.result as MarkingResult} next={nextLevel(j.stars.get(round.chapterId))} />
+      <RoundResult lang={lang} attemptId={attemptId} chapterId={round.chapterId} level={round.level} result={result} next={nextLevel(j.stars.get(round.chapterId))} challenge={code} />
     </Shell>
   );
 }
 
 /** After a round: stars, what it would bring in the exam, sure-but-wrong answers, and one clear next button. */
-export function RoundResult({ lang, attemptId, chapterId, level, result, next }: { lang: Lang; attemptId: string; chapterId: string; level: JourneyLevel; result: MarkingResult; next: JourneyLevel | null }) {
+export function RoundResult({ lang, attemptId, chapterId, level, result, next, challenge }: { lang: Lang; attemptId: string; chapterId: string; level: JourneyLevel; result: MarkingResult; next: JourneyLevel | null; challenge: string | null }) {
   const n = result.total.correct + result.total.wrong + result.total.unattempted;
   const stars = starsFor(result.total.correct, n);
   const sureWrong = result.questions.filter((q) => q.outcome === "wrong" && (q.confidence ?? 0) >= SURE - 0.01).length;
@@ -94,11 +104,46 @@ export function RoundResult({ lang, attemptId, chapterId, level, result, next }:
             {t(lang, "joNextChapter")}
           </Link>
         )}
-        <Link href={`/attempts/${attemptId}/report`} className={secondaryButtonCls}>
+        {challenge ? (
+          <Link href={`/challenge/${challenge}`} className={secondaryButtonCls}>
+            {t(lang, "chCompare")}
+          </Link>
+        ) : (
+          <form action={makeChallenge}>
+            <input type="hidden" name="attempt" value={attemptId} />
+            <PlayButton className={secondaryButtonCls} busy={t(lang, "joBusy")}>
+              {t(lang, "chMake")}
+            </PlayButton>
+          </form>
+        )}
+        <Link href={`/attempts/${attemptId}/report`} className={`${linkCls} inline-flex min-h-11 items-center`}>
           {t(lang, "joReview")}
         </Link>
         <Link href={`/journey/${chapterId}`} className={`${linkCls} inline-flex min-h-11 items-center`}>
           {t(lang, "joBack")}
+        </Link>
+      </div>
+    </>
+  );
+}
+
+/** After a rescue round: marks taken back (answered right now), and back to the list. */
+export function RescueResult({ lang, attemptId, result }: { lang: Lang; attemptId: string; result: MarkingResult }) {
+  const won = result.questions.filter((q) => q.outcome === "correct").length;
+  return (
+    <>
+      <section className="flex flex-col items-center gap-2 rounded-3xl bg-[#0E1440] p-7 text-center text-white">
+        <p className="text-5xl font-bold tabular-nums">
+          {won} / {result.questions.length}
+        </p>
+        <p className="text-base font-semibold text-[#D5DAF2]">{t(lang, won > 0 ? "reWon" : "reNotYet")}</p>
+      </section>
+      <div className="flex flex-col items-start gap-3">
+        <Link href="/rescue" className={buttonCls}>
+          {t(lang, "reBackTo")}
+        </Link>
+        <Link href={`/attempts/${attemptId}/report`} className={`${linkCls} inline-flex min-h-11 items-center`}>
+          {t(lang, "joReview")}
         </Link>
       </div>
     </>

@@ -83,7 +83,8 @@ export async function answerRound(attemptId: string, a: RoundAnswer): Promise<Fe
   const r = (await checkAnswers(round.testId, [row as ResponseRow])).get(a.questionId);
   if (!r) return null;
   const why = await whyFor(a.questionId, lang);
-  const learn = learnHref(profile.exam, round.chapterId);
+  const chapterId = round.kind === "journey" ? round.chapterId : r.chapterId;
+  const learn = chapterId ? learnHref(profile.exam, chapterId) : null;
   const right = r.multiKey ? [...new Set(r.multiKey.flat())] : Array.isArray(r.answer) ? r.answer : isOptionLabel(r.answer) ? [r.answer] : [];
   return {
     outcome: r.outcome,
