@@ -3297,3 +3297,4 @@ upload them); the student picks NEET or JEE at signup.
 - 13:45 IST: four solutions saved by Particle-1 (2026 Main 8 Apr S2 q70, q72, q73, q75), all read against their pictures and correct. Cron `solutions-at-night` on,
   every 30 minutes (`2,32 * * * *`) to spread the daily free requests; **set it back to every 10 minutes when a paid model is used**.
 - Left over: q8 and q9 of that paper are marked as failed by the first broken runs (agent_events 1155, 1156), so free models skip them; a paid model will try them.
+- Founder decision 2027-01-02 (told about Google's under-18 terms first): Gemini switched on for the JEE solver (`GEMINI_FREE_SOLVER=on` in Vercel). Background only; no student data.
