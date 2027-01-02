@@ -5,7 +5,7 @@
  */
 import { quotaOpen, rankListOf, type JeeCategory, type RankList } from "./josaa";
 
-export type SourceId = "csab" | "delhi" | "mp" | "odisha" | "bihar";
+export type SourceId = "csab" | "delhi" | "mp" | "up" | "chandigarh" | "odisha" | "bihar";
 export interface OtherSource {
   id: SourceId;
   state: string | null;
@@ -25,8 +25,10 @@ export interface OtherData {
 
 export const FITS = ["clear", "inside", "near"] as const;
 export type Fit = (typeof FITS)[number];
-/** Closing ranks of 2025 tested on 2026 (state_ranks.py check): the lowest of CSAB, Delhi and Madhya Pradesh, rounded down to 5. Odisha and Bihar: no second year to test. */
+/** Closing ranks of 2025 tested on 2026 (state_ranks.py check): the lowest of CSAB, Delhi, Madhya Pradesh and Chandigarh, rounded down to 5. */
 export const FIT_HELD: Record<Fit, number> = { clear: 85, inside: 60, near: 30 };
+/** Only one year published: the labels could not be tested. */
+export const UNTESTED: ReadonlySet<SourceId> = new Set(["odisha", "bihar", "up"]);
 export const fitOf = (rank: number, closing: number): Fit | null => (closing === 0 || rank <= 0.85 * closing ? "clear" : rank <= closing ? "inside" : rank <= 1.1 * closing ? "near" : null);
 
 export const BIHAR_CATEGORIES = ["OPEN", "EWS", "BC", "EBC", "SC", "ST"] as const;

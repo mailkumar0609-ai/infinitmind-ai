@@ -2,7 +2,7 @@
 
   python scripts/extract/state_ranks.py fetch <folder>   official files → <folder>
   python scripts/extract/state_ranks.py build <folder>   → data/processed/state_closing.json
-  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP, UP, Chandigarh)
+  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP, Chandigarh)
 
 Every list here except Bihar's is on the JEE Main common rank (CRL), for every category; the official files say so
 (Delhi: "Based on JEE(Main) - All India Over All Rank", MP: "Based on JEE Main Common Merit Rank") or the numbers show it.
@@ -100,7 +100,7 @@ def fetch(folder):
 
 
     # UPTAC: one table of 50 rows a page; JAC Chandigarh: one page for the year
-    for year, rounds in ((NOW, (1, 2, 3, 4)), (BEFORE, (101, 102, 103, 104))):
+    for year, rounds in ((NOW, (1, 2, 3, 4)),):  # the site shows no B.Tech ranks for 2025
         web = requests.Session()
         with open(folder / f"uptac_{year}.csv", "w", newline="") as f:
             out = csv.writer(f)
@@ -275,7 +275,7 @@ def up(folder, year):
         if m and c and x["Exam"] == "JEE-MAIN":
             branch = re.sub(r"\s*\((?:Shift I+|[^()]*SF[^()]*)\)", "", x["Branch"]).strip()
             cat = {"OP": "OPEN", "BC": "OBC-NCL"}.get(m[1], m[1])
-            yield re.sub(r"\s*,[\s,]*", ", ", nice(x["Institute"])), branch, "HS", cat, "F" if m[2] == "GL" or x["Seat Gender"].upper().startswith("WOM") else "N", c
+            yield re.sub(r"\s*,[\s,]*", ", ", nice(x["Institute"])).replace("'S", "'s").replace(" RAM ", " Ram "), branch, "HS", cat, "F" if m[2] == "GL" or x["Seat Gender"].upper().startswith("WOM") else "N", c
 
 
 def chandigarh(folder, year):
@@ -352,7 +352,7 @@ def build(folder):
 
 def check(folder):
     random.seed(1)
-    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp), ("up", up), ("chandigarh", chandigarh)]:
+    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp), ("chandigarh", chandigarh)]:
         try:
             old, new = {}, {}
             for year, got in ((BEFORE, old), (NOW, new)):

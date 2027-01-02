@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState, useSyncExternalStore } from "react";
 import { CHANCE_HELD, CHANCE_HELD_PAPER2, JEE_CATEGORIES, RANK_LISTS, type Chance, type RankList } from "@/lib/admissions/josaa";
-import { BIHAR_CATEGORIES, FIT_HELD, type Fit } from "@/lib/admissions/otherSeats";
+import { BIHAR_CATEGORIES, FIT_HELD, UNTESTED, type Fit } from "@/lib/admissions/otherSeats";
 import { readRemembered, writeRemembered, type Remembered } from "@/lib/admissions/remember";
 import { STATE_ROUTES } from "@/config/stateCounselling";
 import { t, tf, type Lang, type MsgKey } from "@/lib/i18n";
@@ -285,7 +285,7 @@ function Others({ lang, state }: { lang: Lang; state: JeeCollegesState }) {
                   <span className={`rounded-full px-3 py-1 ${FIT_TONE[g.fit]}`}>{t(lang, `jcoF_${g.fit}` as MsgKey)}</span>
                   <span className="tabular-nums">{tf(lang, "jcoCount", { n: g.total })}</span>
                 </h3>
-                <p className={small}>{o.source.id === "odisha" || o.source.id === "bihar" ? t(lang, "jcoUntested") : tf(lang, "jcoHeld", { p: FIT_HELD[g.fit] })}</p>
+                <p className={small}>{UNTESTED.has(o.source.id) ? t(lang, "jcoUntested") : tf(lang, "jcoHeld", { p: FIT_HELD[g.fit] })}</p>
                 <ol className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
                   {g.seats.map((r) => {
                     const p = splitProgram(r.program);

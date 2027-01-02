@@ -27,6 +27,9 @@ describe("official lists", () => {
     expect(has("(DSEU)", "Computer Science Engineering (Pusa 1 Campus)", "HS", "OPEN", "N", 133622)).toBe(true);
     expect(has("Acropolis Institute", "Civil Engineering", "HS", "EWS", "N", 1356870)).toBe(true);
     expect(has("Vikash Institute", "Electrical and Electronics Engineering", "AI", "OPEN", "N", 701755)).toBe(true);
+    expect(has("Institute of Engineering & Technology, Lucknow", "Computer Science and Engineering", "HS", "OPEN", "N", 35507)).toBe(true);
+    expect(has("Chandigarh College of Engineering & Technology", "Computer Science & Engineering", "HS", "OPEN", "N", 122049)).toBe(true);
+    expect(has("Chandigarh College of Engineering & Technology", "Computer Science & Engineering", "OS", "OPEN", "N", 61186)).toBe(true);
     expect(has("Bakhtiyarpur", "Civil Engineering", "HS", "OPEN", "N", 2086)).toBe(true);
     expect(has("Bakhtiyarpur", "Computer Science & Engineering", "HS", "EBC", "F", 342)).toBe(true);
   });
