@@ -107,8 +107,7 @@ describe("free models for the JEE solver", () => {
     const { freePictureOrder, FREE_PICTURE_MODELS } = await import("./llm");
     expect(freePictureOrder({ gemini: true, openRouter: false })[0]).toBe("gemini-helium");
     const check = freePictureOrder({ gemini: true, openRouter: true, check: true, not: "gemini-3.5-flash-lite" });
-    expect(check).not.toContain("gemini-3.5-flash-lite");
-    expect(check[0]).toBe(FREE_PICTURE_MODELS[0]);
+    expect(check.slice(0, 2)).toEqual([FREE_PICTURE_MODELS[0], "gemini-3.5-flash-lite"]);
     expect(freePictureOrder({ gemini: false, openRouter: true })).toEqual(FREE_PICTURE_MODELS);
   });
 });

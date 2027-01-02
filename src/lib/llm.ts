@@ -493,13 +493,16 @@ export const saysFreeTier = (status: number, text: string) => status === 429 && 
 
 /**
  * Free test mode, for the JEE solver (agent/jeeSolutionsServer.ts): every free model that reads pictures, best first.
- * The checker starts with the light models and never uses the model that wrote the solution.
+ * The checker starts with the light models, and with another model than the one that wrote the solution.
  */
 export function freePictureOrder(o: { gemini: boolean; openRouter: boolean; check?: boolean; not?: string }): string[] {
   const strong = o.gemini ? GEMINI_FREE_STRONG : [];
   const light = o.gemini ? [GEMINI_FREE_LIGHT] : [];
   const open = o.openRouter ? FREE_PICTURE_MODELS : [];
-  return (o.check ? [...light, ...open, ...strong] : [...strong, ...light, ...open]).filter((m) => m !== o.not);
+  if (!o.check) return [...strong, ...light, ...open];
+  // another model first; if it is busy, the same one in a new conversation (every refusal uses up a request of the day)
+  const [first, ...rest] = [...light, ...open, ...strong].filter((m) => m !== o.not);
+  return [first, o.not, ...rest].filter((m): m is string => !!m);
 }
 export function freePictureLLM(order: string[]): LLMProvider {
   const google = new GeminiProvider(process.env.GEMINI_API_KEY?.trim() ?? "", GEMINI_FREE_LIGHT);

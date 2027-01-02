@@ -3293,3 +3293,4 @@ upload them); the student picks NEET or JEE at signup.
   always checks, and Gemini is used only while Google itself says the key's project is on the free tier (no bill possible from a project with billing).
   **Switched off** (`GEMINI_FREE_SOLVER`): Google's Gemini API terms forbid use as part of an app that under-18s are likely to access. Founder to decide.
 - Live run 13:20 IST: Gemma and Nemotron free models all busy (429/503), nothing marked as failed. Added Particle-1 (free, reads pictures) as the first choice.
+- Live run 13:28 IST: Particle-1 solved a question (key matched) in about 15 s, but every checker was busy. The check now tries one other model, then the same model in a new conversation.
