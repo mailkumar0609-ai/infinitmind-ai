@@ -13,7 +13,7 @@ from pathlib import Path
 
 P = Path(__file__).resolve().parents[2] / "data" / "processed"
 FILES = ["physics_2007_2025.jsonl", "chemistry_2007_2025.jsonl", "physics_chemistry_examgoal.jsonl",
-         "biology_2007_2025.jsonl", "biology_2026_main.jsonl", "biology_2026_questions.jsonl"]
+         "biology_2007_2025.jsonl", "biology_2026_main.jsonl"]
 
 
 def apply(rows: list[dict], keys: dict[str, dict]) -> int:
