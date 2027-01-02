@@ -1,10 +1,13 @@
 import "server-only";
+import jeeAdvanced from "../../../data/processed/jee_advanced_questions.json";
+import jeeMain from "../../../data/processed/jee_main_questions.json";
 import jeeText from "../../../data/processed/jee_question_text.json";
 import { levelOf, type Level } from "@/lib/agents/difficulty";
 import { findQuestions, searchWords } from "@/lib/jee/search";
 import { getSupabaseServer } from "@/lib/supabaseServer";
 import type { ExamId, JeeGoal } from "@/config/neetPattern";
 
+const CHAPTER_OF = new Map([...jeeMain, ...jeeAdvanced].map((x) => [`${x.p}_q${x.n}`, x.c as string | null]));
 export const SEARCH_LIMIT = 20;
 export interface Found { id: string; exam: string; stem: string | null; picture: string | null; whole: boolean; level: Level | null }
 
@@ -24,12 +27,16 @@ export async function searchQuestions(q: string, exam: ExamId, goal: JeeGoal, hi
     rows = data ?? [];
     total = count ?? rows.length;
   } else {
-    const all = Object.entries(jeeText as Record<string, string>).map(([id, text]) => ({ id, text }));
+    // the chapter's name counts too: "electrostatics" is seldom printed in the question itself
+    const { data: chapters } = await db.from("chapters").select("id, name_en");
+    const name = new Map((chapters ?? []).map((c) => [c.id as string, c.name_en as string]));
+    const all = Object.entries(jeeText as Record<string, string>).map(([id, text]) => ({ id, text: `${text} ${name.get(CHAPTER_OF.get(id) ?? "") ?? ""}` }));
     const advanced = (id: string) => /JEE-Advanced|IIT-JEE/.test(id);
     const r = findQuestions(all.filter((x) => goal === "advanced" || !advanced(x.id)), q, SEARCH_LIMIT);
     total = r.total;
     const { data } = await db.from("questions").select(columns).in("id", r.hits.map((h) => h.id)).eq("status", "approved");
-    rows = [...(data ?? [])].sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    const place = new Map(r.hits.map((h, n) => [h.id, n]));
+    rows = [...(data ?? [])].sort((a, b) => place.get(String(a.id))! - place.get(String(b.id))!);
   }
   return {
     total,

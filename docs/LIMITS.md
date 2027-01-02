@@ -12,5 +12,7 @@ What the app cannot claim yet, what was done about it, and what only people can 
 | Few hands-on topics | 27 (`src/lib/labs`) | Recorded video lessons need a person |
 | Predicted scores never compared with real ones | Range widened after a test on made-up students; students can add their result; public record `/prediction-record` | Real results, from 10 per exam |
 | High-probability chapters are only a guide | The page shows how much of later papers the list really covered | Nothing: exams stay open |
-| College lists incomplete | JEE: CSAB, Delhi, MP, UP, Chandigarh, Odisha, Bihar. NEET state seats: Bihar, MP | More official lists each year (WBJEE, Haryana, Jharkhand, Rajasthan, Maharashtra ... could not be read from here) |
+| College lists incomplete | JEE: CSAB, Delhi, MP, UP, Chandigarh, Odisha, Bihar, Jharkhand, and Maharashtra's all-India seats. NEET state seats: Bihar, MP, Haryana, Jharkhand | Other states publish no readable official list, or none from here (West Bengal, Rajasthan, Haryana B.Tech, Telangana, UP NEET ...); Maharashtra's own state seats use MHT-CET |
+| Past questions still held back (24 NEET) | Dropped questions, several answers with no official key for that year, or a source page with a missing part | NTA's old keys (2016 to 2020, 2023), if they turn up |
+| JEE Main papers start in 2024 | NTA's site has no full older papers; copies are on coaching sites, which rule 6 forbids | The founder's own official PDFs, if he has them |
 | Rank among few students | Official all-India range until 100 students took the mock | Students |

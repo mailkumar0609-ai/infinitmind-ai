@@ -26,7 +26,7 @@ export async function runNoteAudit(has: { gemini: boolean; openRouter: boolean }
     const order = modelOrder("jee", "check", { gemini: true, openRouter: false }, undefined, turn + 2).slice(0, 2);
     const reply = await budgetedLLM("note-audit", db, freePictureLLM(order)).complete({ system: SYSTEM, messages: [{ role: "user", content: JSON.stringify(note) }], json: true, maxTokens: 3000, timeoutMs: 110_000 });
     const items = readItems(reply.text);
-    if (!items.length) return { stopped: "the reply could not be read; continues next run" };
+    if (!items.length && !/^\s*(```(json)?)?\s*\[\s*\]/.test(reply.text)) return { stopped: "the reply could not be read; continues next run" };
     const found = items.filter((i) => String(i.wrong ?? "").trim());
     await db.from("agent_events").insert({ student_id: null, agent: "note-audit", action: found.length ? "found" : "clean", detail: { chapter: note.chapterId, hash: sourceHash(JSON.stringify(note)), model: reply.model, found: found.slice(0, 12) } });
     return { chapter: note.chapterId, found: found.length, stopped: "" };

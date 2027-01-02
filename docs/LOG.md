@@ -3389,3 +3389,17 @@ upload them); the student picks NEET or JEE at signup.
 - **Search:** `/search` finds official questions by words; JEE text was read by a machine and is used only for finding. Question pictures have three sizes.
 - **AI reading of the JEE notes:** `noteAuditServer.ts`, one note per run, findings in `agent_events`. Nobody has judged them yet.
 - Full list and what is still open: `docs/LIMITS.md`. Nothing was tried signed in on the live site.
+
+## 2027-01-02 (evening): the founder's list of NEET and JEE limits, one by one
+
+- State seats: NEET Haryana and Jharkhand; B.Tech Jharkhand and Maharashtra's all-India seats (360 colleges, 2026 tested against 2025).
+  Lists that name students: only the highest rank per seat group is stored. `FIT_HELD` lowered to 85/50/20 (Maharashtra's "inside" held 54%).
+- Held-back questions: 149 past NEET questions went live (29 had only an old damage flag left, 45 Biology 2026, 75 Physics/Chemistry
+  retyped from the page image, 47 with a figure); all in `pc_text_checks.jsonl`. 24 stay back (see LIMITS.md).
+- NTA's own keys in the repo: `data/processed/official_keys.json` + `scripts/data/apply_official_keys.py` (+ test).
+- Lessons and Hindi jobs had been paused since 2026-11-09 to save credit; resumed (migration 0076) on free models only. Without free
+  models they refuse to run unless `PAID_NIGHT_JOBS=on`.
+- Note audit: LaTeX with single backslashes is now read. Its first find was real (complex numbers, least distance) and is corrected.
+- JEE search: one wrong letter in a long word is forgiven, and the chapter's name counts.
+- Unsure: lesson pass rate on free models is not known yet; free models are often busy (503).
+- Next: watch the jobs for a day; review what the note audit finds.

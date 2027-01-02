@@ -184,6 +184,8 @@ export async function translateSolutions(questionIds: string[], db: SupabaseClie
 /** Night: the question bank, newest papers and questions students meet most first, inside its own allowance. */
 export async function runTranslationsAtNight(db: SupabaseClient = getSupabaseAdminServer(), perRun = 8): Promise<TranslateRun> {
   if (freeTestModel()) return runFreeTranslations(db);
+  // founder decision 2026-11-09: paid credit is not for this job. It runs on free models, or when PAID_NIGHT_JOBS=on.
+  if (process.env.PAID_NIGHT_JOBS !== "on") return { approved: 0, failed: 0, calls: 0, stopped: "paused: free models are off" };
   // a run every 10 minutes at night (migration 0055), a few calls each so it ends well inside the 300 s limit
   const left = Math.min(perRun, nightAllowance() - (await callsToday(db, ["translate", "translate-check"])));
   if (left < 2) return { approved: 0, failed: 0, calls: 0, stopped: "night translation allowance used" };

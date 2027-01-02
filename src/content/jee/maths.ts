@@ -93,7 +93,7 @@ export const MATHS: JeeNote[] = [
         h: "Read |z| as distance",
         p: [
           r`$|z-z_0|=r$ is a circle. $|z-z_1|=|z-z_2|$ is the perpendicular bisector. $|z-z_1|+|z-z_2|=2a$ is an ellipse when $2a>|z_1-z_2|$, a line segment when equal, and nothing when smaller.`,
-          r`Greatest and least of $|z-p|$ on a circle with centre $c$: $|c-p|\pm r$. If $p$ is inside the disc, the least value over the disc is $0$.`,
+          r`Greatest and least of $|z-p|$ on a circle with centre $c$: greatest $|c-p|+r$, least $\big||c-p|-r\big|$. If $p$ is inside the disc, the least value over the disc is $0$.`,
           r`Multiplying by $e^{i\theta}$ turns by $\theta$. That is how you get squares and equilateral triangles.`,
         ],
       },

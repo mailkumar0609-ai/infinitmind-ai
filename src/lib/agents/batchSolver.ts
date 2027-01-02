@@ -31,10 +31,15 @@ export function readItems(text: string): Record<string, unknown>[] {
     else if (c === "{") {
       if (depth++ === 0) start = i;
     } else if (c === "}" && depth > 0 && --depth === 0) {
-      try {
-        out.push(JSON.parse(text.slice(start, i + 1)));
-      } catch {
-        // one broken object does not spoil the others
+      const raw = text.slice(start, i + 1);
+      // second try: LaTeX written with single backslashes ("\sqrt") is not valid JSON
+      for (const t of [raw, raw.replace(/\\(?!["\\/])/g, "\\\\")]) {
+        try {
+          out.push(JSON.parse(t));
+          break;
+        } catch {
+          // one broken object does not spoil the others
+        }
       }
     }
   }

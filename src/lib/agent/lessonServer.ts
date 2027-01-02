@@ -25,7 +25,7 @@ const allowance = () => {
 const PURPOSES = ["lesson", "lesson-check"];
 /** On the free models (NCERT and OpenStax text only, never a student's): Gemini writes, Gemma checks; every lesson gate stays the same. */
 const FREE_LESSON_CALLS = 700;
-const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel() ? getLLM() : freePictureLLM(role === "writer" ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : GEMMA_FREE));
+const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel() ? getLLM() : freePictureLLM(role === "writer" ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : [...GEMMA_FREE, GEMINI_FREE_LIGHT]));
 const MAX_CALLS_PER_LESSON = 12;
 /** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
 const RETRY_REJECTED_BEFORE = "2026-11-08T13:20:00Z";
@@ -116,6 +116,8 @@ async function writeOne(db: SupabaseClient, next: { chapterId: string; sectionId
 
 export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<OneResult & { results?: OneResult[] }> {
   const free = !!freeTestModel();
+  // founder decision 2026-11-09: paid credit is not for this job. It runs on free models, or when PAID_NIGHT_JOBS=on.
+  if (!free && process.env.PAID_NIGHT_JOBS !== "on") return { section: null, status: "paused: free models are off" };
   if (free && (process.env.GEMINI_FREE_SOLVER !== "on" || !(await geminiKeyIsFree()).free)) return { section: null, status: "free Gemini not available" };
   const left = (free ? FREE_LESSON_CALLS : allowance()) - (await callsToday(db, PURPOSES));
   const slots = Math.min(free ? 2 : parallel(), Math.floor(left / MAX_CALLS_PER_LESSON));

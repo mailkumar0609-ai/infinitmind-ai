@@ -10,6 +10,7 @@ const good = (n: number, answer: string) => ({ n, steps: ["1. $F=ma$", "so it is
 describe("readItems", () => {
   it("reads a list, a wrapped list and a reply that was cut off", () => {
     expect(readItems('[{"n":1,"steps":["a } b"]},{"n":2}]')).toEqual([{ n: 1, steps: ["a } b"] }, { n: 2 }]);
+    expect(readItems('[{"right":"$\\sqrt{x}$"}]')).toEqual([{ right: "$\\sqrt{x}$" }]); // LaTeX with single backslashes
     expect(readItems('```json\n[{"n":1}]\n```')).toEqual([{ n: 1 }]);
     expect(readItems('[{"n":1,"x":"\\\\ce{H2O}"},{"n":2,"steps":["cut')).toEqual([{ n: 1, x: "\\ce{H2O}" }]);
   });
