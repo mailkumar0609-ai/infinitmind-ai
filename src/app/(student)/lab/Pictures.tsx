@@ -1,5 +1,6 @@
 "use client";
 
+import { PICTURES2 } from "./Pictures2";
 import type { Values } from "@/lib/labs/defs";
 import { circuit, cross, dimer, firstOrder, lens, logistic, photo, projectile, saturation } from "@/lib/labs/models";
 
@@ -317,4 +318,5 @@ export const PICTURES: Record<string, (p: P) => React.ReactNode> = {
   oxygen: Oxygen,
   circle: UnitCircle,
   area: Area,
+  ...PICTURES2,
 };

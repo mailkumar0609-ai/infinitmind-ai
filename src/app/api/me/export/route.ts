@@ -21,6 +21,8 @@ const OWN_ROWS: { table: string; column: string }[] = [
   { table: "payments", column: "student_id" },
   { table: "challenges", column: "created_by" },
   { table: "challenge_players", column: "student_id" },
+  { table: "score_predictions", column: "student_id" },
+  { table: "real_results", column: "student_id" },
   { table: "parental_consents", column: "student_id" },
   { table: "consent_events", column: "student_id" },
 ];

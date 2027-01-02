@@ -1,15 +1,19 @@
 import { Suspense } from "react";
+import { after } from "next/server";
+import { RealResult } from "@/app/RealResult";
+import { keepPrediction } from "@/lib/realResultsServer";
 import { JeePredict } from "@/app/jee/JeePredict";
 import Link from "next/link";
-import { requireStudent } from "@/lib/auth/dal";
+import { getConsentState, requireStudent } from "@/lib/auth/dal";
 import { getPrediction } from "@/lib/agent/weeklyMock";
 import { t, tf } from "@/lib/i18n";
 import { Shell, Loading, linkCls } from "@/app/ui";
 
-export default function PredictPage() {
+type SP = Promise<{ r?: string }>;
+export default function PredictPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Predict />
+      <Predict searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -17,11 +21,13 @@ export default function PredictPage() {
 const pct = (x: number | null) =>
   x === null ? "–" : `${Math.round(x * 100)}%`;
 
-async function Predict() {
+async function Predict({ searchParams }: { searchParams: SP }) {
+  const bad = (await searchParams).r === "bad";
   const { user, profile } = await requireStudent("/predict");
-  if (profile.exam === "jee-main") return <JeePredict studentId={user.id} profile={profile} />;
+  if (profile.exam === "jee-main") return <JeePredict studentId={user.id} profile={profile} bad={bad} />;
   const lang = profile.preferredLanguage;
   const p = await getPrediction();
+  if ((await getConsentState(profile)).tracking) after(() => keepPrediction(user.id, "neet", p));
   return (
     <Shell nav title={t(lang, "predictTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -114,6 +120,7 @@ async function Predict() {
           </ul>
         </section>
       )}
+      <RealResult lang={lang} exams={["neet"]} bad={bad} />
       <Link href="/mock" className={linkCls}>
         {t(lang, "mockTitle")} →
       </Link>

@@ -11,6 +11,8 @@ export const ADVANCED_MIN_QUESTIONS = 20;
 /** An attempt with fewer answers than this share was only opened: its blanks say nothing. */
 const SERIOUS_ATTEMPT = 0.3;
 const Z90 = 1.645;
+/** Practice is never exactly the exam: 5 points of accuracy (agents/predictor.ts PRACTICE_GAP), as a share of the marks. */
+const GAP = 0.06;
 
 export interface AdvancedPrediction {
   enoughData: boolean;
@@ -47,7 +49,7 @@ export function predictAdvanced(attempts: JeeAttempt[], now = Date.now()): Advan
   });
   const enoughData = parts.every((p) => p.n >= ADVANCED_MIN_QUESTIONS);
   const mean = parts.reduce((s, p) => s + p.mean, 0) / parts.length;
-  const sd = Math.sqrt(parts.reduce((s, p) => s + p.variance, 0)) / parts.length;
+  const sd = Math.sqrt(parts.reduce((s, p) => s + p.variance, 0) / parts.length ** 2 + GAP ** 2);
   const points = (x: number) => Math.max(0, Math.min(JEE_ADVANCED_MAX, Math.round((x * JEE_ADVANCED_MAX) / 5) * 5));
   return {
     enoughData,

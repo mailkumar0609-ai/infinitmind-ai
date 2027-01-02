@@ -3380,3 +3380,12 @@ upload them); the student picks NEET or JEE at signup.
 - **Chapters:** the page shows how much of later papers the first 8, 12, 16 and 20 chapters brought (`jee/chapterCover.ts`).
 - **Weekly mock:** below 100 students the all-India range comes from official results, not from a place among a few.
 - **NEET colleges:** state seats of Bihar and Madhya Pradesh from official closing ranks (`scripts/extract/neet_state_ranks.py`).
+
+## 2027-01-02: second part of the work on limits
+- **State lists:** UPTAC (196 colleges) and JAC Chandigarh added to the JEE college page (`state_ranks.py`). UPTAC shows no B.Tech ranks for 2025, so its labels are untested.
+- **Labs:** 15 more hands-on concepts (27 now), `labs/defs2.ts`, `models2.ts`, `Pictures2.tsx`.
+- **Teachers:** `/admin/teachers` makes a private link, `/teacher/<code>` shows one text at a time; migration 0074 (`teacher_ok`).
+- **Real results:** students can type in their official score; `/prediction-record` counts how often the range was right (from 10 results on).
+- **Search:** `/search` finds official questions by words; JEE text was read by a machine and is used only for finding. Question pictures have three sizes.
+- **AI reading of the JEE notes:** `noteAuditServer.ts`, one note per run, findings in `agent_events`. Nobody has judged them yet.
+- Full list and what is still open: `docs/LIMITS.md`. Nothing was tried signed in on the live site.

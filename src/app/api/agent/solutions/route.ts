@@ -1,6 +1,7 @@
 import { runSolutions } from "@/lib/agent/solutionsServer";
 import { freeServices, runFreeSolutions } from "@/lib/agent/freeSolutionsServer";
 import { runJeeSolutions } from "@/lib/agent/jeeSolutionsServer";
+import { runNoteAudit } from "@/lib/agent/noteAuditServer";
 import { runDifficulty } from "@/lib/agent/difficultyServer";
 import { freeTestModel } from "@/lib/llm";
 import { runJob } from "@/lib/agent/runs";
@@ -18,8 +19,8 @@ async function handle(request: Request): Promise<Response> {
   // free models: both exams and the difficulty ratings side by side, many questions per request
   if (freeTestModel()) {
     const has = await freeServices();
-    const [neet, jee, difficulty] = await Promise.all([runJob("neet-solutions", () => runFreeSolutions("neet", has)), runJob("jee-solutions", () => runFreeSolutions("jee", has)), runJob("difficulty", () => runDifficulty(has))]);
-    return Response.json({ neet, jee, difficulty }, { headers: { "Cache-Control": "no-store" } });
+    const [neet, jee, difficulty, notes] = await Promise.all([runJob("neet-solutions", () => runFreeSolutions("neet", has)), runJob("jee-solutions", () => runFreeSolutions("jee", has)), runJob("difficulty", () => runDifficulty(has)), runJob("note-audit", () => runNoteAudit(has))]);
+    return Response.json({ neet, jee, difficulty, notes }, { headers: { "Cache-Control": "no-store" } });
   }
   // paid model: one run does one exam, in turn, so that each has the whole time limit
   const jee = Math.floor(Date.now() / 600_000) % 2 === 1;

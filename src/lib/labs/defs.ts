@@ -1,4 +1,5 @@
 import type { ExamId, SubjectId } from "@/config/neetPattern";
+import { MORE_LABS } from "./defs2";
 import { circuit, cross, dimer, firstOrder, lens, logistic, photo, projectile, saturation, stringWave, strips } from "./models";
 
 /** Hands-on concepts: what can be moved, what is read off, and three small things to make happen. Original text. */
@@ -282,6 +283,7 @@ export const LABS: LabDef[] = [
       { text: T("Reach 1% with 6 strips or fewer.", "6 या कम पट्टियों से 1% के भीतर आएँ।"), done: (v) => { const s = strips(v.b, v.n, v.m); return v.n <= 6 && near(s.sum / s.exact, 1, 0.01); } },
     ],
   },
+  ...MORE_LABS,
 ];
 
 export const labById = (id: string) => LABS.find((l) => l.id === id) ?? null;

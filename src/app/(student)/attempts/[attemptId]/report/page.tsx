@@ -432,7 +432,7 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
       {sol && sol.answer === keyText(q) && (
         <details open={q.outcome !== "correct"} className="ml-6 rounded-md border border-emerald-200 bg-emerald-50/60 p-2 dark:border-emerald-900 dark:bg-emerald-950/30">
           <summary className="cursor-pointer text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-            {t(lang, sol.calc || sol.official ? "solCalcTitle" : "solConceptTitle")} · ✓ {t(lang, sol.official ? "solJeeChecked" : sol.calc ? "solCalcChecked" : "solConceptChecked")}
+            {t(lang, sol.calc || sol.official ? "solCalcTitle" : "solConceptTitle")} · ✓ {t(lang, sol.teacher ? "solTeacherChecked" : sol.official ? "solJeeChecked" : sol.calc ? "solCalcChecked" : "solConceptChecked")}
             {sol.lang !== lang && ` · ${t(lang, "solInEnglish")}`}
           </summary>
           {sol.official ? <MathText className="mt-2 text-sm leading-relaxed">{sol.body}</MathText> : <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{sol.body}</p>}
@@ -519,6 +519,8 @@ interface Solution {
   calc: boolean;
   /** JEE solution written for a picture question and checked against the official key (text with $maths$). */
   official: boolean;
+  /** a subject teacher found no mistake */
+  teacher?: boolean;
   sources: { n: number; heading: string | null }[];
 }
 
@@ -530,7 +532,7 @@ async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, S
     if (s) out.set(id, { body: s.body, answer: s.answer, lang: "en", calc: false, official: true, sources: [] });
   }
   if (!ids.length) return out;
-  const { data } = await (await getSupabaseServer()).from("question_explanations").select("question_id, lang, answer, body, sources, checked_by").in("question_id", ids).is("withdrawn_at", null);
+  const { data } = await (await getSupabaseServer()).from("question_explanations").select("question_id, lang, answer, body, sources, checked_by, teacher_ok").in("question_id", ids).is("withdrawn_at", null);
   for (const r of data ?? []) {
     const prev = out.get(r.question_id as string);
     if (prev && (prev.lang === lang || (prev.official && r.lang !== lang))) continue;
@@ -540,6 +542,7 @@ async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, S
       lang: r.lang as string,
       calc: String(r.checked_by ?? "").startsWith("code:"),
       official: String(r.checked_by ?? "").endsWith("official-key"),
+      teacher: !!r.teacher_ok,
       sources: ((r.sources as { n: number; heading: string | null }[]) ?? []).map((x) => ({ n: x.n, heading: x.heading })),
     });
   }

@@ -9,7 +9,7 @@ const CHANCE: Record<string, MsgKey> = { likely: "jaLikely", possible: "jaPossib
 const h2 = "text-lg font-semibold text-brand-950 dark:text-white";
 
 /** Likely JEE Advanced score (both papers, out of 360) and the official qualifying percentages next to it. Always a range. */
-export function AdvancedPredict({ lang, p }: { lang: Lang; p: AdvancedPrediction }) {
+export function AdvancedPredict({ lang, p, real }: { lang: Lang; p: AdvancedPrediction; real?: React.ReactNode }) {
   const { year, lists } = JEE_ADVANCED_MOCK.qualify;
   return (
     <Shell nav title={t(lang, "jaPredictTitle")} lang={lang}>
@@ -58,6 +58,7 @@ export function AdvancedPredict({ lang, p }: { lang: Lang; p: AdvancedPrediction
       <Link href="/coverage" className={linkCls}>
         {t(lang, "jeeChancesTitle")}
       </Link>
+      {real}
     </Shell>
   );
 }

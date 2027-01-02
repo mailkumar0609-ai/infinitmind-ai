@@ -45,6 +45,9 @@ async function Tests() {
           {t(lang, "joToday")}
         </Link>
       )}
+      <Link href="/search" className={`${secondaryButtonCls} self-start`}>
+        {t(lang, "srTitle")}
+      </Link>
 
       {mine.length > 0 && (
         <section className="flex flex-col gap-1">

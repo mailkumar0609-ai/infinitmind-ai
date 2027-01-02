@@ -21,6 +21,9 @@ async function Quality() {
   return (
     <Shell title="Automatic quality control" lang="en" wide>
       <Health health={health} />
+      <Link href="/admin/teachers" className={linkCls}>
+        Teachers who check our content
+      </Link>
       <Link href="/admin/business" className={linkCls}>
         Business and health
       </Link>

@@ -8,6 +8,12 @@ import type { MarkingResult } from "@/lib/types";
 
 /** The JEE pages with made-up data: they render in both languages, with every text key filled in. */
 vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ after: () => undefined }));
+vi.mock("@/lib/realResultsServer", () => ({
+  keepPrediction: async () => undefined,
+  myResults: async () => ({ results: [{ exam: "jee-main", exam_date: "2026-04-04", score: 140, max_score: 300 }], shown: [{ exam: "jee-main", day: "2026-04-01", low: 120, mid: 150, high: 180 }] }),
+}));
+vi.mock("@/app/(student)/predict/actions", () => ({ saveRealResult: async () => undefined, deleteRealResult: async () => undefined }));
 const S = ["mathematics", "physics", "chemistry"] as const;
 const stats = S.flatMap((s, k) => Array.from({ length: 10 }, (_, i) => ({ id: `${["mat", "phy", "che"][k]}12-ch${String(i + 1).padStart(2, "0")}`, subject: s, name: `${s} chapter ${i + 1}`, available: 50 - 4 * i, seen: i % 3 ? 6 : 0, right: 2, accuracy: i % 3 ? 2 / 6 : null })));
 const questions = S.flatMap((subject, k) => Array.from({ length: 30 }, (_, i) => ({ questionId: `${subject}${i}`, subject, chapterId: `${["mat", "phy", "che"][k]}12-ch01`, outcome: i % 3 ? "correct" : "wrong", marks: 0 })));
@@ -71,7 +77,7 @@ describe("JEE pages", () => {
     const p = profile(lang);
     const html = {
       home: await full(await JeeHome({ studentId: "s", profile: p })),
-      predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
+      predict: (await full(await JeePredict({ studentId: "s", profile: p }))).replaceAll("<!-- -->", ""),
       chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
       mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),
       notebook: renderToStaticMarkup(await JeeNotebook({ studentId: "s", profile: p })),
@@ -98,7 +104,7 @@ describe("JEE pages", () => {
     const p = profile(lang, "advanced");
     const html = {
       home: await full(await JeeHome({ studentId: "s", profile: p })),
-      predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
+      predict: (await full(await JeePredict({ studentId: "s", profile: p }))).replaceAll("<!-- -->", ""),
       chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
       mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),
       plan: renderToStaticMarkup(await JeePlan({ studentId: "s", profile: p })),

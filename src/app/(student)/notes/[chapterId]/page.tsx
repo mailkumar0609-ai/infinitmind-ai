@@ -7,6 +7,7 @@ import { requireStudent } from "@/lib/auth/dal";
 import { t, type Lang } from "@/lib/i18n";
 import { JEE_SOLVED_IDS, jeeSolution } from "@/lib/jee/solutions";
 import { cachedHindi } from "@/lib/agent/translateServer";
+import { noteChecked } from "@/lib/teacherServer";
 import { hindiNote, noteItems } from "@/lib/jee/noteHindi";
 import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { MathText } from "@/app/MathText";
@@ -64,9 +65,11 @@ async function Note({ params }: { params: Promise<{ chapterId: string }> }) {
   const db = await getSupabaseServer();
   const [{ data: ch }, solved] = await Promise.all([db.from("chapters").select("name_en, name_hi").eq("id", chapterId).maybeSingle(), solvedQuestions(chapterId, profile.preferredLanguage)]);
   const name = ((lang === "hi" && ch?.name_hi) || ch?.name_en || t(lang, "jnTitle")) as string;
+  const checked = await noteChecked(chapterId).catch(() => false);
   const hindi = lang === "hi" ? hindiNote(note, await cachedHindi(getSupabaseAdminServer(), "note", noteItems(note))) : null;
   return (
     <Shell nav title={name} lang={lang}>
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, checked ? "jnTeacher" : "jnNoTeacher")}</p>
       <NoteBody lang={lang} note={hindi ?? note} hindi={!!hindi} solved={solved} />
     </Shell>
   );

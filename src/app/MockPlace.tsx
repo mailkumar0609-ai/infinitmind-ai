@@ -1,5 +1,5 @@
 import { rankFromMarks } from "@/lib/admissions/jeeRank";
-import { rankRange } from "@/lib/rank/estimate";
+import { rankRange, roundRank } from "@/lib/rank/estimate";
 import { t, tf, type Lang } from "@/lib/i18n";
 import type { ExamId } from "@/config/neetPattern";
 
@@ -22,7 +22,8 @@ export function mockRankRange(exam: ExamId, score: number, maxScore: number): { 
     return rankRange(Math.max(0, full - LUCK.neet), Math.min(720, full + LUCK.neet));
   }
   const full = (score / maxScore) * 300;
-  return rankFromMarks(full - LUCK.jee, Math.min(300, full + LUCK.jee));
+  const r = rankFromMarks(full - LUCK.jee, Math.min(300, full + LUCK.jee));
+  return r && { best: roundRank(r.best), worst: roundRank(r.worst) };
 }
 
 /** Result of the weekly mock: a place among the students once enough have taken it; until then the official figures. */

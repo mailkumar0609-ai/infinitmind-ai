@@ -1,5 +1,8 @@
 import Link from "next/link";
-import type { StudentProfile } from "@/lib/auth/dal";
+import { after } from "next/server";
+import { RealResult } from "@/app/RealResult";
+import { keepPrediction } from "@/lib/realResultsServer";
+import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
 import { t, tf } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
 import { Shell, linkCls } from "@/app/ui";
@@ -7,10 +10,12 @@ import { AdvancedPredict } from "./AdvancedPredict";
 import { JeeMarksRank } from "./JeeMarksRank";
 
 /** Score range out of 300 from the student's own JEE Main answers (lib/agents/predictor.ts). Always a range. */
-export async function JeePredict({ studentId, profile }: { studentId: string; profile: StudentProfile }) {
+export async function JeePredict({ studentId, profile, bad }: { studentId: string; profile: StudentProfile; bad?: boolean }) {
   const lang = profile.preferredLanguage;
   const { prediction: p, stats, advanced } = await getJeeStudy(studentId, lang, profile.jeeGoal);
-  if (advanced) return <AdvancedPredict lang={lang} p={advanced} />;
+  if ((await getConsentState(profile)).tracking) after(() => (advanced ? keepPrediction(studentId, "jee-advanced", advanced) : p.maxScore === 300 ? keepPrediction(studentId, "jee-main", p) : undefined));
+  const real = <RealResult lang={lang} exams={advanced ? ["jee-advanced", "jee-main"] : ["jee-main"]} bad={bad} />;
+  if (advanced) return <AdvancedPredict lang={lang} p={advanced} real={real} />;
   const name = new Map(stats.map((c) => [c.id, c.name]));
   const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
   return (
@@ -54,6 +59,7 @@ export async function JeePredict({ studentId, profile }: { studentId: string; pr
           </ul>
         </section>
       )}
+      {real}
       <Link href="/colleges" className={linkCls}>
         {t(lang, "jcoTitle")}
       </Link>
