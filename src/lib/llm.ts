@@ -144,7 +144,7 @@ export function openRouterModel(model: string): string {
 
 /**
  * Free test mode (OPENROUTER_TEST_MODEL, an id ending in ":free"): every call goes to that one free model, only the
- * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls. For the founder's trials, never students.
+ * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls (except the JEE solver, llmBudget.ts FREE_BACKGROUND). For the founder's trials, never students.
  */
 export function freeTestModel(env: Record<string, string | undefined> = process.env): string | undefined {
   return freeTestModels(env)[0];
@@ -199,6 +199,22 @@ function freeBody(target: string, payload: Record<string, unknown>, general: boo
   const off = (thinking as { type?: string } | undefined)?.type === "disabled";
   return off ? { model: target, ...rest, max_tokens: max, thinking } : { model: target, ...rest, max_tokens: Math.max(Math.min(max, 8000), 7000), thinking: { type: "enabled", budget_tokens: 3500 } };
 }
+
+/** Free-model requests left today on this OpenRouter account (resets 00:00 UTC; refused calls count too). Null: not known. */
+export async function freeRequestsLeft(env: Record<string, string | undefined> = process.env): Promise<number | null> {
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/key", { headers: { authorization: `Bearer ${env.OPENROUTER_API_KEY?.trim()}` }, signal: AbortSignal.timeout(10_000), cache: "no-store" });
+    return res.ok ? parseFreeLeft(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
+export function parseFreeLeft(body: unknown): number | null {
+  const d = (body as { data?: { free_model_daily_requests?: { limit?: unknown; used?: unknown; remaining?: unknown } } } | null)?.data?.free_model_daily_requests;
+  if (typeof d?.remaining === "number") return d.remaining;
+  return typeof d?.limit === "number" && typeof d.used === "number" ? Math.max(0, d.limit - d.used) : null;
+}
+
 export function mayUseTestAi(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
   const list = (env.OPENROUTER_TEST_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
   return Boolean(email && list.includes(email.toLowerCase()));

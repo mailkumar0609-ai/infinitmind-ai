@@ -41,3 +41,10 @@ describe("solveJee", () => {
     expect((await run(K({}), good, { ok: true })).r.ok).toBe(false);
   });
 });
+
+it("reads the free requests left today", async () => {
+  const { parseFreeLeft } = await import("@/lib/llm");
+  expect(parseFreeLeft({ data: { free_model_daily_requests: { limit: 50, used: 12, remaining: 38 } } })).toBe(38);
+  expect(parseFreeLeft({ data: { free_model_daily_requests: { limit: 50, used: 60 } } })).toBe(0);
+  expect([parseFreeLeft({ data: {} }), parseFreeLeft(null)]).toEqual([null, null]);
+});

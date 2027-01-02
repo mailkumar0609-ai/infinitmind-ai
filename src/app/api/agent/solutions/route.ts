@@ -1,5 +1,6 @@
 import { runSolutions } from "@/lib/agent/solutionsServer";
 import { runJeeSolutions } from "@/lib/agent/jeeSolutionsServer";
+import { freeTestModel } from "@/lib/llm";
 import { runJob } from "@/lib/agent/runs";
 
 export const maxDuration = 300;
@@ -13,7 +14,8 @@ async function handle(request: Request): Promise<Response> {
   const ok = [process.env.NUDGE_SECRET, process.env.CRON_SECRET].some((s) => !!s && auth === `Bearer ${s}`);
   if (!ok) return new Response("Unauthorized", { status: 401 });
   // one run does one exam, in turn, so that each has the whole time limit
-  const jee = Math.floor(Date.now() / 600_000) % 2 === 1;
+  // on the free test models only the JEE solver may run
+  const jee = !!freeTestModel() || Math.floor(Date.now() / 600_000) % 2 === 1;
   const r = jee ? await runJob("jee-solutions", () => runJeeSolutions()) : await runJob("solutions", () => runSolutions());
   return Response.json(r, { headers: { "Cache-Control": "no-store" } });
 }

@@ -3280,3 +3280,10 @@ upload them); the student picks NEET or JEE at signup.
   second run). **Not run yet:** it needs paid AI credit, `OPENROUTER_TEST_MODEL` removed, and the cron job `solutions-at-night` switched on.
 - CLAUDE.md rule 1: exception for this solver written down. The founder asked for solutions to the whole JEE bank; confirm if this rule should read differently.
 - Not there: Hindi notes, teacher's review, JEE Advanced as its own goal with a score forecast, welcome tour for JEE.
+
+## 2027-01-02: JEE solver on free AI models
+
+- Founder asked to use a free API for now. In free test mode the solver (only this background job) may run: one question per run, one free model solves,
+  another checks, official key must match. Only official question pictures are sent. OpenRouter allows about 50 free requests a day per account;
+  15 are kept for the founder's own trials (`freeRequestsLeft`). Students' AI stays off. Cron `solutions-at-night` switched on.
+- A question failed by a free model is tried again when a paid model is used.

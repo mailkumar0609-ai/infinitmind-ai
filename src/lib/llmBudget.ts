@@ -98,6 +98,9 @@ async function guard(db: SupabaseClient) {
   if (s.state === "stopped") throw new BudgetExceeded(s.tokensUsed, s.tokenBudget, s.reason ?? undefined);
 }
 
+/** Background work that may run on the free test models: it sends official question pictures only, never a student's data (founder, 2027-01-02). */
+export const FREE_BACKGROUND = ["jee-solutions", "jee-solutions-check"];
+
 /**
  * Self-healing around every budgeted AI call (src/lib/agents/healer.ts): a quota refusal turns the AI saver on until
  * the provider's daily reset; while it is on, background work stops at once (its jobs end the run as "busy" and try
@@ -106,7 +109,7 @@ async function guard(db: SupabaseClient) {
  */
 export async function healed<R extends { inputTokens: number; outputTokens: number }, Q extends { model?: string }>(purpose: string, db: SupabaseClient, req: Q, call: (req: Q) => Promise<R>): Promise<R> {
   const background = isBackground(purpose);
-  if (background && freeTestModel()) throw new Error("free test model on: background AI work is paused (quota)");
+  if (background && freeTestModel() && !FREE_BACKGROUND.includes(purpose)) throw new Error("free test model on: background AI work is paused (quota)");
   const backup = saverModel(process.env.LLM_PROVIDER, process.env);
   const saver = await flag("ai_saver", db);
   if (saver.on && background) throw new Error(`AI saver on: today's quota is used; background work waits for the reset (quota)`);

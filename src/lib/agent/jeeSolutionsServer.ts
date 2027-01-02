@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lowYield, TRANSIENT } from "@/lib/agents/solutions";
 import { keyText, solveJee, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { jeeSolution } from "@/lib/jee/solutions";
-import { freeTestModel, getLLM, llmConfigured } from "@/lib/llm";
-import { BudgetExceeded, budgetedLLM, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
+import { freeRequestsLeft, freeTestModel, freeTestModels, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { BudgetExceeded, FREE_BACKGROUND, budgetedLLM, callsToday, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { pageAll } from "@/lib/db/pageAll";
 import { siteUrl } from "@/lib/publicTopics";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
@@ -16,6 +16,25 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
  */
 const DEADLINE_MS = 170_000; // a question can take 200 s in the worst case of two calls; the job has 300 s
 const RETRY_AFTER_DAYS = 60;
+/**
+ * Free test models (founder, 2027-01-02): slow and about 50 requests a day for the whole account, refused ones included.
+ * So one question per run, two different models, and FREE_RESERVE requests a day are left for the founder's own trials.
+ */
+const FREE_RESERVE = 15;
+const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
+const FREE_SOLVE_MS = 150_000;
+const FREE_CHECK_MS = 110_000;
+
+/** One free model first (the others stay as its stand-ins), with a limit on the whole wait so that a run ends before the platform stops it. */
+function timed(llm: LLMProvider, model: string | undefined, ms: number): LLMProvider {
+  return {
+    complete: (req) => {
+      let timer: ReturnType<typeof setTimeout>;
+      const limit = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(`504 timeout after ${ms} ms`)), ms)));
+      return Promise.race([llm.complete({ ...req, model }), limit]).finally(() => clearTimeout(timer));
+    },
+  };
+}
 
 interface Row extends OfficialKey {
   id: string;
@@ -27,7 +46,11 @@ interface Row extends OfficialKey {
 export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
   const out = { solved: 0, failed: 0, filed: 0, remaining: 0, stopped: "" };
   if (!llmConfigured()) return { ...out, stopped: "no AI model configured" };
-  if (freeTestModel()) return { ...out, stopped: "free test mode: background AI is off" };
+  const free = freeTestModel();
+  if (free) {
+    const left = await freeRequestsLeft();
+    if (left !== null ? left < FREE_RESERVE + 2 : (await callsToday(db, FREE_BACKGROUND)) >= FREE_CALLS_A_DAY) return { ...out, stopped: `free AI requests for today are used (${left ?? "?"} left, kept for the founder)` };
+  }
   const used = await usageThisMonth(db);
   if (used.inputTokens + used.outputTokens > monthlyBudget() * 0.5) return { ...out, stopped: "half of this month's AI budget is used; students come first" };
 
@@ -40,28 +63,34 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
       ...(await pageAll<(typeof x)[number]>((a, b) => db.from("questions").select("id, subject_id, chapter_id, diagram_path, answer, answer_numeric, answer_multi").in("exam", ["jee-main", "jee-advanced"]).eq("status", "approved").eq("picture_only", true).neq("key_status", "disputed").is("answer", null).order("id").range(a, b))),
     ]),
     pageAll<{ question_id: string }>((a, b) => db.from("question_explanations").select("question_id").eq("lang", "en").order("question_id").range(a, b)),
-    pageAll<{ detail: { q?: string } | null }>((a, b) =>
+    pageAll<{ detail: { q?: string; free?: boolean } | null }>((a, b) =>
       db.from("agent_events").select("id, detail").eq("agent", "jee-solutions").eq("action", "failed").gte("created_at", new Date(Date.now() - RETRY_AFTER_DAYS * 86_400_000).toISOString()).order("id").range(a, b),
     ),
     db.from("chapters").select("id, name_en, subject_id").in("subject_id", ["mathematics", "physics", "chemistry"]),
   ]);
-  const skip = new Set([...explained.map((e) => e.question_id), ...failed.flatMap((f) => (f.detail?.q ? [f.detail.q] : []))]);
+  const skip = new Set([...explained.map((e) => e.question_id), // a question that only a free model failed gets another chance from a paid one
+    ...failed.flatMap((f) => (f.detail?.q && (free || !f.detail.free) ? [f.detail.q] : []))]);
   const todo: Row[] = questions
     .filter((q) => !skip.has(q.id) && !jeeSolution(q.id) && q.diagram_path)
     .map((q) => ({ id: q.id, subject: q.subject_id, chapter: q.chapter_id, path: q.diagram_path, answer: q.answer, numeric: q.answer_numeric, multi: q.answer_multi }))
     .filter((q) => keyText(q))
     .sort((a, b) => b.id.localeCompare(a.id));
   out.remaining = todo.length;
-  const solver = budgetedLLM("jee-solutions", db, getLLM());
-  const checker = budgetedLLM("jee-solutions-check", db, getLLM());
+  let solver = budgetedLLM("jee-solutions", db, getLLM());
+  let checker = budgetedLLM("jee-solutions-check", db, getLLM());
+  if (free) {
+    const other = freeTestModels().find((m) => m !== free && /vl|vision|gemma/i.test(m)); // the checker must read pictures too
+    solver = timed(solver, free, FREE_SOLVE_MS);
+    checker = timed(checker, other ?? free, FREE_CHECK_MS);
+  }
 
-  for (const q of todo) {
+  for (const q of free ? todo.slice(0, 1) : todo) {
     if (Date.now() - started > DEADLINE_MS) break;
     if (lowYield(out.solved + out.failed, out.solved)) {
       out.stopped = `solutions pass too rarely (${out.solved} of ${out.solved + out.failed}); stopped to protect the budget`;
       break;
     }
-    if (!(await nightCallsLeft(db))) {
+    if (!free && !(await nightCallsLeft(db))) {
       out.stopped = "tonight's AI allowance is used; continues tomorrow night";
       break;
     }
@@ -74,7 +103,7 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
       if (!r.ok) throw new Error(r.why);
       const { error } = await db
         .from("question_explanations")
-        .upsert({ question_id: q.id, lang: "en", answer: keyText(q), body: r.body, sources: [], model: process.env.LLM_MODEL ?? null, checked_by: "official-key", reports: 0, withdrawn_at: null }, { onConflict: "question_id,lang" });
+        .upsert({ question_id: q.id, lang: "en", answer: keyText(q), body: r.body, sources: [], model: free ?? process.env.LLM_MODEL ?? null, checked_by: "official-key", reports: 0, withdrawn_at: null }, { onConflict: "question_id,lang" });
       if (error) throw new Error(`503 not saved: ${error.message}`);
       out.solved++;
       if (!q.chapter && r.chapterId) {
@@ -88,11 +117,11 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
         break;
       }
       if (TRANSIENT.test(why) && !why.startsWith("checker") && !why.startsWith("answer")) {
-        out.stopped = "AI service busy; continues next run";
+        out.stopped = `AI service busy; continues next run (${why.slice(0, 120)})`;
         break;
       }
       out.failed++;
-      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200) } });
+      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200), ...(free ? { free: true } : {}) } });
     }
     out.remaining--;
   }
