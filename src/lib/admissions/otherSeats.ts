@@ -5,7 +5,7 @@
  */
 import { quotaOpen, rankListOf, type JeeCategory, type RankList } from "./josaa";
 
-export type SourceId = "csab" | "delhi" | "mp" | "up" | "chandigarh" | "odisha" | "bihar";
+export type SourceId = "csab" | "delhi" | "mp" | "up" | "chandigarh" | "odisha" | "bihar" | "jharkhand";
 export interface OtherSource {
   id: SourceId;
   state: string | null;
@@ -28,11 +28,14 @@ export type Fit = (typeof FITS)[number];
 /** Closing ranks of 2025 tested on 2026 (state_ranks.py check): the lowest of CSAB, Delhi, Madhya Pradesh and Chandigarh, rounded down to 5. */
 export const FIT_HELD: Record<Fit, number> = { clear: 85, inside: 60, near: 30 };
 /** Only one year published: the labels could not be tested. */
-export const UNTESTED: ReadonlySet<SourceId> = new Set(["odisha", "bihar", "up"]);
+export const UNTESTED: ReadonlySet<SourceId> = new Set(["odisha", "bihar", "up", "jharkhand"]);
 export const fitOf = (rank: number, closing: number): Fit | null => (closing === 0 || rank <= 0.85 * closing ? "clear" : rank <= closing ? "inside" : rank <= 1.1 * closing ? "near" : null);
 
 export const BIHAR_CATEGORIES = ["OPEN", "EWS", "BC", "EBC", "SC", "ST"] as const;
 export type BiharCategory = (typeof BIHAR_CATEGORIES)[number];
+
+/** Jharkhand's two lists of backward classes. */
+const SPLIT = ["BC-I", "BC-II"];
 
 export interface OtherQuery {
   exam: RankList;
@@ -67,13 +70,15 @@ export function otherSeats(d: OtherData, q: OtherQuery): { source: OtherSource; 
     if ((pool === "F" && !q.female) || rankListOf("GFTI", program) !== q.exam || !quotaOpen(quota, institute, home, q.state)) continue;
     let rank: number | null;
     if (src.ranks === "own") rank = !q.bihar ? null : seat === "OPEN" ? q.bihar.rank : seat === q.bihar.category ? q.bihar.categoryRank : null;
-    else rank = seat === "OPEN" || seat === q.category ? q.rank : null;
+    else rank = seat === "OPEN" || seat === q.category || (q.category === "OBC-NCL" && SPLIT.includes(seat)) ? q.rank : null;
     if (rank === null || (words.length && !words.every((w) => program.toLowerCase().includes(w)))) continue;
     const fit = fitOf(rank, closing);
     if (!fit) continue;
     const room = closing === 0 ? Infinity : closing / rank;
-    const prev = best[s].get(`${i}|${p}`);
-    if (!prev || room > prev.room) best[s].set(`${i}|${p}`, { institute, program, quota, seat, femaleSeat: pool === "F", closing, fit, room });
+    // BC-I and BC-II are different lists: each keeps its own line
+    const key = `${i}|${p}|${SPLIT.includes(seat) ? seat : ""}`;
+    const prev = best[s].get(key);
+    if (!prev || room > prev.room) best[s].set(key, { institute, program, quota, seat, femaleSeat: pool === "F", closing, fit, room });
   }
   return d.sources
     .map((source, s) => ({

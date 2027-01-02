@@ -56,6 +56,12 @@ describe("who sees what", () => {
     expect(b.every((s) => ["OPEN", "EBC"].includes(s.seat))).toBe(true);
     expect(of({ state: "Kerala", bihar: { rank: 100, category: "OPEN", categoryRank: null } }, "bihar")).toEqual([]);
   });
+  it("Jharkhand: home seats on the JEE Main rank, BC-I and BC-II as separate lines", () => {
+    expect(of({ state: "Kerala" }, "jharkhand")).toEqual([]);
+    const s = of({ state: "Jharkhand", rank: 70000, category: "OBC-NCL", branch: "computer science and engineering" }, "jharkhand").filter((x) => x.institute.startsWith("BIT Sindri"));
+    expect(new Set(s.map((x) => x.seat))).toEqual(new Set(["OPEN", "BC-I", "BC-II"]));
+    expect(d.institutes.map((i) => i[0]).join(" ")).not.toMatch(/\d{7,}/);
+  });
   it("keeps architecture apart, and has nothing for JEE Advanced", () => {
     expect(of({ exam: "arch", rank: 500 }, "csab").every((s) => s.program.includes("Bachelor of Architecture"))).toBe(true);
     expect(of({}, "csab").some((s) => s.program.includes("Bachelor of Architecture"))).toBe(false);

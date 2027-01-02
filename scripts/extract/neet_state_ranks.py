@@ -5,8 +5,9 @@
   python scripts/extract/neet_state_ranks.py check <folder>   Bihar 2025 closing ranks tested on 2026
 
 All ranks are NEET all-India ranks. Closing rank = highest rank given a seat in any of the rounds named in SOURCES (each round's file
-lists only that round's seats). The Madhya Pradesh first-round file is a list of students: only the highest rank of each seat group is
-kept, never a name or a roll number. Left out: disability, defence, NRI, minority, "reserved category girl" (Bihar), in-service, freedom
+lists only that round's seats). The lists of Madhya Pradesh (round 1), Haryana and Jharkhand name students: only the highest rank of each
+seat group is kept, never a name, a roll number or a date of birth. Jharkhand prints its own merit rank; the all-India rank of the same
+application comes from its merit list. Left out: disability, defence, NRI, minority, "reserved category girl" (Bihar), in-service, freedom
 fighter and government-school seats, and seats for students from other states.
 """
 import json, math, random, re, sys
@@ -15,10 +16,14 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[2] / "data/processed/neet_state_closing.json"
 BIHAR = "https://bceceboard.bihar.gov.in/pdf_Web/"
 MP = "https://dme.mponline.gov.in"
-FILES = {**{f"bihar_2026_{n}": f"{BIHAR}UGMAC26_OCR_R{n}.pdf" for n in (1, 2, 3)}, "bihar_2025_12": f"{BIHAR}UGMAC25_SOCRANK.pdf"}
+FILES = {**{f"bihar_2026_{n}": f"{BIHAR}UGMAC26_OCR_R{n}.pdf" for n in (1, 2, 3)}, "bihar_2025_12": f"{BIHAR}UGMAC25_SOCRANK.pdf",
+         **{f"haryana_2026_{n}": f"https://uhsrugcounselling.com/Images/Notifications/{k}.PDF" for n, k in ((1, 162), (2, 175), (3, 186))},
+         **{f"jharkhand_2026_{n}": f"https://jceceb.jharkhand.gov.in/download/{k}.pdf" for n, k in (("merit", 2091), (1, 2118), (2, 2162), (3, 2224))}}
 SOURCES = [
     {"id": "bihar", "state": "Bihar", "year": 2026, "rounds": "rounds 1 to 3", "url": "https://bceceboard.bihar.gov.in"},
     {"id": "mp", "state": "Madhya Pradesh", "year": 2026, "rounds": "rounds 1, 2 and the mop-up round", "url": "https://dme.mponline.gov.in"},
+    {"id": "haryana", "state": "Haryana", "year": 2026, "rounds": "rounds 1 to 3", "url": "https://uhsrugcounselling.com"},
+    {"id": "jharkhand", "state": "Jharkhand", "year": 2026, "rounds": "rounds 1 to 3", "url": "https://jceceb.jharkhand.gov.in"},
 ]
 COURSE = {"M.B.B.S.": "MBBS", "B.D.S.": "BDS", "MBBS": "MBBS", "BDS": "BDS"}
 
@@ -68,6 +73,52 @@ def mp(folder):
             m = re.fullmatch(r"(UR|OBC|SC|ST|EWS)/X/(OP|F)", seat)
             if m and home == "YES" and rank.isdigit() and course in COURSE:
                 yield name, "G" if kind == "GOVT" else "P", COURSE[course], {"UR": "OPEN", "OBC": "OBC-NCL"}.get(m[1], m[1]), "F" if m[2] == "F" else "N", int(rank)
+
+
+def haryana(folder):
+    """OSC and SC DEPRIVED are Haryana's two lists of Scheduled Castes, BCA and BCB its two of Backward Classes. MGT = management seats."""
+    cats = {"OPEN CAT": "OPEN", "EWS": "EWS", "BCA": "BC-A", "BCB": "BC-B", "OSC": "SC (OSC)", "SC DEPRIVED": "SC (DSC)", "MGT": "MGT"}
+    for n in (1, 2, 3):
+        for r in rows(Path(folder) / f"haryana_2026_{n}.pdf"):
+            if len(r) not in (9, 13) or not r[1].isdigit() or "Allotted" not in r[-1]:
+                continue
+            name, course, cat = (r[7], r[6], r[5]) if len(r) == 9 else (r[9], r[10], r[11])
+            course = COURSE.get(course.replace(" ", "").upper())
+            if course and cat in cats:
+                yield name, "", course, cats[cat], "N", int(r[1])
+
+
+# the lists print whole addresses
+JHARKHAND = {
+    "Awadh": "Awadh Dental College & Hospital, Jamshedpur", "Birsa": "Birsa Institute of Medical Sciences & Research, Khunti", "Dental": "Dental Institute, RIMS, Ranchi",
+    "Hazaribagh": "Hazaribagh College of Dental Sciences & Hospital", "Laxmi": "Laxmi Chandravansi Medical College & Hospital, Palamu", "Mahatma": "Mahatma Gandhi Memorial Medical College, Jamshedpur",
+    "Manipal": "Manipal Tata Medical College, Jamshedpur", "Medini": "Medinirai Medical College, Palamu", "Netaji": "Netaji Subhas Medical College and Hospital, Jamshedpur",
+    "Phulo": "Phulo Jhano Medical College, Dumka", "Rajendra": "Rajendra Institute of Medical Sciences (RIMS), Ranchi", "Shaheed": "Shaheed Nirmal Mahto Medical College, Dhanbad",
+    "Sheikh": "Sheikh Bhikhari Medical College & Hospital, Hazaribagh", "Sido": "Sido Kanhu Medical College & Hospital, Dumka", "Vananchal": "Vananchal Dental College and Hospital, Garhwa",
+}
+
+
+def jharkhand(folder):
+    table = lambda n: rows(Path(folder) / f"jharkhand_2026_{n}.pdf")
+    head, air = None, {}
+    for r in table("merit"):
+        if "App. No." in r:
+            a, b = r.index("App. No."), next(i for i, c in enumerate(r) if "All India Rank" in c)
+            head = r
+        elif head and r[b].isdigit():
+            air[r[a]] = int(r[b])
+    cats = {"UR": "OPEN", "EWS": "EWS", "BC-I": "BC-I", "BC-II": "BC-II", "SC": "SC", "ST": "ST"}
+    lost = 0
+    for n in (1, 2, 3):
+        for r in table(n):
+            if "App. No." in r:
+                a, i, c, q = r.index("App. No."), r.index("Allotted Institute"), r.index("Allotted Course"), next(k for k, x in enumerate(r) if x.startswith("Seat Opted"))
+            elif r[0].isdigit() and r[c].upper() in COURSE and r[q] in cats:
+                if r[a] in air:
+                    yield next((v for k, v in JHARKHAND.items() if r[i].lower().startswith(k.lower())), r[i]), "", COURSE[r[c].upper()], cats[r[q]], "N", air[r[a]]
+                else:
+                    lost += 1
+    print("Jharkhand: rows without an all-India rank in the merit list:", lost)
 
 
 def key(name):

@@ -290,7 +290,7 @@ function Others({ lang, state }: { lang: Lang; state: JeeCollegesState }) {
                   {g.seats.map((r) => {
                     const p = splitProgram(r.program);
                     return (
-                      <li key={`${r.institute}|${r.program}`} className="flex flex-col gap-0.5 py-2 text-sm [overflow-wrap:anywhere]">
+                      <li key={`${r.institute}|${r.program}|${r.seat}`} className="flex flex-col gap-0.5 py-2 text-sm [overflow-wrap:anywhere]">
                         <span className="font-medium">{p.name}</span>
                         <span>{r.institute}</span>
                         <span className={small}>

@@ -124,7 +124,7 @@ async function Colleges({ searchParams }: { searchParams: SP }) {
                   <li key={`${x.institute}-${x.seat}`} className="flex flex-col gap-0.5 py-3">
                     <span className="break-words font-medium">{x.institute}</span>
                     <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                      {x.seat === "OPEN" ? t(lang, "collegesOpenSeat") : x.seat}
+                      {x.seat === "OPEN" ? t(lang, "collegesOpenSeat") : x.seat === "MGT" ? t(lang, "collegesMgt") : x.seat}
                       {x.girls && ` · ${t(lang, "collegesGirlSeat")}`}
                       {x.kind && ` · ${t(lang, x.kind === "G" ? "collegesGovt" : "collegesPrivate")}`} · {tf(lang, "collegesClosing", { n: x.closing.toLocaleString("en-IN") })}
                     </span>

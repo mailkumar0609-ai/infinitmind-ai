@@ -1,6 +1,7 @@
 /**
  * State-quota seats of NEET UG counsellings that publish closing ranks (pure; data from scripts/extract/neet_state_ranks.py).
- * Ranks are NEET all-India ranks. Bihar splits OBC into BC and EBC, so an OBC student sees both, each with its own name.
+ * Ranks are NEET all-India ranks. Bihar, Haryana and Jharkhand split OBC (Haryana also SC) into two lists, so such a student sees
+ * both, each with its own name. MGT = management seats of private colleges, open to every category at a much higher fee.
  */
 import { fitOf, FITS, type Fit } from "./otherSeats";
 import type { Category, Course } from "./reachable";
@@ -15,7 +16,15 @@ export interface NeetStateData {
 }
 export interface StateSeat { institute: string; kind: string; seat: string; girls: boolean; closing: number; fit: Fit }
 
-const SEATS: Record<Category, string[]> = { General: ["OPEN"], EWS: ["OPEN", "EWS"], OBC: ["OPEN", "OBC-NCL", "BC", "EBC"], SC: ["OPEN", "SC"], ST: ["OPEN", "ST"] };
+/** Halves of a category: a student belongs to one list only. */
+export const SPLIT_LISTS = ["BC", "EBC", "BC-I", "BC-II", "BC-A", "BC-B", "SC (OSC)", "SC (DSC)"];
+const SEATS: Record<Category, string[]> = {
+  General: ["OPEN", "MGT"],
+  EWS: ["OPEN", "MGT", "EWS"],
+  OBC: ["OPEN", "MGT", "OBC-NCL", "BC", "EBC", "BC-I", "BC-II", "BC-A", "BC-B"],
+  SC: ["OPEN", "MGT", "SC", "SC (OSC)", "SC (DSC)"],
+  ST: ["OPEN", "MGT", "ST"],
+};
 
 /** Bihar's 2025 closing ranks tested on 2026 (neet_state_ranks.py check): share of such ranks that got the seat again, rounded down to 5. */
 export const STATE_FIT_HELD: Record<Fit, number> = { clear: 95, inside: 85, near: 65 };
@@ -28,8 +37,8 @@ export function stateSeats(d: NeetStateData, q: { state: string; rank: number; c
   for (const [src, i, course, seat, pool, closing] of d.rows) {
     if (src !== s || course !== q.course || !SEATS[q.category].includes(seat) || (pool === "F" && !q.girl)) continue;
     const fit = fitOf(q.rank, closing);
-    // BC and EBC are different lists, so a student of one must not be shown the other's seat as their own
-    const key = `${i}|${seat === "BC" || seat === "EBC" ? seat : ""}`;
+    // a student of one half must not be shown the other half's seat as their own, nor a management seat as an ordinary one
+    const key = `${i}|${seat === "MGT" || SPLIT_LISTS.includes(seat) ? seat : ""}`;
     const prev = best.get(key);
     if (fit && (!prev || closing > prev.closing)) best.set(key, { institute: d.institutes[i][0], kind: d.institutes[i][1], seat, girls: pool === "F", closing, fit });
   }

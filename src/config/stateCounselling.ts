@@ -6,7 +6,6 @@
 export type StateRoute = { by: "jee" | "both" | "own"; name: string; url?: string };
 export const STATE_ROUTES: Record<string, StateRoute> = {
   Haryana: { by: "jee", name: "HSTES", url: "https://hstes.org.in" },
-  Jharkhand: { by: "jee", name: "JCECEB", url: "https://jceceb.jharkhand.gov.in" },
   Uttarakhand: { by: "both", name: "Uttarakhand B.Tech counselling" },
   Rajasthan: { by: "both", name: "REAP" },
   "West Bengal": { by: "both", name: "WBJEE", url: "https://wbjeeb.nic.in" },

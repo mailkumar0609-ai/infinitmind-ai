@@ -28,6 +28,7 @@ FILES = {
     "dtu_2025": JAC + "2025/07/2025071619.pdf", "nsut_2025": JAC + "2025/07/2025071627.pdf", "igdtuw_2025": JAC + "2025/07/2025071699.pdf",
     "ojee_2025": "https://cdnbbsr.s3waas.gov.in/s36832a7b24bc06775d02b7406880b93fc/uploads/2026/05/202605181631301089.pdf",
     "bihar_2026": "https://bceceboard.bihar.gov.in/pdf_Web/UGEAC26_OCR_R2.pdf",
+    **{f"jharkhand_2026_{n}": f"https://jceceb.jharkhand.gov.in/download/{k}.pdf" for n, k in (("merit", 2039), (1, 2040), (2, 2050), (3, 2064), (4, 2078))},
 }
 SOURCES = [
     {"id": "csab", "state": None, "year": NOW, "round": "special round 2", "url": "https://csab.nic.in", "ranks": "crl"},
@@ -37,6 +38,7 @@ SOURCES = [
     {"id": "chandigarh", "state": "Chandigarh", "year": NOW, "round": "rounds 1 to 3", "url": "https://jacchd.admissions.nic.in", "ranks": "crl"},
     {"id": "odisha", "state": "Odisha", "year": BEFORE, "round": "final", "url": "https://ojee.nic.in", "ranks": "crl"},
     {"id": "bihar", "state": "Bihar", "year": NOW, "round": "round 2", "url": "https://bceceboard.bihar.gov.in", "ranks": "own"},
+    {"id": "jharkhand", "state": "Jharkhand", "year": NOW, "round": "rounds 1 to 4", "url": "https://jceceb.jharkhand.gov.in", "ranks": "crl"},
 ]
 # JEE Main 2025 had 14,75,103 candidates; higher numbers in Odisha's list belong to the Special OJEE list, used after JEE Main ranks ran out
 JEE_LAST_2025 = 1_475_103
@@ -328,6 +330,55 @@ def bihar(folder, year):
                     inst, branch = f"{inst} ARARIA", branch[7:]
                 yield nice(inst), nice(branch), "HS", "OPEN" if m[3] == "UR" else m[3], "F" if m[2] == "Female" else "N", c
     print("Bihar: rows dropped because their cells overlap:", bad)
+
+
+# the lists print whole addresses, and spell one college in several ways
+JHARKHAND = {
+    "B. A. College": "B.A. College of Engineering and Technology, Jamshedpur", "B.I.T. Sindri": "BIT Sindri, Dhanbad (government)",
+    "Cambridge": "Cambridge Institute of Technology, Tatisilwai, Ranchi", "Chaibasa": "Chaibasa Engineering College (PPP, Techno India)",
+    "DAV": "DAV Institute of Engineering & Technology, Daltonganj, Palamu", "DUMKA": "Dumka Engineering College (PPP, Techno India)",
+    "GOVERNMENT ENGINEERING COLLEGE, BOKARO": "Government Engineering College, Bokaro", "Government Engineering College Bokaro": "Government Engineering College, Bokaro",
+    "Government Engineering College Godda": "Government Engineering College, Godda", "Government Engineering College, Godda": "Government Engineering College, Godda",
+    "Government Engineering College, Palamu": "Government Engineering College, Palamu", "Guru Govind": "Guru Gobind Singh Educational Society's Technical Campus, Bokaro",
+    "HITM": "Haider Institute of Technology and Management, Ranchi", "Haider": "Haider Institute of Technology and Management, Ranchi",
+    "K K": "K K College of Engineering & Management, Dhanbad", "NILAI": "Nilai Educational Trust's Group of Institutions, Ranchi",
+    "Pemiya": "Pemiya Rishikesh Institute of Technology, Dhanbad", "R.V.S.": "R.V.S. College of Engineering & Technology, Jamshedpur",
+    "RAMGARH": "Ramgarh Engineering College (PPP, Techno India)", "RTC": "RTC Institute of Technology, Ormanjhi, Ranchi",
+    "Ramgovind": "Ramgovind Institute of Technology, Koderma", "Subhash": "Subhash Institute of Technology, Giridih",
+    "University College": "University College of Engineering & Technology, Vinoba Bhave University, Hazaribag",
+}
+
+
+def jharkhand(folder, year):
+    """Lists of students: only the highest rank of each seat group is kept, never a name, a number or a date of birth. The lists print the
+    state's own merit rank (CML); the JEE Main common rank of the same application comes from the state's merit list."""
+    import pdfplumber
+
+    def lines(n):
+        with pdfplumber.open(Path(folder) / f"jharkhand_{year}_{n}.pdf") as pdf:
+            for page in pdf.pages:
+                for t in page.extract_tables():
+                    for r in t:
+                        yield [re.sub(r"\s+", " ", c or "").strip() for c in r]
+
+    at = lambda r, *names: next(i for i, c in enumerate(r) if c.startswith(names))
+    crl, a = {}, None
+    for r in lines("merit"):
+        if r[0].startswith("Sl."):
+            a, b = at(r, "App. No"), next(i for i, c in enumerate(r) if "AIR Common Rank" in c)
+        elif a is not None and r[b].isdigit():
+            crl[r[a]] = int(r[b])
+    cats, lost = {"UR": "OPEN", "EWS": "EWS", "BC-I": "BC-I", "BC-II": "BC-II", "SC": "SC", "ST": "ST"}, 0
+    for n in (1, 2, 3, 4):
+        for r in lines(n):
+            if r[0].startswith("Sl."):
+                a, i, c, q = at(r, "App. N"), at(r, "Allotted Inst"), at(r, "Allotted Cou"), at(r, "Seat Opted")
+            elif r[0].isdigit() and r[q] in cats and r[i] and r[c]:
+                if r[a] in crl:
+                    yield next(v for k, v in JHARKHAND.items() if r[i].startswith(k)), r[c].replace("C.S.E", "CSE").replace("( ", "("), "HS", cats[r[q]], "N", crl[r[a]]
+                else:
+                    lost += 1
+    print("Jharkhand: rows without a JEE Main rank in the merit list:", lost)
 
 
 def build(folder):
