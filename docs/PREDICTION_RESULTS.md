@@ -8,10 +8,10 @@ Every year was predicted using **only earlier papers**. 2021–2025 are the test
 |---|---|---|---|---|---|
 | Biology | top 25% | 44% | 23% | 44% | 25% |
 | Biology | top 50% | 69% | 45% | 70% | 50% |
-| Physics | top 25% | 56% | 24% | 57% | 25% |
-| Physics | top 50% | 79% | 49% | 75% | 50% |
-| Chemistry | top 25% | 35% | 19% | 51% | 22% |
-| Chemistry | top 50% | 55% | 38% | 68% | 44% |
+| Physics | top 25% | 56% | 24% | 55% | 25% |
+| Physics | top 50% | 79% | 49% | 74% | 50% |
+| Chemistry | top 25% | 35% | 19% | 52% | 22% |
+| Chemistry | top 50% | 56% | 38% | 68% | 44% |
 
 ## Chapters and concepts (share of the year's questions inside the forecast's top list)
 

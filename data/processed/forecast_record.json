@@ -29,7 +29,7 @@
    "readPct": 25,
    "oursTest": 56,
    "randomTest": 24,
-   "oursHoldout": 57,
+   "oursHoldout": 55,
    "randomHoldout": 25
   },
   {
@@ -37,7 +37,7 @@
    "readPct": 50,
    "oursTest": 79,
    "randomTest": 49,
-   "oursHoldout": 75,
+   "oursHoldout": 74,
    "randomHoldout": 50
   },
   {
@@ -45,13 +45,13 @@
    "readPct": 25,
    "oursTest": 35,
    "randomTest": 19,
-   "oursHoldout": 51,
+   "oursHoldout": 52,
    "randomHoldout": 22
   },
   {
    "subject": "Chemistry",
    "readPct": 50,
-   "oursTest": 55,
+   "oursTest": 56,
    "randomTest": 38,
    "oursHoldout": 68,
    "randomHoldout": 44
