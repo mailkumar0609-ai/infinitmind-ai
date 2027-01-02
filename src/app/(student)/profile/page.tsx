@@ -10,6 +10,7 @@ import { targetYearOptions } from "@/lib/validation/profile";
 import type { ConsentView } from "@/lib/consent";
 import { Shell, Loading, secondaryButtonCls } from "@/app/ui";
 import { signOut } from "@/app/login/actions";
+import { prepChoice } from "@/config/neetPattern";
 import { DeleteAccountForm, EditProfileForm, ResendConsentForm } from "./ProfileForms";
 import { setMissionReminders } from "./actions";
 
@@ -109,7 +110,7 @@ async function Profile() {
           preferredLanguage={profile.preferredLanguage}
           studyStage={profile.studyStage}
           targetYear={profile.targetYear}
-          exam={profile.exam}
+          exam={prepChoice(profile.exam, profile.jeeGoal)}
         />
       </Card>
 

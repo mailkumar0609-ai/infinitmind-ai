@@ -24,6 +24,7 @@ import {
 import type { MarkingResult } from "@/lib/types";
 import { MASTERY_COLUMNS, linePriority, lineStatus, stateFromRow, type LineStatus, type MasteryRow, type Tier } from "@/lib/lines";
 import { activeModels, modelVersions } from "@/lib/models";
+import { jeeFocus } from "@/config/jeeDates";
 import { createJeeMission } from "@/lib/jee/missionServer";
 import { mistakeQueue } from "@/lib/practiceInsights";
 import { goalFor, planFocusFor, mockRulesFor } from "./goal";
@@ -344,12 +345,13 @@ export async function ensureTodayMission(studentId: string, shared?: Shared, db:
     .eq("student_id", studentId)
     .eq("mission_date", today)
     .maybeSingle();
-  const { data: who } = await db.from("profiles").select("exam").eq("id", studentId).maybeSingle();
+  const { data: who } = await db.from("profiles").select("exam, jee_goal, target_year, study_stage").eq("id", studentId).maybeSingle();
   const jee = who?.exam === "jee-main";
   if (existing) {
     const madeFor = (existing.tests as unknown as { exam: string } | null)?.exam ?? "neet";
-    // the student changed exam today and has not opened the other exam's mission: replace it
-    if (existing.status !== "ready" || (madeFor === "jee-main") === jee) return "exists";
+    const wanted = !jee ? "neet" : jeeFocus(today, { goal: who?.jee_goal === "advanced" ? "advanced" : "main", targetYear: (who?.target_year as number | null) ?? null, class11: who?.study_stage === "class11" }).level === "advanced" ? "jee-advanced" : "jee-main";
+    // the student changed exam or goal today and has not opened the other exam's mission: replace it
+    if (existing.status !== "ready" || madeFor === wanted) return "exists";
     await db.from("daily_missions").delete().eq("id", existing.id).eq("status", "ready");
     if (existing.test_id) await db.from("tests").delete().eq("id", existing.test_id).eq("created_for", studentId);
   }

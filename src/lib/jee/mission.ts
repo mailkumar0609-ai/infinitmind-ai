@@ -29,9 +29,13 @@ export interface JeeMissionInput {
   missions: PastMission[];
   /** Submitted JEE tests so far. */
   tests: number;
-  /** Day of the last full JEE Main paper; null = none yet. */
+  /** Today's questions are official JEE Main or JEE Advanced ones. */
+  level?: "main" | "advanced";
+  /** An Advanced student works on JEE Main because a session is this many days away. */
+  mainSoon?: number | null;
+  /** Day of the last full paper of this level; null = none yet. */
   lastFullPaper: string | null;
-  /** Days to the next JEE Main session; null = unknown. */
+  /** Days to the exam of this level; null = unknown. */
   daysToExam: number | null;
 }
 
@@ -46,6 +50,12 @@ export interface JeeMissionDecision {
 const dayGap = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 export function decideJeeMission(x: JeeMissionInput): JeeMissionDecision {
+  const d = decide(x);
+  return x.mainSoon != null ? { ...d, reasons: [{ key: "rsJaMainFirst", vars: { d: x.mainSoon } }, ...d.reasons] } : d;
+}
+
+function decide(x: JeeMissionInput): JeeMissionDecision {
+  const adv = x.level === "advanced";
   const rested = new Set(x.missions.filter((m) => m.date < x.today && m.date >= addDays(x.today, -REST_DAYS)).flatMap((m) => m.focusIds));
   const focus = x.subjects.flatMap((s) => {
     const ranked = x.stats.filter((c) => c.subject === s).sort((a, b) => chapterPriority(b) - chapterPriority(a) || a.id.localeCompare(b.id));
@@ -59,7 +69,7 @@ export function decideJeeMission(x: JeeMissionInput): JeeMissionDecision {
   const since = x.missions.filter((m) => m.status === "done" && (!x.lastFullPaper || m.date > x.lastFullPaper)).length;
   const restDay = x.daysToExam !== null && x.daysToExam <= 2;
   if (!restDay && (x.lastFullPaper ? dayGap(x.lastFullPaper, x.today) >= every : since >= MISSIONS_BEFORE_MOCK) && since >= Math.min(MISSIONS_BEFORE_MOCK, every - 1)) {
-    return { kind: "mock", focus: [], reviewIds: [], size: 75, reasons: [{ key: near ? "rsJeeMockNear" : "rsJeeMock", vars: { d: x.daysToExam ?? 0 } }] };
+    return { kind: "mock", focus: [], reviewIds: [], size: adv ? 48 : 75, reasons: [{ key: adv ? (near ? "rsJaMockNear" : "rsJaMock") : near ? "rsJeeMockNear" : "rsJeeMock", vars: { d: x.daysToExam ?? 0 } }] };
   }
 
   const reviewedLately = x.missions.some((m) => m.kind === "review" && m.date >= addDays(x.today, -3) && m.date < x.today);
@@ -68,7 +78,7 @@ export function decideJeeMission(x: JeeMissionInput): JeeMissionDecision {
   const reasons: Reason[] = [];
   if (reviewIds.length) reasons.push({ key: "rsReview", vars: { n: reviewIds.length } });
   for (const c of focus) {
-    reasons.push(c.accuracy !== null && c.seen >= 3 ? { key: "rsJeeWeak", vars: { name: c.name, p: Math.round(c.accuracy * 100), n: c.available } } : { key: "rsJeeOften", vars: { name: c.name, n: c.available } });
+    reasons.push(c.accuracy !== null && c.seen >= 3 ? { key: "rsJeeWeak", vars: { name: c.name, p: Math.round(c.accuracy * 100), n: c.available } } : { key: adv ? "rsJaOften" : "rsJeeOften", vars: { name: c.name, n: c.available } });
   }
   return { kind: review ? "review" : "focus", focus, reviewIds, size: JEE_MISSION_SIZE, reasons };
 }

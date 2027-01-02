@@ -1,25 +1,33 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, EXAM_SUBJECTS, JEE_MAIN_PATTERN } from "@/config/neetPattern";
-import { jeeYearFor, daysBetween, nextJeeMain } from "@/config/jeeDates";
-import { pickQuestions } from "@/lib/agents/testBuilder";
+import { CHAPTER_TEST_PATTERN, EXAM_MINUTES_PER_QUESTION, EXAM_SUBJECTS, JEE_ADVANCED_MOCK, JEE_ADVANCED_PATTERN, JEE_MAIN_PATTERN } from "@/config/neetPattern";
+import { jeeFocus } from "@/config/jeeDates";
+import { pickAdvancedMock } from "@/lib/agents/advancedMock";
+import { pickQuestions, type PoolQuestion } from "@/lib/agents/testBuilder";
 import { indiaDate, type FocusConcept, type PastMission } from "@/lib/agents/studyAgent";
 import { mistakeQueue } from "@/lib/practiceInsights";
 import { getExamPool } from "@/lib/tests/builder";
+import { advancedPoolFor } from "./advancedMockServer";
 import { decideJeeMission, jeeMissionQuestions } from "./mission";
-import { isFullJeeMain } from "./progress";
+import { isFullAdvanced, isFullJeeMain } from "./progress";
 import { loadJeeAttempts, loadJeeStats } from "./server";
 
 /** Makes today's mission of a JEE student. The caller (ensureTodayMission) has checked consent and that none exists. */
 export async function createJeeMission(db: SupabaseClient, studentId: string, today: string): Promise<{ outcome: "created" | "exists" | "no_questions"; kind: string; questions: number }> {
-  const [attempts, { data: rows }, { data: profile }, pool] = await Promise.all([
+  const [attempts, { data: rows }, { data: profile }] = await Promise.all([
     loadJeeAttempts(db, studentId),
     db.from("daily_missions").select("mission_date, kind, status, focus").eq("student_id", studentId).order("mission_date", { ascending: false }).limit(30),
-    db.from("profiles").select("preferred_language, study_stage, target_year").eq("id", studentId).maybeSingle(),
-    getExamPool("jee-main", studentId),
+    db.from("profiles").select("preferred_language, study_stage, target_year, jee_goal").eq("id", studentId).maybeSingle(),
   ]);
+  const { level, days, mainSoon } = jeeFocus(today, { goal: profile?.jee_goal === "advanced" ? "advanced" : "main", targetYear: (profile?.target_year as number | null) ?? null, class11: profile?.study_stage === "class11" });
+  const adv = level === "advanced";
+  const bank = adv ? await advancedPoolFor(studentId) : null;
+  // the newest JEE Advanced papers stay unseen for the last weeks, as in the mocks
+  const pool: PoolQuestion[] = bank
+    ? bank.pool.filter((q) => q.year <= JEE_ADVANCED_MOCK.untilYear).map((q) => ({ id: q.id, subject: q.subject, chapterId: q.chapterId, chapterOrder: 0, qNo: null, seen: bank.seen.has(q.id), numeric: q.kind === "num" }))
+    : await getExamPool("jee-main", studentId);
   const lang = profile?.preferred_language === "hi" ? "hi" : "en";
-  const stats = await loadJeeStats(attempts, lang);
+  const stats = await loadJeeStats(attempts, lang, level);
   const subjects = EXAM_SUBJECTS["jee-main"];
   const inPool = new Set(pool.map((q) => q.id));
   const due = mistakeQueue(
@@ -32,12 +40,15 @@ export async function createJeeMission(db: SupabaseClient, studentId: string, to
     status: m.status as PastMission["status"],
     focusIds: ((m.focus as FocusConcept[] | null) ?? []).map((f) => f.conceptId),
   }));
-  const full = attempts.filter(isFullJeeMain).map((a) => indiaDate(new Date(a.submittedAt))).sort();
-  const next = nextJeeMain(jeeYearFor(today, (profile?.target_year as number | null) ?? null, profile?.study_stage === "class11"), today);
-  const d = decideJeeMission({ today, subjects, stats, due, missions, tests: attempts.length, lastFullPaper: full.at(-1) ?? null, daysToExam: next ? daysBetween(today, next.from) : null });
+  const full = attempts.filter(adv ? isFullAdvanced : isFullJeeMain).map((a) => indiaDate(new Date(a.submittedAt))).sort();
+  const d = decideJeeMission({ today, subjects, stats, due, missions, tests: adv ? attempts.filter((a) => a.exam === "jee-advanced").length : attempts.length, lastFullPaper: full.at(-1) ?? null, daysToExam: mainSoon ?? days, level, mainSoon });
 
   const mock = d.kind === "mock";
-  const ids = mock ? pickQuestions(pool, { kind: "mock", sections: JEE_MAIN_PATTERN.sections }).ids : jeeMissionQuestions(d, pool, subjects);
+  const paperNo = full.length % 2; // full JEE Advanced papers take turns: Paper 1, Paper 2
+  const ids = !mock ? jeeMissionQuestions(d, pool, subjects) : bank ? (pickAdvancedMock(bank.pool, bank.seen)?.[paperNo] ?? []) : pickQuestions(pool, { kind: "mock", sections: JEE_MAIN_PATTERN.sections }).ids;
+  const pattern = adv ? JEE_ADVANCED_PATTERN : JEE_MAIN_PATTERN;
+  const paperName = adv ? `JEE Advanced Paper ${paperNo + 1}` : "JEE Main mock";
+  const perQuestion = adv ? JEE_ADVANCED_MOCK.durationMin / 54 : EXAM_MINUTES_PER_QUESTION["jee-main"];
   if (ids.length < Math.min(10, d.size)) return { outcome: "no_questions", kind: d.kind, questions: ids.length };
 
   const label = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -45,11 +56,11 @@ export async function createJeeMission(db: SupabaseClient, studentId: string, to
     .from("tests")
     .insert({
       kind: mock ? "mock" : "daily",
-      pattern_id: mock ? JEE_MAIN_PATTERN.id : CHAPTER_TEST_PATTERN.id,
-      title: mock ? `Daily mission · ${label} · JEE Main mock (${ids.length} questions)` : `Daily mission · ${label} (${ids.length} questions)`,
+      pattern_id: mock ? pattern.id : CHAPTER_TEST_PATTERN.id,
+      title: mock ? `Daily mission · ${label} · ${paperName} (${ids.length} questions)` : `Daily mission · ${label} (${ids.length} questions)`,
       created_for: studentId,
-      duration_min: mock ? JEE_MAIN_PATTERN.durationMin : Math.round(ids.length * EXAM_MINUTES_PER_QUESTION["jee-main"]),
-      exam: "jee-main",
+      duration_min: mock ? pattern.durationMin : Math.round(ids.length * perQuestion),
+      exam: adv ? "jee-advanced" : "jee-main",
     })
     .select("id")
     .single();

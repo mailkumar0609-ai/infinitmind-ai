@@ -1,10 +1,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { EXAM_SUBJECTS, JEE_MAIN_PATTERN, type SubjectId } from "@/config/neetPattern";
+import { EXAM_SUBJECTS, JEE_MAIN_PATTERN, type JeeGoal, type SubjectId } from "@/config/neetPattern";
 import { predictSections, type SectionsPrediction } from "@/lib/agents/predictor";
 import type { Lang } from "@/lib/i18n";
 import { getSupabaseServer } from "@/lib/supabaseServer";
-import { getBuilderChapters } from "@/lib/tests/builder";
+import { predictAdvanced } from "./advancedPredict";
+import { getAdvancedCounts, getBuilderChapters } from "@/lib/tests/builder";
 import type { MarkingResult, QuestionResult } from "@/lib/types";
 import { chapterStats, jeePlan, jeeSummary, weakestChapters, type ChapterStat, type JeeAttempt } from "./progress";
 
@@ -25,16 +26,23 @@ export async function loadJeeAttempts(db: SupabaseClient, studentId: string): Pr
   });
 }
 
-export async function loadJeeStats(attempts: JeeAttempt[], lang: Lang): Promise<ChapterStat[]> {
-  return chapterStats(attempts, await getBuilderChapters(lang, "jee-main"));
+/** Chapter weights of JEE Advanced come from the papers since it has this name; older IIT-JEE papers had another syllabus. */
+export const ADVANCED_SINCE = 2013;
+
+/** Chapters with their weight and the student's own result, for one goal: JEE Advanced counts only JEE Advanced questions and answers. */
+export async function loadJeeStats(attempts: JeeAttempt[], lang: Lang, goal: JeeGoal = "main"): Promise<ChapterStat[]> {
+  const chapters = await getBuilderChapters(lang, "jee-main");
+  if (goal === "main") return chapterStats(attempts, chapters);
+  const counts = await getAdvancedCounts(ADVANCED_SINCE);
+  return chapterStats(attempts.filter((a) => a.exam === "jee-advanced"), chapters.map((c) => ({ ...c, available: counts[c.id] ?? 0 })));
 }
 
 /** A JEE student's plan and progress from their own submitted JEE tests (read as the student, RLS). */
-export async function getJeeStudy(studentId: string, lang: Lang) {
+export async function getJeeStudy(studentId: string, lang: Lang, goal: JeeGoal = "main") {
   const attempts = await loadJeeAttempts(await getSupabaseServer(), studentId);
   const subjects = EXAM_SUBJECTS["jee-main"];
-  const stats = await loadJeeStats(attempts, lang);
-  return { tests: attempts.length, stats, plan: jeePlan(stats, subjects), weakest: weakestChapters(stats), summary: jeeSummary(attempts, stats, subjects), prediction: jeePrediction(attempts, stats) };
+  const stats = await loadJeeStats(attempts, lang, goal);
+  return { tests: attempts.length, stats, plan: jeePlan(stats, subjects), weakest: weakestChapters(stats), summary: jeeSummary(attempts, stats, subjects), prediction: jeePrediction(attempts, stats), advanced: goal === "advanced" ? predictAdvanced(attempts) : null };
 }
 
 const RECENT_DAYS = 60;

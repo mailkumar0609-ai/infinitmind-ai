@@ -4,27 +4,28 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { saveOnboarding, type OnboardingState } from "./actions";
 import { t, type Lang } from "@/lib/i18n";
-import { EXAMS, EXAM_NAMES, type ExamId } from "@/config/neetPattern";
+import { PREP_CHOICES, PREP_NAMES, type PrepChoice } from "@/config/neetPattern";
 import { TARGET_RANGE } from "@/lib/goal";
 import { inputCls, buttonCls, linkCls, ErrorText } from "@/app/ui";
 
 export function OnboardingForm({ lang, years }: { lang: Lang; years: number[] }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(saveOnboarding, { error: null });
   const [age, setAge] = useState<"adult" | "minor" | "">("");
-  const [exam, setExam] = useState<ExamId>("neet");
+  const [exam, setExam] = useState<PrepChoice>("neet");
 
   return (
     <form action={action} className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t(lang, "obExamLabel")}</legend>
-        <div className="flex gap-3">
-          {EXAMS.map((e) => (
-            <label key={e} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border-2 px-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 text-sm font-semibold ${exam === e ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-200" : "border-zinc-300 dark:border-zinc-700"}`}>
+        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+          {PREP_CHOICES.map((e) => (
+            <label key={e} className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border-2 px-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 text-sm font-semibold ${exam === e ? "border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-200" : "border-zinc-300 dark:border-zinc-700"}`}>
               <input type="radio" name="exam" value={e} checked={exam === e} onChange={() => setExam(e)} className="sr-only" />
-              {EXAM_NAMES[e][lang]}
+              {PREP_NAMES[e][lang]}
             </label>
           ))}
         </div>
+        {exam === "jee-advanced" && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "obAdvancedNote")}</p>}
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -54,15 +55,15 @@ export function OnboardingForm({ lang, years }: { lang: Lang; years: number[] })
         <select name="targetYear" defaultValue={years[0]} className={inputCls}>
           {years.map((y) => (
             <option key={y} value={y}>
-              {EXAM_NAMES[exam][lang]} {y}
+              {PREP_NAMES[exam][lang]} {y}
             </option>
           ))}
         </select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm font-medium">
-        {t(lang, exam === "jee-main" ? "obTargetScoreJee" : "obTargetScore")}
-        <input name="targetScore" type="number" inputMode="numeric" min={TARGET_RANGE[exam][0]} max={TARGET_RANGE[exam][1]} step={1} placeholder={exam === "jee-main" ? "200" : "600"} className={inputCls} />
+        {t(lang, exam === "jee-advanced" ? "obTargetScoreAdv" : exam === "jee-main" ? "obTargetScoreJee" : "obTargetScore")}
+        <input name="targetScore" type="number" inputMode="numeric" min={TARGET_RANGE[exam][0]} max={TARGET_RANGE[exam][1]} step={1} placeholder={exam === "jee-advanced" ? "150" : exam === "jee-main" ? "200" : "600"} className={inputCls} />
         <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t(lang, "obTargetScoreHelp")}</span>
       </label>
 

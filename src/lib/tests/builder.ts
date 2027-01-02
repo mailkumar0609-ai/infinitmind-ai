@@ -174,10 +174,10 @@ async function cachedAdvanced(): Promise<{ id: string; chapter_id: string }[]> {
   return rows;
 }
 
-/** How many JEE Advanced questions each chapter has. */
-export async function getAdvancedCounts(): Promise<Record<string, number>> {
+/** How many JEE Advanced questions each chapter has (in papers from `fromYear` on). */
+export async function getAdvancedCounts(fromYear = 0): Promise<Record<string, number>> {
   const n: Record<string, number> = {};
-  for (const q of await cachedAdvanced()) n[q.chapter_id] = (n[q.chapter_id] ?? 0) + 1;
+  for (const q of await cachedAdvanced()) if (Number(q.id.slice(0, 4)) >= fromYear) n[q.chapter_id] = (n[q.chapter_id] ?? 0) + 1;
   return n;
 }
 

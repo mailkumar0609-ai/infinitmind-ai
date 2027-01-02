@@ -15,8 +15,12 @@ export async function JeeMock({ profile, userId, error }: { profile: StudentProf
   const closes = v.closesAt
     ? new Date(Date.parse(v.closesAt) - 1000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
     : "";
+  const first = profile.jeeGoal === "advanced";
+  const advancedMock = <AdvancedMock lang={lang} mocks={advanced} canStart={consent.tracking} error={known} />;
   return (
-    <Shell nav title={t(lang, "jeeMockTitle")} lang={lang}>
+    <Shell nav title={t(lang, first ? "tileMock" : "jeeMockTitle")} lang={lang}>
+      {first && advancedMock}
+      {first && <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "jeeMockTitle")}</h2>}
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "jeeMockHelp")}</p>
       <section className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
         <p className="font-semibold">{v.title}</p>
@@ -68,7 +72,7 @@ export async function JeeMock({ profile, userId, error }: { profile: StudentProf
           </ul>
         </section>
       )}
-      <AdvancedMock lang={lang} mocks={advanced} canStart={consent.tracking} error={known} />
+      {!first && advancedMock}
       <Link href="/tests" className={linkCls}>
         {t(lang, "jeeToolPapers")}
       </Link>

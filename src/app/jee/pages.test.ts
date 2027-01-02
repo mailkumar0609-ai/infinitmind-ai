@@ -28,8 +28,9 @@ vi.mock("@/lib/jee/server", async () => {
     { attemptId: "a", testTitle: "JEE Main 2025", subject: "chemistry", picture: null, stem: "Find n", result: { questionId: "q3", chosen: null, numeric: "7", numericKey: "5..5", answer: null, marks: -1 } },
   ] as unknown as JeeMistake[];
   return {
-    getJeeStudy: async () => ({
-      tests: 2, stats, plan: jeePlan(stats, [...S]), weakest: weakestChapters(stats), summary: null,
+    getJeeStudy: async (_id: string, _l: string, goal = "main") => ({
+      advanced: goal === "advanced" ? { enoughData: true, questions: 90, needed: 0, score: 120, low: 85, high: 155, maxScore: 360, subjects: S.map((subject, i) => ({ subject, percent: i ? 35 : null, needed: i ? 0 : 4 })), lists: [{ id: "crl", chance: "no" }, { id: "obc", chance: "possible" }, { id: "sc", chance: "likely" }] } : null,
+      tests: 2, stats, plan: jeePlan(stats, [...S]), weakest: weakestChapters(stats), summary: { recent: [], subjects: S.map((subject) => ({ subject, score: 10, maxScore: 60, seenChapters: 2, chapters: 20 })), mainAverage: { score: 150, papers: 2 }, advancedAverage: { score: 122, papers: 2 } },
       prediction: predictSections([{ questions } as unknown as MarkingResult], S.map((subject) => ({ subject, questions: 25, weights: new Map(stats.filter((c) => c.subject === subject).map((c) => [c.id, c.available])) }))),
     }),
     getJeeMistakes: async () => mistakes,
@@ -46,10 +47,11 @@ vi.mock("@/lib/agent/today", () => ({
     mission: { id: "m", kind: "focus", status: "ready", testId: "t", attemptId: null, focus: S.map((s) => ({ conceptId: s, chapterId: s, name: `${s} chapter 1`, mastery: 0, probability: 0 })), reasons: [{ key: "rsReview", vars: { n: 2 } }, { key: "rsJeeOften", vars: { name: "Matrices", n: 40 } }, { key: "rsJeeWeak", vars: { name: "Optics", p: 33, n: 40 } }], reviewCount: 2, questions: 15, minutes: 36, score: null, maxScore: null, teach: null, teachSeen: false },
   }),
 }));
-vi.mock("@/app/(student)/tests/actions", () => ({ startTest: async () => {}, startMistakeRevision: async () => {}, startWeakPractice: async () => {} }));
+vi.mock("@/app/(student)/plan/actions", () => ({ setTargetScore: async () => {} }));
+vi.mock("@/app/(student)/tests/actions", () => ({ startTest: async () => {}, startAdvancedMock: async () => {}, startMistakeRevision: async () => {}, startWeakPractice: async () => {} }));
 vi.mock("@/app/(student)/today/pushActions", () => ({ savePushSubscription: async () => {}, removePushSubscription: async () => {} }));
 
-const profile = (lang: "en" | "hi") => ({ preferredLanguage: lang, displayName: "Asha Rani", exam: "jee-main", targetYear: 2027, studyStage: "class12", missionReminders: false }) as unknown as StudentProfile;
+const profile = (lang: "en" | "hi", jeeGoal = "main") => ({ jeeGoal, targetScore: 180, preferredLanguage: lang, displayName: "Asha Rani", exam: "jee-main", targetYear: 2027, studyStage: "class12", missionReminders: false }) as unknown as StudentProfile;
 
 describe("JEE pages", () => {
   it.each(["en", "hi"] as const)("render in %s", async (lang) => {
@@ -73,5 +75,34 @@ describe("JEE pages", () => {
     expect(html.notebook).toContain("A, D");
     expect(html.notebook).toContain("/jee/x.webp");
     expect(html.predict).toContain("/ 300");
+  });
+
+  it.each(["en", "hi"] as const)("render for the JEE Advanced goal in %s", async (lang) => {
+    vi.useFakeTimers({ now: new Date("2027-01-02T08:00:00Z"), toFake: ["Date"] });
+    const [{ JeeHome }, { JeePredict }, { JeeChances }, { JeeMock }, { JeePlan }, { JeeProgress }, { JeeCalendar }] = await Promise.all([
+      import("@/app/(student)/today/JeeHome"), import("./JeePredict"), import("./JeeChances"), import("./JeeMock"), import("./JeePlan"), import("./JeeProgress"), import("./JeeCalendar"),
+    ]);
+    const p = profile(lang, "advanced");
+    const html = {
+      home: renderToStaticMarkup(await JeeHome({ studentId: "s", profile: p })),
+      predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
+      chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
+      mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),
+      plan: renderToStaticMarkup(await JeePlan({ studentId: "s", profile: p })),
+      progress: renderToStaticMarkup(await JeeProgress({ studentId: "s", profile: p })),
+      calendar: renderToStaticMarkup(JeeCalendar({ profile: p })),
+    };
+    vi.useRealTimers();
+    for (const [name, h] of Object.entries(html)) {
+      expect(h, name).not.toMatch(/undefined|NaN|\{[a-z]+\}/);
+      if (process.env.JEE_HTML) writeFileSync(`${process.env.JEE_HTML}/adv-${name}-${lang}.html`, h);
+    }
+    expect(html.home).toContain("141");
+    expect(html.home).toMatch(/18/);
+    expect(html.predict).toContain("/ 360");
+    expect(html.plan).toContain("level=advanced");
+    expect(html.chances).toContain("level=advanced");
+    expect(html.progress).toContain("122");
+    expect(html.mock.indexOf('id="advanced"')).toBeLessThan(html.mock.indexOf("All-India JEE Main Mock · week"));
   });
 });

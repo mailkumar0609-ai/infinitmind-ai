@@ -13,7 +13,7 @@ export function JeeCalendar({ profile }: { profile: StudentProfile }) {
     <Shell nav title={t(lang, "jcTitle")} lang={lang}>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "jcNote")}</p>
       <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-        {jeeDates(jeeYearFor(today, profile.targetYear, profile.studyStage === "class11")).map((d) => {
+        {jeeDates(jeeYearFor(today, profile.targetYear, profile.studyStage === "class11", profile.jeeGoal)).map((d) => {
           const left = daysBetween(today, d.from);
           return (
             <li key={d.key} className="flex flex-col gap-1 py-3">

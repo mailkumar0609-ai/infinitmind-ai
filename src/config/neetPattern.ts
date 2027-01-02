@@ -417,4 +417,17 @@ PATTERNS[JEE_MAIN_PATTERN.id] = JEE_MAIN_PATTERN;
 PATTERNS[JEE_ADVANCED_PATTERN.id] = JEE_ADVANCED_PATTERN;
 PATTERNS[JEE_MAIN_SECTION_B_PATTERN.id] = JEE_MAIN_SECTION_B_PATTERN;
 
+/** What an IIT-JEE student's plan, missions, target score and estimate are about (profiles.jee_goal, migration 0070). */
+export type JeeGoal = "main" | "advanced";
+/** The choice at signup and in the profile: an exam, and for IIT-JEE its goal. */
+export type PrepChoice = ExamId | "jee-advanced";
+export const PREP_CHOICES: PrepChoice[] = ["neet", "jee-main", "jee-advanced"];
+export const PREP_NAMES: Record<PrepChoice, { en: string; hi: string }> = { ...EXAM_NAMES, "jee-advanced": { en: "JEE Advanced", hi: "JEE Advanced" } };
+/** Marks of both JEE Advanced papers together in 2026 (360 also in 2022–2025). */
+export const JEE_ADVANCED_MAX = 360;
+export const prepChoice = (exam: ExamId, goal: JeeGoal): PrepChoice => (exam === "jee-main" && goal === "advanced" ? "jee-advanced" : exam);
+export function fromPrepChoice(x: unknown): { exam: ExamId; jeeGoal: JeeGoal } {
+  return x === "jee-advanced" ? { exam: "jee-main", jeeGoal: "advanced" } : { exam: isExamId(x) ? x : "neet", jeeGoal: "main" };
+}
+
 export const isExamId = (x: unknown): x is ExamId => typeof x === "string" && (EXAMS as string[]).includes(x);

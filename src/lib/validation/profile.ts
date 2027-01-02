@@ -1,5 +1,5 @@
 import { parseTargetScore, TARGET_RANGE } from "@/lib/goal";
-import { isExamId, type ExamId } from "@/config/neetPattern";
+import { fromPrepChoice, prepChoice, type ExamId, type JeeGoal } from "@/config/neetPattern";
 /** Server-side validation for sign-in, onboarding and profile forms. Never trust the client. */
 import { z } from "zod";
 import type { MsgKey } from "@/lib/i18n";
@@ -40,6 +40,7 @@ const profileFields = {
 
 export interface OnboardingInput {
   exam: ExamId;
+  jeeGoal: JeeGoal;
   displayName: string | null;
   preferredLanguage: "en" | "hi";
   studyStage: (typeof STUDY_STAGES)[number];
@@ -78,15 +79,15 @@ export function parseOnboarding(fd: FormData, studentEmail: string, now: Date): 
     const pn = field(fd, "parentName").trim().replace(/[<>]/g, "").slice(0, 60);
     parentName = pn === "" ? null : pn;
   }
-  const examRaw = field(fd, "exam");
-  const exam: ExamId = isExamId(examRaw) ? examRaw : "neet";
+  const choice = fromPrepChoice(field(fd, "exam"));
   // Optional target score (Goal Agent); a bad value is dropped, never blocks signing up.
-  const target = parseTargetScore(fd.get("targetScore"), TARGET_RANGE[exam]);
-  return { ok: true, data: { ...base.data, exam, isMinor, parentEmail, parentName, targetScore: target ?? null } };
+  const target = parseTargetScore(fd.get("targetScore"), TARGET_RANGE[prepChoice(choice.exam, choice.jeeGoal)]);
+  return { ok: true, data: { ...base.data, ...choice, isMinor, parentEmail, parentName, targetScore: target ?? null } };
 }
 
 export interface ProfileUpdateInput {
   exam: ExamId;
+  jeeGoal: JeeGoal;
   displayName: string | null;
   preferredLanguage: "en" | "hi";
   studyStage: (typeof STUDY_STAGES)[number];
@@ -101,8 +102,7 @@ export function parseProfileUpdate(fd: FormData, now: Date): Parsed<ProfileUpdat
     targetYear: field(fd, "targetYear"),
   });
   if (!r.success || !targetYearOptions(now).includes(r.data.targetYear)) return { ok: false, error: "errSave" };
-  const examRaw = field(fd, "exam");
-  return { ok: true, data: { ...r.data, exam: isExamId(examRaw) ? examRaw : "neet" } };
+  return { ok: true, data: { ...r.data, ...fromPrepChoice(field(fd, "exam")) } };
 }
 
 /** Only relative, same-site paths are allowed as post-login destinations (no open redirects). */

@@ -2,7 +2,10 @@ import Link from "next/link";
 import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
 import { t, tf } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
-import { Shell, buttonCls, linkCls } from "@/app/ui";
+import { Shell, buttonCls, inputCls, linkCls, secondaryButtonCls } from "@/app/ui";
+import { JEE_ADVANCED_MAX, prepChoice } from "@/config/neetPattern";
+import { TARGET_RANGE } from "@/lib/goal";
+import { setTargetScore } from "@/app/(student)/plan/actions";
 import { ChapterLinks } from "./ChapterLinks";
 
 const card = "flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_3px_rgba(14,20,64,0.06)] dark:border-zinc-800 dark:bg-zinc-900";
@@ -24,8 +27,10 @@ export async function JeeProgress({ studentId, profile }: { studentId: string; p
       </Shell>
     );
   }
-  const { tests, weakest, summary } = await getJeeStudy(studentId, lang);
-  const avg = summary.mainAverage;
+  const { tests, weakest, summary } = await getJeeStudy(studentId, lang, profile.jeeGoal);
+  const adv = profile.jeeGoal === "advanced";
+  const avg = adv ? summary.advancedAverage : summary.mainAverage;
+  const [lo, hi] = TARGET_RANGE[prepChoice("jee-main", profile.jeeGoal)];
   const target = profile.targetScore;
   const share = (score: number, max: number) => Math.max(0, Math.round((score / max) * 100));
 
@@ -45,21 +50,30 @@ export async function JeeProgress({ studentId, profile }: { studentId: string; p
   return (
     <Shell nav title={t(lang, "progressTitle")} lang={lang} wide>
       <section className={card}>
-        <h2 className={h2}>{t(lang, "jeeMainAvgTitle")}</h2>
+        <h2 className={h2}>{t(lang, adv ? "jaAvgTitle" : "jeeMainAvgTitle")}</h2>
         {avg ? (
           <>
-            <p className="text-3xl font-semibold tabular-nums">{tf(lang, "jeeMainAvgValue", { s: avg.score })}</p>
+            <p className="text-3xl font-semibold tabular-nums">{adv ? tf(lang, "jaAvgValue", { s: avg.score, m: JEE_ADVANCED_MAX }) : tf(lang, "jeeMainAvgValue", { s: avg.score })}</p>
             {target !== null && (
               <p className="text-sm">{avg.score >= target ? tf(lang, "jeeTargetMet", { t: target }) : tf(lang, "jeeTargetGap", { t: target, g: target - avg.score })}</p>
             )}
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tf(lang, "jeeMainAvgHelp", { n: avg.papers })}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tf(lang, adv ? "jaAvgHelp" : "jeeMainAvgHelp", { n: avg.papers })}</p>
             <Link href="/predict" className={`${linkCls} self-start text-sm`}>
-              {t(lang, "jeePredictTitle")}
+              {t(lang, adv ? "jaPredictTitle" : "jeePredictTitle")}
             </Link>
           </>
         ) : (
-          <p className="text-sm">{t(lang, "jeeMainAvgNone")}</p>
+          <p className="text-sm">{t(lang, adv ? "jaAvgNone" : "jeeMainAvgNone")}</p>
         )}
+        <form action={setTargetScore} className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {tf(lang, "jaTargetLabel", { m: hi })}
+            <input key={`${profile.jeeGoal}-${target}`} name="target" type="number" inputMode="numeric" min={lo} max={hi} defaultValue={target ?? ""} className={`${inputCls} w-28`} />
+          </label>
+          <button type="submit" className={secondaryButtonCls}>
+            {t(lang, "save")}
+          </button>
+        </form>
       </section>
 
       <section className={card}>
@@ -84,7 +98,7 @@ export async function JeeProgress({ studentId, profile }: { studentId: string; p
 
       <section className={card}>
         <h2 className={h2}>{t(lang, "jeeWeakTitle")}</h2>
-        {weakest.length === 0 ? <p className="text-sm">{t(lang, "jeeWeakNone")}</p> : <ChapterLinks lang={lang} chapters={weakest} />}
+        {weakest.length === 0 ? <p className="text-sm">{t(lang, "jeeWeakNone")}</p> : <ChapterLinks lang={lang} chapters={weakest} goal={profile.jeeGoal} />}
         <Link href="/plan" className={`${linkCls} self-start text-sm`}>
           {t(lang, "jeeSeePlan")}
         </Link>

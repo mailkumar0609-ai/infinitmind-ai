@@ -33,9 +33,9 @@ export function jeeDates(year: number): JeeDate[] {
 
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
-/** The year a student sits JEE: the target year while Session 2 of it is still ahead, else the next one (Class 11: one later). */
-export function jeeYearFor(today: string, targetYear: number | null, class11: boolean): number {
-  const open = (y: number) => jeeDates(y)[1].to >= today;
+/** The year a student sits JEE: the target year while its last exam of their goal (Session 2, or JEE Advanced) is still ahead, else the next one (Class 11: one later). */
+export function jeeYearFor(today: string, targetYear: number | null, class11: boolean, goal: "main" | "advanced" = "main"): number {
+  const open = (y: number) => jeeDates(y)[goal === "advanced" ? 2 : 1].to >= today;
   if (targetYear && open(targetYear)) return targetYear;
   const y = Number(today.slice(0, 4));
   const next = open(y) ? y : y + 1;
@@ -45,4 +45,25 @@ export function jeeYearFor(today: string, targetYear: number | null, class11: bo
 /** The next JEE Main session that has not started. */
 export function nextJeeMain(year: number, today: string): JeeDate | null {
   return jeeDates(year).slice(0, 2).find((d) => d.from > today) ?? null;
+}
+
+/** Before a JEE Main session an Advanced student works on JEE Main for this many days: without a good Main rank there is no seat in the JEE Advanced exam. */
+export const MAIN_FIRST_DAYS = 21;
+
+export interface JeeStudent {
+  goal: "main" | "advanced";
+  targetYear: number | null;
+  class11: boolean;
+}
+
+/** Which exam today's work is about, and the days to it. `mainSoon`: an Advanced student is on JEE Main for now. */
+export function jeeFocus(today: string, s: JeeStudent): { level: "main" | "advanced"; exam: JeeDate | null; days: number | null; mainSoon: number | null } {
+  const year = jeeYearFor(today, s.targetYear, s.class11, s.goal);
+  const main = nextJeeMain(year, today);
+  const toMain = main ? daysBetween(today, main.from) : null;
+  if (s.goal === "main") return { level: "main", exam: main, days: toMain, mainSoon: null };
+  const mainSoon = toMain !== null && toMain <= MAIN_FIRST_DAYS ? toMain : null;
+  const adv = jeeDates(year)[2];
+  const next = adv.from > today ? adv : null;
+  return { level: mainSoon !== null ? "main" : "advanced", exam: next, days: next ? daysBetween(today, next.from) : null, mainSoon };
 }

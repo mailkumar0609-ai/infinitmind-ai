@@ -42,6 +42,18 @@ export interface AdvancedMockView {
   total: AdvancedTotal | null;
 }
 
+/** The pool with the student's "already answered" questions (missions, mocks). `db`: service role. */
+export async function advancedPoolFor(studentId: string): Promise<{ pool: AdvancedQuestion[]; seen: Set<string> }> {
+  const db = getSupabaseAdminServer();
+  const [pool, answered] = await Promise.all([
+    mockPool(),
+    pageAll<{ question_id: string }>((a, b) =>
+      db.from("responses").select("question_id, attempts!inner(student_id)").eq("attempts.student_id", studentId).or("chosen.not.is.null,numeric_answer.not.is.null,chosen_multi.not.is.null").order("question_id").range(a, b),
+    ),
+  ]);
+  return { pool, seen: new Set(answered.map((x) => x.question_id)) };
+}
+
 /** The student's own mocks, newest first (read as the student, RLS). */
 export async function getAdvancedMocks(studentId: string): Promise<AdvancedMockView[]> {
   const db = await getSupabaseServer();
@@ -69,13 +81,8 @@ export async function nextAdvancedMock(studentId: string): Promise<{ ok: true; t
   const db = getSupabaseAdminServer();
   const { count } = await db.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if ((count ?? 0) + 2 > MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
-  const [pool, answered] = await Promise.all([
-    mockPool(),
-    pageAll<{ question_id: string }>((a, b) =>
-      db.from("responses").select("question_id, attempts!inner(student_id)").eq("attempts.student_id", studentId).or("chosen.not.is.null,numeric_answer.not.is.null,chosen_multi.not.is.null").order("question_id").range(a, b),
-    ),
-  ]);
-  const papers = pickAdvancedMock(pool, new Set(answered.map((x) => x.question_id)));
+  const { pool, seen } = await advancedPoolFor(studentId);
+  const papers = pickAdvancedMock(pool, seen);
   if (!papers) return { ok: false, error: "errNotEnough" };
   const n = (before[0]?.n ?? 0) + 1;
   const { data: made, error } = await db

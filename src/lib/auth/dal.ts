@@ -1,5 +1,5 @@
 import "server-only";
-import { isExamId, type ExamId } from "@/config/neetPattern";
+import { isExamId, type ExamId, type JeeGoal } from "@/config/neetPattern";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabaseServer";
@@ -34,6 +34,8 @@ export interface StudentProfile {
   missionReminders: boolean;
   /** Exam the student prepares for (migration 0064). */
   exam: ExamId;
+  /** IIT-JEE students: JEE Main or JEE Advanced (migration 0070). */
+  jeeGoal: JeeGoal;
 }
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -55,7 +57,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
   const supabase = await getSupabaseServer();
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, preferred_language, study_stage, target_year, username, daily_study_hours, target_score, is_minor, parental_consent_at, onboarded_at, mission_reminders, exam")
+    .select("display_name, preferred_language, study_stage, target_year, username, daily_study_hours, target_score, is_minor, parental_consent_at, onboarded_at, mission_reminders, exam, jee_goal")
     .eq("id", user.id)
     .maybeSingle();
   if (!data) return null;
@@ -72,6 +74,7 @@ export const getProfile = cache(async (): Promise<StudentProfile | null> => {
     onboarded: data.onboarded_at !== null,
     missionReminders: data.mission_reminders !== false,
     exam: isExamId(data.exam) ? data.exam : "neet",
+    jeeGoal: data.jee_goal === "advanced" ? "advanced" : "main",
   };
 });
 

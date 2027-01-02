@@ -2,7 +2,7 @@
  * What a JEE student's own test results say, and a 7-day plan from them. Pure functions, no AI, no forecast:
  * a chapter's weight is its share of the official JEE Main questions in the app (NTA papers 2024–2026).
  */
-import type { SubjectId } from "@/config/neetPattern";
+import { JEE_ADVANCED_MAX, type SubjectId } from "@/config/neetPattern";
 import type { MarkingResult, QuestionResult } from "@/lib/types";
 
 export interface JeeAttempt {
@@ -32,6 +32,9 @@ export const JEE_MIN_SEEN = 3;
 
 export const isFullJeeMain = (a: JeeAttempt): boolean =>
   a.result.patternId.startsWith("jee-main") && a.result.questions.length >= FULL_PAPER_QUESTIONS && a.result.total.maxScore > 0;
+
+/** One full JEE Advanced paper (48 to 54 questions on one subject mix), not a chapter test. */
+export const isFullAdvanced = (a: JeeAttempt): boolean => a.exam === "jee-advanced" && a.result.questions.length >= 40 && a.result.total.maxScore > 0;
 
 export interface ChapterStat extends JeeChapter {
   seen: number;
@@ -104,12 +107,15 @@ export interface JeeSummary {
   subjects: { subject: SubjectId; score: number; maxScore: number; seenChapters: number; chapters: number }[];
   /** Average of the last three full JEE Main papers, scaled to 300; null before the first one. */
   mainAverage: { score: number; papers: number } | null;
+  /** Average of the last four full JEE Advanced papers (two exam days), scaled to 360. */
+  advancedAverage: { score: number; papers: number } | null;
 }
 
 export function jeeSummary(attempts: JeeAttempt[], stats: ChapterStat[], subjects: SubjectId[]): JeeSummary {
   const newest = [...attempts].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const last = newest.slice(0, 5);
   const full = newest.filter(isFullJeeMain).slice(0, 3);
+  const adv = newest.filter(isFullAdvanced).slice(0, 4);
   return {
     recent: newest.slice(0, 8).map((a) => ({ id: a.id, title: a.title, submittedAt: a.submittedAt, score: a.result.total.score, maxScore: a.result.total.maxScore })),
     subjects: subjects.map((subject) => {
@@ -125,6 +131,7 @@ export function jeeSummary(attempts: JeeAttempt[], stats: ChapterStat[], subject
     mainAverage: full.length
       ? { score: Math.round((full.reduce((n, a) => n + a.result.total.score / a.result.total.maxScore, 0) / full.length) * 300), papers: full.length }
       : null,
+    advancedAverage: adv.length ? { score: Math.round((adv.reduce((n, a) => n + a.result.total.score / a.result.total.maxScore, 0) / adv.length) * JEE_ADVANCED_MAX), papers: adv.length } : null,
   };
 }
 

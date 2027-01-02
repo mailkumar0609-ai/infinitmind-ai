@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { t, tf, type Lang } from "@/lib/i18n";
+import type { JeeGoal } from "@/config/neetPattern";
 import type { ChapterStat } from "@/lib/jee/progress";
 import { ncertPdfUrl } from "@/lib/ncertText";
 import { JEE_NOTE_IDS } from "@/content/jee";
 import { linkCls } from "@/app/ui";
 
-/** Chapters with how often JEE Main asked them, the student's own result, and links to read and practise. */
-export function ChapterLinks({ lang, chapters, showSubject = true }: { lang: Lang; chapters: ChapterStat[]; showSubject?: boolean }) {
+/** Chapters with how often the exam asked them, the student's own result, and links to read and practise. */
+export function ChapterLinks({ lang, chapters, showSubject = true, goal = "main" }: { lang: Lang; chapters: ChapterStat[]; showSubject?: boolean; goal?: JeeGoal }) {
   return (
     <ul className="flex flex-col gap-3">
       {chapters.map((c) => {
@@ -18,11 +19,11 @@ export function ChapterLinks({ lang, chapters, showSubject = true }: { lang: Lan
               {c.name}
             </span>
             <span className="text-xs text-zinc-600 dark:text-zinc-400">
-              {tf(lang, "jeeAsked", { n: c.available })} ·{" "}
+              {tf(lang, goal === "advanced" ? "jaAsked" : "jeeAsked", { n: c.available })} ·{" "}
               {c.accuracy === null ? t(lang, "jeeNotTried") : tf(lang, "jeeRight", { p: Math.round(c.accuracy * 100), n: c.seen })}
             </span>
             <span className="flex flex-wrap gap-4">
-              <Link href={`/tests/new?chapter=${c.id}`} className={linkCls}>
+              <Link href={`/tests/new?chapter=${c.id}${goal === "advanced" ? "&level=advanced" : ""}`} className={linkCls}>
                 {t(lang, "planPractice")}
               </Link>
               {JEE_NOTE_IDS.has(c.id) && (

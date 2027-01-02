@@ -89,7 +89,7 @@ describe("form validation", () => {
     expect(r).toEqual({
       ok: true,
       data: { displayName: "Asha",
-        exam: "neet", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null, targetScore: null },
+        exam: "neet", jeeGoal: "main", preferredLanguage: "hi", studyStage: "class12", targetYear: 2027, isMinor: false, parentEmail: null, parentName: null, targetScore: null },
     });
   });
 

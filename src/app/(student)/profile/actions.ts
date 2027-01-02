@@ -21,8 +21,8 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
   const d = parsed.data;
   const supabase = await getSupabaseServer();
   const before = await getProfile();
-  // A target score set for one exam means nothing for the other (720 vs 300 marks): drop it when the exam changes.
-  const examChanged = before !== null && before.exam !== d.exam;
+  // A target score set for one exam means nothing for the other (720, 300 or 360 marks): drop it when the exam changes.
+  const examChanged = before !== null && (before.exam !== d.exam || before.jeeGoal !== d.jeeGoal);
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -31,6 +31,7 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
       study_stage: d.studyStage,
       target_year: d.targetYear,
       exam: d.exam,
+      jee_goal: d.jeeGoal,
       ...(examChanged ? { target_score: null } : {}),
     })
     .eq("id", user.id);

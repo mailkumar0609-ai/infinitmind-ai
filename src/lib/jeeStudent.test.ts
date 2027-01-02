@@ -22,6 +22,11 @@ describe("JEE Main student", () => {
     expect(tooHigh.ok && tooHigh.data.targetScore).toBeNull();
   });
 
+  it("chooses JEE Advanced, with a target out of 360", () => {
+    const r = parseOnboarding(form({ ...base, exam: "jee-advanced", targetScore: "350" }), "ravi@example.in", NOW);
+    expect(r.ok && [r.data.exam, r.data.jeeGoal, r.data.targetScore]).toEqual(["jee-main", "advanced", 350]);
+  });
+
   it("falls back to NEET for an unknown exam", () => {
     const r = parseOnboarding(form({ ...base, exam: "cat" }), "ravi@example.in", NOW);
     expect(r.ok && r.data.exam).toBe("neet");

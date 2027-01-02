@@ -32,6 +32,7 @@ export async function saveOnboarding(_prev: OnboardingState, fd: FormData): Prom
     preferred_language: d.preferredLanguage,
     study_stage: d.studyStage,
     exam: d.exam,
+    jee_goal: d.jeeGoal,
     target_year: d.targetYear,
     ...(d.targetScore ? { target_score: d.targetScore } : {}),
     is_minor: d.isMinor,

@@ -3316,3 +3316,13 @@ upload them); the student picks NEET or JEE at signup.
   only stated or compared with measured values). The number of true options varies (2 to 4), so it cannot be guessed.
 - Sets like linear programming that no official JEE question in our bank covers have no question.
 - Solver: two solutions by Gemini Helium and four by Particle-1 so far, no failures. Next: teacher's look, JEE Advanced as its own goal, Hindi notes.
+
+## 2027-01-02: JEE Advanced as its own goal
+
+- `profiles.jee_goal` ('main' | 'advanced', migration 0070, applied; everyone stays on 'main'). `exam` stays 'jee-main' for both. Chosen at signup and in the profile; changing it clears the target score.
+- With the Advanced goal: countdown to JEE Advanced, daily missions of 15 official Advanced questions (2007–2022, so the newest papers stay unseen), a full paper each week (Paper 1 and 2 in turn),
+  7-day plan, high-probability chapters (papers since 2013), weak-chapter tests, target out of 360, average of full papers, likely score as a range with the 2026 qualifying percentages (`advancedPredict.ts`).
+- JEE Main first: in the 21 days before a JEE Main session (`MAIN_FIRST_DAYS`) missions are JEE Main work, and the student is told why (`jeeFocus` in `jeeDates.ts`).
+- Backtest (kept as a test): the 8 most asked chapters of 2013–2024 brought 50% (Maths), 63% (Physics), 69% (Chemistry) of the 2025–26 questions whose chapter is known. About a third of Advanced questions have no chapter yet.
+- JEE students can now change their target score on the progress page. The signup year question no longer says NEET for JEE students.
+- Not proven: the likely-score range has never been compared with a real result; the weekly all-India mock is still JEE Main only. Reminder emails were not changed.

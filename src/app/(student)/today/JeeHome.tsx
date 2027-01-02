@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { jeeYearFor, daysBetween, nextJeeMain } from "@/config/jeeDates";
+import { jeeFocus } from "@/config/jeeDates";
 import { indiaDate } from "@/lib/agents/studyAgent";
 import { getMockView } from "@/lib/agent/weeklyMock";
 import { getToday } from "@/lib/agent/today";
@@ -31,15 +31,16 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
   const lang = profile.preferredLanguage;
   const { tracking } = await getConsentState(profile);
   const today = indiaDate();
-  const next = nextJeeMain(jeeYearFor(today, profile.targetYear, profile.studyStage === "class11"), today);
+  const adv = profile.jeeGoal === "advanced";
+  const { exam: next, days, mainSoon } = jeeFocus(today, { goal: profile.jeeGoal, targetYear: profile.targetYear, class11: profile.studyStage === "class11" });
   const [v, study, practice, mock, cards] = await Promise.all([
     getToday(studentId, tracking),
-    getJeeStudy(studentId, lang),
+    getJeeStudy(studentId, lang, profile.jeeGoal),
     tracking ? getPracticeState(studentId, lang, new Date(), "jee-main") : null,
     getMockView("jee-main").catch(() => null),
     tracking ? dueCards(studentId, 1, ["physics", "chemistry"]).catch(() => null) : null,
   ]);
-  const p = study.prediction;
+  const p = study.advanced ?? study.prediction;
   const name = (profile.displayName ?? "").trim().split(/\s+/)[0];
   return (
     <Shell nav title={t(lang, "todayTitle")} lang={lang}>
@@ -47,13 +48,14 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
         {name && <p className="text-sm font-medium text-[#B9C1E6]">{tf(lang, "jeeHello", { name })}</p>}
         {next && (
           <div className="flex items-end gap-3">
-            <span className="text-6xl font-bold leading-none tracking-tight">{daysBetween(today, next.from)}</span>
+            <span className="text-6xl font-bold leading-none tracking-tight">{days}</span>
             <span className="pb-1.5 text-base font-semibold leading-tight text-[#B9C1E6]">{tf(lang, "jeeDaysTo", { s: t(lang, next.key) })}</span>
           </div>
         )}
         {next && <p className="text-xs text-[#B9C1E6]">{t(lang, next.confirmed ? "jcConfirmed" : "jcUsual")}</p>}
+        {adv && mainSoon !== null && <p className="text-sm leading-relaxed">{tf(lang, "jaMainFirst", { d: mainSoon })}</p>}
         <p className="text-sm leading-relaxed">
-          {p.enoughData ? tf(lang, "predictRange", { lo: p.low!, hi: p.high!, max: p.maxScore }) : tf(lang, "jeeHeroNeed", { n: p.needed })}
+          {p.enoughData ? tf(lang, "predictRange", { lo: p.low!, hi: p.high!, max: p.maxScore }) : tf(lang, adv ? "jaHeroNeed" : "jeeHeroNeed", { n: p.needed })}
         </p>
       </section>
 
@@ -94,7 +96,7 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
       <h2 className={h2}>{t(lang, "todayProgressOnly")}</h2>
       <div className="grid grid-cols-2 gap-3">
         <Tile href="/today" label={t(lang, "tileStreak")} value={v.streak === 1 ? t(lang, "tileDay1") : tf(lang, "tileDays", { n: v.streak })} tone={v.streak > 0 ? "good" : "default"} />
-        <Tile href="/predict" label={t(lang, "jeePredictTile")} value={p.enoughData ? `${p.low}–${p.high}` : "—"} detail={p.enoughData ? `/ ${p.maxScore}` : tf(lang, "tilePredictedNeed", { n: p.needed })} />
+        <Tile href="/predict" label={t(lang, adv ? "jaPredictTile" : "jeePredictTile")} value={p.enoughData ? `${p.low}–${p.high}` : "—"} detail={p.enoughData ? `/ ${p.maxScore}` : tf(lang, "tilePredictedNeed", { n: p.needed })} />
         <Tile
           href="/mock"
           label={t(lang, "tileMock")}
@@ -108,14 +110,14 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
       {study.weakest.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="font-semibold text-brand-950 dark:text-white">{t(lang, "jeeWeakTitle")}</h2>
-          <ChapterLinks lang={lang} chapters={study.weakest.slice(0, 3)} />
+          <ChapterLinks lang={lang} chapters={study.weakest.slice(0, 3)} goal={profile.jeeGoal} />
           <Link href="/progress" className={`${secondaryButtonCls} self-start`}>
             {t(lang, "progressTitle")}
           </Link>
         </section>
       )}
       <Link href="/profile" className={`${linkCls} text-sm`}>
-        {t(lang, "jeeHomeSwitch")}
+        {t(lang, adv ? "jaHomeSwitch" : "jeeHomeSwitch")}
       </Link>
     </Shell>
   );

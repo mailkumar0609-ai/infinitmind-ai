@@ -187,6 +187,10 @@ export async function startWeakPractice(): Promise<void> {
   const { user, profile } = await requireTrackedStudent();
   const state = await getPracticeState(user.id, profile.preferredLanguage, new Date(), profile.exam);
   if (state.weak.length === 0) redirect("/tests/new");
+  if (profile.exam === "jee-main" && profile.jeeGoal === "advanced") {
+    const adv = await createAdvancedTest(user.id, state.weak.map((w) => w.chapterId), 15, profile.preferredLanguage);
+    if (adv.ok) await openAttempt(adv.testId, user.id);
+  }
   const out = await createBuiltTest(user.id, { kind: "chapter", chapterIds: state.weak.map((w) => w.chapterId), count: 15 }, profile.preferredLanguage, "full", profile.exam);
   if (!out.ok) redirect("/tests/new");
   await openAttempt(out.testId, user.id);
