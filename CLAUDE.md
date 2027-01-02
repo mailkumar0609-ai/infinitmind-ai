@@ -13,8 +13,10 @@ product and `docs/LOG.md` for what was done last, before starting any task.
    (`biology_2026_main.jsonl`) are imported as **drafts**; the loader
    approves only those whose text passed the damage checks (empty `review_reason` apart from the numbering note) and
    that have an answer. Questions with damaged formulas, formulas typed from the page image (not yet checked against
-   the paper), a missing figure or no answer stay draft. Founder decision 2026-10-24: NTA has not published a 2026
+   the paper), a missing figure or no answer stay draft. Founder decision 2026-10-24: (superseded 2027-01-02, see below) NTA had not published a 2026
    key, so the key printed in the ExamGOAL PDFs is accepted as final for NEET 2026 and the 2026 re-exam.
+   2027-01-02: NTA's own keys are now in `data/processed/official_keys.json` (2021, 2022, 2024, 2025, the 2026 re-exam; the cancelled
+   2026 exam only has a provisional key) and win over any printed key (`scripts/data/apply_official_keys.py`).
    Founder decision 2026-10-25: a flagged question may go live after **two separate AI checks** against the page
    image (one rewrites the text and crops the figure, a second one compares it with the image again and must agree;
    `data/processed/pc_text_checks.jsonl`, applied by `scripts/data/apply_pc_checks.py`, figures in `public/diagrams/`).
