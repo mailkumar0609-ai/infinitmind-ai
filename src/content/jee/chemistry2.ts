@@ -168,7 +168,7 @@ export const CHEMISTRY2: JeeNote[] = [
 2. Aniline, ethanamine and benzylamine: three.`)]),
   note("che12-ch10", "Sugars, amino acids and nucleic acids: direct facts from NCERT, sometimes with counting.",
     [["Sugars", r`Reducing: all monosaccharides, maltose, lactose. Not reducing: sucrose, starch, cellulose.`, r`Glucose: $\ce{HI}$ gives n-hexane; $\ce{Br2}$ water gives gluconic acid; $\ce{HNO3}$ gives saccharic acid.`, r`Sucrose: $\alpha$-glucose C1 to $\beta$-fructose C2. Maltose: $\alpha$-1,4. Lactose and cellulose: $\beta$-1,4.`],
-      ["Proteins and nucleic acids", r`Peptide bond: $\ce{-CO-NH-}$; each bond loses one water. Isoelectric point: mean of the two $pK_a$ values for a neutral amino acid.`, r`Denaturing breaks the folding, not the chain.`, r`DNA: A=T (2 hydrogen bonds), G≡C (3). RNA has uracil and ribose.`, "Vitamins B and C dissolve in water; A, D, E, K in fat."]],
+      ["Proteins and nucleic acids", r`Peptide bond: $\ce{-CO-NH\bond{-}}$; each bond loses one water. Isoelectric point: mean of the two $pK_a$ values for a neutral amino acid.`, r`Denaturing breaks the folding, not the chain.`, r`DNA: A=T (2 hydrogen bonds), G≡C (3). RNA has uracil and ribose.`, "Vitamins B and C dissolve in water; A, D, E, K in fat."]],
     [["number of peptides", "the order matters: n different amino acids used once give n!."], ["mass of a peptide", "sum of amino acids − 18 for each bond."]],
     ["Glycine has no chiral carbon.", "Fructose reduces Tollens' reagent though it is a ketone."],
     [num("bio-1", "main", "How many different tripeptides can be made from glycine, alanine and valine, using each once?", 6, r`1. The order from the free amino end matters.

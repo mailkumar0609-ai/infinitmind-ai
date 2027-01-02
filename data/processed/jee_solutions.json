@@ -127,7 +127,7 @@
  {
   "id": "2024_JEE-Advanced_P2_q41",
   "answer": "B,D",
-  "body": "1. Count the oxygen with sulphur at $+6$. Extra oxygen means an $\\ce{O-O}$ link.\n2. $\\ce{H2S2O8}$: two $\\ce{SO3H}$ groups joined by $\\ce{-O-O-}$. It has a peroxide link.\n3. $\\ce{H2SO5}$: one $\\ce{-O-O-H}$ group. It has a peroxide link.\n4. $\\ce{H2S2O7}$ has $\\ce{S-O-S}$ and $\\ce{H2S2O5}$ has $\\ce{S-S}$. No peroxide link.\nAnswer: B,D"
+  "body": "1. Count the oxygen with sulphur at $+6$. Extra oxygen means an $\\ce{O-O}$ link.\n2. $\\ce{H2S2O8}$: two $\\ce{SO3H}$ groups joined by $\\ce{-O-O\\bond{-}}$. It has a peroxide link.\n3. $\\ce{H2SO5}$: one $\\ce{-O-O-H}$ group. It has a peroxide link.\n4. $\\ce{H2S2O7}$ has $\\ce{S-O-S}$ and $\\ce{H2S2O5}$ has $\\ce{S-S}$. No peroxide link.\nAnswer: B,D"
  },
  {
   "id": "2026_JEE-Main_0408-S2_q71",
