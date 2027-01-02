@@ -81,7 +81,7 @@ export function bodyOf(raw: Record<string, unknown> | undefined, key: OfficialKe
 
 export async function solveBatch(items: BatchItem[], llm: { solver: LLMProvider; checker: LLMProvider }): Promise<Map<string, BatchResult>> {
   const out = new Map<string, BatchResult>();
-  const solved = readItems((await llm.solver.complete({ system: SOLVE, messages: [ask(items.map((item) => ({ item })))], maxTokens: 1000 + 900 * items.length, json: true, timeoutMs: 120_000 })).text);
+  const solved = readItems((await llm.solver.complete({ system: SOLVE, messages: [ask(items.map((item) => ({ item })))], maxTokens: 1000 + 900 * items.length, json: true, timeoutMs: 85_000 })).text);
   const right: { item: BatchItem; body: string }[] = [];
   items.forEach((item, i) => {
     const r = bodyOf(solved.find((s) => Number(s.n) === i + 1), item.key);
@@ -89,7 +89,7 @@ export async function solveBatch(items: BatchItem[], llm: { solver: LLMProvider;
     if (r.ok) right.push({ item, body: r.body });
   });
   if (!right.length) return out;
-  const verdicts = readItems((await llm.checker.complete({ system: CHECK, messages: [ask(right)], maxTokens: 500 + 150 * right.length, json: true, timeoutMs: 100_000 })).text);
+  const verdicts = readItems((await llm.checker.complete({ system: CHECK, messages: [ask(right)], maxTokens: 500 + 150 * right.length, json: true, timeoutMs: 60_000 })).text);
   right.forEach(({ item }, i) => {
     const v = verdicts.find((x) => Number(x.n) === i + 1);
     if (v?.ok !== true) out.set(item.id, { ok: false, why: `checker: ${String(v?.problem || "no clear answer").slice(0, 150)}` });

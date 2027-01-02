@@ -20,14 +20,14 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
  */
 export type SolveExam = "neet" | "jee";
 const BATCH: Record<SolveExam, number> = { neet: 15, jee: 6 };
-/** NEET diagrams in one batch: pictures make a request heavy. */
-const MAX_PICTURES = 4;
+/** Pictures in one batch: pictures make a request heavy. */
+const MAX_PICTURES: Record<SolveExam, number> = { neet: 4, jee: 6 };
 const MAX_TRIES = 2;
 const RETRY_AFTER_DAYS = 60;
 const FREE_RESERVE = 15;
 const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
-const SOLVE_MS = 150_000;
-const CHECK_MS = 115_000;
+const SOLVE_MS = 165_000;
+const CHECK_MS = 110_000;
 /** agent_events.agent per exam; the JEE name is the one of the first version, so its tries still count. */
 const AGENT: Record<SolveExam, string> = { neet: "neet-solutions", jee: "jee-solutions" };
 
@@ -35,8 +35,9 @@ const AGENT: Record<SolveExam, string> = { neet: "neet-solutions", jee: "jee-sol
 export function modelOrder(exam: SolveExam, role: "solve" | "check", has: { gemini: boolean; openRouter: boolean }, not?: string): string[] {
   const strong = has.gemini ? GEMINI_FREE_STRONG : [];
   const light = has.gemini ? [GEMINI_FREE_LIGHT] : [];
-  const open = has.openRouter ? FREE_PICTURE_MODELS : [];
-  const order = (exam === "neet") === (role === "solve") ? [...light, ...open, ...strong] : [...strong, ...open, ...light];
+  // the first OpenRouter model answers in seconds; the others can take minutes, so they come last
+  const [quick, ...slow] = has.openRouter ? FREE_PICTURE_MODELS : [];
+  const order = [...((exam === "neet") === (role === "solve") ? [...light, quick, ...strong] : [...strong, quick, ...light]), ...slow].filter((m): m is string => !!m);
   return order.filter((m) => m !== not);
 }
 
@@ -91,7 +92,7 @@ export async function runFreeSolutions(exam: SolveExam, has: { gemini: boolean; 
     .sort((a, b) => rank(a) - rank(b) || year(b.id) - year(a.id) || b.id.localeCompare(a.id));
   out.remaining = todo.length;
   let pictures = 0;
-  const batch = todo.filter((q) => !q.diagram_path || ++pictures <= MAX_PICTURES).slice(0, BATCH[exam]);
+  const batch = todo.filter((q) => !q.diagram_path || ++pictures <= MAX_PICTURES[exam]).slice(0, BATCH[exam]);
   if (!batch.length) return { ...out, stopped: "every question has an explanation or was tried twice" };
 
   try {
