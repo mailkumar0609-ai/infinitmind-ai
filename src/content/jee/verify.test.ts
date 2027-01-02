@@ -5,6 +5,8 @@ import solutions from "../../../data/processed/jee_solutions.json";
 import mainQ from "../../../data/processed/jee_main_questions.json";
 import advQ from "../../../data/processed/jee_advanced_questions.json";
 import { JEE_NOTES } from "./index";
+import { ADVANCED_SET } from "./advanced";
+import { ADVANCED_CHECKS } from "./checks.advanced";
 import { CHEMISTRY_CHECKS } from "./checks.chemistry";
 import { PHYSICS_CHECKS } from "./checks.physics";
 import { MATHS_CHECKS } from "./checks.maths";
@@ -117,12 +119,13 @@ const CHECK: Record<string, () => number | boolean[] | { options: number[]; valu
   "thr-4": () => { let [a, b] = [100, 300]; const g = (T: number) => 1.5 * (T - 300) + (T - 60); for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (g(m) > 0) b = m; else a = m; } return a; },
 };
 
-Object.assign(CHECK, MATHS_CHECKS, PHYSICS_CHECKS, CHEMISTRY_CHECKS);
+Object.assign(CHECK, MATHS_CHECKS, PHYSICS_CHECKS, CHEMISTRY_CHECKS, ADVANCED_CHECKS);
 
 const all: Practice[] = JEE_NOTES.flatMap((n) => n.practice);
 
 describe("JEE practice keys", () => {
   it("have one check each and unique ids", () => {
+    for (const c of Object.keys(ADVANCED_SET)) expect(JEE_NOTES.some((n) => n.chapterId === c), c).toBe(true);
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
     expect(Object.keys(CHECK).sort()).toEqual(all.map((p) => p.id).sort());
   });

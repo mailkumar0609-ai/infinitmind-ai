@@ -17,10 +17,10 @@ export default function MockPage({ searchParams }: { searchParams: Promise<{ ym?
   );
 }
 
-async function Mock({ searchParams }: { searchParams: Promise<{ ym?: string }> }) {
+async function Mock({ searchParams }: { searchParams: Promise<{ ym?: string; adv?: string }> }) {
   const { user, profile } = await requireStudent("/mock");
-  if (profile.exam === "jee-main") return <JeeMock profile={profile} />;
-  const { ym } = await searchParams;
+  const { ym, adv } = await searchParams;
+  if (profile.exam === "jee-main") return <JeeMock profile={profile} userId={user.id} error={adv} />;
   const lang = profile.preferredLanguage;
   const consent = await getConsentState(profile);
   const [v, years, scores] = await Promise.all([getMockView(), yearMockOptions().catch(() => []), consent.tracking ? yearMockScores(user.id).catch(() => new Map()) : Promise.resolve(new Map())]);

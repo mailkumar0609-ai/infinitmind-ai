@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
 import { getMockView } from "@/lib/agent/weeklyMock";
-import { t, tf } from "@/lib/i18n";
+import { t, tf, type MsgKey } from "@/lib/i18n";
+import { getAdvancedMocks } from "@/lib/jee/advancedMockServer";
+import { AdvancedMock } from "./AdvancedMock";
 import { startTest } from "@/app/(student)/tests/actions";
 import { Shell, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
 
 /** The weekly all-India JEE Main mock: one 75-question paper of official questions for every JEE student. */
-export async function JeeMock({ profile }: { profile: StudentProfile }) {
+export async function JeeMock({ profile, userId, error }: { profile: StudentProfile; userId: string; error?: string }) {
   const lang = profile.preferredLanguage;
-  const [consent, v] = await Promise.all([getConsentState(profile), getMockView("jee-main")]);
+  const [consent, v, advanced] = await Promise.all([getConsentState(profile), getMockView("jee-main"), getAdvancedMocks(userId)]);
+  const known = (["errBuildLimit", "errNotEnough", "errBuildFailed"] as MsgKey[]).find((k) => k === error) ?? null;
   const closes = v.closesAt
     ? new Date(Date.parse(v.closesAt) - 1000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
     : "";
@@ -65,6 +68,7 @@ export async function JeeMock({ profile }: { profile: StudentProfile }) {
           </ul>
         </section>
       )}
+      <AdvancedMock lang={lang} mocks={advanced} canStart={consent.tracking} error={known} />
       <Link href="/tests" className={linkCls}>
         {t(lang, "jeeToolPapers")}
       </Link>

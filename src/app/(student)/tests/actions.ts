@@ -13,6 +13,7 @@ import { finishAttempt } from "@/lib/tests/data";
 import { NUMERIC_INPUT, clampVisitSeconds, isLabelList, isOptionLabel, type PendingSave } from "@/lib/player";
 import { MOCK_SCOPES, type MockScope } from "@/config/neetPattern";
 import { CHAPTER_TEST_SIZES, createAdvancedTest, createBuiltTest, createQuestionListTest, diagnosticRequest, mockRequest } from "@/lib/tests/builder";
+import { nextAdvancedMock } from "@/lib/jee/advancedMockServer";
 import { getPracticeState } from "@/lib/practiceServer";
 import { MAX_REVISION } from "@/lib/practiceInsights";
 import type { BuildRequest } from "@/lib/agents/testBuilder";
@@ -206,6 +207,15 @@ export async function startYearMock(fd: FormData): Promise<void> {
   const { user } = await requireTrackedStudent();
   const out = await yearMockTest(user.id, key);
   if (!out.ok) redirect(`/mock?ym=${out.error}#papers`);
+  await openAttempt(out.testId, user.id);
+}
+
+/** Full JEE Advanced mock: makes both papers (or uses an unfinished mock) and opens the first open one. */
+export async function startAdvancedMock(): Promise<void> {
+  const { user, profile } = await requireTrackedStudent();
+  if (profile.exam !== "jee-main") redirect("/mock");
+  const out = await nextAdvancedMock(user.id);
+  if (!out.ok) redirect(`/mock?adv=${out.error}#advanced`);
   await openAttempt(out.testId, user.id);
 }
 

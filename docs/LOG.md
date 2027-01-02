@@ -3298,3 +3298,13 @@ upload them); the student picks NEET or JEE at signup.
   every 30 minutes (`2,32 * * * *`) to spread the daily free requests; **set it back to every 10 minutes when a paid model is used**.
 - Left over: q8 and q9 of that paper are marked as failed by the first broken runs (agent_events 1155, 1156), so free models skip them; a paid model will try them.
 - Founder decision 2027-01-02 (told about Google's under-18 terms first): Gemini switched on for the JEE solver (`GEMINI_FREE_SOLVER=on` in Vercel). Background only; no student data.
+
+## 2027-01-02: JEE Advanced: exam-type questions and a full two-paper mock
+
+- Gemini works live: Helium solved 2026 Main 8 Apr S2 q7 (read and recomputed: correct); Google answered as a free-tier project. Cron `solutions-at-night` back to every 10 minutes.
+- Practice: 24 new original JEE Advanced questions (one or more correct, matching lists, single correct; `src/content/jee/advanced.ts`), one in each of 24 chapters. Before, nearly all
+  practice questions were number answers, while more than half of a real 2026 paper is not. Each key is recomputed another way in `checks.advanced.ts`.
+- Full JEE Advanced mock on /mock for JEE students: Paper 1 (48) and Paper 2 (54) in the 2026 layout (`JEE_ADVANCED_MOCK` in config), official questions of 2007–2022 only,
+  so 2024–2026 stay unseen; unseen questions first, chapters spread. Results of both papers are added and compared with the official 2026 qualifying percentages (jeeadv.ac.in press release).
+  Sections with too few questions of the printed marks use the same type from other years, so the maximum differs a little from 360; percentages are used.
+- Not done: nobody has taken a mock on the live site yet. Next: more Advanced questions per chapter, JEE Advanced as its own goal, a teacher's look at the content.

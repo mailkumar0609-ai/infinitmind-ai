@@ -363,6 +363,27 @@ export const JEE_ADVANCED_PATTERN: ExamPattern = {
   marking: { correct: 4, wrong: -1, unattempted: 0, bonus: 4 },
 };
 
+export type AdvancedKind = "one" | "multi" | "num";
+/**
+ * Full JEE Advanced mock: two papers of 3 hours on one day, laid out as in 2026 (sections per subject: question type,
+ * marks, number of questions). Questions come from official papers up to `untilYear`, so the newest real papers stay unseen.
+ * `qualify`: least percentage of marks for a rank list in 2026 (jeeadv.ac.in, Result2026PressRelease.pdf).
+ */
+export const JEE_ADVANCED_MOCK: {
+  durationMin: number;
+  untilYear: number;
+  papers: { kind: AdvancedKind; marks: number; questions: number }[][];
+  qualify: { year: number; lists: { id: "crl" | "obc" | "sc"; subject: number; total: number }[] };
+} = {
+  durationMin: 180,
+  untilYear: 2022,
+  papers: [
+    [{ kind: "one", marks: 3, questions: 4 }, { kind: "multi", marks: 4, questions: 4 }, { kind: "num", marks: 4, questions: 4 }, { kind: "one", marks: 4, questions: 4 }],
+    [{ kind: "one", marks: 3, questions: 4 }, { kind: "multi", marks: 4, questions: 5 }, { kind: "num", marks: 4, questions: 5 }, { kind: "num", marks: 2, questions: 4 }],
+  ],
+  qualify: { year: 2026, lists: [{ id: "crl", subject: 7.3, total: 25.56 }, { id: "obc", subject: 6.51, total: 22.78 }, { id: "sc", subject: 3.65, total: 12.78 }] },
+};
+
 /** Subjects of each exam, in the order the paper prints them. Use this, never a hard-coded list. */
 export const EXAM_SUBJECTS: Record<ExamId, SubjectId[]> = {
   neet: NEET_UG_PATTERN.sections.map((s) => s.subject),

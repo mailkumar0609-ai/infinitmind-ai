@@ -12,6 +12,13 @@ const stats = S.flatMap((s, k) => Array.from({ length: 10 }, (_, i) => ({ id: `$
 const questions = S.flatMap((subject, k) => Array.from({ length: 30 }, (_, i) => ({ questionId: `${subject}${i}`, subject, chapterId: `${["mat", "phy", "che"][k]}12-ch01`, outcome: i % 3 ? "correct" : "wrong", marks: 0 })));
 
 vi.mock("@/lib/auth/dal", () => ({ getConsentState: async () => ({ tracking: true }) }));
+vi.mock("@/lib/jee/advancedMockServer", async () => {
+  const { advancedTotal } = await import("@/lib/agents/advancedMock");
+  const part = (score: number) => ({ score, maxScore: 60 });
+  const r = { total: { score: 61, maxScore: 180 }, bySubject: { mathematics: part(30), physics: part(27), chemistry: part(4) } } as unknown as MarkingResult;
+  const paper = (n: number, state: string, score: number | null) => ({ testId: `t${n}`, paper: n, state, attemptId: state === "new" ? null : "a", score, maxScore: score === null ? null : 180 });
+  return { getAdvancedMocks: async () => [{ n: 2, papers: [paper(1, "in_progress", null), paper(2, "new", null)], total: null }, { n: 1, papers: [paper(1, "submitted", 61), paper(2, "submitted", 61)], total: advancedTotal([r, r]) }] };
+});
 vi.mock("@/lib/jee/server", async () => {
   const { predictSections } = await import("@/lib/agents/predictor");
   const { jeePlan, weakestChapters } = await import("@/lib/jee/progress");
@@ -54,7 +61,7 @@ describe("JEE pages", () => {
       home: renderToStaticMarkup(await JeeHome({ studentId: "s", profile: p })),
       predict: renderToStaticMarkup(await JeePredict({ studentId: "s", profile: p })),
       chances: renderToStaticMarkup(await JeeChances({ studentId: "s", profile: p })),
-      mock: renderToStaticMarkup(await JeeMock({ profile: p })),
+      mock: renderToStaticMarkup(await JeeMock({ profile: p, userId: "u" })),
       notebook: renderToStaticMarkup(await JeeNotebook({ studentId: "s", profile: p })),
       calendar: renderToStaticMarkup(JeeCalendar({ profile: p })),
     };
