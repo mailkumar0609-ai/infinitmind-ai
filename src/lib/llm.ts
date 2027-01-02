@@ -45,6 +45,8 @@ export interface LLMRequest {
    * afterwards; keep thinking on for checks that must reason (a solver, a verifier).
    */
   noThinking?: boolean;
+  /** Short reasoning instead of long (Gemini): for reading a finished text, where long thought only runs into the time limit. */
+  lowEffort?: boolean;
 }
 
 export interface LLMResponse {
@@ -414,11 +416,21 @@ class GeminiProvider implements LLMProvider {
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
     const model = req.model ?? this.defaultModel;
-    const data = await this.call(model, {
+    const body = (low: boolean) => ({
       ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
       contents: toGeminiContents(req.messages),
-      generationConfig: { maxOutputTokens: geminiOutputLimit(req.maxTokens), temperature: req.temperature ?? 0.2, ...(req.json ? { responseMimeType: "application/json" } : {}) },
-    }, req.timeoutMs);
+      generationConfig: {
+        maxOutputTokens: geminiOutputLimit(req.maxTokens),
+        temperature: req.temperature ?? 0.2,
+        ...(req.json ? { responseMimeType: "application/json" } : {}),
+        ...(low ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+      },
+    });
+    const data = await this.call(model, body(!!req.lowEffort), req.timeoutMs).catch((e: Error) => {
+      // a model without this setting: ask again the normal way
+      if (req.lowEffort && /failed: 400/.test(e.message) && /thinking/i.test(e.message)) return this.call(model, body(false), req.timeoutMs);
+      throw e;
+    });
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     return {
       text: parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""),

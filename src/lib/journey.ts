@@ -7,6 +7,8 @@ export interface JourneyQuestion {
   style: string;
   /** typed number instead of options */
   numeric: boolean;
+  /** 0 easy to 1 hard; an estimate (see agents/difficulty.ts) */
+  difficulty?: number | null;
 }
 
 const yearOf = (id: string): number | null => (/^\d{4}_/.test(id) ? Number(id.slice(0, 4)) : null);
@@ -20,11 +22,13 @@ function hash(s: string): number {
   return Math.imul(h, 2246822519) >>> 0;
 }
 
-/** True when a question suits the level: 1 = plain option questions, 2 = anything, 3 = other formats, boss = newer papers. */
+/** True when a question suits the level: 1 = easy, 2 = medium, 3 = hard, boss = newer papers. */
 export function suits(q: JourneyQuestion, level: JourneyLevel): boolean {
+  if (level === BOSS_LEVEL) return (yearOf(q.id) ?? 0) >= BOSS_FROM_YEAR;
+  // a rated question goes by its difficulty (0 to 1); one without a rating by its format
+  if (q.difficulty != null) return level === 1 ? q.difficulty <= 0.3 : level === 3 ? q.difficulty >= 0.6 : q.difficulty > 0.2 && q.difficulty < 0.8;
   if (level === 1) return EASY.has(q.style) && !q.numeric;
   if (level === 3) return q.numeric || !EASY.has(q.style);
-  if (level === BOSS_LEVEL) return (yearOf(q.id) ?? 0) >= BOSS_FROM_YEAR;
   return true;
 }
 

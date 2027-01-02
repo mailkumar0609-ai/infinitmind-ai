@@ -2,7 +2,7 @@
 
   python scripts/extract/state_ranks.py fetch <folder>   official files → <folder>
   python scripts/extract/state_ranks.py build <folder>   → data/processed/state_closing.json
-  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP)
+  python scripts/extract/state_ranks.py check <folder>   last year's closing ranks tested on this year (CSAB, Delhi, MP, UP, Chandigarh)
 
 Every list here except Bihar's is on the JEE Main common rank (CRL), for every category; the official files say so
 (Delhi: "Based on JEE(Main) - All India Over All Rank", MP: "Based on JEE Main Common Merit Rank") or the numbers show it.
@@ -19,6 +19,7 @@ OUT = Path(__file__).resolve().parents[2] / "data/processed/state_closing.json"
 NOW, BEFORE = 2026, 2025
 CSAB = "https://admissions.nic.in/csabspl/Applicant/seatallotmentresult/"
 JAC = "https://cdnbbsr.s3waas.gov.in/s3e45823afe1e5120cec11fc4c379a0c67/uploads/"
+UPTAC = "https://uptac.samarth.edu.in/index.php/cut-off-matrix/index"
 MP = "https://dte.mponline.gov.in/Portal/Services/OnlineCounselling/NW/Utilities/Citizen/CutOffList.aspx"
 FILES = {
     "dtu_2026": JAC + "2026/07/20260715952726882.pdf", "nsut_2026": JAC + "2026/07/202607151464672174.pdf",
@@ -32,6 +33,8 @@ SOURCES = [
     {"id": "csab", "state": None, "year": NOW, "round": "special round 2", "url": "https://csab.nic.in", "ranks": "crl"},
     {"id": "delhi", "state": "Delhi", "year": NOW, "round": "round 4", "url": "https://jacdelhi.admissions.nic.in", "ranks": "crl"},
     {"id": "mp", "state": "Madhya Pradesh", "year": NOW, "round": "round 2", "url": "https://dte.mponline.gov.in", "ranks": "crl"},
+    {"id": "up", "state": "Uttar Pradesh", "year": NOW, "round": "rounds 1 to 4", "url": "https://uptac.samarth.edu.in", "ranks": "crl"},
+    {"id": "chandigarh", "state": "Chandigarh", "year": NOW, "round": "rounds 1 to 3", "url": "https://jacchd.admissions.nic.in", "ranks": "crl"},
     {"id": "odisha", "state": "Odisha", "year": BEFORE, "round": "final", "url": "https://ojee.nic.in", "ranks": "crl"},
     {"id": "bihar", "state": "Bihar", "year": NOW, "round": "round 2", "url": "https://bceceboard.bihar.gov.in", "ranks": "own"},
 ]
@@ -94,6 +97,35 @@ def fetch(folder):
         r = web.get(requests.compat.urljoin(MP, pick[0]), timeout=120)
         (folder / f"mp_{year}.pdf").write_bytes(r.content)
         print("MP", year, r.content[:4], len(r.content))
+
+
+    # UPTAC: one table of 50 rows a page; JAC Chandigarh: one page for the year
+    for year, rounds in ((NOW, (1, 2, 3, 4)), (BEFORE, (101, 102, 103, 104))):
+        web = requests.Session()
+        with open(folder / f"uptac_{year}.csv", "w", newline="") as f:
+            out = csv.writer(f)
+            out.writerow(["Round", "Institute", "Branch", "Category", "Seat Gender", "Exam", "Opening", "Closing", "Remark"])
+            for n in rounds:
+                page = seen = 0
+                while True:
+                    page += 1
+                    q = {"per-page": 50, "page": page, "PrgAdmissionCutOffSeatsSearch[activity_id]": n, "PrgAdmissionCutOffSeatsSearch[parent_programme_id]": 5}
+                    s = BeautifulSoup(web.get(UPTAC, params=q, timeout=90).text, "html.parser")
+                    total = int((re.search(r"of ([\d,]+) records", s.get_text()) or [0, "0"])[1].replace(",", ""))
+                    rows = [r for r in ([re.sub(r"\s+", " ", c.get_text()).strip() for c in tr.select("td")] for tr in s.select("table tr")) if len(r) == 13]
+                    out.writerows([n, r[2], *r[4:10], r[12]] for r in rows)
+                    seen += len(rows)
+                    time.sleep(0.4)
+                    if not rows or seen >= total:
+                        print("UPTAC", year, "round", n, seen, "of", total)
+                        break
+    page = BeautifulSoup(requests.get("https://jacchd.admissions.nic.in/or-cr/", timeout=60).text, "html.parser")
+    for year in (NOW, BEFORE):
+        link = next(a["href"] for a in page.select("a[href*=orcrreport]") if str(year) in a.get_text())
+        s = BeautifulSoup(requests.get(link, timeout=120).text, "html.parser")
+        t = max(s.select("table"), key=lambda t: len(t.select("tr")))
+        with open(folder / f"chd_{year}.csv", "w", newline="") as f:
+            csv.writer(f).writerows([re.sub(r"\s+", " ", c.get_text()).strip() for c in tr.select("th,td")] for tr in t.select("tr"))
 
 
 def tables(path):
@@ -235,6 +267,27 @@ def mp(folder, year):
             yield re.sub(r"\s*\((19|20)\d\d\)", "", r[1]), branch, "AI" if r[-2] == "AI" else "HS", cat, "F" if m[2] == "F" else "N", num(r[7])
 
 
+def up(folder, year):
+    """NO = no sub-category, GL = girls. Defence, freedom-fighter, disability and fee-waiver seats are left out. The list does not
+    say which seats students of other states may take, so all are read as state seats."""
+    for x in csv.DictReader(open(Path(folder) / f"uptac_{year}.csv")):
+        m, c = re.fullmatch(r"(OP|EWS|BC|SC|ST)(NO|GL)", x["Category"]), num(x["Closing"])
+        if m and c and x["Exam"] == "JEE-MAIN":
+            branch = re.sub(r"\s*\((?:Shift I+|[^()]*SF[^()]*)\)", "", x["Branch"]).strip()
+            cat = {"OP": "OPEN", "BC": "OBC-NCL"}.get(m[1], m[1])
+            yield re.sub(r"\s*,[\s,]*", ", ", nice(x["Institute"])), branch, "HS", cat, "F" if m[2] == "GL" or x["Seat Gender"].upper().startswith("WOM") else "N", c
+
+
+def chandigarh(folder, year):
+    """Panjab University's own "BC" seats, and its many small quotas, are left out."""
+    cats = {"OPEN": "OPEN", "OPEN EWS": "EWS", "SC": "SC", "ST": "ST", "OBC for CCET/CCA": "OBC-NCL"}
+    for x in csv.DictReader(open(Path(folder) / f"chd_{year}.csv")):
+        c = num(x["Closing Rank"])
+        if c and x["Round"] in ("Round 1", "Round 2", "Round 3") and x["Category"] in cats and "TFW" not in x["Program"]:
+            prog = "Architecture (Bachelor of Architecture)" if "Architecture" in x["Program"] else x["Program"].replace("B.E. in ", "")
+            yield x["Institute"], prog, {"All India": "AI", "Home State": "HS", "Other State": "OS"}[x["Quota"]], cats[x["Category"]], "N", c
+
+
 def odisha(folder, year):
     bad = 0
     for _, t in tables(Path(folder) / f"ojee_{year}.pdf"):
@@ -299,9 +352,12 @@ def build(folder):
 
 def check(folder):
     random.seed(1)
-    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp)]:
+    for name, f in [("csab", csab), ("delhi", delhi), ("mp", mp), ("up", up), ("chandigarh", chandigarh)]:
         try:
-            old, new = ({x[:5]: x[5] for x in f(folder, y)} for y in (BEFORE, NOW))
+            old, new = {}, {}
+            for year, got in ((BEFORE, old), (NOW, new)):
+                for x in f(folder, year):  # some files have a row for every round
+                    got[x[:5]] = max(x[5], got.get(x[:5], 0))
         except FileNotFoundError:
             print(name, "no older file")
             continue

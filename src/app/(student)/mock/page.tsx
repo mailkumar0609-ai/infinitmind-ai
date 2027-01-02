@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MockPlace } from "@/app/MockPlace";
 import { JeeMock } from "@/app/jee/JeeMock";
 import Link from "next/link";
 import { getConsentState, requireStudent } from "@/lib/auth/dal";
@@ -35,14 +36,7 @@ async function Mock({ searchParams }: { searchParams: Promise<{ ym?: string; adv
       <section className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-950/30">
         <p className="font-semibold">{v.title}</p>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">90 · 90 min · +4 / −1 · {tf(lang, "mockCloses", { d: closes })}</p>
-        {v.rank && (
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-lg font-semibold tabular-nums">
-            <span>{tf(lang, "mockRank", { r: v.rank.rank, n: v.rank.participants })}</span>
-            <span>{tf(lang, "mockPercentile", { p: v.rank.percentile.toFixed(1) })}</span>
-            <span>{tf(lang, "mockScore", { s: v.rank.score, m: v.rank.maxScore })}</span>
-          </div>
-        )}
-        {v.rank && v.rank.participants < 20 && <p className="text-xs text-zinc-500">{t(lang, "mockEarly")}</p>}
+        {v.rank && <MockPlace lang={lang} exam="neet" rank={v.rank} />}
         {!consent.tracking ? (
           <p className="text-sm">
             {t(lang, "needConsentForTests")}{" "}

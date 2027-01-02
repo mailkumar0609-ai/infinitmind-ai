@@ -6,7 +6,9 @@ import type { JeeNote } from "@/content/jee/types";
 import { requireStudent } from "@/lib/auth/dal";
 import { t, type Lang } from "@/lib/i18n";
 import { JEE_SOLVED_IDS, jeeSolution } from "@/lib/jee/solutions";
-import { getSupabaseServer } from "@/lib/supabaseServer";
+import { cachedHindi } from "@/lib/agent/translateServer";
+import { hindiNote, noteItems } from "@/lib/jee/noteHindi";
+import { getSupabaseAdminServer, getSupabaseServer } from "@/lib/supabaseServer";
 import { MathText } from "@/app/MathText";
 import { QuestionPicture } from "@/app/QuestionPicture";
 import { Shell, buttonCls, linkCls } from "@/app/ui";
@@ -62,19 +64,20 @@ async function Note({ params }: { params: Promise<{ chapterId: string }> }) {
   const db = await getSupabaseServer();
   const [{ data: ch }, solved] = await Promise.all([db.from("chapters").select("name_en, name_hi").eq("id", chapterId).maybeSingle(), solvedQuestions(chapterId, profile.preferredLanguage)]);
   const name = ((lang === "hi" && ch?.name_hi) || ch?.name_en || t(lang, "jnTitle")) as string;
+  const hindi = lang === "hi" ? hindiNote(note, await cachedHindi(getSupabaseAdminServer(), "note", noteItems(note))) : null;
   return (
     <Shell nav title={name} lang={lang}>
-      <NoteBody lang={lang} note={note} solved={solved} />
+      <NoteBody lang={lang} note={hindi ?? note} hindi={!!hindi} solved={solved} />
     </Shell>
   );
 }
 
 const h2 = "text-xl font-semibold text-brand-950 dark:text-white";
 
-export function NoteBody({ lang, note, solved }: { lang: Lang; note: JeeNote; solved: Solved[] }) {
+export function NoteBody({ lang, note, solved, hindi = false }: { lang: Lang; note: JeeNote; solved: Solved[]; hindi?: boolean }) {
   return (
     <div className="flex flex-col gap-7">
-      {lang !== "en" && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "jnEnglish")}</p>}
+      {lang !== "en" && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, hindi ? "jnHindi" : "jnEnglish")}</p>}
       <div className="rounded-md bg-sky-50 p-3 text-sm dark:bg-sky-950/40">
         <MathText>{note.asks}</MathText>
       </div>

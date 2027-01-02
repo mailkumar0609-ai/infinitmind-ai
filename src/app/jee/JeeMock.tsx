@@ -3,6 +3,7 @@ import { getConsentState, type StudentProfile } from "@/lib/auth/dal";
 import { getMockView } from "@/lib/agent/weeklyMock";
 import { t, tf, type MsgKey } from "@/lib/i18n";
 import { getAdvancedMocks } from "@/lib/jee/advancedMockServer";
+import { MockPlace } from "@/app/MockPlace";
 import { AdvancedMock } from "./AdvancedMock";
 import { startTest } from "@/app/(student)/tests/actions";
 import { Shell, buttonCls, linkCls, secondaryButtonCls } from "@/app/ui";
@@ -27,14 +28,7 @@ export async function JeeMock({ profile, userId, error }: { profile: StudentProf
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           75 · 180 min · +4 / −1 · {tf(lang, "mockCloses", { d: closes })}
         </p>
-        {v.rank && (
-          <p className="flex flex-wrap gap-x-6 gap-y-1 text-lg font-semibold tabular-nums">
-            <span>{tf(lang, "mockRank", { r: v.rank.rank, n: v.rank.participants })}</span>
-            <span>{tf(lang, "mockPercentile", { p: v.rank.percentile.toFixed(1) })}</span>
-            <span>{tf(lang, "mockScore", { s: v.rank.score, m: v.rank.maxScore })}</span>
-          </p>
-        )}
-        {v.rank && v.rank.participants < 20 && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t(lang, "jeeMockEarly")}</p>}
+        {v.rank && <MockPlace lang={lang} exam="jee-main" rank={v.rank} />}
         {!consent.tracking ? (
           <p className="text-sm">
             {t(lang, "needConsentForTests")}{" "}

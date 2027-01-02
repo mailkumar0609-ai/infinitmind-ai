@@ -80,7 +80,7 @@ async function cachedPool(chapterId: string, exam: ExamId | "jee-advanced"): Pro
   cacheLife("minutes");
   const { data, error } = await getSupabaseAdminServer()
     .from("questions")
-    .select("id, style, answer, answer_numeric, answer_multi")
+    .select("id, style, answer, answer_numeric, answer_multi, difficulty")
     .eq("exam", exam)
     .eq("chapter_id", chapterId)
     .eq("status", "approved")
@@ -91,7 +91,7 @@ async function cachedPool(chapterId: string, exam: ExamId | "jee-advanced"): Pro
   const newest = exam === "jee-advanced" ? JOURNEY_NEWEST_ADVANCED : JOURNEY_NEWEST_YEAR[exam];
   const all = (data ?? []).filter((q) => q.answer !== "BONUS");
   const older = all.filter((q) => !/^\d{4}_/.test(q.id as string) || Number((q.id as string).slice(0, 4)) <= newest);
-  return (older.length >= 3 * MIN_ROUND ? older : all).map((q) => ({ id: q.id as string, style: (q.style as string) ?? "other", numeric: q.answer_numeric !== null }));
+  return (older.length >= 3 * MIN_ROUND ? older : all).map((q) => ({ id: q.id as string, style: (q.style as string) ?? "other", numeric: q.answer_numeric !== null, difficulty: q.difficulty as number | null }));
 }
 
 export type StartOutcome = { ok: true; attemptId: string } | { ok: false; error: "errNotEnough" | "errBuildLimit" | "errBuildFailed" };

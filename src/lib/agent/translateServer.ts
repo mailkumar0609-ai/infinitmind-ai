@@ -1,10 +1,13 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { llmConfigured, type LLMProvider } from "@/lib/llm";
-import { callsToday } from "@/lib/llmBudget";
+import { GEMINI_FREE_LIGHT, freePictureLLM, freeTestModel, geminiKeyIsFree, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
+import { JEE_NOTES } from "@/content/jee";
+import { noteItems } from "@/lib/jee/noteHindi";
+import { pageAll } from "@/lib/db/pageAll";
 import {
   backCheckRequest,
   batches,
@@ -127,7 +130,7 @@ export async function translateItems(
  * Questions: the stem and every option must pass before the Hindi is written to the question (a half-Hindi question
  * is not shown). Written to questions.stem_hi / question_options.text_hi, marked stem_hi_source = 'ai'.
  */
-export async function translateQuestions(db: SupabaseClient, ids: string[], opts: { purpose: string; maxCalls?: number }): Promise<TranslateRun> {
+export async function translateQuestions(db: SupabaseClient, ids: string[], opts: { purpose: string; maxCalls?: number; writer?: LLMProvider; checker?: LLMProvider }): Promise<TranslateRun> {
   const total: TranslateRun = { approved: 0, failed: 0, calls: 0, stopped: "" };
   if (!ids.length) return total;
   const { data } = await db.from("questions").select("id, stem_en, stem_hi, question_options(label, text_en, text_hi)").in("id", ids).is("stem_hi", null);
@@ -161,7 +164,7 @@ export async function translateAttemptQuestions(attemptId: string, db: SupabaseC
 }
 
 /** Worked solutions: an approved English solution becomes a Hindi solution row (same answer, same sources). */
-export async function translateSolutions(questionIds: string[], db: SupabaseClient = getSupabaseAdminServer()): Promise<TranslateRun | null> {
+export async function translateSolutions(questionIds: string[], db: SupabaseClient = getSupabaseAdminServer(), opts: { purpose: string; maxCalls?: number; writer?: LLMProvider; checker?: LLMProvider } = { purpose: "translate-live" }): Promise<TranslateRun | null> {
   if (!questionIds.length) return null;
   const { data: en } = await db.from("question_explanations").select("question_id, answer, body, sources, checked_by").eq("lang", "en").is("withdrawn_at", null).in("question_id", questionIds);
   const { data: hi } = await db.from("question_explanations").select("question_id").eq("lang", "hi").in("question_id", questionIds);
@@ -169,7 +172,7 @@ export async function translateSolutions(questionIds: string[], db: SupabaseClie
   const rows = (en ?? []).filter((r) => !have.has(r.question_id as string));
   if (!rows.length) return null;
   const items = rows.map((r) => ({ id: r.question_id as string, text: r.body as string }));
-  const run = await translateItems(db, "solution", items, { purpose: "translate-live" });
+  const run = await translateItems(db, "solution", items, opts);
   const done = await cachedHindi(db, "solution", items);
   const upserts = rows
     .filter((r) => done.has(r.question_id as string))
@@ -180,6 +183,7 @@ export async function translateSolutions(questionIds: string[], db: SupabaseClie
 
 /** Night: the question bank, newest papers and questions students meet most first, inside its own allowance. */
 export async function runTranslationsAtNight(db: SupabaseClient = getSupabaseAdminServer(), perRun = 8): Promise<TranslateRun> {
+  if (freeTestModel()) return runFreeTranslations(db);
   // a run every 10 minutes at night (migration 0055), a few calls each so it ends well inside the 300 s limit
   const left = Math.min(perRun, nightAllowance() - (await callsToday(db, ["translate", "translate-check"])));
   if (left < 2) return { approved: 0, failed: 0, calls: 0, stopped: "night translation allowance used" };
@@ -198,4 +202,47 @@ export async function runTranslationsAtNight(db: SupabaseClient = getSupabaseAdm
   const rest = (bank ?? []).sort((a, b) => year(b) - year(a)).map((r) => r.id as string);
   const ids = [...new Set([...first, ...rest])].slice(0, 6 * left);
   return translateQuestions(db, ids, { purpose: "translate", maxCalls: left });
+}
+
+/** Of the light model's 500 free requests a day; the rest is for explanations and difficulty. */
+const FREE_TRANSLATE_CALLS = 150;
+/** Calls in one run (writer + checker). */
+const FREE_PER_RUN = 6;
+
+/**
+ * Hindi on Gemini's free light model (official questions and our own notes only, never a student's text): explanations first, then
+ * the JEE notes, then the question bank. The same code checks and the same second reading as with the paid model.
+ */
+export async function runFreeTranslations(db: SupabaseClient = getSupabaseAdminServer()): Promise<TranslateRun> {
+  const total: TranslateRun = { approved: 0, failed: 0, calls: 0, stopped: "" };
+  if (process.env.GEMINI_FREE_SOLVER !== "on" || !(await geminiKeyIsFree()).free) return { ...total, stopped: "free Gemini not available" };
+  const allowed = Math.min(FREE_PER_RUN, FREE_TRANSLATE_CALLS - (await callsToday(db, ["translate", "translate-check"])));
+  const opts = () => ({
+    purpose: "translate",
+    maxCalls: allowed - total.calls,
+    writer: budgetedLLM("translate", db, freePictureLLM([GEMINI_FREE_LIGHT])),
+    checker: budgetedLLM("translate-check", db, freePictureLLM([GEMINI_FREE_LIGHT])),
+  });
+  const add = (r: TranslateRun | null) => {
+    if (!r) return;
+    total.approved += r.approved;
+    total.failed += r.failed;
+    total.calls += r.calls;
+    if (r.stopped !== "allowance used") total.stopped = r.stopped;
+  };
+  const open = () => !total.stopped && allowed - total.calls >= 2;
+  if (!open()) return { ...total, stopped: "today's share is used" };
+  const [en, hi, failed] = await Promise.all([
+    pageAll<{ question_id: string }>((a, b) => db.from("question_explanations").select("question_id").eq("lang", "en").is("withdrawn_at", null).order("question_id").range(a, b)),
+    pageAll<{ question_id: string }>((a, b) => db.from("question_explanations").select("question_id").eq("lang", "hi").order("question_id").range(a, b)),
+    pageAll<{ ref_id: string }>((a, b) => db.from("translations").select("ref_id").eq("kind", "solution").eq("status", "failed").order("ref_id").range(a, b)),
+  ]);
+  const skip = new Set([...hi.map((r) => r.question_id), ...failed.map((r) => r.ref_id)]);
+  add(await translateSolutions(en.map((r) => r.question_id).filter((id) => !skip.has(id)).slice(-24), db, opts()));
+  if (open()) add(await translateItems(db, "note", JEE_NOTES.flatMap(noteItems), opts()));
+  if (open()) {
+    const { data: bank } = await db.from("questions").select("id").eq("exam", "neet").eq("status", "approved").is("stem_hi", null).order("id", { ascending: false }).limit(300);
+    add(await translateQuestions(db, (bank ?? []).map((r) => r.id as string), opts()));
+  }
+  return total;
 }

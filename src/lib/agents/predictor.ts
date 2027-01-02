@@ -9,7 +9,9 @@
  *     2 questions does not swing the estimate; overall accuracy itself uses Laplace's (correct+1)/(answered+2).
  *  3. Expected score = Σ_chapter w_c × attemptRate × (4·acc_c − 1·(1 − acc_c)), where w_c is the chapter's expected
  *     number of questions in that subject's part of the paper (from the 2027 forecast of that subject).
- *  4. 90% range = ± 1.645 × √(exam-day luck + uncertainty about each chapter's accuracy).
+ *  4. 90% range = ± 1.645 × √(exam-day luck + uncertainty about each chapter's accuracy + the three doubts that move every
+ *     question the same way: overall accuracy, attempt rate, and PRACTICE_GAP, because practice is never exactly the exam).
+ *     Checked on made-up students of known ability in predictorCalibration.test.ts.
  *  5. "Where the marks are": marks gained if a chapter's accuracy rose to TARGET_ACC.
  * Needs at least MIN_ANSWERED answered questions per 90 questions of the part (Biology 40, Physics / Chemistry 20);
  * otherwise it says there is not enough data yet.
@@ -21,6 +23,11 @@ export const MIN_ANSWERED = 40;
 export const SHRINK = 5;
 export const TARGET_ACC = 0.85;
 export const BIOLOGY_QUESTIONS = 90;
+/**
+ * How far accuracy in practice and in the exam may differ (one standard deviation, as a share of answers). An assumption until real
+ * results are in: 0.05 means that two in three students land within 5 points of their practice accuracy.
+ */
+export const PRACTICE_GAP = 0.05;
 
 /** Questions of each subject group in the paper (config, never hard-coded). */
 export const partQuestions = (g: SubjectGroup): number =>
@@ -48,7 +55,10 @@ export interface Prediction {
 
 interface Part extends Prediction {
   mean: number;
+  /** Luck and doubts of this part alone. */
   variance: number;
+  /** Doubt shared by all parts (standard deviation in marks): it adds up instead of averaging out. */
+  common: number;
 }
 
 const round5 = (x: number) => Math.round(x / 5) * 5;
@@ -64,9 +74,8 @@ export function predictScore(
 }
 
 function strip(p: Part): Prediction {
-  const { mean, variance, ...rest } = p;
-  void mean;
-  void variance;
+  const { mean, variance, common, ...rest } = p;
+  void [mean, variance, common];
   return rest;
 }
 
@@ -104,6 +113,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
     needed: Math.max(0, minAnswered - answered),
     mean: 0,
     variance: 0,
+    common: 0,
   };
   if (answered < minAnswered || chapterWeights.size === 0) return empty;
 
@@ -114,6 +124,7 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
   const span = correctMarks - wrongMarks; // 5 marks between a right and a wrong answer
   let mean = 0;
   let variance = 0;
+  let onOverall = 0; // marks that rest on the overall accuracy, for chapters with few answers
   const gains: Prediction["gains"] = [];
   const chapters: Prediction["chapters"] = [];
   for (const [chapterId, raw] of chapterWeights) {
@@ -122,16 +133,23 @@ function predictPart(results: MarkingResult[], chapterWeights: Map<string, numbe
     const acc = (c.correct + SHRINK * g) / (c.answered + SHRINK);
     const n = w * rate; // questions of this chapter the student would answer
     mean += n * (correctMarks * acc + wrongMarks * (1 - acc));
-    variance += n * span * span * acc * (1 - acc); // exam-day luck
+    const each = correctMarks * acc + wrongMarks * (1 - acc);
+    variance += n * (correctMarks ** 2 * acc + wrongMarks ** 2 * (1 - acc)) - w * (rate * each) ** 2; // exam-day luck, leaving out included
+    onOverall += n * span * (SHRINK / (c.answered + SHRINK));
     variance += (n * span) ** 2 * ((acc * (1 - acc)) / (c.answered + SHRINK + 1)); // not knowing acc exactly
     chapters.push({ chapterId, questions: Math.round(w * 10) / 10, accuracy: Math.round(acc * 1000) / 1000, answered: c.answered });
     if (acc < TARGET_ACC) gains.push({ chapterId, marks: n * span * (TARGET_ACC - acc), accuracy: acc, answered: c.answered });
   }
-  const sd = Math.sqrt(variance);
+  variance += onOverall ** 2 * ((g * (1 - g)) / (answered + 3)); // not knowing the overall accuracy exactly
+  const r = gradable ? (answered + 1) / (gradable + 2) : 1;
+  variance += ((mean / rate) ** 2 * (r * (1 - r))) / (gradable + 3); // nor the attempt rate
+  const common = questions * rate * span * PRACTICE_GAP;
+  const sd = Math.sqrt(variance + common ** 2);
   const clamp = (x: number) => Math.max(questions * wrongMarks, Math.min(maxScore, x));
   return {
     mean,
     variance,
+    common,
     needed: 0,
     enoughData: true,
     answered,
@@ -191,7 +209,7 @@ export function predictSections(
   const maxScore = parts.reduce((n, p) => n + p.part.maxScore, 0);
   const minScore = sections.reduce((n, s) => n + s.questions * wrongMarks, 0);
   const mean = parts.reduce((n, p) => n + p.part.mean, 0);
-  const sd = Math.sqrt(parts.reduce((n, p) => n + p.part.variance, 0));
+  const sd = Math.sqrt(parts.reduce((n, p) => n + p.part.variance, 0) + parts.reduce((n, p) => n + p.part.common, 0) ** 2);
   const clamp = (x: number) => Math.max(minScore, Math.min(maxScore, round5(x)));
   return {
     enoughData: enough,
@@ -231,7 +249,7 @@ export function predictPaper(
   const gradable = all.filter((q) => q.outcome === "correct" || q.outcome === "wrong" || q.outcome === "unattempted").length;
   const enough = parts.every((p) => p.part.enoughData);
   const mean = parts.reduce((n, p) => n + p.part.mean, 0);
-  const sd = Math.sqrt(parts.reduce((n, p) => n + p.part.variance, 0));
+  const sd = Math.sqrt(parts.reduce((n, p) => n + p.part.variance, 0) + parts.reduce((n, p) => n + p.part.common, 0) ** 2);
   const clamp = (x: number) => Math.max(minScore, Math.min(maxScore, x));
   return {
     enoughData: enough,

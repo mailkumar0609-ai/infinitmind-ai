@@ -3369,3 +3369,14 @@ upload them); the student picks NEET or JEE at signup.
 - NEET is solved by Flash-Lite and checked by a strong model, JEE the other way round: strong free models allow about 20 requests a day each, which is the limit of the whole thing.
 - First run: 9 kept (all read: correct), 5 thrown away (3 wrong answers, 2 small factual slips found by the checker). Label for students: AI-written, checked by a second AI, ends in the official answer.
 - English only; Hindi translation is paused on free models.
+
+## 2027-01-02: first part of the work on limits (explanations, difficulty, Hindi, range, rank)
+- **Explanations:** solving and checking are two steps now (`explanation_drafts`, migration 0073): a slow checker no longer loses solved work. The light
+  Gemini model solves, the strong ones read, and another strong one goes first in every run.
+- **Difficulty:** an AI rates every official question 1 to 5 (`agents/difficulty.ts`, about 40 per request); Journey levels use it. It is an estimate.
+- **Hindi:** works on the free model again for explanations, JEE notes (new kind `note`) and the question bank. A changed formula is refused by code.
+- **Prediction range:** tested on made-up students of known ability, the old "90%" range held only 82% of exam scores, and 62% when the exam was 5 points
+  harder than practice. It is wider now and holds 90% or more, and 88% or more (`predictorCalibration.test.ts`).
+- **Chapters:** the page shows how much of later papers the first 8, 12, 16 and 20 chapters brought (`jee/chapterCover.ts`).
+- **Weekly mock:** below 100 students the all-India range comes from official results, not from a place among a few.
+- **NEET colleges:** state seats of Bihar and Madhya Pradesh from official closing ranks (`scripts/extract/neet_state_ranks.py`).

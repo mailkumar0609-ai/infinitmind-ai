@@ -79,20 +79,31 @@ export function bodyOf(raw: Record<string, unknown> | undefined, key: OfficialKe
   return body.length > 4000 || !drawable(body) ? { ok: false, why: "a formula cannot be drawn" } : { ok: true, body };
 }
 
+/** Step 1: the solver, blind. ok = its answer equals the official key and every formula can be drawn. */
+export async function solveItems(items: BatchItem[], solver: LLMProvider, timeoutMs = 85_000): Promise<Map<string, BatchResult>> {
+  const solved = readItems((await solver.complete({ system: SOLVE, messages: [ask(items.map((item) => ({ item })))], maxTokens: 1000 + 900 * items.length, json: true, timeoutMs })).text);
+  return new Map(items.map((item, i) => [item.id, bodyOf(solved.find((s) => Number(s.n) === i + 1), item.key)]));
+}
+
+/** Step 2: another model reads the explanations. null = no mistake found, undefined = it said nothing about this one. */
+export async function checkItems(drafts: { item: BatchItem; body: string }[], checker: LLMProvider, timeoutMs = 75_000): Promise<Map<string, string | null | undefined>> {
+  const verdicts = readItems((await checker.complete({ system: CHECK, messages: [ask(drafts)], maxTokens: 500 + 150 * drafts.length, json: true, timeoutMs, lowEffort: true })).text);
+  return new Map(
+    drafts.map(({ item }, i) => {
+      const v = verdicts.find((x) => Number(x.n) === i + 1);
+      return [item.id, v?.ok === true ? null : v?.ok === false ? String(v.problem || "a mistake, not named").slice(0, 150) : undefined];
+    }),
+  );
+}
+
+/** Both steps in one go. */
 export async function solveBatch(items: BatchItem[], llm: { solver: LLMProvider; checker: LLMProvider }): Promise<Map<string, BatchResult>> {
-  const out = new Map<string, BatchResult>();
-  const solved = readItems((await llm.solver.complete({ system: SOLVE, messages: [ask(items.map((item) => ({ item })))], maxTokens: 1000 + 900 * items.length, json: true, timeoutMs: 85_000 })).text);
-  const right: { item: BatchItem; body: string }[] = [];
-  items.forEach((item, i) => {
-    const r = bodyOf(solved.find((s) => Number(s.n) === i + 1), item.key);
-    out.set(item.id, r);
-    if (r.ok) right.push({ item, body: r.body });
+  const out = await solveItems(items, llm.solver);
+  const right = items.flatMap((item) => {
+    const r = out.get(item.id)!;
+    return r.ok ? [{ item, body: r.body }] : [];
   });
   if (!right.length) return out;
-  const verdicts = readItems((await llm.checker.complete({ system: CHECK, messages: [ask(right)], maxTokens: 500 + 150 * right.length, json: true, timeoutMs: 75_000 })).text);
-  right.forEach(({ item }, i) => {
-    const v = verdicts.find((x) => Number(x.n) === i + 1);
-    if (v?.ok !== true) out.set(item.id, { ok: false, why: `checker: ${String(v?.problem || "no clear answer").slice(0, 150)}` });
-  });
+  for (const [id, why] of await checkItems(right, llm.checker)) if (why !== null) out.set(id, { ok: false, why: `checker: ${why ?? "no clear answer"}` });
   return out;
 }

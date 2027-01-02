@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { solveBatch, type BatchItem } from "@/lib/agents/batchSolver";
+import { checkItems, solveItems, type BatchItem } from "@/lib/agents/batchSolver";
 import { keyText, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { TRANSIENT } from "@/lib/agents/solutions";
 import { pageAll } from "@/lib/db/pageAll";
@@ -16,28 +16,35 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
  * 10 minutes: NEET as text, JEE as pictures. Only official questions are sent, never anything about a student.
  * Google's free tier counts requests per model and day (20 for each strong model, about 500 for Flash-Lite), OpenRouter
  * about 50 for the whole account; FREE_RESERVE of those stay for the founder's own trials.
- * Solver and checker are always two different models.
+ * Solver and checker are always two different models, and two separate steps (2027-01-02): a solved question waits in
+ * explanation_drafts, so a slow checker no longer throws finished work away.
  */
 export type SolveExam = "neet" | "jee";
-const BATCH: Record<SolveExam, number> = { neet: 8, jee: 6 };
+const BATCH: Record<SolveExam, { solve: number; check: number }> = { neet: { solve: 10, check: 14 }, jee: { solve: 6, check: 8 } };
 /** Pictures in one batch: pictures make a request heavy. */
-const MAX_PICTURES: Record<SolveExam, number> = { neet: 3, jee: 6 };
-const MAX_TRIES = 2;
+const MAX_PICTURES: Record<SolveExam, number> = { neet: 3, jee: 8 };
+const MAX_TRIES = 3;
 const RETRY_AFTER_DAYS = 60;
 const FREE_RESERVE = 15;
 const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
-const SOLVE_MS = 165_000;
-const CHECK_MS = 110_000;
+/** All steps of a run go side by side, so each may use most of the platform's 300 s. */
+const STEP_MS = 235_000;
+const MODEL_MS = 115_000;
+/** Drafts waiting for the checker: with more than this the solver rests, because checks are the narrow part. */
+const MAX_WAITING = 120;
 /** agent_events.agent per exam; the JEE name is the one of the first version, so its tries still count. */
 const AGENT: Record<SolveExam, string> = { neet: "neet-solutions", jee: "jee-solutions" };
 
-/** NEET questions are solved by the light model and read by a strong one; JEE the other way round. */
-export function modelOrder(exam: SolveExam, role: "solve" | "check", has: { gemini: boolean; openRouter: boolean }, not?: string): string[] {
-  const strong = has.gemini ? GEMINI_FREE_STRONG : [];
+/** The light model (about 500 requests a day) solves; in every second JEE run a strong one does. Strong models read the result. */
+export function modelOrder(exam: SolveExam, role: "solve" | "check", has: { gemini: boolean; openRouter: boolean }, not?: string, turn = 0): string[] {
+  // another strong model goes first each time, so that one day's 20 requests of each are all used
+  const k = turn % GEMINI_FREE_STRONG.length;
+  const strong = has.gemini ? [...GEMINI_FREE_STRONG.slice(k), ...GEMINI_FREE_STRONG.slice(0, k)] : [];
   const light = has.gemini ? [GEMINI_FREE_LIGHT] : [];
   // the first OpenRouter model answers in seconds; the others can take minutes, so they come last
   const [quick, ...slow] = has.openRouter ? FREE_PICTURE_MODELS : [];
-  const order = [...((exam === "neet") === (role === "solve") ? [...light, quick, ...strong] : [...strong, quick, ...light]), ...slow].filter((m): m is string => !!m);
+  const lightFirst = role === "solve" && (exam === "neet" || turn % 2 === 0);
+  const order = [...(lightFirst ? [...light, quick, ...strong.slice(0, 1)] : role === "solve" ? [...strong.slice(0, 2), quick, ...light] : [...strong.slice(0, 2), quick, ...strong.slice(2), ...light]), ...slow].filter((m): m is string => !!m);
   return order.filter((m) => m !== not);
 }
 
@@ -70,17 +77,53 @@ export async function freeServices(db: SupabaseClient = getSupabaseAdminServer()
   return { gemini: google.free, openRouter, note: `Gemini: ${google.free ? "ok" : google.why}; OpenRouter: ${left ?? "?"} left today` };
 }
 
-export async function runFreeSolutions(exam: SolveExam, has: { gemini: boolean; openRouter: boolean; note: string }, db: SupabaseClient = getSupabaseAdminServer()) {
-  const out = { solved: 0, failed: 0, remaining: 0, solver: "", checker: "", stopped: "" };
-  if (!has.gemini && !has.openRouter) return { ...out, stopped: `free AI requests for today are used (${has.note})` };
+type Has = { gemini: boolean; openRouter: boolean; note: string };
+const EXAMS: Record<SolveExam, string[]> = { neet: ["neet"], jee: ["jee-main", "jee-advanced"] };
+const COLUMNS = "id, stem_en, diagram_path, picture_only, answer, answer_numeric, answer_multi";
+
+/** The questions as the AI gets them: text, options and picture. */
+async function toItems(exam: SolveExam, batch: Row[], db: SupabaseClient): Promise<BatchItem[]> {
+  const { data: options } = exam === "neet" ? await db.from("question_options").select("question_id, label, text_en").in("question_id", batch.map((q) => q.id)).order("label") : { data: [] };
+  return Promise.all(
+    batch.map(async (q) => {
+      let image: BatchItem["image"];
+      if (q.diagram_path) {
+        const res = await fetch(`${siteUrl()}/${q.diagram_path.replace(/^\/+/, "")}`);
+        if (!res.ok) throw new Error(`503 picture not reachable (${res.status}) ${q.id}`);
+        image = { mediaType: q.diagram_path.endsWith(".webp") ? "image/webp" : q.diagram_path.endsWith(".png") ? "image/png" : "image/jpeg", data: Buffer.from(await res.arrayBuffer()).toString("base64") };
+      }
+      const text = q.picture_only ? "The whole question is in the picture." : [q.stem_en, ...(options ?? []).filter((o) => o.question_id === q.id).map((o) => `(${o.label}) ${o.text_en}`)].join("\n");
+      return { id: q.id, text, image, key: key(q) };
+    }),
+  );
+}
+
+/** Busy, out of quota or too slow: the next run goes on. Anything else is a bug and is thrown. */
+function busy(e: unknown): string {
+  const why = (e as Error).message;
+  if (!(e instanceof BudgetExceeded) && !TRANSIENT.test(why) && !why.startsWith("LLM request failed")) throw e;
+  return `AI service busy; continues next run (${why.slice(0, 160)})`;
+}
+
+const fitting = <T extends { diagram_path: string | null }>(rows: T[], size: number, maxPictures: number) => {
+  let pictures = 0;
+  return rows.filter((q) => !q.diagram_path || ++pictures <= maxPictures).slice(0, size);
+};
+
+/** Step 1: solve blind, keep what equals the official key as a draft. */
+async function solveStep(exam: SolveExam, has: Has, turn: number, db: SupabaseClient) {
+  const out = { drafted: 0, failed: 0, remaining: 0, solver: "", stopped: "" };
   const agent = AGENT[exam];
-  const [questions, explained, tries, passages] = await Promise.all([
-    pageAll<Row>((a, b) => db.from("questions").select("id, stem_en, diagram_path, picture_only, answer, answer_numeric, answer_multi").in("exam", exam === "neet" ? ["neet"] : ["jee-main", "jee-advanced"]).eq("status", "approved").neq("key_status", "disputed").order("id").range(a, b)),
+  const [questions, explained, drafts, tries, passages] = await Promise.all([
+    pageAll<Row>((a, b) => db.from("questions").select(COLUMNS).in("exam", EXAMS[exam]).eq("status", "approved").neq("key_status", "disputed").order("id").range(a, b)),
     pageAll<{ question_id: string }>((a, b) => db.from("question_explanations").select("question_id").eq("lang", "en").order("question_id").range(a, b)),
+    pageAll<{ question_id: string }>((a, b) => db.from("explanation_drafts").select("question_id").order("question_id").range(a, b)),
     pageAll<{ detail: { q?: string } | null }>((a, b) => db.from("agent_events").select("id, detail").eq("agent", agent).eq("action", "failed").gte("created_at", new Date(Date.now() - RETRY_AFTER_DAYS * 86_400_000).toISOString()).order("id").range(a, b)),
     exam === "neet" ? pageAll<{ question_id: string }>((a, b) => db.from("question_chunks").select("question_id, chunk_id").gte("score", NCERT_PASSAGE_MIN_SCORE).order("question_id").order("chunk_id").range(a, b)) : [],
   ]);
-  const done = new Set(explained.map((e) => e.question_id));
+  const ids = new Set(questions.map((q) => q.id));
+  const waiting = drafts.filter((d) => ids.has(d.question_id)).length;
+  const done = new Set([...explained, ...drafts].map((e) => e.question_id));
   const tried = new Map<string, number>();
   for (const e of tries) if (e.detail?.q) tried.set(e.detail.q, (tried.get(e.detail.q) ?? 0) + 1);
   const hasPassage = new Set(passages.map((p) => p.question_id));
@@ -91,55 +134,76 @@ export async function runFreeSolutions(exam: SolveExam, has: { gemini: boolean; 
     .filter((q) => !done.has(q.id) && (tried.get(q.id) ?? 0) < MAX_TRIES && !jeeSolution(q.id) && q.answer !== "BONUS" && keyText(key(q)) && (!q.picture_only || q.diagram_path))
     .sort((a, b) => rank(a) - rank(b) || year(b.id) - year(a.id) || b.id.localeCompare(a.id));
   out.remaining = todo.length;
-  let pictures = 0;
-  const batch = todo.filter((q) => !q.diagram_path || ++pictures <= MAX_PICTURES[exam]).slice(0, BATCH[exam]);
-  if (!batch.length) return { ...out, stopped: "every question has an explanation or was tried twice" };
-
+  if (waiting >= MAX_WAITING) return { ...out, stopped: `${waiting} drafts wait for the checker` };
+  const batch = fitting(todo, BATCH[exam].solve, MAX_PICTURES[exam]);
+  if (!batch.length) return { ...out, stopped: "every question has an explanation or was tried three times" };
   try {
-    const { data: options } = exam === "neet" ? await db.from("question_options").select("question_id, label, text_en").in("question_id", batch.map((q) => q.id)).order("label") : { data: [] };
-    const items: BatchItem[] = await Promise.all(
-      batch.map(async (q) => {
-        let image: BatchItem["image"];
-        if (q.diagram_path) {
-          const res = await fetch(`${siteUrl()}/${q.diagram_path.replace(/^\/+/, "")}`);
-          if (!res.ok) throw new Error(`503 picture not reachable (${res.status}) ${q.id}`);
-          image = { mediaType: q.diagram_path.endsWith(".webp") ? "image/webp" : q.diagram_path.endsWith(".png") ? "image/png" : "image/jpeg", data: Buffer.from(await res.arrayBuffer()).toString("base64") };
-        }
-        const text = q.picture_only ? "The whole question is in the picture." : [q.stem_en, ...(options ?? []).filter((o) => o.question_id === q.id).map((o) => `(${o.label}) ${o.text_en}`)].join("\n");
-        return { id: q.id, text, image, key: key(q) };
-      }),
-    );
-    const purpose = agent;
-    const solver = timed(budgetedLLM(purpose, db, freePictureLLM(modelOrder(exam, "solve", has))), SOLVE_MS, (m) => (out.solver = m));
-    const checker: LLMProvider = {
-      complete: (req) => {
-        const order = modelOrder(exam, "check", has, out.solver);
-        if (!order.length) throw new Error("503 no second free model left to check");
-        return timed(budgetedLLM(`${purpose}-check`, db, freePictureLLM(order)), CHECK_MS, (m) => (out.checker = m)).complete(req);
-      },
-    };
-    const results = await solveBatch(items, { solver, checker });
-    const rows = [];
-    const failures = [];
-    for (const q of batch) {
+    const items = await toItems(exam, batch, db);
+    const results = await solveItems(items, timed(budgetedLLM(agent, db, freePictureLLM(modelOrder(exam, "solve", has, undefined, turn))), STEP_MS, (m) => (out.solver = m)), MODEL_MS);
+    const good = batch.flatMap((q) => {
       const r = results.get(q.id)!;
-      if (r.ok) rows.push({ question_id: q.id, lang: "en", answer: keyText(key(q)), body: r.body, sources: [], model: out.solver, checked_by: "official-key", reports: 0, withdrawn_at: null });
-      else failures.push({ student_id: null, agent, action: "failed", detail: { q: q.id, why: r.why.slice(0, 200), free: true, model: out.solver, checker: out.checker } });
-    }
+      return r.ok ? [{ question_id: q.id, body: r.body, answer: keyText(key(q)), model: out.solver }] : [];
+    });
+    const failures = batch.flatMap((q) => {
+      const r = results.get(q.id)!;
+      return r.ok ? [] : [{ student_id: null, agent, action: "failed", detail: { q: q.id, why: r.why.slice(0, 200), free: true, model: out.solver } }];
+    });
     // a whole batch without one usable answer is a broken reply, not ten bad questions
-    if (!rows.length && failures.every((f) => f.detail.why === "no usable solution")) return { ...out, stopped: "the reply could not be read; continues next run" };
-    if (rows.length) {
-      const { error } = await db.from("question_explanations").upsert(rows, { onConflict: "question_id,lang", ignoreDuplicates: true });
+    if (!good.length && failures.every((f) => f.detail.why === "no usable solution")) return { ...out, stopped: "the reply could not be read; continues next run" };
+    if (good.length) {
+      const { error } = await db.from("explanation_drafts").upsert(good, { onConflict: "question_id", ignoreDuplicates: true });
       if (error) throw new Error(`503 not saved: ${error.message}`);
     }
     if (failures.length) await db.from("agent_events").insert(failures);
-    out.solved = rows.length;
-    out.failed = failures.length;
-    out.remaining -= rows.length;
+    return { ...out, drafted: good.length, failed: failures.length, remaining: out.remaining - good.length };
   } catch (e) {
-    const why = (e as Error).message;
-    if (!(e instanceof BudgetExceeded) && !TRANSIENT.test(why) && !why.startsWith("LLM request failed")) throw e;
-    out.stopped = `AI service busy; continues next run (${why.slice(0, 160)})`;
+    return { ...out, stopped: busy(e) };
   }
-  return out;
+}
+
+/** Step 2: a model that did not write the drafts reads them; what it finds right goes live. */
+async function checkStep(exam: SolveExam, has: Has, turn: number, db: SupabaseClient) {
+  const out = { solved: 0, refused: 0, waiting: 0, checker: "", stopped: "" };
+  type Draft = { question_id: string; body: string; answer: string; model: string; questions: Row };
+  const { data, count } = await db
+    .from("explanation_drafts")
+    .select(`question_id, body, answer, model, questions!inner(${COLUMNS}, exam, status)`, { count: "exact" })
+    .in("questions.exam", EXAMS[exam])
+    .eq("questions.status", "approved")
+    .order("created_at")
+    .limit(40);
+  const all = (data ?? []) as unknown as Draft[];
+  out.waiting = count ?? all.length;
+  // the key may have been corrected since the question was solved: such a draft is dropped and solved again
+  const stale = all.filter((d) => d.answer !== keyText(key(d.questions))).map((d) => d.question_id);
+  if (stale.length) await db.from("explanation_drafts").delete().in("question_id", stale);
+  const fresh = all.filter((d) => !stale.includes(d.question_id));
+  const batch = fitting(fresh.filter((d) => d.model === fresh[0].model).map((d) => ({ ...d, diagram_path: d.questions.diagram_path })), BATCH[exam].check, MAX_PICTURES[exam]);
+  if (!batch.length) return out;
+  try {
+    const order = modelOrder(exam, "check", has, batch[0].model, turn);
+    if (!order.length) return { ...out, stopped: "no second free model left to check" };
+    const items = await toItems(exam, batch.map((d) => d.questions), db);
+    const verdicts = await checkItems(items.map((item, i) => ({ item, body: batch[i].body })), timed(budgetedLLM(`${AGENT[exam]}-check`, db, freePictureLLM(order)), STEP_MS, (m) => (out.checker = m)), MODEL_MS);
+    const good = batch.filter((d) => verdicts.get(d.question_id) === null);
+    const bad = batch.filter((d) => typeof verdicts.get(d.question_id) === "string");
+    if (good.length) {
+      const rows = good.map((d) => ({ question_id: d.question_id, lang: "en", answer: d.answer, body: d.body, sources: [], model: d.model, checked_by: "official-key", reports: 0, withdrawn_at: null }));
+      const { error } = await db.from("question_explanations").upsert(rows, { onConflict: "question_id,lang", ignoreDuplicates: true });
+      if (error) throw new Error(`503 not saved: ${error.message}`);
+    }
+    if (bad.length) await db.from("agent_events").insert(bad.map((d) => ({ student_id: null, agent: AGENT[exam], action: "failed", detail: { q: d.question_id, why: `checker: ${verdicts.get(d.question_id)}`.slice(0, 200), free: true, model: d.model, checker: out.checker } })));
+    // what the checker said nothing about stays a draft
+    const settled = [...good, ...bad].map((d) => d.question_id);
+    if (settled.length) await db.from("explanation_drafts").delete().in("question_id", settled);
+    return { ...out, solved: good.length, refused: bad.length, waiting: out.waiting - settled.length };
+  } catch (e) {
+    return { ...out, stopped: busy(e) };
+  }
+}
+
+export async function runFreeSolutions(exam: SolveExam, has: Has, db: SupabaseClient = getSupabaseAdminServer(), turn = Math.floor(Date.now() / 600_000)) {
+  if (!has.gemini && !has.openRouter) return { stopped: `free AI requests for today are used (${has.note})` };
+  const [solve, check] = await Promise.all([solveStep(exam, has, turn, db), checkStep(exam, has, turn + (exam === "jee" ? 1 : 0), db)]);
+  return { solve, check };
 }

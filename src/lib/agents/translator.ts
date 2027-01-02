@@ -11,7 +11,7 @@
 import type { LLMRequest } from "@/lib/llm";
 import { extractJson } from "./generator";
 
-export type TranslateKind = "question" | "option" | "solution" | "sheet" | "line" | "trap";
+export type TranslateKind = "question" | "option" | "solution" | "sheet" | "line" | "trap" | "note";
 export interface TranslateItem {
   id: string;
   text: string;
@@ -44,6 +44,7 @@ const STYLE: Record<TranslateKind, string> = {
   solution: "worked solutions of NEET questions, simple Hindi a Class 11-12 student understands.",
   sheet: "revision-sheet points for NEET students, simple and crisp Hindi.",
   line: "lines from the NCERT textbook, in the style of the NCERT Hindi-medium book.",
+  note: "lines of JEE chapter notes (Mathematics, Physics, Chemistry), simple and exact Hindi a Class 11-12 student understands.",
   trap: "short notes on why a student picks a wrong option in a NEET question, simple Hindi.",
 };
 
@@ -52,7 +53,7 @@ export function translateRequest(items: TranslateItem[], kind: TranslateKind): L
     system: [
       `You translate ${STYLE[kind]} English → Hindi (Devanagari).`,
       "Rules:",
-      "1. Keep EXACTLY as written: every number, unit (m s⁻¹, mol, K), formula, chemical formula (H₂O, CO₂), symbol (α, θ, Δ, →, ⇌, ×, °), equation, option/list label ((a), (i), A., Statement I), scientific name (Homo sapiens), and **bold** markers.",
+      "1. Keep EXACTLY as written: every number, unit (m s⁻¹, mol, K), formula, chemical formula (H₂O, CO₂), symbol (α, θ, Δ, →, ⇌, ×, °), equation, everything between $ signs (LaTeX, backslashes included), option/list label ((a), (i), A., Statement I), scientific name (Homo sapiens), and **bold** markers.",
       "2. Technical terms: use the standard NCERT Hindi term, followed by the English term in brackets the first time, e.g. 'प्रकाश-संश्लेषण (photosynthesis)'. If there is no common Hindi term, keep the English word.",
       "3. Keep the meaning exact: NOT, EXCEPT, incorrect, false, only, all, none must stay as strong in Hindi (नहीं, को छोड़कर, गलत, असत्य, केवल, सभी, कोई नहीं). Do not add, drop, explain or answer anything.",
       "4. Keep line breaks as they are.",
@@ -83,6 +84,8 @@ const numbers = (s: string) => ascii(s).match(/\d+(?:\.\d+)?/g) ?? [];
 const symbols = (s: string) => s.match(/[α-ωΑ-Ω∆→←↔⇌⇒×÷±≤≥≠≈∝∞√∫∑°%=<>+]/g) ?? [];
 // option / list labels: (a) (iv) (A) — Roman numerals up to viii
 const labels = (s: string) => s.match(/\((?:[a-hA-H]|i{1,3}|iv|v|vi{1,3}|ix|x)\)/g) ?? [];
+/** The LaTeX parts between $ signs. */
+const formulas = (s: string) => s.match(/\$[^$]+\$/g) ?? [];
 const devanagari = (s: string) => (s.match(/[ऀ-ॿ]/g) ?? []).length;
 const latinLetters = (s: string) => (s.match(/[A-Za-z]/g) ?? []).length;
 
@@ -90,14 +93,16 @@ const latinLetters = (s: string) => (s.match(/[A-Za-z]/g) ?? []).length;
 export function checkTranslation(en: string, hi: string): string | null {
   const words = en.trim().split(/\s+/).length;
   if (!hi.trim()) return "empty";
+  if (sorted(formulas(en)) !== sorted(formulas(hi)) || (en.match(/\$/g) ?? []).length !== (hi.match(/\$/g) ?? []).length) return "formula changed";
   if (sorted(numbers(en)) !== sorted(numbers(hi))) return "numbers changed";
   if (sorted(symbols(en)) !== sorted(symbols(hi))) return "symbols changed";
   if (sorted(labels(en)) !== sorted(labels(hi))) return "labels changed";
   if ((en.match(/\n/g) ?? []).length !== (hi.match(/\n/g) ?? []).length) return "lines changed";
   if ((en.match(/\*\*/g) ?? []).length !== (hi.match(/\*\*/g) ?? []).length) return "bold changed";
   // a formula, a name or a one-word option may stay as it is; a sentence must be Hindi
-  if (words >= 4 && devanagari(hi) < Math.max(4, latinLetters(hi) * 0.6)) return "not Hindi";
-  const r = hi.length / Math.max(1, en.length);
+  if (words >= 4 && devanagari(hi) < Math.max(4, latinLetters(hi.replace(/\$[^$]+\$/g, "")) * 0.6)) return "not Hindi";
+  const plain = (x: string) => x.replace(/\$[^$]+\$/g, "").length;
+  const r = plain(hi) / Math.max(1, plain(en));
   if (words >= 4 && (r < 0.5 || r > 3)) return "length";
   return null;
 }

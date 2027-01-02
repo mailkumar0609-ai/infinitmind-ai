@@ -25,6 +25,13 @@ describe("journey", () => {
     expect(boss).toHaveLength(10);
     expect(boss.slice(0, 2).every((id) => Number(id.slice(0, 4)) >= 2018)).toBe(true);
   });
+  it("goes by the difficulty once a question is rated", () => {
+    const rated: JourneyQuestion[] = [0, 0.25, 0.5, 0.75, 1].flatMap((d) => Array.from({ length: 5 }, (_, i) => ({ id: `d${d}_${i}`, style: "direct", numeric: false, difficulty: d })));
+    const levels = (l: 1 | 2 | 3) => new Set(pickRound(rated, l, new Set(), "a").map((id) => Number(id.slice(1).split("_")[0])));
+    expect([...levels(1)].every((d) => d <= 0.25)).toBe(true);
+    expect([...levels(2)].every((d) => d >= 0.25 && d <= 0.75)).toBe(true);
+    expect([...levels(3)].every((d) => d >= 0.75)).toBe(true);
+  });
   it("prefers unseen questions, and repeats only when the chapter has no more", () => {
     const first = pickRound(pool, 1, new Set(), "a");
     expect(pickRound(pool, 1, new Set(first), "a").some((id) => first.includes(id))).toBe(false);
