@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lowYield, TRANSIENT } from "@/lib/agents/solutions";
 import { keyText, solveJee, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { jeeSolution } from "@/lib/jee/solutions";
-import { freeRequestsLeft, freeTestModel, freeTestModels, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { freeRequestsLeft, freePictureLLM, freeTestModel, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { BudgetExceeded, FREE_BACKGROUND, budgetedLLM, callsToday, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { pageAll } from "@/lib/db/pageAll";
 import { siteUrl } from "@/lib/publicTopics";
@@ -25,13 +25,13 @@ const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is 
 const FREE_SOLVE_MS = 150_000;
 const FREE_CHECK_MS = 110_000;
 
-/** One free model first (the others stay as its stand-ins), with a limit on the whole wait so that a run ends before the platform stops it. */
-function timed(llm: LLMProvider, model: string | undefined, ms: number): LLMProvider {
+/** A limit on the whole wait, so that a run ends before the platform stops it. */
+function timed(llm: LLMProvider, ms: number, answeredBy: (model: string) => void = () => undefined): LLMProvider {
   return {
     complete: (req) => {
       let timer: ReturnType<typeof setTimeout>;
       const limit = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(`504 timeout after ${ms} ms`)), ms)));
-      return Promise.race([llm.complete({ ...req, model }), limit]).finally(() => clearTimeout(timer));
+      return Promise.race([llm.complete(req).then((r) => (answeredBy(r.model), r)), limit]).finally(() => clearTimeout(timer));
     },
   };
 }
@@ -76,12 +76,12 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
     .filter((q) => keyText(q))
     .sort((a, b) => b.id.localeCompare(a.id));
   out.remaining = todo.length;
-  let solver = budgetedLLM("jee-solutions", db, getLLM());
-  let checker = budgetedLLM("jee-solutions-check", db, getLLM());
+  let model = process.env.LLM_MODEL ?? null;
+  let solver = budgetedLLM("jee-solutions", db, free ? freePictureLLM() : getLLM());
+  let checker = budgetedLLM("jee-solutions-check", db, free ? freePictureLLM(1) : getLLM());
   if (free) {
-    const other = freeTestModels().find((m) => m !== free && /vl|vision|gemma/i.test(m)); // the checker must read pictures too
-    solver = timed(solver, free, FREE_SOLVE_MS);
-    checker = timed(checker, other ?? free, FREE_CHECK_MS);
+    solver = timed(solver, FREE_SOLVE_MS, (m) => (model = m));
+    checker = timed(checker, FREE_CHECK_MS);
   }
 
   for (const q of free ? todo.slice(0, 1) : todo) {
@@ -103,7 +103,7 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
       if (!r.ok) throw new Error(r.why);
       const { error } = await db
         .from("question_explanations")
-        .upsert({ question_id: q.id, lang: "en", answer: keyText(q), body: r.body, sources: [], model: free ?? process.env.LLM_MODEL ?? null, checked_by: "official-key", reports: 0, withdrawn_at: null }, { onConflict: "question_id,lang" });
+        .upsert({ question_id: q.id, lang: "en", answer: keyText(q), body: r.body, sources: [], model, checked_by: "official-key", reports: 0, withdrawn_at: null }, { onConflict: "question_id,lang" });
       if (error) throw new Error(`503 not saved: ${error.message}`);
       out.solved++;
       if (!q.chapter && r.chapterId) {
@@ -116,12 +116,13 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
         out.stopped = "monthly AI budget reached";
         break;
       }
-      if (TRANSIENT.test(why) && !why.startsWith("checker") && !why.startsWith("answer")) {
+      // a refusal by the service (any code) says nothing about the question
+      if ((TRANSIENT.test(why) || why.startsWith("LLM request failed")) && !why.startsWith("checker") && !why.startsWith("answer")) {
         out.stopped = `AI service busy; continues next run (${why.slice(0, 120)})`;
         break;
       }
       out.failed++;
-      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200), ...(free ? { free: true } : {}) } });
+      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200), ...(free ? { free: true, model } : {}) } });
     }
     out.remaining--;
   }

@@ -3286,4 +3286,6 @@ upload them); the student picks NEET or JEE at signup.
 - Founder asked to use a free API for now. In free test mode the solver (only this background job) may run: one question per run, one free model solves,
   another checks, official key must match. Only official question pictures are sent. OpenRouter allows about 50 free requests a day per account;
   15 are kept for the founder's own trials (`freeRequestsLeft`). Students' AI stays off. Cron `solutions-at-night` switched on.
+- First live runs (12:48, 12:52 IST) failed: the two picture models were busy and the other two in the list cannot read pictures, yet the question
+  was marked as failed. Fixed: pictures go only to `FREE_PICTURE_MODELS`, and a refusal by the service never counts against a question.
 - A question failed by a free model is tried again when a paid model is used.

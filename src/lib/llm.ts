@@ -155,11 +155,16 @@ export function freeTestModels(env: Record<string, string | undefined> = process
   return (env.OPENROUTER_TEST_MODEL ?? "").split(",").map((m) => m.trim()).filter((m) => m.endsWith(":free"));
 }
 
+/** Free OpenRouter models that can read a picture (checked 2027-01-02); a text-only one refuses, and a refusal uses up a request. */
+export const FREE_PICTURE_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
+const readsPictures = (m: string) => FREE_PICTURE_MODELS.includes(m);
+
 /** Free models are shared by everyone and often full: a refused call goes to the next one, and a full one is left alone for a minute. */
 export function freeModelChain(inner: LLMProvider, models: string[], now: () => number = Date.now): LLMProvider {
-  async function run<R>(wanted: string | undefined, call: (model: string) => Promise<R>): Promise<R> {
+  async function run<R>(wanted: string | undefined, call: (model: string) => Promise<R>, pictures = false): Promise<R> {
     const first = wanted?.endsWith(":free") ? wanted : models[0];
-    const order = [first, ...models.filter((m) => m !== first)];
+    const all = [first, ...models.filter((m) => m !== first)];
+    const order = pictures && all.some(readsPictures) ? all.filter(readsPictures) : all;
     const free = order.filter((m) => (busyUntil.get(m) ?? 0) <= now());
     let last: unknown;
     for (const m of free.length ? free : order) {
@@ -176,7 +181,7 @@ export function freeModelChain(inner: LLMProvider, models: string[], now: () => 
     throw last;
   }
   return {
-    complete: (req) => run(req.model, (model) => inner.complete({ ...req, model, noThinking: req.noThinking || /haiku/i.test(req.model ?? "") })),
+    complete: (req) => run(req.model, (model) => inner.complete({ ...req, model, noThinking: req.noThinking || /haiku/i.test(req.model ?? "") }), req.messages.some((m) => "images" in m && !!m.images?.length)),
     ...(inner.completeWithTools ? { completeWithTools: (req: LLMToolRequest) => run(req.model, (model) => inner.completeWithTools!({ ...req, model })) } : {}),
   };
 }
@@ -458,6 +463,14 @@ class GeminiProvider implements LLMProvider {
       outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
     };
   }
+}
+
+/** Free test mode: the picture-reading free models, `first` tried first. For the JEE solver (agent/jeeSolutionsServer.ts). */
+export function freePictureLLM(first = 0): LLMProvider {
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  if (!key) throw new Error("OPENROUTER_API_KEY is not set");
+  const order = FREE_PICTURE_MODELS.map((_, i, all) => all[(i + first) % all.length]);
+  return freeModelChain(new AnthropicProvider(openRouterTransport(key, order[0]), order[0]), order);
 }
 
 export function getLLM(): LLMProvider {

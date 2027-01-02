@@ -33,3 +33,13 @@ describe("model split", () => {
     expect(calls).toEqual(["fast", "main"]);
   });
 });
+
+it("free mode: a question with a picture goes only to models that can read pictures", async () => {
+  const { freeModelChain } = await import("./llm");
+  const asked: string[] = [];
+  const inner = { complete: async (r: { model?: string }) => { asked.push(r.model!); throw new Error("LLM request failed: 503 busy"); } };
+  const chain = freeModelChain(inner as never, ["google/gemma-4-31b-it:free", "text/only:free", "nvidia/nemotron-3.5-super-vl:free"], () => 1e15);
+  const ask = (images?: unknown[]) => chain.complete({ system: "", maxTokens: 10, messages: [{ role: "user", content: "x", images }] } as never).catch(() => undefined);
+  await ask([{ mediaType: "image/webp", data: "" }]);
+  expect(asked).toEqual(["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free"]);
+});

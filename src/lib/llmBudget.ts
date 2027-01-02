@@ -118,7 +118,8 @@ export async function healed<R extends { inputTokens: number; outputTokens: numb
     return await call(first);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (!isQuotaRefusal(msg)) throw e;
+    // a free model's daily limit is no reason to switch the founder's own trials to saving mode
+    if (!isQuotaRefusal(msg) || (background && freeTestModel())) throw e;
     await setFlag("ai_saver", `The AI provider refused for quota (${purpose}).`, { until: nextQuotaReset(new Date()) }, db).catch(() => undefined);
     if (background || !backup || first.model === backup) throw e;
     return call({ ...req, model: backup });
