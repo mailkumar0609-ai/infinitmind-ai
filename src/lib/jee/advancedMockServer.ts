@@ -79,7 +79,7 @@ export async function nextAdvancedMock(studentId: string): Promise<{ ok: true; t
   const open = before[0]?.papers.find((p) => p.state !== "submitted");
   if (open) return { ok: true, testId: open.testId };
   const db = getSupabaseAdminServer();
-  const { count } = await db.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+  const { count } = await db.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).is("journey_level", null).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if ((count ?? 0) + 2 > MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
   const { pool, seen } = await advancedPoolFor(studentId);
   const papers = pickAdvancedMock(pool, seen);

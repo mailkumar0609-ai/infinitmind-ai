@@ -3336,3 +3336,15 @@ upload them); the student picks NEET or JEE at signup.
 - The backtest is now on nearly all questions and lower: the 8 most asked chapters of 2013–2024 brought 47% (Maths), 52% (Physics), 59% (Chemistry) of 2025–26 (before: 50, 63, 69 on the part with a chapter).
   Help text changed in both languages.
 - Unsure: tags are Claude's reading, mostly from short OCR text, not a teacher's. Questions that mix chapters got the main one. Next: a teacher spot check; weekly all-India mock for Advanced.
+
+## 2027-01-02: Journey (/journey): every chapter as a short path of levels
+
+- Founder asked for a more interesting and easier way to prepare than coaching. Order of work and what to measure: `docs/STUDENT_EXPERIENCE.md`.
+- Each chapter (NEET and JEE): learn link, three levels of 5 questions, a boss round of 10. One question at a time, no clock, right or wrong at once with the stored checked
+  solution, else the confidently linked NCERT passage, else a link to the chapter's main points. No AI call. Every answer is given as "I'm sure", "Not sure" or "I don't know" (`responses.confidence`).
+- Stars at 60/80/100% right, worked out from marked attempts; the boss is always open and finishes the chapter. Rules in `src/config/journey.ts`, logic in `src/lib/journey.ts` (tested).
+- A round is an ordinary test (`tests.journey_chapter`, `journey_level`, migration 0071), marked by the Marker, so mistakes, weak chapters and estimates use it. It is left out of the test list, the daily build limit and the coordinator.
+- Papers of 2025–26 (NEET), 2026 (JEE Main) and 2024–26 (JEE Advanced) stay out where a chapter has at least 15 older questions. One exam per JEE round.
+- Start from Today, Practice or /journey. Checked: 360 px in both languages with made-up data; the database accepts a round and refuses a second answer (rolled back). Not checked: signed in on the live site; no student has played it.
+- There is no difficulty rating for official questions, so levels differ by question format and paper year, not by measured difficulty. Next: friend challenge.
+- Explanations are thin: a stored solution or a confident NCERT passage exists for about 1,740 of 5,890 NEET questions and almost no JEE question; the rest show the right answer and a link to the chapter's main points.

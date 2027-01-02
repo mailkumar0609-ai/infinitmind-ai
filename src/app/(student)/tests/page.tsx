@@ -40,6 +40,12 @@ async function Tests() {
         </p>
       )}
 
+      {consent.tracking && (
+        <Link href="/journey" className={`${secondaryButtonCls} self-start`}>
+          {t(lang, "joToday")}
+        </Link>
+      )}
+
       {mine.length > 0 && (
         <section className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "yourTests")}</h2>

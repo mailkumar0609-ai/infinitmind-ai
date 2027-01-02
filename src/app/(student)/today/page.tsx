@@ -40,6 +40,8 @@ import { NtaCard } from "./NtaCard";
 import { ExamRulesCard, WeekCard } from "./AgentCards";
 import { getWellbeingNudge } from "@/lib/wellbeingServer";
 import { getPracticeState } from "@/lib/practiceServer";
+import { JourneyCard } from "@/app/(student)/journey/JourneyCard";
+import { getJourney, nextStep } from "@/lib/journeyServer";
 
 export default function TodayPage() {
   return (
@@ -66,6 +68,7 @@ async function Today() {
   const examYear = examYearFor(profile.studyStage ?? "class12", profile.targetYear, now);
   const daysToExam = daysLeft(examDate(examYear), now);
   const practice = consent.tracking ? await getPracticeState(user.id, lang, now) : null;
+  const journey = consent.tracking ? await getJourney(user.id, lang, "neet").then((j) => nextStep(j, practice?.weak.map((w) => w.chapterId) ?? [])).catch(() => null) : null;
   const nudge = consent.tracking ? await getWellbeingNudge(user.id, now) : "none";
   const goal = consent.tracking ? await goalFor(user.id, now).catch(() => null) : null;
   const [review, rules, path] = consent.tracking
@@ -125,6 +128,12 @@ async function Today() {
         </p>
       ) : (
         <MissionCard lang={lang} m={m} openAttemptId={v.openAttemptId ?? null} />
+      )}
+      {journey && (
+        <>
+          <h2 className="mt-3 text-lg font-semibold text-brand-950 dark:text-white">{t(lang, "joToday")}</h2>
+          <JourneyCard lang={lang} next={journey} />
+        </>
       )}
       {klass && <TodayClassCard lang={lang} c={klass} />}
       {consent.tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}

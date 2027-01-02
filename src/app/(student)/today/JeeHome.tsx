@@ -8,6 +8,8 @@ import { t, tf, type MsgKey } from "@/lib/i18n";
 import { getJeeStudy } from "@/lib/jee/server";
 import { dueCards } from "@/lib/lines/server";
 import { getPracticeState } from "@/lib/practiceServer";
+import { JourneyCard } from "@/app/(student)/journey/JourneyCard";
+import { getJourney, nextStep } from "@/lib/journeyServer";
 import { ChapterLinks } from "@/app/jee/ChapterLinks";
 import { Shell, Tile, linkCls, secondaryButtonCls } from "@/app/ui";
 import { MissionCard, WeekDays } from "./MissionCard";
@@ -40,6 +42,7 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
     getMockView("jee-main").catch(() => null),
     tracking ? dueCards(studentId, 1, ["physics", "chemistry"]).catch(() => null) : null,
   ]);
+  const journey = tracking ? await getJourney(studentId, lang, "jee-main").then((j) => nextStep(j, practice?.weak.map((w) => w.chapterId) ?? [])).catch(() => null) : null;
   const p = study.advanced ?? study.prediction;
   const name = (profile.displayName ?? "").trim().split(/\s+/)[0];
   return (
@@ -76,6 +79,12 @@ export async function JeeHome({ studentId, profile }: { studentId: string; profi
             {t(lang, "buildYourOwn")}
           </Link>
         </p>
+      )}
+      {journey && (
+        <>
+          <h2 className={h2}>{t(lang, "joToday")}</h2>
+          <JourneyCard lang={lang} next={journey} />
+        </>
       )}
       {tracking && profile.missionReminders !== false && <Reminders lang={lang} vapidKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
 

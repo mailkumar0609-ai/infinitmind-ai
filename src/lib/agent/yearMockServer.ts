@@ -56,7 +56,7 @@ export async function yearMockTest(studentId: string, key: string): Promise<{ ok
   if (mine.data) return { ok: true, testId: mine.data.id as string };
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).gte("created_at", since);
+  const { count } = await admin.from("tests").select("id", { count: "exact", head: true }).eq("created_for", studentId).is("journey_level", null).gte("created_at", since);
   if ((count ?? 0) >= MAX_BUILDS_PER_DAY) return { ok: false, error: "errBuildLimit" };
 
   const { qs, papers } = await bank();

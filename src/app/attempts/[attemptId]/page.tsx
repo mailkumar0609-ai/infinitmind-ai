@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/dal";
 import { getPlayerData } from "@/lib/tests/data";
+import { roundOf } from "@/lib/journeyServer";
 import { Loading } from "@/app/ui";
 import { Player } from "./Player";
 import { after } from "next/server";
@@ -21,6 +22,7 @@ async function Attempt({ params }: { params: Params }) {
   const { attemptId } = await params;
   const { user, profile } = await requireStudent(`/attempts/${attemptId}`);
   if (!/^[0-9a-f-]{36}$/i.test(attemptId)) notFound();
+  if (await roundOf(attemptId)) redirect(`/journey/play/${attemptId}`);
   let data = await getPlayerData(attemptId, user.id);
   if (!data) notFound();
   if (data.submitted) redirect(`/attempts/${attemptId}/report`);
