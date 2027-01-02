@@ -3326,3 +3326,13 @@ upload them); the student picks NEET or JEE at signup.
 - Backtest (kept as a test): the 8 most asked chapters of 2013–2024 brought 50% (Maths), 63% (Physics), 69% (Chemistry) of the 2025–26 questions whose chapter is known. About a third of Advanced questions have no chapter yet.
 - JEE students can now change their target score on the progress page. The signup year question no longer says NEET for JEE students.
 - Not proven: the likely-score range has never been compared with a real result; the weekly all-India mock is still JEE Main only. Reminder emails were not changed.
+
+## 2027-01-02: a chapter for (nearly) every JEE Advanced question
+
+- The 737 Advanced questions without a chapter were read (text from the official pictures) and given one; all 1,379 automatic tags were read once too and 155 corrected.
+  Now 2,097 of 2,116 have a chapter: 1,928 in today's books, 169 in topics NCERT removed (solid state, surface chemistry, metallurgy, p-block...), which plans and mocks leave out.
+  19 fit no chapter (mostly nuclear chemistry and pure logarithms) and stay empty. Database and JSON checked equal by md5.
+- `data/processed/jee_advanced_chapters.json` holds the tags decided by reading; `advfinal.py` lets them win over the classifier, so a rebuild keeps them.
+- The backtest is now on nearly all questions and lower: the 8 most asked chapters of 2013–2024 brought 47% (Maths), 52% (Physics), 59% (Chemistry) of 2025–26 (before: 50, 63, 69 on the part with a chapter).
+  Help text changed in both languages.
+- Unsure: tags are Claude's reading, mostly from short OCR text, not a teacher's. Questions that mix chapters got the main one. Next: a teacher spot check; weekly all-India mock for Advanced.

@@ -76,5 +76,5 @@ it("the shares in the help text: 8 most asked chapters of 2013–2024 in the pap
     const test = q.filter((x) => x.s === s && x.y >= 2025);
     return Math.round((100 * test.filter((x) => top.has(x.c)).length) / test.length);
   });
-  expect(share).toEqual([50, 63, 69]);
+  expect(share).toEqual([47, 52, 59]);
 });
