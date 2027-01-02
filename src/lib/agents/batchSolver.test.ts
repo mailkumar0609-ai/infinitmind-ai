@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { LLMProvider } from "@/lib/llm";
-import { bodyOf, readItems, solveBatch, type BatchItem } from "./batchSolver";
+import { bodyOf, readItems, solveBatch, tidyMath, type BatchItem } from "./batchSolver";
 
 const say = (reply: unknown): LLMProvider & { complete: ReturnType<typeof vi.fn> } => ({ complete: vi.fn(async () => ({ text: typeof reply === "string" ? reply : JSON.stringify(reply), model: "t", inputTokens: 1, outputTokens: 1 })) });
 const K = (answer: string) => ({ answer, numeric: null, multi: null });
@@ -48,4 +48,8 @@ it("writes numbers, several letters and refuses formulas that cannot be drawn", 
   expect(bodyOf({ steps: ["x"], answer: "A, C" }, { answer: null, numeric: null, multi: "A,C" })).toMatchObject({ ok: true, body: "1. x\nAnswer: (A,C)" });
   expect(bodyOf({ steps: ["$\\frac$"], answer: "A" }, K("A")).ok).toBe(false);
   expect(bodyOf({ steps: [], answer: "A" }, K("A")).ok).toBe(false);
+});
+
+it("puts words below a letter in braces, and leaves everything else alone", () => {
+  expect(tidyMath("P_out $P_out=V_s^2/R$, $n_1$, $x_{max}$, $E_a$")).toBe("P_out $P_{\\text{out}}=V_s^2/R$, $n_1$, $x_{max}$, $E_a$");
 });

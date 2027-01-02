@@ -92,7 +92,10 @@ export async function answerRound(attemptId: string, a: RoundAnswer): Promise<Fe
     keyText: keyText(r, t(lang, "orWord")),
     partial: r.partial === true,
     why: why.solution ? (
-      <MathText>{why.solution}</MathText>
+      <>
+        <MathText>{why.solution}</MathText>
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">{t(lang, why.byAi ? "solJeeChecked" : "solConceptChecked")}</p>
+      </>
     ) : why.passage ? (
       <>
         <p className="text-xs font-semibold">

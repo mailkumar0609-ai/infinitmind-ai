@@ -66,8 +66,11 @@ function ask(items: { item: BatchItem; body?: string }[]) {
   return { role: "user" as const, content: parts.join("\n\n"), ...(images.length ? { images } : {}) };
 }
 
+/** "$P_out$" is drawn as P with a small o and then "ut": words after _ or ^ get braces. Only inside formulas. */
+export const tidyMath = (s: string) => s.split("$").map((p, i) => (i % 2 ? p.replace(/([A-Za-z}])_([A-Za-z]{2,})(?![A-Za-z{])/g, "$1_{\\text{$2}}") : p)).join("$");
+
 export function bodyOf(raw: Record<string, unknown> | undefined, key: OfficialKey): BatchResult {
-  const steps = Array.isArray(raw?.steps) ? raw.steps.filter((s): s is string => typeof s === "string" && s.trim() !== "").map((s) => s.replace(/^\s*\d+[.)]\s+/, "").replace(/\s*\n\s*/g, " ").trim()) : [];
+  const steps = Array.isArray(raw?.steps) ? raw.steps.filter((s): s is string => typeof s === "string" && s.trim() !== "").map((s) => s.replace(/^\s*\d+[.)]\s+/, "").replace(/\s*\n\s*/g, " ").trim()).map(tidyMath) : [];
   const answer = typeof raw?.answer === "string" || typeof raw?.answer === "number" ? String(raw.answer).trim() : "";
   if (steps.length < 1 || steps.length > 12 || !answer) return { ok: false, why: "no usable solution" };
   if (!matchesKey(answer, key)) return { ok: false, why: `answer ${answer.slice(0, 20)} is not the official key ${keyText(key)}` };

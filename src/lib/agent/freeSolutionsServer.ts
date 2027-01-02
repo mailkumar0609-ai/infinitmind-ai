@@ -19,7 +19,7 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
  * Solver and checker are always two different models.
  */
 export type SolveExam = "neet" | "jee";
-const BATCH: Record<SolveExam, number> = { neet: 10, jee: 4 };
+const BATCH: Record<SolveExam, number> = { neet: 15, jee: 6 };
 /** NEET diagrams in one batch: pictures make a request heavy. */
 const MAX_PICTURES = 4;
 const MAX_TRIES = 2;
@@ -85,9 +85,10 @@ export async function runFreeSolutions(exam: SolveExam, has: { gemini: boolean; 
   const hasPassage = new Set(passages.map((p) => p.question_id));
   // never tried before tried once; nothing to read before an NCERT passage to read; newest papers first
   const rank = (q: Row) => (tried.get(q.id) ?? 0) * 2 + (hasPassage.has(q.id) ? 1 : 0);
+  const year = (id: string) => Number(id.match(/^(\d{4})_/)?.[1] ?? 0); // NCERT Exemplar and original questions after the papers
   const todo = questions
     .filter((q) => !done.has(q.id) && (tried.get(q.id) ?? 0) < MAX_TRIES && !jeeSolution(q.id) && q.answer !== "BONUS" && keyText(key(q)) && (!q.picture_only || q.diagram_path))
-    .sort((a, b) => rank(a) - rank(b) || b.id.localeCompare(a.id));
+    .sort((a, b) => rank(a) - rank(b) || year(b.id) - year(a.id) || b.id.localeCompare(a.id));
   out.remaining = todo.length;
   let pictures = 0;
   const batch = todo.filter((q) => !q.diagram_path || ++pictures <= MAX_PICTURES).slice(0, BATCH[exam]);
