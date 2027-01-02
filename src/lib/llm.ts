@@ -157,7 +157,7 @@ export function freeTestModels(env: Record<string, string | undefined> = process
 
 /** Free OpenRouter models that can read a picture (checked 2027-01-02); a text-only one refuses, and a refusal uses up a request. */
 export const FREE_PICTURE_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
-const readsPictures = (m: string) => FREE_PICTURE_MODELS.includes(m);
+const readsPictures = (m: string) => m.startsWith("gemini-") || FREE_PICTURE_MODELS.includes(m);
 
 /** Free models are shared by everyone and often full: a refused call goes to the next one, and a full one is left alone for a minute. */
 export function freeModelChain(inner: LLMProvider, models: string[], now: () => number = Date.now): LLMProvider {
@@ -465,12 +465,49 @@ class GeminiProvider implements LLMProvider {
   }
 }
 
-/** Free test mode: the picture-reading free models, `first` tried first. For the JEE solver (agent/jeeSolutionsServer.ts). */
-export function freePictureLLM(first = 0): LLMProvider {
-  const key = process.env.OPENROUTER_API_KEY?.trim();
-  if (!key) throw new Error("OPENROUTER_API_KEY is not set");
-  const order = FREE_PICTURE_MODELS.map((_, i, all) => all[(i + first) % all.length]);
-  return freeModelChain(new AnthropicProvider(openRouterTransport(key, order[0]), order[0]), order);
+/**
+ * Google's free tier (limits per model and day, reset at midnight Pacific; 2027-01: 20 a day for each strong model, about
+ * 500 for Flash-Lite). Google may use free-tier prompts to improve its products: official question pictures only, never a student's data.
+ */
+export const GEMINI_FREE_STRONG = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"];
+export const GEMINI_FREE_LIGHT = "gemini-3.5-flash-lite";
+/** Not on the free tier: a free project is refused, a project with billing is answered (and would pay for everything). */
+const GEMINI_PAID_ONLY = "gemini-4-neon";
+
+/** True only when Google itself says that this key's project is on the free tier. Any doubt means no Gemini, so it can never run up a bill. */
+export async function geminiKeyIsFree(key = process.env.GEMINI_API_KEY?.trim()): Promise<{ free: boolean; why: string }> {
+  if (!key) return { free: false, why: "no GEMINI_API_KEY" };
+  try {
+    const res = await timedFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_PAID_ONLY}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "1" }] }], generationConfig: { maxOutputTokens: 1 } }),
+    }, 15_000);
+    const text = await res.text();
+    return saysFreeTier(res.status, text) ? { free: true, why: "" } : { free: false, why: `${res.status} ${text.replace(/\s+/g, " ").slice(0, 200)}` };
+  } catch (e) {
+    return { free: false, why: (e as Error).message.slice(0, 200) };
+  }
+}
+export const saysFreeTier = (status: number, text: string) => status === 429 && /free[_ -]?tier/i.test(text);
+
+/**
+ * Free test mode, for the JEE solver (agent/jeeSolutionsServer.ts): every free model that reads pictures, best first.
+ * The checker starts with the light models and never uses the model that wrote the solution.
+ */
+export function freePictureOrder(o: { gemini: boolean; openRouter: boolean; check?: boolean; not?: string }): string[] {
+  const strong = o.gemini ? GEMINI_FREE_STRONG : [];
+  const light = o.gemini ? [GEMINI_FREE_LIGHT] : [];
+  const open = o.openRouter ? FREE_PICTURE_MODELS : [];
+  return (o.check ? [...light, ...open, ...strong] : [...strong, ...light, ...open]).filter((m) => m !== o.not);
+}
+export function freePictureLLM(order: string[]): LLMProvider {
+  const google = new GeminiProvider(process.env.GEMINI_API_KEY?.trim() ?? "", GEMINI_FREE_LIGHT);
+  const open = new AnthropicProvider(openRouterTransport(process.env.OPENROUTER_API_KEY?.trim() ?? "", FREE_PICTURE_MODELS[0]), FREE_PICTURE_MODELS[0]);
+  const inner: LLMProvider = {
+    complete: async (req) => ({ ...(await (req.model?.startsWith("gemini-") ? google : open).complete(req)), model: req.model! }),
+  };
+  return freeModelChain(inner, order);
 }
 
 export function getLLM(): LLMProvider {

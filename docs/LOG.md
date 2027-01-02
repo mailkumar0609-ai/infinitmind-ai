@@ -3289,3 +3289,6 @@ upload them); the student picks NEET or JEE at signup.
 - First live runs (12:48, 12:52 IST) failed: the two picture models were busy and the other two in the list cannot read pictures, yet the question
   was marked as failed. Fixed: pictures go only to `FREE_PICTURE_MODELS`, and a refusal by the service never counts against a question.
 - A question failed by a free model is tried again when a paid model is used.
+- Founder asked for every free model, Gemini too. Added: Gemini free tier (Helium, Hydrogen, 3.8/3.6 Flash, 3.5 Flash-Lite) as the first choice, a different model
+  always checks, and Gemini is used only while Google itself says the key's project is on the free tier (no bill possible from a project with billing).
+  **Switched off** (`GEMINI_FREE_SOLVER`): Google's Gemini API terms forbid use as part of an app that under-18s are likely to access. Founder to decide.

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lowYield, TRANSIENT } from "@/lib/agents/solutions";
 import { keyText, solveJee, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { jeeSolution } from "@/lib/jee/solutions";
-import { freeRequestsLeft, freePictureLLM, freeTestModel, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { freeRequestsLeft, freePictureLLM, freePictureOrder, freeTestModel, geminiKeyIsFree, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { BudgetExceeded, FREE_BACKGROUND, budgetedLLM, callsToday, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { pageAll } from "@/lib/db/pageAll";
 import { siteUrl } from "@/lib/publicTopics";
@@ -17,8 +17,9 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 const DEADLINE_MS = 170_000; // a question can take 200 s in the worst case of two calls; the job has 300 s
 const RETRY_AFTER_DAYS = 60;
 /**
- * Free test models (founder, 2027-01-02): slow and about 50 requests a day for the whole account, refused ones included.
- * So one question per run, two different models, and FREE_RESERVE requests a day are left for the founder's own trials.
+ * Free models (founder, 2027-01-02): Google's free tier first, then OpenRouter's free models, which allow about 50 requests
+ * a day for the whole account, refused ones included; FREE_RESERVE of those are left for the founder's own trials.
+ * One question per run, solved and checked by two different models.
  */
 const FREE_RESERVE = 15;
 const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
@@ -47,9 +48,18 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
   const out = { solved: 0, failed: 0, filed: 0, remaining: 0, stopped: "" };
   if (!llmConfigured()) return { ...out, stopped: "no AI model configured" };
   const free = freeTestModel();
+  let gemini = false;
+  let openRouter = false;
   if (free) {
-    const left = await freeRequestsLeft();
-    if (left !== null ? left < FREE_RESERVE + 2 : (await callsToday(db, FREE_BACKGROUND)) >= FREE_CALLS_A_DAY) return { ...out, stopped: `free AI requests for today are used (${left ?? "?"} left, kept for the founder)` };
+    const [google, left] = await Promise.all([
+      // off until the founder decides: Google's terms do not allow Gemini as part of an app that under-18s are likely to use
+      process.env.GEMINI_FREE_SOLVER === "on" ? geminiKeyIsFree() : { free: false, why: "switched off (GEMINI_FREE_SOLVER)" },
+      freeRequestsLeft(),
+    ]);
+    gemini = google.free;
+    if (!gemini) console.info(`[jee-solutions] Gemini not used: ${google.why}`);
+    openRouter = left !== null ? left >= FREE_RESERVE + 4 : (await callsToday(db, FREE_BACKGROUND)) < FREE_CALLS_A_DAY;
+    if (!gemini && !openRouter) return { ...out, stopped: `free AI requests for today are used (OpenRouter ${left ?? "?"} left, kept for the founder; Gemini: ${google.why || "ok"})` };
   }
   const used = await usageThisMonth(db);
   if (used.inputTokens + used.outputTokens > monthlyBudget() * 0.5) return { ...out, stopped: "half of this month's AI budget is used; students come first" };
@@ -77,11 +87,17 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
     .sort((a, b) => b.id.localeCompare(a.id));
   out.remaining = todo.length;
   let model = process.env.LLM_MODEL ?? null;
-  let solver = budgetedLLM("jee-solutions", db, free ? freePictureLLM() : getLLM());
-  let checker = budgetedLLM("jee-solutions-check", db, free ? freePictureLLM(1) : getLLM());
+  let solver = budgetedLLM("jee-solutions", db, free ? freePictureLLM(freePictureOrder({ gemini, openRouter })) : getLLM());
+  let checker = budgetedLLM("jee-solutions-check", db, getLLM());
   if (free) {
     solver = timed(solver, FREE_SOLVE_MS, (m) => (model = m));
-    checker = timed(checker, FREE_CHECK_MS);
+    checker = {
+      complete: (req) => {
+        const order = freePictureOrder({ gemini, openRouter, check: true, not: model ?? undefined });
+        if (!order.length) throw new Error("503 no second free model left to check");
+        return timed(budgetedLLM("jee-solutions-check", db, freePictureLLM(order)), FREE_CHECK_MS).complete(req);
+      },
+    };
   }
 
   for (const q of free ? todo.slice(0, 1) : todo) {
