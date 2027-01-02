@@ -99,7 +99,7 @@ async function guard(db: SupabaseClient) {
 }
 
 /** Background work that may run on the free test models: it sends official questions only, never a student's data (founder, 2027-01-02). */
-export const FREE_BACKGROUND = ["jee-solutions", "jee-solutions-check", "neet-solutions", "neet-solutions-check", "difficulty", "note-audit", "translate", "translate-check"];
+export const FREE_BACKGROUND = ["jee-solutions", "jee-solutions-check", "neet-solutions", "neet-solutions-check", "difficulty", "note-audit", "translate", "translate-check", "lesson", "lesson-check"];
 
 /**
  * Self-healing around every budgeted AI call (src/lib/agents/healer.ts): a quota refusal turns the AI saver on until

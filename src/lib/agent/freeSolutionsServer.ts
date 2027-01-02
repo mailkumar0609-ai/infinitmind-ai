@@ -5,7 +5,7 @@ import { keyText, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { TRANSIENT } from "@/lib/agents/solutions";
 import { pageAll } from "@/lib/db/pageAll";
 import { jeeSolution } from "@/lib/jee/solutions";
-import { FREE_PICTURE_MODELS, GEMINI_FREE_LIGHT, GEMINI_FREE_STRONG, freePictureLLM, freeRequestsLeft, geminiKeyIsFree, type LLMProvider } from "@/lib/llm";
+import { FREE_PICTURE_MODELS, GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMINI_FREE_STRONG, GEMMA_FREE, freePictureLLM, freeRequestsLeft, geminiKeyIsFree, type LLMProvider } from "@/lib/llm";
 import { BudgetExceeded, FREE_BACKGROUND, budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { NCERT_PASSAGE_MIN_SCORE } from "@/lib/report";
 import { siteUrl } from "@/lib/publicTopics";
@@ -28,23 +28,28 @@ const RETRY_AFTER_DAYS = 60;
 const FREE_RESERVE = 15;
 const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
 /** All steps of a run go side by side, so each may use most of the platform's 300 s. */
-const STEP_MS = 235_000;
-const MODEL_MS = 115_000;
+const STEP_MS = 200_000;
+const MODEL_MS = 75_000;
+/** A second round starts only when the first was quick. */
+const ROUND_BEFORE_MS = 80_000;
+const ROUNDS = 2;
 /** Drafts waiting for the checker: with more than this the solver rests, because checks are the narrow part. */
 const MAX_WAITING = 120;
 /** agent_events.agent per exam; the JEE name is the one of the first version, so its tries still count. */
 const AGENT: Record<SolveExam, string> = { neet: "neet-solutions", jee: "jee-solutions" };
 
-/** The light model (about 500 requests a day) solves; in every second JEE run a strong one does. Strong models read the result. */
+/**
+ * A light Gemini model solves (the two take turns, each has its own allowance); in every third JEE run a strong one does.
+ * The result is read by one strong Gemini model, another one each time, and if that is busy by Gemma, which belongs to another family.
+ */
 export function modelOrder(exam: SolveExam, role: "solve" | "check", has: { gemini: boolean; openRouter: boolean }, not?: string, turn = 0): string[] {
-  // another strong model goes first each time, so that one day's 20 requests of each are all used
-  const k = turn % GEMINI_FREE_STRONG.length;
-  const strong = has.gemini ? [...GEMINI_FREE_STRONG.slice(k), ...GEMINI_FREE_STRONG.slice(0, k)] : [];
-  const light = has.gemini ? [GEMINI_FREE_LIGHT] : [];
+  const strong = has.gemini ? [GEMINI_FREE_STRONG[turn % GEMINI_FREE_STRONG.length]] : [];
+  const light = has.gemini ? (turn % 2 ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : [GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2]) : [];
+  const gemma = has.gemini ? GEMMA_FREE : [];
   // the first OpenRouter model answers in seconds; the others can take minutes, so they come last
   const [quick, ...slow] = has.openRouter ? FREE_PICTURE_MODELS : [];
-  const lightFirst = role === "solve" && (exam === "neet" || turn % 2 === 0);
-  const order = [...(lightFirst ? [...light, quick, ...strong.slice(0, 1)] : role === "solve" ? [...strong.slice(0, 2), quick, ...light] : [...strong.slice(0, 2), quick, ...strong.slice(2), ...light]), ...slow].filter((m): m is string => !!m);
+  const strongFirst = exam === "jee" && turn % 3 === 2;
+  const order = [...(role === "solve" ? [...(strongFirst ? strong : []), ...light, quick] : [...strong, ...gemma, quick]), ...slow].filter((m): m is string => !!m);
   return order.filter((m) => m !== not);
 }
 
@@ -204,6 +209,12 @@ async function checkStep(exam: SolveExam, has: Has, turn: number, db: SupabaseCl
 
 export async function runFreeSolutions(exam: SolveExam, has: Has, db: SupabaseClient = getSupabaseAdminServer(), turn = Math.floor(Date.now() / 600_000)) {
   if (!has.gemini && !has.openRouter) return { stopped: `free AI requests for today are used (${has.note})` };
-  const [solve, check] = await Promise.all([solveStep(exam, has, turn, db), checkStep(exam, has, turn + (exam === "jee" ? 1 : 0), db)]);
-  return { solve, check };
+  const start = Date.now();
+  const rounds = [];
+  for (let i = 0; i < ROUNDS && (i === 0 || Date.now() - start < ROUND_BEFORE_MS); i++) {
+    const t = turn * ROUNDS + i;
+    const [solve, check] = await Promise.all([solveStep(exam, has, t, db), checkStep(exam, has, t + (exam === "jee" ? 3 : 0), db)]);
+    rounds.push({ solve, check });
+  }
+  return { rounds };
 }

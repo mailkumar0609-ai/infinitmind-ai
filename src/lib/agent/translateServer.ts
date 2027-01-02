@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { GEMINI_FREE_LIGHT, freePictureLLM, freeTestModel, geminiKeyIsFree, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, freeTestModel, geminiKeyIsFree, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
@@ -205,9 +205,9 @@ export async function runTranslationsAtNight(db: SupabaseClient = getSupabaseAdm
 }
 
 /** Of the light model's 500 free requests a day; the rest is for explanations and difficulty. */
-const FREE_TRANSLATE_CALLS = 150;
+const FREE_TRANSLATE_CALLS = 400;
 /** Calls in one run (writer + checker). */
-const FREE_PER_RUN = 6;
+const FREE_PER_RUN = 8;
 
 /**
  * Hindi on Gemini's free light model (official questions and our own notes only, never a student's text): explanations first, then
@@ -220,8 +220,8 @@ export async function runFreeTranslations(db: SupabaseClient = getSupabaseAdminS
   const opts = () => ({
     purpose: "translate",
     maxCalls: allowed - total.calls,
-    writer: budgetedLLM("translate", db, freePictureLLM([GEMINI_FREE_LIGHT])),
-    checker: budgetedLLM("translate-check", db, freePictureLLM([GEMINI_FREE_LIGHT])),
+    writer: budgetedLLM("translate", db, freePictureLLM([GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT])),
+    checker: budgetedLLM("translate-check", db, freePictureLLM([...GEMMA_FREE, GEMINI_FREE_LIGHT])),
   });
   const add = (r: TranslateRun | null) => {
     if (!r) return;

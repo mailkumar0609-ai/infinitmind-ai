@@ -159,7 +159,7 @@ export function freeTestModels(env: Record<string, string | undefined> = process
 
 /** Free OpenRouter models that can read a picture (checked 2027-01-02); a text-only one refuses, and a refusal uses up a request. */
 export const FREE_PICTURE_MODELS = ["particle-ai/particle-1:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
-const readsPictures = (m: string) => m.startsWith("gemini-") || FREE_PICTURE_MODELS.includes(m);
+const readsPictures = (m: string) => onGoogle(m) || FREE_PICTURE_MODELS.includes(m);
 
 /** Free models are shared by everyone and often full: a refused call goes to the next one, and a full one is left alone for a minute. */
 export function freeModelChain(inner: LLMProvider, models: string[], now: () => number = Date.now): LLMProvider {
@@ -416,14 +416,17 @@ class GeminiProvider implements LLMProvider {
 
   async complete(req: LLMRequest): Promise<LLMResponse> {
     const model = req.model ?? this.defaultModel;
+    // Gemma on Google's service: rules go in front of the question, and JSON mode and thinking levels are not offered
+    const gemma = model.startsWith("gemma-");
+    const messages = gemma && req.system ? req.messages.map((m, i) => (i === 0 ? { ...m, content: `${req.system}\n\n---\n\n${m.content}` } : m)) : req.messages;
     const body = (low: boolean) => ({
-      ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
-      contents: toGeminiContents(req.messages),
+      ...(req.system && !gemma ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
+      contents: toGeminiContents(messages),
       generationConfig: {
         maxOutputTokens: geminiOutputLimit(req.maxTokens),
         temperature: req.temperature ?? 0.2,
-        ...(req.json ? { responseMimeType: "application/json" } : {}),
-        ...(low ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+        ...(req.json && !gemma ? { responseMimeType: "application/json" } : {}),
+        ...(low && !gemma ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
       },
     });
     const data = await this.call(model, body(!!req.lowEffort), req.timeoutMs).catch((e: Error) => {
@@ -481,8 +484,15 @@ class GeminiProvider implements LLMProvider {
  * Google's free tier (limits per model and day, reset at midnight Pacific; 2027-01: 20 a day for each strong model, about
  * 500 for Flash-Lite). Google may use free-tier prompts to improve its products: official questions only, never a student's data.
  */
-export const GEMINI_FREE_STRONG = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"];
+export const GEMINI_FREE_STRONG = ["gemini-helium", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-4-hydrogen", "gemini-3.7-flash", "gemini-3.5-flash"];
 export const GEMINI_FREE_LIGHT = "gemini-3.5-flash-lite";
+/** A second light model with an allowance of its own (checked 2027-01-02). */
+export const GEMINI_FREE_LIGHT2 = "gemini-3.1-flash-lite";
+/** Google's open models on the same key, from another family than Gemini: they read what a Gemini model wrote. */
+export const GEMMA_FREE = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"];
+function onGoogle(m: string): boolean {
+  return m.startsWith("gemini-") || GEMMA_FREE.includes(m);
+}
 /** Not on the free tier: a free project is refused, a project with billing is answered (and would pay for everything). */
 const GEMINI_PAID_ONLY = "gemini-4-neon";
 
@@ -508,7 +518,7 @@ export function freePictureLLM(order: string[]): LLMProvider {
   const google = new GeminiProvider(process.env.GEMINI_API_KEY?.trim() ?? "", GEMINI_FREE_LIGHT);
   const open = new AnthropicProvider(openRouterTransport(process.env.OPENROUTER_API_KEY?.trim() ?? "", FREE_PICTURE_MODELS[0]), FREE_PICTURE_MODELS[0]);
   const inner: LLMProvider = {
-    complete: async (req) => ({ ...(await (req.model?.startsWith("gemini-") ? google : open).complete(req)), model: req.model! }),
+    complete: async (req) => ({ ...(await (req.model && onGoogle(req.model) ? google : open).complete({ ...req, timeoutMs: req.timeoutMs ?? 90_000 })), model: req.model! }),
   };
   return freeModelChain(inner, order);
 }

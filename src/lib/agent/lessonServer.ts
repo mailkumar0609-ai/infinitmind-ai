@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, freeTestModel, geminiKeyIsFree, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { flag } from "@/lib/ops";
 import { chapterWeight } from "@/lib/course/server";
@@ -23,6 +23,9 @@ const allowance = () => {
   return Number.isFinite(n) && n >= 0 ? n : DEFAULT_LESSON_NIGHT_CALLS;
 };
 const PURPOSES = ["lesson", "lesson-check"];
+/** On the free models (NCERT and OpenStax text only, never a student's): Gemini writes, Gemma checks; every lesson gate stays the same. */
+const FREE_LESSON_CALLS = 700;
+const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel() ? getLLM() : freePictureLLM(role === "writer" ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : GEMMA_FREE));
 const MAX_CALLS_PER_LESSON = 12;
 /** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
 const RETRY_REJECTED_BEFORE = "2026-11-08T13:20:00Z";
@@ -97,7 +100,7 @@ async function writeOne(db: SupabaseClient, next: { chapterId: string; sectionId
     return { section: next.sectionId, status: "skipped" };
   }
   try {
-    const b = await buildLesson(job.input, { writer: oneAtATime(budgetedLLM("lesson", db, getLLM()), "writer"), checker: oneAtATime(budgetedLLM("lesson-check", db, getLLM()), "checker") });
+    const b = await buildLesson(job.input, { writer: oneAtATime(budgetedLLM("lesson", db, lessonLLM("writer")), "writer"), checker: oneAtATime(budgetedLLM("lesson-check", db, lessonLLM("checker")), "checker") });
     // checks that could not run (AI busy) are not the lesson's fault: try the section again later instead of filing it
     const noVerdict = (r: string) => /gave no (verdict|answer)/.test(r);
     if (!b.approve && b.checks.reasons.length > 0 && b.checks.reasons.filter((r) => !noVerdict(r)).length <= 1 && b.checks.reasons.some(noVerdict)) {
@@ -112,8 +115,10 @@ async function writeOne(db: SupabaseClient, next: { chapterId: string; sectionId
 }
 
 export async function runLessonsAtNight(db: SupabaseClient = getSupabaseAdminServer()): Promise<OneResult & { results?: OneResult[] }> {
-  const left = allowance() - (await callsToday(db, PURPOSES));
-  const slots = Math.min(parallel(), Math.floor(left / MAX_CALLS_PER_LESSON));
+  const free = !!freeTestModel();
+  if (free && (process.env.GEMINI_FREE_SOLVER !== "on" || !(await geminiKeyIsFree()).free)) return { section: null, status: "free Gemini not available" };
+  const left = (free ? FREE_LESSON_CALLS : allowance()) - (await callsToday(db, PURPOSES));
+  const slots = Math.min(free ? 2 : parallel(), Math.floor(left / MAX_CALLS_PER_LESSON));
   if (slots < 1) return { section: null, status: "night allowance used" };
   if (!llmConfigured() || (await flag("ai_saver", db)).on) return { section: null, status: "AI off or saver on" };
   // yield guard: if the last 12 lessons mostly failed the checks (a bad prompt or a model change), stop spending for an
@@ -147,8 +152,8 @@ async function layerFor(db: SupabaseClient, l: { id: string; section_id: string;
   const content = l.content as LessonContent;
   const sources = l.sources as LessonSource[];
   const { data: sec } = await db.from("ncert_sections").select("section_no, title_en").eq("id", l.section_id).maybeSingle();
-  const writer = budgetedLLM("lesson", db, getLLM());
-  const checker = budgetedLLM("lesson-check", db, getLLM());
+  const writer = budgetedLLM("lesson", db, lessonLLM("writer"));
+  const checker = budgetedLLM("lesson-check", db, lessonLLM("checker"));
   const reply = await writer.complete(variantsRequest(`${sec?.section_no ?? ""} ${sec?.title_en ?? ""}`.trim(), content.idea, sources));
   const drafts = parseVariants(reply.text, content.idea.length, sources);
   const verdicts = drafts.length ? parseFacts((await checker.complete(factCheckRequest(sources, drafts))).text, drafts.length) : [];

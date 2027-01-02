@@ -5,14 +5,11 @@ it("never lets one model check its own work, and keeps the strong models for the
   const { modelOrder } = await import("./freeSolutionsServer");
   const has = { gemini: true, openRouter: true };
   expect(modelOrder("neet", "solve", has)[0]).toBe("gemini-3.5-flash-lite");
-  expect(modelOrder("neet", "check", has)[0]).toBe("gemini-helium");
-  expect(modelOrder("jee", "solve", has)[0]).toBe("gemini-3.5-flash-lite");
-  expect(modelOrder("jee", "check", has)[0]).toBe("gemini-helium");
-  for (const e of ["neet", "jee"] as const) for (const m of modelOrder(e, "solve", has)) expect(modelOrder(e, "check", has, m)).not.toContain(m);
-  // every second JEE run is solved by a strong model, and the first strong checker changes from run to run
-  expect(modelOrder("jee", "solve", has, undefined, 1)[0]).toBe("gemini-4-hydrogen");
-  expect(new Set([0, 1, 2, 3].map((t) => modelOrder("neet", "check", has, undefined, t)[0])).size).toBe(4);
-  expect(modelOrder("neet", "solve", has)[1]).toBe("particle-ai/particle-1:free");
+  expect(modelOrder("neet", "solve", has, undefined, 1)[0]).toBe("gemini-3.1-flash-lite");
+  expect(modelOrder("jee", "solve", has, undefined, 2)[0]).toBe("gemini-3.8-flash");
+  expect(modelOrder("neet", "check", has).slice(0, 3)).toEqual(["gemini-helium", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]);
+  for (const e of ["neet", "jee"] as const) for (const t of [0, 1, 2]) for (const m of modelOrder(e, "solve", has, undefined, t)) expect(modelOrder(e, "check", has, m, t)).not.toContain(m);
+  expect(new Set([0, 1, 2, 3, 4, 5, 6].map((t) => modelOrder("neet", "check", has, undefined, t)[0])).size).toBe(7);
   expect(modelOrder("neet", "check", { gemini: false, openRouter: false })).toEqual([]);
 });
 
