@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lowYield, TRANSIENT } from "@/lib/agents/solutions";
 import { keyText, solveJee, type OfficialKey } from "@/lib/agents/jeeSolver";
 import { jeeSolution } from "@/lib/jee/solutions";
-import { freeRequestsLeft, freePictureLLM, freePictureOrder, freeTestModel, geminiKeyIsFree, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
-import { BudgetExceeded, FREE_BACKGROUND, budgetedLLM, callsToday, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
+import { getLLM, llmConfigured } from "@/lib/llm";
+import { BudgetExceeded, budgetedLLM, monthlyBudget, nightCallsLeft, usageThisMonth } from "@/lib/llmBudget";
 import { pageAll } from "@/lib/db/pageAll";
 import { siteUrl } from "@/lib/publicTopics";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
@@ -12,30 +12,10 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
 /**
  * Worked solutions for official JEE questions, ahead of time (agents/jeeSolver.ts has the checks). Called by the same job
  * as the NEET solutions (/api/agent/solutions). Newest papers first. At most half of the month's AI budget; a question
- * that fails its checks is not tried again for 60 days. Also files a question without a chapter when solver and checker agree.
+ * that fails its checks is not tried again for 60 days. On the free models freeSolutionsServer.ts does this work instead. Also files a question without a chapter when solver and checker agree.
  */
 const DEADLINE_MS = 170_000; // a question can take 200 s in the worst case of two calls; the job has 300 s
 const RETRY_AFTER_DAYS = 60;
-/**
- * Free models (founder, 2027-01-02): Google's free tier first, then OpenRouter's free models, which allow about 50 requests
- * a day for the whole account, refused ones included; FREE_RESERVE of those are left for the founder's own trials.
- * One question per run, solved and checked by two different models.
- */
-const FREE_RESERVE = 15;
-const FREE_CALLS_A_DAY = 30; // used only when OpenRouter does not tell what is left
-const FREE_SOLVE_MS = 150_000;
-const FREE_CHECK_MS = 110_000;
-
-/** A limit on the whole wait, so that a run ends before the platform stops it. */
-function timed(llm: LLMProvider, ms: number, answeredBy: (model: string) => void = () => undefined): LLMProvider {
-  return {
-    complete: (req) => {
-      let timer: ReturnType<typeof setTimeout>;
-      const limit = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(`504 timeout after ${ms} ms`)), ms)));
-      return Promise.race([llm.complete(req).then((r) => (answeredBy(r.model), r)), limit]).finally(() => clearTimeout(timer));
-    },
-  };
-}
 
 interface Row extends OfficialKey {
   id: string;
@@ -47,20 +27,6 @@ interface Row extends OfficialKey {
 export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServer(), started = Date.now()) {
   const out = { solved: 0, failed: 0, filed: 0, remaining: 0, stopped: "" };
   if (!llmConfigured()) return { ...out, stopped: "no AI model configured" };
-  const free = freeTestModel();
-  let gemini = false;
-  let openRouter = false;
-  if (free) {
-    const [google, left] = await Promise.all([
-      // off until the founder decides: Google's terms do not allow Gemini as part of an app that under-18s are likely to use
-      process.env.GEMINI_FREE_SOLVER === "on" ? geminiKeyIsFree() : { free: false, why: "switched off (GEMINI_FREE_SOLVER)" },
-      freeRequestsLeft(),
-    ]);
-    gemini = google.free;
-    if (!gemini) console.info(`[jee-solutions] Gemini not used: ${google.why}`);
-    openRouter = left !== null ? left >= FREE_RESERVE + 4 : (await callsToday(db, FREE_BACKGROUND)) < FREE_CALLS_A_DAY;
-    if (!gemini && !openRouter) return { ...out, stopped: `free AI requests for today are used (OpenRouter ${left ?? "?"} left, kept for the founder; Gemini: ${google.why || "ok"})` };
-  }
   const used = await usageThisMonth(db);
   if (used.inputTokens + used.outputTokens > monthlyBudget() * 0.5) return { ...out, stopped: "half of this month's AI budget is used; students come first" };
 
@@ -79,34 +45,24 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
     db.from("chapters").select("id, name_en, subject_id").in("subject_id", ["mathematics", "physics", "chemistry"]),
   ]);
   const skip = new Set([...explained.map((e) => e.question_id), // a question that only a free model failed gets another chance from a paid one
-    ...failed.flatMap((f) => (f.detail?.q && (free || !f.detail.free) ? [f.detail.q] : []))]);
+    ...failed.flatMap((f) => (f.detail?.q && !f.detail.free ? [f.detail.q] : []))]);
   const todo: Row[] = questions
     .filter((q) => !skip.has(q.id) && !jeeSolution(q.id) && q.diagram_path)
     .map((q) => ({ id: q.id, subject: q.subject_id, chapter: q.chapter_id, path: q.diagram_path, answer: q.answer, numeric: q.answer_numeric, multi: q.answer_multi }))
     .filter((q) => keyText(q))
     .sort((a, b) => b.id.localeCompare(a.id));
   out.remaining = todo.length;
-  let model = process.env.LLM_MODEL ?? null;
-  let solver = budgetedLLM("jee-solutions", db, free ? freePictureLLM(freePictureOrder({ gemini, openRouter })) : getLLM());
-  let checker = budgetedLLM("jee-solutions-check", db, getLLM());
-  if (free) {
-    solver = timed(solver, FREE_SOLVE_MS, (m) => (model = m));
-    checker = {
-      complete: (req) => {
-        const order = freePictureOrder({ gemini, openRouter, check: true, not: model ?? undefined });
-        if (!order.length) throw new Error("503 no second free model left to check");
-        return timed(budgetedLLM("jee-solutions-check", db, freePictureLLM(order)), FREE_CHECK_MS).complete(req);
-      },
-    };
-  }
+  const model = process.env.LLM_MODEL ?? null;
+  const solver = budgetedLLM("jee-solutions", db, getLLM());
+  const checker = budgetedLLM("jee-solutions-check", db, getLLM());
 
-  for (const q of free ? todo.slice(0, 1) : todo) {
+  for (const q of todo) {
     if (Date.now() - started > DEADLINE_MS) break;
     if (lowYield(out.solved + out.failed, out.solved)) {
       out.stopped = `solutions pass too rarely (${out.solved} of ${out.solved + out.failed}); stopped to protect the budget`;
       break;
     }
-    if (!free && !(await nightCallsLeft(db))) {
+    if (!(await nightCallsLeft(db))) {
       out.stopped = "tonight's AI allowance is used; continues tomorrow night";
       break;
     }
@@ -138,7 +94,7 @@ export async function runJeeSolutions(db: SupabaseClient = getSupabaseAdminServe
         break;
       }
       out.failed++;
-      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200), ...(free ? { free: true, model } : {}) } });
+      await db.from("agent_events").insert({ student_id: null, agent: "jee-solutions", action: "failed", detail: { q: q.id, why: why.slice(0, 200) } });
     }
     out.remaining--;
   }

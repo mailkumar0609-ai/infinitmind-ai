@@ -14,7 +14,7 @@ describe("self-healing rules", () => {
     expect(nextQuotaReset(new Date("2026-07-01T05:00:00Z")).toISOString()).toBe("2026-07-01T07:00:00.000Z");
   });
   it("only background work pauses; students keep their AI on the backup model", () => {
-    for (const p of ["solutions", "solutions-check", "diagram-gate", "generate", "check-level"]) expect(isBackground(p), p).toBe(true);
+    for (const p of ["solutions", "solutions-check", "neet-solutions", "neet-solutions-check", "diagram-gate", "generate", "check-level"]) expect(isBackground(p), p).toBe(true);
     for (const p of ["coordinator", "tutor", "photo", "socratic-query", "explain"]) expect(isBackground(p), p).toBe(false);
     expect(saverModel("gemini", {})).toBe("gemini-2.5-flash-lite");
     expect(saverModel("bedrock", {})).toBeUndefined();

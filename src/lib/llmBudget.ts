@@ -98,8 +98,8 @@ async function guard(db: SupabaseClient) {
   if (s.state === "stopped") throw new BudgetExceeded(s.tokensUsed, s.tokenBudget, s.reason ?? undefined);
 }
 
-/** Background work that may run on the free test models: it sends official question pictures only, never a student's data (founder, 2027-01-02). */
-export const FREE_BACKGROUND = ["jee-solutions", "jee-solutions-check"];
+/** Background work that may run on the free test models: it sends official questions only, never a student's data (founder, 2027-01-02). */
+export const FREE_BACKGROUND = ["jee-solutions", "jee-solutions-check", "neet-solutions", "neet-solutions-check"];
 
 /**
  * Self-healing around every budgeted AI call (src/lib/agents/healer.ts): a quota refusal turns the AI saver on until

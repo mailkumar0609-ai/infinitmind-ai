@@ -1,4 +1,5 @@
 import { runSolutions } from "@/lib/agent/solutionsServer";
+import { freeServices, runFreeSolutions } from "@/lib/agent/freeSolutionsServer";
 import { runJeeSolutions } from "@/lib/agent/jeeSolutionsServer";
 import { freeTestModel } from "@/lib/llm";
 import { runJob } from "@/lib/agent/runs";
@@ -13,9 +14,14 @@ async function handle(request: Request): Promise<Response> {
   const auth = request.headers.get("authorization");
   const ok = [process.env.NUDGE_SECRET, process.env.CRON_SECRET].some((s) => !!s && auth === `Bearer ${s}`);
   if (!ok) return new Response("Unauthorized", { status: 401 });
-  // one run does one exam, in turn, so that each has the whole time limit
-  // on the free test models only the JEE solver may run
-  const jee = !!freeTestModel() || Math.floor(Date.now() / 600_000) % 2 === 1;
+  // free models: both exams side by side, several questions per request
+  if (freeTestModel()) {
+    const has = await freeServices();
+    const [neet, jee] = await Promise.all([runJob("neet-solutions", () => runFreeSolutions("neet", has)), runJob("jee-solutions", () => runFreeSolutions("jee", has))]);
+    return Response.json({ neet, jee }, { headers: { "Cache-Control": "no-store" } });
+  }
+  // paid model: one run does one exam, in turn, so that each has the whole time limit
+  const jee = Math.floor(Date.now() / 600_000) % 2 === 1;
   const r = jee ? await runJob("jee-solutions", () => runJeeSolutions()) : await runJob("solutions", () => runSolutions());
   return Response.json(r, { headers: { "Cache-Control": "no-store" } });
 }

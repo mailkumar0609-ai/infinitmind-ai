@@ -103,11 +103,4 @@ describe("free models for the JEE solver", () => {
     expect(saysFreeTier(429, "Quota exceeded for metric: generate_content_free_tier_requests, limit: 0")).toBe(true);
     expect([saysFreeTier(200, "{}"), saysFreeTier(404, "not found"), saysFreeTier(429, "spend limit")]).toEqual([false, false, false]);
   });
-  it("best model solves, another one checks", async () => {
-    const { freePictureOrder, FREE_PICTURE_MODELS } = await import("./llm");
-    expect(freePictureOrder({ gemini: true, openRouter: false })[0]).toBe("gemini-helium");
-    const check = freePictureOrder({ gemini: true, openRouter: true, check: true, not: "gemini-3.5-flash-lite" });
-    expect(check.slice(0, 2)).toEqual([FREE_PICTURE_MODELS[0], "gemini-3.5-flash-lite"]);
-    expect(freePictureOrder({ gemini: false, openRouter: true })).toEqual(FREE_PICTURE_MODELS);
-  });
 });

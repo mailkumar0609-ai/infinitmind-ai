@@ -144,7 +144,7 @@ export function openRouterModel(model: string): string {
 
 /**
  * Free test mode (OPENROUTER_TEST_MODEL, an id ending in ":free"): every call goes to that one free model, only the
- * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls (except the JEE solver, llmBudget.ts FREE_BACKGROUND). For the founder's trials, never students.
+ * accounts in OPENROUTER_TEST_EMAILS may use AI, and background jobs make no calls (except the solvers of official questions, llmBudget.ts FREE_BACKGROUND). For the founder's trials, never students.
  */
 export function freeTestModel(env: Record<string, string | undefined> = process.env): string | undefined {
   return freeTestModels(env)[0];
@@ -467,7 +467,7 @@ class GeminiProvider implements LLMProvider {
 
 /**
  * Google's free tier (limits per model and day, reset at midnight Pacific; 2027-01: 20 a day for each strong model, about
- * 500 for Flash-Lite). Google may use free-tier prompts to improve its products: official question pictures only, never a student's data.
+ * 500 for Flash-Lite). Google may use free-tier prompts to improve its products: official questions only, never a student's data.
  */
 export const GEMINI_FREE_STRONG = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"];
 export const GEMINI_FREE_LIGHT = "gemini-3.5-flash-lite";
@@ -491,19 +491,7 @@ export async function geminiKeyIsFree(key = process.env.GEMINI_API_KEY?.trim()):
 }
 export const saysFreeTier = (status: number, text: string) => status === 429 && /free[_ -]?tier/i.test(text);
 
-/**
- * Free test mode, for the JEE solver (agent/jeeSolutionsServer.ts): every free model that reads pictures, best first.
- * The checker starts with the light models, and with another model than the one that wrote the solution.
- */
-export function freePictureOrder(o: { gemini: boolean; openRouter: boolean; check?: boolean; not?: string }): string[] {
-  const strong = o.gemini ? GEMINI_FREE_STRONG : [];
-  const light = o.gemini ? [GEMINI_FREE_LIGHT] : [];
-  const open = o.openRouter ? FREE_PICTURE_MODELS : [];
-  if (!o.check) return [...strong, ...light, ...open];
-  // another model first; if it is busy, the same one in a new conversation (every refusal uses up a request of the day)
-  const [first, ...rest] = [...light, ...open, ...strong].filter((m) => m !== o.not);
-  return [first, o.not, ...rest].filter((m): m is string => !!m);
-}
+/** Free models in the given order, Google and OpenRouter mixed (agent/freeSolutionsServer.ts). */
 export function freePictureLLM(order: string[]): LLMProvider {
   const google = new GeminiProvider(process.env.GEMINI_API_KEY?.trim() ?? "", GEMINI_FREE_LIGHT);
   const open = new AnthropicProvider(openRouterTransport(process.env.OPENROUTER_API_KEY?.trim() ?? "", FREE_PICTURE_MODELS[0]), FREE_PICTURE_MODELS[0]);
