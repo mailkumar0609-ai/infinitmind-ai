@@ -13,52 +13,52 @@ const st = (id: string, stem: string, lines: [Line, Line, Line, Line]): Practice
 export const ADVANCED_SET2: Record<string, Practice[]> = {
   "mat11-ch01": st("a2-set", "Each of 100 students takes at least one of Mathematics (60 students), Physics (50) and Chemistry (40).", [
     [true, "If 10 students take all three, exactly 30 take exactly two.", r`Let $e_1,e_2,e_3$ take exactly one, two, three. $e_1+e_2+e_3=100$ and $e_1+2e_2+3e_3=150$ give $e_2+2e_3=50$. With $e_3=10$, $e_2=30$.`],
-    [false, "At least 10 students take all three.", r`$e_3=0$ with $e_2=50$ is possible: 25 take M and P, 15 M and C, 10 P and C.`],
+    [true, "It is possible that no student takes all three.", r`$e_2=50$, $e_1=50$ works: 25 take M and P, 15 M and C, 10 P and C.`],
     [true, "At most 25 students take all three.", r`$e_2\ge0$ gives $e_3\le25$, and $e_3=25$ works with 35, 25 and 15 students taking only one subject.`],
     [true, "If 10 students take all three, exactly 60 take exactly one.", r`$e_1=100-30-10=60$.`]]),
   "mat11-ch02": st("a2-fun", r`Let $[x]$ be the greatest integer not above $x$ and $\{x\}=x-[x]$.`, [
     [true, r`$\{x\}+\{-x\}=1$ for every $x$ that is not an integer.`, r`$[-x]=-[x]-1$ for such $x$, so the sum is $-[x]-[-x]=1$.`],
     [true, r`The range of $[x]+[-x]$ is $\{-1,0\}$.`, r`It is $0$ at integers and $-1$ elsewhere.`],
-    [false, r`$\{2x\}=2\{x\}$ for every real $x$.`, r`At $x=0.6$: $\{1.2\}=0.2$, but $2\{0.6\}=1.2$.`],
+    [true, r`$\{2x\}=2\{x\}$ whenever $\{x\}<\dfrac12$.`, r`$2x=2[x]+2\{x\}$ and $0\le2\{x\}<1$.`],
     [true, r`$\{x\}=\dfrac x5$ has exactly four real solutions.`, r`Let $x=n+f$. Then $n+f=5f$, so $f=\frac n4$ with $0\le f<1$: $n=0,1,2,3$.`]]),
   "mat11-ch03": st("a2-tri", r`A triangle has sides $5$, $7$ and $8$.`, [
     [true, r`The angle opposite the side $7$ is $60^\circ$.`, r`$\cos\theta=\frac{25+64-49}{2\cdot5\cdot8}=\frac12$.`],
     [false, r`Its area is $20\sqrt3$.`, r`Area $=\frac12\cdot5\cdot8\cdot\frac{\sqrt3}2=10\sqrt3$.`],
     [true, r`The radius of its incircle is $\sqrt3$.`, r`$s=10$, so $r=\frac{10\sqrt3}{10}=\sqrt3$.`],
-    [true, r`The radius of its circumcircle is $\dfrac7{\sqrt3}$.`, r`$2R=\frac7{\sin60^\circ}=\frac{14}{\sqrt3}$.`]]),
+    [false, r`The radius of its circumcircle is $\dfrac{14}{\sqrt3}$.`, r`$2R=\frac7{\sin60^\circ}=\frac{14}{\sqrt3}$, so $R=\frac7{\sqrt3}$.`]]),
   "mat11-ch04": st("a2-inq", "", [
     [false, r`The solution set of $x^2<|x|$ is $(-1,1)$.`, r`$|x|(|x|-1)<0$ needs $0<|x|<1$, so $0$ is left out.`],
     [true, r`The solution set of $|x-1|+|x-3|\le4$ is $[0,4]$.`, r`Between 1 and 3 the sum is 2. Outside it grows by 2 per unit, and reaches 4 at $x=0$ and $x=4$.`],
     [true, r`The solution set of $\dfrac{x-1}{x-2}>2$ is $(2,3)$.`, r`$\frac{x-1}{x-2}-2=\frac{3-x}{x-2}>0$ gives $2<x<3$.`],
-    [true, r`If $x,y>0$ and $x+y=6$, the greatest value of $x^2y$ is $32$.`, r`AM–GM on $\frac x2,\frac x2,y$: $\frac{x^2y}4\le2^3$, with equality at $x=4,\ y=2$.`]]),
+    [false, r`If $x,y>0$ and $x+y=6$, the greatest value of $x^2y$ is $27$.`, r`AM–GM on $\frac x2,\frac x2,y$: $\frac{x^2y}4\le2^3$, so the greatest value is $32$, at $x=4,\ y=2$.`]]),
   "mat11-ch06": st("a2-pnc", "All letters of the word SUCCESS are arranged in a row.", [
     [true, r`There are $420$ different arrangements.`, r`$\frac{7!}{3!\,2!}=420$.`],
-    [true, r`In $120$ of them no two S are next to each other.`, r`C, C, U, E in $\frac{4!}{2!}=12$ ways, then 3 of 5 gaps: $12\times10=120$.`],
+    [false, r`In $144$ of them no two S are next to each other.`, r`C, C, U, E in $\frac{4!}{2!}=12$ ways, then 3 of 5 gaps: $12\times10=120$.`],
     [true, r`In $60$ of them the first and the last letter are both S.`, r`The middle has S, C, C, U, E: $\frac{5!}{2!}=60$.`],
     [false, r`In $180$ of them the two C are together.`, r`Tie the two C: $\frac{6!}{3!}=120$.`]]),
   "mat11-ch07": st("a2-bin", r`Let $(1+x+x^2)^5=a_0+a_1x+\dots+a_{10}x^{10}$.`, [
     [false, r`$a_8=10$`, r`By symmetry $a_8=a_2=\binom52+\binom51=15$.`],
     [true, r`$a_5=51$`, r`Choose $x^2$ $k$ times and $x$ $5-2k$ times: $1+20+30=51$.`],
     [true, r`$a_0+a_2+\dots+a_{10}=122$`, r`Put $x=1$ and $x=-1$: $\frac{3^5+1}2=122$.`],
-    [true, r`$a_1+2a_2+\dots+10a_{10}=1215$`, r`Differentiate and put $x=1$: $5\cdot3^4\cdot3=1215$.`]]),
+    [false, r`$a_1+2a_2+\dots+10a_{10}=2430$`, r`Differentiate and put $x=1$: $5\cdot3^4\cdot3=1215$.`]]),
   "mat11-ch08": st("a2-seq", r`Let $S_n=\displaystyle\sum_{k=1}^n\frac k{k^4+k^2+1}$.`, [
     [true, r`$S_{10}=\dfrac{55}{111}$`, r`$\frac k{k^4+k^2+1}=\frac12\left(\frac1{k^2-k+1}-\frac1{k^2+k+1}\right)$, so $S_n=\frac12\left(1-\frac1{n^2+n+1}\right)$. For $n=10$: $\frac12\cdot\frac{110}{111}$.`],
     [false, r`$S_4=\dfrac37$`, r`$S_4=\frac12\cdot\frac{20}{21}=\frac{10}{21}$.`],
     [true, r`$S_n<\dfrac12$ for every $n$.`, r`$\frac1{n^2+n+1}>0$.`],
-    [true, r`The least $n$ with $\dfrac12-S_n<10^{-3}$ is $22$.`, r`$n^2+n+1>500$: $n=21$ gives $463$ and $n=22$ gives $507$.`]]),
+    [false, r`The least $n$ with $\dfrac12-S_n<10^{-3}$ is $31$.`, r`$n^2+n+1>500$: $n=21$ gives $463$ and $n=22$ gives $507$.`]]),
   "mat11-ch09": st("a2-lin", r`A triangle has vertices $A(0,0)$, $B(4,0)$ and $C(1,3)$.`, [
     [true, r`Its orthocentre is $(1,1)$.`, r`The altitude from $C$ is $x=1$. $BC$ has slope $-1$, so the altitude from $A$ is $y=x$.`],
-    [true, r`Its circumradius is $\sqrt5$.`, r`The circumcentre has $x=2$ and is equally far from $A$ and $C$: $(2,1)$.`],
+    [false, r`Its circumradius is $\sqrt{10}$.`, r`The circumcentre has $x=2$ and is equally far from $A$ and $C$: $(2,1)$, so $R=\sqrt5$.`],
     [true, r`The image of $A$ in the line $BC$ is $(4,4)$.`, r`$BC$ is $x+y=4$. The foot from $A$ is $(2,2)$.`],
     [false, r`Its area is $12$.`, r`Area $=\frac12\cdot4\cdot3=6$.`]]),
   "mat12-ch11": st("a2-sp1", r`A solid has the vertices $O(0,0,0)$, $A(1,1,0)$, $B(1,0,1)$ and $C(0,1,1)$.`, [
     [true, r`All six edges have length $\sqrt2$.`, r`Any two of the points differ by 1 in exactly two coordinates.`],
     [false, r`Its volume is $\dfrac16$.`, r`$\frac16\left|\det\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}\right|=\frac26=\frac13$.`],
     [true, r`$\left(\frac12,\frac12,\frac12\right)$ is at distance $\dfrac{\sqrt3}2$ from every vertex.`, r`Each coordinate differs by $\frac12$: $\sqrt{\frac34}$.`],
-    [true, r`The foot of the perpendicular from $O$ to the face $ABC$ is $\left(\frac23,\frac23,\frac23\right)$.`, r`The solid is a regular tetrahedron, so the foot is the centroid of $ABC$.`]]),
+    [false, r`The foot of the perpendicular from $O$ to the face $ABC$ is $\left(\frac12,\frac12,\frac12\right)$.`, r`The solid is a regular tetrahedron, so the foot is the centroid of $ABC$: $\left(\frac23,\frac23,\frac23\right)$.`]]),
   "mat11-ch12": st("a2-lim", "", [
     [true, r`$\displaystyle\lim_{x\to0}\frac{\sin x-x}{x^3}=-\frac16$`, r`$\sin x=x-\frac{x^3}6+\dots$`],
-    [true, r`$\displaystyle\lim_{x\to0}(1+2x)^{3/x}=e^6$`, r`The form is $1^\infty$: $e^{\lim\frac3x\cdot2x}=e^6$.`],
+    [false, r`$\displaystyle\lim_{x\to0}(1+2x)^{3/x}=e^5$`, r`The form is $1^\infty$: $e^{\lim\frac3x\cdot2x}=e^6$.`],
     [true, r`$\displaystyle\lim_{x\to\infty}\left(\sqrt{x^2+4x}-x\right)=2$`, r`It equals $\frac{4x}{\sqrt{x^2+4x}+x}\to\frac42$.`],
     [false, r`$\displaystyle\lim_{x\to0}\frac{\sqrt{1-\cos2x}}x=\sqrt2$`, r`$\sqrt{1-\cos2x}=\sqrt2|\sin x|$. The right limit is $\sqrt2$ and the left limit $-\sqrt2$, so the limit does not exist.`]]),
   "mat11-ch13": st("a2-sta", r`Consider the observations $2,4,6,8,10$.`, [
@@ -75,10 +75,10 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`There are $36$ onto functions from $\{1,2,3,4\}$ to $\{1,2,3\}$.`, r`$3^4-3\cdot2^4+3=36$.`],
     [false, r`$f:\mathbb R\to\mathbb R$, $f(x)=\dfrac x{1+|x|}$ is onto.`, r`$|f(x)|<1$ always.`],
     [true, r`$f:\mathbb R\to\mathbb R$, $f(x)=x^3+x$ is one-one and onto.`, r`$f'(x)=3x^2+1>0$, and $f$ runs from $-\infty$ to $\infty$.`],
-    [true, r`There are $10$ functions $f:\{1,2,3\}\to\{1,2,3,4,5\}$ with $f(1)<f(2)<f(3)$.`, r`Each choice of 3 values gives one function: $\binom53$.`]]),
+    [false, r`There are $60$ functions $f:\{1,2,3\}\to\{1,2,3,4,5\}$ with $f(1)<f(2)<f(3)$.`, r`Each choice of 3 values gives one increasing function: $\binom53=10$. ($60$ counts all one-one functions.)`]]),
   "mat12-ch02": st("a2-inv", "", [
     [true, r`$2\tan^{-1}\frac13+\tan^{-1}\frac17=\frac\pi4$`, r`$2\tan^{-1}\frac13=\tan^{-1}\frac34$, and $\frac{3/4+1/7}{1-3/28}=1$.`],
-    [true, r`$\sin^{-1}(\sin3)=\pi-3$`, r`$\pi-3$ has the same sine and lies in $\left[-\frac\pi2,\frac\pi2\right]$.`],
+    [false, r`$\sin^{-1}(\sin3)=3$`, r`$3$ is outside $\left[-\frac\pi2,\frac\pi2\right]$. The angle in that range with the same sine is $\pi-3$.`],
     [true, r`$\tan^{-1}x+\tan^{-1}2x=\frac\pi4$ has exactly one real solution.`, r`$2x^2+3x-1=0$. The left side is negative for $x<0$, so only $x=\frac{\sqrt{17}-3}4$ works.`],
     [false, r`$\tan^{-1}2+\tan^{-1}3=-\frac\pi4$`, r`Both angles are positive. Here $xy>1$, so the sum is $\pi+\tan^{-1}(-1)=\frac{3\pi}4$.`]]),
   "mat12-ch04": st("a2-det", r`Consider $x+y+z=6$, $x+2y+3z=10$, $x+2y+\lambda z=\mu$.`, [
@@ -93,9 +93,9 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`For $h(x)=x^x$ with $x>0$, $h'(1)=1$.`, r`$h'=x^x(1+\ln x)$.`]]),
   "mat12-ch07": st("a2-int", "", [
     [false, r`$\displaystyle\int_0^\pi|\cos x|\,dx=0$`, r`The integrand is not negative: $2\int_0^{\pi/2}\cos x\,dx=2$.`],
-    [true, r`$\displaystyle\int_0^{\pi/2}\frac{\sqrt{\sin x}}{\sqrt{\sin x}+\sqrt{\cos x}}dx=\frac\pi4$`, r`Replace $x$ by $\frac\pi2-x$ and add: $2I=\frac\pi2$.`],
+    [false, r`$\displaystyle\int_0^{\pi/2}\frac{\sqrt{\sin x}}{\sqrt{\sin x}+\sqrt{\cos x}}dx=\frac\pi2$`, r`Replace $x$ by $\frac\pi2-x$ and add: $2I=\frac\pi2$, so $I=\frac\pi4$.`],
     [true, r`$\displaystyle\int_0^1x(1-x)^9dx=\frac1{110}$`, r`Replace $x$ by $1-x$: $\frac1{10}-\frac1{11}$.`],
-    [true, r`$\displaystyle\int_0^{\pi/4}\ln(1+\tan x)\,dx=\frac\pi8\ln2$`, r`Replace $x$ by $\frac\pi4-x$: $1+\tan x$ becomes $\frac2{1+\tan x}$, so $2I=\frac\pi4\ln2$.`]]),
+    [true, r`$\textstyle\int_0^{\pi/4}\ln(1+\tan x)\,dx=\frac\pi8\ln2$`, r`Replace $x$ by $\frac\pi4-x$: $1+\tan x$ becomes $\frac2{1+\tan x}$, so $2I=\frac\pi4\ln2$.`]]),
   "mat12-ch08": st("a2-are", "", [
     [true, r`The area between $y=x^2$ and $y=2-x$ is $\dfrac92$.`, r`They meet at $x=-2,1$: $\int_{-2}^1(2-x-x^2)dx=\frac92$.`],
     [true, r`The area between $y^2=4x$ and its latus rectum is $\dfrac83$.`, r`$2\int_0^12\sqrt x\,dx=\frac83$.`],
@@ -115,7 +115,7 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
   "phy11-ch03": st("a2-pro", r`A ball is thrown from level ground with horizontal speed $30$ m/s and vertical speed $40$ m/s ($g=10$ m/s²).`, [
     [false, r`At the top of the path the radius of curvature is $45$ m.`, r`$R=\frac{v^2}g=\frac{900}{10}=90$ m.`],
     [true, r`Its range is $240$ m.`, r`Time of flight $8$ s, $30\times8$.`],
-    [true, r`After $1$ s it moves at $45^\circ$ to the horizontal.`, r`$v_y=40-10=30=v_x$.`],
+    [false, r`After $2$ s it moves at $45^\circ$ to the horizontal.`, r`After $2$ s $v_y=20$ m/s and $v_x=30$ m/s. They are equal after $1$ s.`],
     [true, r`After $6.25$ s its velocity is perpendicular to the starting velocity.`, r`$30\cdot30+40(40-10t)=0$ gives $t=6.25$ s, before it lands.`]]),
   "phy11-ch04": st("a2-blo", r`A $2$ kg block lies on a $4$ kg block, which stands on a smooth floor. Between the blocks $\mu_s=\mu_k=0.5$. A horizontal force $F$ pulls the lower block ($g=10$ m/s²).`, [
     [true, r`The blocks move together up to $F=30$ N.`, r`Friction can give the upper block at most $a=\mu g=5$ m/s². $F=6\times5$.`],
@@ -126,11 +126,11 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`On a smooth floor the greatest compression is $0.3$ m.`, r`$\frac12\cdot2\cdot9=\frac12\cdot200x^2$.`],
     [true, r`On a smooth floor, at half of the greatest compression the block still has $75\%$ of its kinetic energy.`, r`The spring energy is $\left(\frac12\right)^2=\frac14$ of the total.`],
     [false, r`On a smooth floor its speed at a compression of $0.15$ m is $1.5$ m/s.`, r`$v=3\sqrt{0.75}=2.6$ m/s.`],
-    [true, r`If the floor under the spring has $\mu_k=0.55$, the greatest compression is $0.25$ m.`, r`$9=\frac12\cdot200(0.25)^2+0.55\cdot20\cdot0.25=6.25+2.75$.`]]),
+    [false, r`If the floor under the spring has $\mu_k=0.55$, the greatest compression is $0.2$ m.`, r`$9=\frac12\cdot200x^2+0.55\cdot20x$ gives $x=0.25$ m ($6.25+2.75$).`]]),
   "phy11-ch07": st("a2-gra", r`A satellite of mass $m$ moves in a circle at height $R$ above the Earth (radius $R$, surface gravity $g$; rotation of the Earth and air are ignored).`, [
     [true, r`Its speed is $\sqrt{\dfrac{gR}2}$.`, r`$v^2=\frac{GM}{2R}=\frac{gR^2}{2R}$.`],
     [true, r`Putting it into this orbit from rest on the ground needs energy $\dfrac34mgR$.`, r`$-\frac{mgR}4-(-mgR)$.`],
-    [true, r`Its period is $2\pi\sqrt{\dfrac{8R}g}$.`, r`$T=2\pi\sqrt{\frac{(2R)^3}{gR^2}}$.`],
+    [false, r`Its period is $2\pi\sqrt{\dfrac{2R}g}$.`, r`$T=2\pi\sqrt{\frac{(2R)^3}{gR^2}}=2\pi\sqrt{\frac{8R}g}$.`],
     [false, r`To leave the Earth from this orbit it needs $\dfrac12mgR$ more energy.`, r`Its total energy is $-\frac14mgR$, so $\frac14mgR$ is enough.`]]),
   "phy11-ch08": st("a2-ela", r`A steel wire ($Y=2\times10^{11}$ Pa) and a copper wire ($Y=1\times10^{11}$ Pa) have equal lengths and equal cross-sections. Their own weight is ignored.`, [
     [false, r`Joined end to end under a load, the copper wire has the greater stress.`, r`The same force acts on the same area: equal stress.`],
@@ -145,7 +145,7 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
   "phy11-ch10": st("a2-hea", r`$100$ g of ice at $-10\,^\circ$C is put into $100$ g of water at $50\,^\circ$C in a container that takes no heat. (Ice: $0.5$ cal/g °C; melting: $80$ cal/g.)`, [
     [false, r`All the ice melts.`, r`Cooling the water to 0 °C gives $5000$ cal. Warming and melting all the ice needs $500+8000$ cal.`],
     [true, r`The final temperature is $0\,^\circ$C.`, r`Ice and water are left together.`],
-    [true, r`About $43.8$ g of ice is left.`, r`$\frac{5000-500}{80}=56.25$ g melts.`],
+    [false, r`About $56.3$ g of ice is left.`, r`$\frac{5000-500}{80}=56.25$ g melts, so $43.75$ g is left.`],
     [true, r`At least $170$ g of water at $50\,^\circ$C would be needed to melt all the ice.`, r`$\frac{8500}{50}=170$.`]]),
   "phy11-ch13": st("a2-shm", r`A $1$ kg block on a spring of constant $100$ N/m oscillates on a smooth floor with amplitude $0.1$ m and period $T$.`, [
     [true, r`Its greatest speed is $1$ m/s.`, r`$\omega A=10\times0.1$.`],
@@ -161,17 +161,17 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`The electric field is zero at $x=2d$.`, r`$\frac{4kq}{(2d)^2}=\frac{kq}{d^2}$, in opposite directions.`],
     [false, r`The potential is zero at $x=2d$.`, r`$\frac{4kq}{2d}-\frac{kq}d=\frac{kq}d$.`],
     [true, r`The flux through a sphere that encloses both is $\dfrac{3q}{\epsilon_0}$.`, r`Gauss: net charge $3q$.`],
-    [true, r`Halfway between them the field is $\dfrac{20kq}{d^2}$.`, r`Both fields point the same way: $\frac{k(4q+q)}{(d/2)^2}$.`]]),
+    [false, r`Halfway between them the field is $\dfrac{12kq}{d^2}$.`, r`Both fields point the same way, so they add: $\frac{k(4q+q)}{(d/2)^2}=\frac{20kq}{d^2}$.`]]),
   "phy12-ch03": st("a2-cel", r`A $12$ V cell and a $6$ V cell, each of internal resistance $1\ \Omega$, are in parallel (positive poles together) across a resistor $R=4\ \Omega$.`, [
     [true, r`The current in $R$ is $2$ A.`, r`Equivalent cell: $9$ V with $0.5\ \Omega$. $\frac9{4.5}$.`],
     [true, r`The $6$ V cell is being charged.`, r`The voltage across it is $8$ V, more than its emf.`],
     [false, r`$R$ uses $18$ W.`, r`$2^2\times4=16$ W.`],
-    [true, r`To get the most power out of this pair of cells, $R$ should be $0.5\ \Omega$.`, r`The load must equal the internal resistance of the pair.`]]),
+    [false, r`To get the most power out of this pair of cells, $R$ should be $2\ \Omega$.`, r`The load must equal the internal resistance of the pair, $0.5\ \Omega$.`]]),
   "phy12-ch04": st("a2-cyc", r`A proton and an alpha particle ($4m$, $2e$) move in circles perpendicular to the same uniform magnetic field.`, [
     [true, r`With equal kinetic energies their circles have equal radii.`, r`$r=\frac{\sqrt{2mK}}{qB}$: $\frac{\sqrt4}2=1$.`],
     [false, r`With equal momenta their circles have equal radii.`, r`$r=\frac p{qB}$: the proton's is twice as large.`],
     [true, r`The alpha particle needs twice as long for one turn.`, r`$T=\frac{2\pi m}{qB}$: $\frac42$.`],
-    [true, r`If both start from rest and pass the same potential difference, the radius of the alpha particle is $\sqrt2$ times as large.`, r`$r=\frac1B\sqrt{\frac{2mV}q}$: $\sqrt{\frac42}$.`]]),
+    [false, r`If both start from rest and pass the same potential difference, the radius of the alpha particle is $2$ times as large.`, r`$r=\frac1B\sqrt{\frac{2mV}q}$: $\sqrt{\frac42}=\sqrt2$.`]]),
   "phy12-ch05": st("a2-mgn", "", [
     [false, r`A paramagnetic material warmed from $300$ K to $600$ K has twice the susceptibility.`, r`Curie's law: $\chi\propto\frac1T$, so it halves.`],
     [true, r`A thin bar magnet swings with period $T$ in a uniform field. Cut into two equal shorter magnets, each half swings with period $\dfrac T2$.`, r`Moment $\frac M2$, moment of inertia $\frac I8$: $\sqrt{\frac{1/8}{1/2}}=\frac12$.`],
@@ -181,43 +181,43 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`The rms current is $4$ A.`, r`$Z=\sqrt{30^2+40^2}=50\ \Omega$.`],
     [false, r`The average power is $800$ W.`, r`$I^2R=480$ W. $800$ W would need power factor 1; here it is $0.6$.`],
     [true, r`The rms voltage across the inductor is greater than that of the source.`, r`$4\times80=320$ V.`],
-    [true, r`The circuit resonates at $\dfrac\omega{\sqrt2}$.`, r`$\frac{X_L}{X_C}=\omega^2LC=2$, and resonance needs $\omega_0^2LC=1$.`]]),
+    [false, r`The circuit resonates at $\sqrt2\,\omega$.`, r`$\frac{X_L}{X_C}=\omega^2LC=2$, and resonance needs $\omega_0^2LC=1$: $\omega_0=\frac\omega{\sqrt2}$.`]]),
   "phy12-ch08": st("a2-emw", r`A plane electromagnetic wave in vacuum has electric field amplitude $30$ V/m.`, [
     [true, r`Its magnetic field amplitude is $10^{-7}$ T.`, r`$B_0=\frac{E_0}c$.`],
     [true, r`Its average intensity is about $1.2$ W/m².`, r`$\frac12c\epsilon_0E_0^2$.`],
-    [false, r`It presses equally hard on a fully absorbing and on a fully reflecting surface at right angles to it.`, r`Reflection turns the momentum round: $\frac{2I}c$ instead of $\frac Ic$.`],
+    [true, r`It presses twice as hard on a fully reflecting surface as on a fully absorbing one (both at right angles to it).`, r`Reflection turns the momentum round: $\frac{2I}c$ instead of $\frac Ic$.`],
     [true, r`The electric and magnetic fields carry equal average energy densities.`, r`$\frac{B_0^2}{2\mu_0}=\frac12\epsilon_0E_0^2$, because $c^2=\frac1{\mu_0\epsilon_0}$.`]]),
   "phy12-ch11": st("a2-pho", r`Light of wavelength $248$ nm falls on a metal of work function $2$ eV ($hc=1240$ eV nm).`, [
     [true, r`The fastest electrons have $3$ eV.`, r`$\frac{1240}{248}-2=3$.`],
     [true, r`Light of wavelength above $620$ nm frees no electrons.`, r`$\frac{1240}2=620$ nm.`],
-    [true, r`The fastest electrons have a de Broglie wavelength of about $0.71$ nm.`, r`$\frac{1.227}{\sqrt3}$ nm.`],
+    [false, r`The fastest electrons have a de Broglie wavelength of about $1.23$ nm.`, r`$\frac{1.227}{\sqrt3}=0.71$ nm.`],
     [false, r`With half the intensity the stopping potential is $1.5$ V.`, r`The stopping potential depends on the frequency only: it stays $3$ V.`]]),
   "phy12-ch13": st("a2-nuc", r`A radioactive sample has a half-life of $10$ days.`, [
     [true, r`After $30$ days $12.5\%$ of the nuclei are left.`, r`$\left(\frac12\right)^3$.`],
     [false, r`In the first $5$ days $25\%$ of the nuclei decay.`, r`$1-2^{-1/2}=29\%$; decay is faster at the start.`],
     [true, r`The mean life is about $14.4$ days.`, r`$\frac{10}{\ln2}$.`],
-    [true, r`A nucleus that is still there after $20$ days decays in the next $10$ days with probability $\dfrac12$.`, r`Nuclei do not age.`]]),
+    [false, r`A nucleus that is still there after $20$ days decays in the next $10$ days with probability more than $\dfrac12$.`, r`Nuclei do not age: the probability is exactly $\frac12$ for every 10 days.`]]),
   "phy12-ch14": st("a2-zen", r`A $12$ V source feeds a Zener diode ($V_Z=8$ V) through $250\ \Omega$. A load $R_L$ is in parallel with the diode, which is reverse-biased.`, [
     [false, r`For $R_L=1\ \text{k}\Omega$ the diode uses $128$ mW.`, r`Its current is $16-8=8$ mA, so $64$ mW.`],
     [true, r`For $R_L=1\ \text{k}\Omega$ the diode current is $8$ mA.`, r`$\frac{4\text{ V}}{250\ \Omega}=16$ mA in all; the load takes $8$ mA.`],
-    [true, r`For $R_L=400\ \Omega$ the load voltage is below $8$ V.`, r`Without the diode: $12\cdot\frac{400}{650}=7.4$ V, too little for breakdown.`],
+    [false, r`For $R_L=400\ \Omega$ the load voltage is $8$ V.`, r`Without the diode: $12\cdot\frac{400}{650}=7.4$ V, too little for breakdown. So it stays $7.4$ V.`],
     [true, r`The load voltage stays at $8$ V only for $R_L\ge500\ \Omega$.`, r`The load may take at most $16$ mA: $\frac8{0.016}$.`]]),
 
   "che11-ch01": st("a2-mol", r`$10$ g of $\ce{CaCO3}$ ($100$ g/mol) is put into $100$ mL of $1$ M $\ce{HCl}$. The volume of the solution does not change.`, [
     [true, r`$5$ g of $\ce{CaCO3}$ is left at the end.`, r`$\ce{CaCO3 + 2HCl -> CaCl2 + H2O + CO2}$. $0.1$ mol $\ce{HCl}$ uses $0.05$ mol $\ce{CaCO3}$.`],
-    [true, r`$2.2$ g of $\ce{CO2}$ forms.`, r`$0.05\times44$.`],
+    [false, r`$4.4$ g of $\ce{CO2}$ forms.`, r`$0.05\times44=2.2$ g.`],
     [false, r`At the end the solution is $1$ M in $\ce{Cl-}$ and $1$ M in $\ce{Ca^2+}$.`, r`$\ce{Cl-}$ stays $1$ M, but $\ce{Ca^2+}$ is $\frac{0.05}{0.1}=0.5$ M.`],
     [true, r`Another $100$ mL of the same acid would just dissolve the rest.`, r`$0.05$ mol $\ce{CaCO3}$ needs $0.1$ mol $\ce{HCl}$.`]]),
   "che11-ch03": st("a2-per", "", [
     [false, r`The second ionisation enthalpy of $\ce{Na}$ is lower than that of $\ce{Mg}$.`, r`$\ce{Na+}$ has a noble-gas shell, so its next electron is very hard to remove.`],
-    [true, r`The first ionisation enthalpy of $\ce{N}$ is higher than that of $\ce{O}$.`, r`$\ce{N}$ has a half-filled $2p$ level; $\ce{O}$ has a pair there.`],
+    [false, r`The first ionisation enthalpy of $\ce{N}$ is lower than that of $\ce{O}$.`, r`It is higher: $\ce{N}$ has a half-filled $2p$ level, and $\ce{O}$ has a pair there.`],
     [true, r`$\ce{Al^3+}<\ce{Mg^2+}<\ce{Na+}<\ce{F-}<\ce{O^2-}$ in size.`, r`All have 10 electrons; more protons make the ion smaller.`],
     [true, r`$\ce{Cl}$ gives out more energy than $\ce{F}$ when it takes up an electron.`, r`In the small $\ce{F}$ atom the new electron is pushed away strongly.`]]),
   "che11-ch07": st("a2-red", "", [
     [true, r`In acid, $1$ mol $\ce{MnO4-}$ oxidises $5$ mol $\ce{Fe^2+}$.`, r`$\ce{Mn}$ goes from $+7$ to $+2$.`],
     [true, r`In acid, $1$ mol $\ce{Cr2O7^2-}$ oxidises $6$ mol $\ce{Fe^2+}$.`, r`Two $\ce{Cr}$ go from $+6$ to $+3$.`],
     [false, r`In neutral solution $\ce{MnO4-}$ turns into $\ce{MnO2}$ and takes up $5$ electrons.`, r`$+7$ to $+4$: $3$ electrons.`],
-    [true, r`$20$ mL of $0.02$ M $\ce{KMnO4}$ in acid just oxidises $20$ mL of $0.1$ M $\ce{FeSO4}$.`, r`$0.4$ mmol $\times5=2$ mmol.`]]),
+    [false, r`$20$ mL of $0.02$ M $\ce{KMnO4}$ in acid just oxidises $20$ mL of $0.2$ M $\ce{FeSO4}$.`, r`$0.4$ mmol $\ce{MnO4-}$ oxidises $2$ mmol $\ce{Fe^2+}$, but there are $4$ mmol.`]]),
   "che11-ch08": st("a2-goc", "", [
     [true, r`In $\ce{(CH3)3C+}$ nine $\ce{C-H}$ bonds can take part in hyperconjugation.`, r`Three $\ce{CH3}$ groups next to the charged carbon.`],
     [false, r`There are $6$ structural isomers of $\ce{C4H10O}$.`, r`Four alcohols and three ethers: $7$.`],
@@ -226,7 +226,7 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
   "che11-ch09": st("a2-hyd", "", [
     [true, r`2-Methylbut-2-ene and $\ce{HBr}$ give mainly a product that is not chiral.`, r`Markovnikov: 2-bromo-2-methylbutane, whose central carbon carries two $\ce{CH3}$.`],
     [true, r`2-Methylbut-2-ene and $\ce{HBr}$ with a peroxide give mainly a product with a chiral carbon.`, r`2-Bromo-3-methylbutane: $\ce{C2}$ carries $\ce{H}$, $\ce{Br}$, $\ce{CH3}$ and $\ce{CH(CH3)2}$.`],
-    [true, r`Chlorination of 2-methylbutane gives $4$ monochloro products, not counting stereoisomers.`, r`It has four kinds of carbon that carry $\ce{H}$.`],
+    [false, r`Chlorination of 2-methylbutane gives $3$ monochloro products, not counting stereoisomers.`, r`It has four kinds of carbon that carry $\ce{H}$: $4$ products.`],
     [false, r`Counting stereoisomers, these monochloro products are $5$.`, r`1-Chloro-2-methylbutane and 2-chloro-3-methylbutane are chiral (2 each), the other two are not: $6$.`]]),
   "che12-ch04": st("a2-dbl", "", [
     [true, r`$\ce{Sc^3+}$ and $\ce{Zn^2+}$ are colourless in water.`, r`$d^0$ and $d^{10}$: no $d$–$d$ change is possible.`],
@@ -236,7 +236,7 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
   "che12-ch06": st("a2-hal", "", [
     [false, r`In an $S_N2$ reaction with $\ce{OH-}$, (R)-2-bromobutane gives an optically inactive product.`, r`Every molecule is turned over (inversion), so the product is one optically active alcohol.`],
     [true, r`$S_N2$ rates fall in the order $\ce{CH3Br}$, $\ce{C2H5Br}$, $\ce{(CH3)2CHBr}$.`, r`Larger groups block the attack from behind.`],
-    [true, r`2-Bromobutane with alcoholic $\ce{KOH}$ can give three alkenes, counting stereoisomers.`, r`But-1-ene, cis-but-2-ene and trans-but-2-ene.`],
+    [false, r`2-Bromobutane with alcoholic $\ce{KOH}$ can give only two alkenes, counting stereoisomers.`, r`But-1-ene, cis-but-2-ene and trans-but-2-ene: three.`],
     [true, r`A nitro group in the para position makes chlorobenzene react faster with $\ce{OH-}$.`, r`It holds the negative charge of the intermediate.`]]),
   "che12-ch07": st("a2-alc", "", [
     [true, r`With Lucas reagent, 2-methylpropan-2-ol reacts faster than butan-2-ol.`, r`It goes through a tertiary carbocation.`],
@@ -252,10 +252,10 @@ export const ADVANCED_SET2: Record<string, Practice[]> = {
     [true, r`In water the basic strength is $\ce{(C2H5)2NH}>\ce{(C2H5)3N}>\ce{C2H5NH2}$.`, r`The electron-giving groups and the water around the ion act together; p$K_b$ is $3.00,\ 3.25,\ 3.29$.`],
     [false, r`Aniline can be made by the Gabriel synthesis.`, r`Aryl halides do not react with the phthalimide ion by $S_N2$.`],
     [true, r`Aniline is a weaker base than ammonia.`, r`The lone pair is shared with the ring.`],
-    [true, r`There are four amines $\ce{C3H9N}$.`, r`Two primary, one secondary, one tertiary.`]]),
+    [false, r`There are three amines $\ce{C3H9N}$.`, r`Two primary, one secondary, one tertiary: four.`]]),
   "che12-ch10": st("a2-bio", "", [
     [true, r`Glycine, alanine and valine, each used once, can form $6$ different tripeptides.`, r`The order counts: $3!$.`],
-    [true, r`Open-chain glucose has $4$ chiral carbons.`, r`$\ce{C2}$ to $\ce{C5}$.`],
+    [false, r`Open-chain glucose has $5$ chiral carbons.`, r`$\ce{C2}$ to $\ce{C5}$: four.`],
     [true, r`Glycine (p$K_a$ $2.34$ and $9.60$) has its isoelectric point at about pH $5.97$.`, r`The average of the two values.`],
     [false, r`Sucrose reduces Fehling's solution.`, r`Both anomeric carbons are used in the link between the rings.`]]),
   "che11-x11": st("a2-pb1", "", [
