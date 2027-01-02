@@ -2,6 +2,7 @@ import Link from "next/link";
 import { t, tf, type Lang } from "@/lib/i18n";
 import type { ChapterStat } from "@/lib/jee/progress";
 import { ncertPdfUrl } from "@/lib/ncertText";
+import { JEE_NOTE_IDS } from "@/content/jee";
 import { linkCls } from "@/app/ui";
 
 /** Chapters with how often JEE Main asked them, the student's own result, and links to read and practise. */
@@ -24,6 +25,11 @@ export function ChapterLinks({ lang, chapters, showSubject = true }: { lang: Lan
               <Link href={`/tests/new?chapter=${c.id}`} className={linkCls}>
                 {t(lang, "planPractice")}
               </Link>
+              {JEE_NOTE_IDS.has(c.id) && (
+                <Link href={`/notes/${c.id}`} className={linkCls}>
+                  {t(lang, "jnRead")}
+                </Link>
+              )}
               {book && (
                 <a href={book} target="_blank" rel="noopener noreferrer" className={linkCls}>
                   {t(lang, "jeeReadBook")}

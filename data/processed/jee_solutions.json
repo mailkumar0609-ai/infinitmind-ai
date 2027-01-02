@@ -1,0 +1,172 @@
+[
+ {
+  "id": "2026_JEE-Main_0408-S2_q24",
+  "answer": "18",
+  "body": "1. Let $M(h,k)$ be the foot of the perpendicular. The chord is $hx+ky=h^2+k^2=p$.\n2. Make the circle homogeneous: $x^2+y^2-(6x+8y)\\frac{hx+ky}p-11\\frac{(hx+ky)^2}{p^2}=0$.\n3. Right angle at the origin: coefficient of $x^2$ + coefficient of $y^2$ $=0$. So $2-\\frac{6h+8k}p-\\frac{11}p=0$.\n4. With $p=h^2+k^2$: $h^2+k^2-3h-4k-\\frac{11}2=0$.\n5. $\\alpha=3,\\ \\beta=4,\\ \\gamma=\\frac{11}2$, so $\\alpha+\\beta+2\\gamma=18$.\nAnswer: 18"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q20",
+  "answer": "B",
+  "body": "1. Major axis along $y$: $f(3a+15)>f(a^2+7a+3)$.\n2. $f$ is decreasing, so $3a+15<a^2+7a+3$.\n3. $a^2+4a-12>0$, that is $(a+6)(a-2)>0$. So $a<-6$ or $a>2$.\n4. The set is $\\mathbb R-[-6,2]$ and $\\alpha^2+\\beta^2=36+4=40$.\nAnswer: (B)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q13",
+  "answer": "18",
+  "body": "1. Ellipse: $c^2=18-12=6$ and $e=\\sqrt{\\frac6{18}}=\\frac1{\\sqrt3}$.\n2. Hyperbola: $e=\\sqrt3$, $c=\\sqrt6$, so $a^2=2$, $b^2=4$: $2x^2-y^2=4$.\n3. Put $x^2=\\sqrt5y$: $y^2-2\\sqrt5y+4=0$, so $y=\\sqrt5\\pm1$ and $x^2=5\\pm\\sqrt5$.\n4. $d^2=(y_1-y_2)^2+(x_1-x_2)^2=4+\\left(10-2\\sqrt{25-5}\\right)=14-4\\sqrt5$.\n5. $a=14,\\ b=-4$, so $a-b=18$.\nAnswer: 18"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q2",
+  "answer": "C",
+  "body": "1. $4a=16$, so $a=4$. $(64,32)=(4t^2,8t)$ gives $t=4$, and the slope of $T$ is $\\frac1t$.\n2. Perpendicular tangents: $t\\,t_1=-1$, so $t_1=-\\frac14$ and $x_1=4t_1^2=\\frac14$.\n3. Distance from the focus $=x_1+a=\\frac14+4=\\frac{17}4$.\nAnswer: (C)"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q21",
+  "answer": "2",
+  "body": "1. $2x^2+5x+3=(2x+3)(x+1)$ and $x^2+2x+1=(x+1)^2$.\n2. Let $t=\\log_{x+1}(2x+3)$. The equation becomes $1+t=4-\\frac2t$, so $t^2-3t+2=0$.\n3. $t=1$: $2x+3=x+1$ gives $x=-2$. The base would be negative, so reject it.\n4. $t=2$: $2x+3=(x+1)^2$ gives $x^2=2$. Only $x=\\sqrt2$ keeps $x+1>0$.\n5. The sum of squares is $2$.\nAnswer: 2"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q2",
+  "answer": "B",
+  "body": "1. The first is a circle with centre $(4,8)$ and radius $\\sqrt{10}$.\n2. The second is an ellipse with foci $(3,5)$ and $(5,11)$. Its centre is also $(4,8)$.\n3. $2c=\\sqrt{4+36}=2\\sqrt{10}$ and $2a=4\\sqrt5$, so $b^2=20-10=10$.\n4. The circle's radius equals the half minor axis $b=\\sqrt{10}$, so they touch only at the two ends of the minor axis.\nAnswer: (B)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q6",
+  "answer": "A,B,C",
+  "body": "1. The roots are integers, so $b=ka$ with $k$ an integer. AP gives $c=2b-a=(2k-1)a$.\n2. The equation is $x^2+kx+(2k-1)=0$. Its discriminant must be a square: $(k-4)^2-12=m^2$.\n3. $(k-4-m)(k-4+m)=12$ with both factors even: $2\\times6$, so $k=8$.\n4. $x^2+8x+15=0$: roots $-3$ and $-5$. So $b=8a$ and $c=15a$.\n5. (A) $c-b=7a$: true. (B) both roots odd: true. (C) $c=15$ gives $a=1,b=8$: true. (D) $3$ is not a root: false.\nAnswer: A,B,C"
+ },
+ {
+  "id": "2026_JEE-Advanced_P1_q13",
+  "answer": "C",
+  "body": "1. (P) $\\alpha+1=-\\alpha^2$, so $(\\alpha+1)^{2026}=\\alpha^{4052}=\\alpha^2$ and its inverse is $\\alpha$. The roots stay $\\omega,\\omega^2$: equation (1).\n2. (Q) $(\\alpha+1)^{2027}=-\\alpha^{4054}=-\\alpha$; the inverse is $-\\alpha^2$. Roots $-\\omega,-\\omega^2$: equation (2).\n3. (R) $\\gamma=-\\omega$ gives $\\gamma-1=\\omega^2$, and $(\\omega^2)^{2026}=\\omega^2$ with inverse $\\omega$. The sum is $\\omega+\\omega^2=-1$: (4).\n4. (S) Let $u=x+1$: $u^2-u-1=0$. Then $v=\\frac1u$ has sum $-1$ and product $-1$, so $v_1^3+v_2^3=(-1)^3-3(-1)(-1)=-4$: (5).\nAnswer: (C)"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q22",
+  "answer": "12",
+  "body": "1. With $A=x+\\frac\\pi3$ and $B=x-\\frac\\pi3$: $\\cot(A-B)=\\frac{\\cot A\\cot B+1}{\\cot B-\\cot A}$ and $A-B=\\frac{2\\pi}3$.\n2. So the integrand is $-\\frac1{\\sqrt3}\\left[\\cot\\left(x-\\frac\\pi3\\right)-\\cot\\left(x+\\frac\\pi3\\right)\\right]$.\n3. The integral is $-\\frac1{\\sqrt3}\\left[\\ln\\left|\\frac{\\sin(x-\\pi/3)}{\\sin(x+\\pi/3)}\\right|\\right]$ from $\\frac\\pi6$ to $\\frac\\pi4$.\n4. At $\\frac\\pi4$ the ratio is $\\tan15^\\circ=2-\\sqrt3$; at $\\frac\\pi6$ it is $\\frac12$. The log is $\\ln(4-2\\sqrt3)=2\\ln(\\sqrt3-1)$.\n5. $\\alpha=-\\frac2{\\sqrt3}$, so $9\\alpha^2=12$.\nAnswer: 12"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q16",
+  "answer": "C",
+  "body": "1. $x^4+x^2+1=(x^2+x+1)(x^2-x+1)$ and $(x+1)(x^2-x+1)=x^3+1$.\n2. The integrand becomes $\\frac{\\sqrt x}{\\sqrt{x^3+1}}$.\n3. Put $u=x^{3/2}$: $\\frac23\\int_0^{2\\sqrt2}\\frac{du}{\\sqrt{u^2+1}}=\\frac23\\ln\\left(u+\\sqrt{u^2+1}\\right)$.\n4. At $u=2\\sqrt2$ this is $\\frac23\\ln(3+2\\sqrt2)$.\nAnswer: (C)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q4",
+  "answer": "B",
+  "body": "1. Replace $x$ by $2-x$: $\\frac1{3^{2-x}+3}=\\frac{3^x}{3(3+3^x)}$.\n2. Add the two forms: $\\frac1{3^x+3}+\\frac{3^x}{3(3^x+3)}=\\frac13$.\n3. $2I=\\int_0^2\\frac13dx=\\frac23$, so $I=\\frac13$.\nAnswer: (B)"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q47",
+  "answer": "203",
+  "body": "1. Resolving limit: $\\theta=\\frac{1.22\\lambda}a$.\n2. $a=\\frac{1.22\\times500\\times10^{-9}}{3\\times10^{-7}}=2.033$ m.\n3. To the nearest integer, $203$ cm.\nAnswer: 203"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q42",
+  "answer": "A",
+  "body": "1. The normal is along $\\hat j$, so the sine is (part along $\\hat i$) ÷ (length).\n2. $\\sin\\alpha=\\frac2{\\sqrt{13}}$ and $\\sin\\beta=\\frac C{\\sqrt{C^2+16}}$.\n3. Snell: $\\frac2{\\sqrt{13}}=1.5\\frac C{\\sqrt{C^2+16}}$, so $\\frac{C^2}{C^2+16}=\\frac{16}{117}$.\n4. $C^2=\\frac{256}{101}$ and $C\\approx1.6$.\nAnswer: (A)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q30",
+  "answer": "60",
+  "body": "1. The reflected ray has only one direction of vibration, so the ray meets the last surface at the Brewster angle.\n2. That surface is between water and $n_p$: $\\tan\\theta=\\frac{4/\\sqrt3}{4/3}=\\sqrt3$, so $\\theta=60^\\circ$ in water.\n3. In parallel layers $n\\sin\\theta$ does not change. The first medium is also water, so $i=60^\\circ$.\nAnswer: 60"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q23",
+  "answer": "A,C,D",
+  "body": "1. The mirror is at right angles to both inner faces, so the ray meets prism 2 at the angle at which it left prism 1: $i_2=e_1$.\n2. At minimum deviation $\\sin e_1=n_1\\sin\\frac{A_1}2$ and $\\sin i_2=n_2\\sin\\frac{A_2}2$.\n3. (A) Both at minimum deviation: $\\frac{n_2}{n_1}=\\frac{\\sin(A_1/2)}{\\sin(A_2/2)}$. True.\n4. (B) Prism 2 at minimum deviation fixes $i_2=e_1$, not $i_1$. False.\n5. (C) The lines that make $\\theta$ are the **bisectors** of $A_1$ and $A_2$ (they meet the bases at right angles). Each makes $\\frac A2$ with the upright faces, so $\\theta=\\frac{A_1+A_2}2$. For thin prisms $A=\\frac{\\delta_m}{n-1}$, which gives the formula. True.\n6. (D) Prism 1 at minimum deviation: $\\sin i_2=\\sin e_1=n_1\\sin\\frac{A_1}2$. True.\nAnswer: A,C,D"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q32",
+  "answer": "B",
+  "body": "1. Friction slows the motion: $v=v_0-\\mu gt$.\n2. It speeds up the spin: $\\alpha=\\frac{\\mu MgR}{MR^2/2}=\\frac{2\\mu g}R$, so $\\omega R=\\frac{v_0}4+2\\mu gt$.\n3. Rolling starts when $v=\\omega R$: $3\\mu gt=\\frac34v_0$.\n4. $t=\\frac{v_0}{4\\mu g}=\\frac{49}{4\\times0.25\\times9.8}=5$ s.\nAnswer: (B)"
+ },
+ {
+  "id": "2026_JEE-Main_0406-S2_q32",
+  "answer": "C",
+  "body": "1. Equal masses: $\\vec v_{cm}=\\frac{4\\hat i+4\\hat j}2=2\\hat i+2\\hat j$.\n2. $\\vec a_{cm}=\\frac{6\\hat i+6\\hat j}2=3\\hat i+3\\hat j$.\n3. The acceleration is along the velocity, so the path is a straight line.\nAnswer: (C)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q35",
+  "answer": "0.14..0.16",
+  "body": "1. The hinge pushes during the blow, so use angular momentum about $C$. About $C$, $P$ is at $x=0.2\\sin45^\\circ=0.1414$ m and $0.2(1+\\cos45^\\circ)=0.3414$ m below.\n2. Before: $0.02\\times100\\times0.3414=0.6828$. After (particle): $0.02\\times90\\times0.1414=0.2546$, in the same sense.\n3. The disc gets $L=0.4283\\ \\mathrm{kg\\,m^2/s}$.\n4. $I_C=\\frac32MR^2=0.06$, so its energy is $\\frac{L^2}{2I}=1.53$ J.\n5. $Mgh=1.53$ gives $h\\approx0.153$ m. This is below $2R$, so it is possible.\nAnswer: 0.153"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q22",
+  "answer": "A",
+  "body": "1. Circular orbit: $\\frac{\\ell^2}{mr_0^3}=\\frac k{r_0^2}$, so $r_0=\\frac{\\ell^2}{mk}$.\n2. Radial force with fixed $\\ell$: $F(r)=\\frac{\\ell^2}{mr^3}-\\frac k{r^2}$.\n3. Near $r_0$: $F'(r_0)=-\\frac{3\\ell^2}{mr_0^4}+\\frac{2k}{r_0^3}=-\\frac k{r_0^3}$.\n4. $T=2\\pi\\sqrt{\\frac{mr_0^3}k}=\\frac{2\\pi\\ell^3}{mk^2}$.\nAnswer: (A)"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q48",
+  "answer": "2",
+  "body": "1. $T=\\frac{2\\pi m}{qB}=\\frac{2\\pi\\times5\\times10^{-6}}{5\\pi\\times10^{-6}\\times0.1}=20$ s.\n2. Only the part of the velocity along $\\vec B$ moves it along $\\hat k$: $2\\times10^{-2}$ m/s.\n3. In 5 turns ($100$ s): $\\alpha=2\\times10^{-2}\\times100=2$ m.\nAnswer: 2"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q39",
+  "answer": "D",
+  "body": "1. $\\vec M=I\\pi r^2\\hat n=100\\sqrt2\\times3.14\\times4\\times10^{-4}\\times\\frac{\\hat i+\\hat k}{\\sqrt2}=0.1256(\\hat i+\\hat k)$.\n2. $(\\hat i+\\hat k)\\times(3\\hat i+2\\hat k)=-2\\hat j+3\\hat j=\\hat j$.\n3. $\\vec\\tau=0.1256\\times4\\times10^{-3}\\hat j=5024\\times10^{-7}\\hat j$.\nAnswer: (D)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q24",
+  "answer": "A,C",
+  "body": "1. $\\frac qm=1$ C/kg. Gravity acts along $-\\hat j$ all the time; $\\vec B$ is along $\\hat j$, so it never changes the vertical motion.\n2. Vertical: $y=2t-5t^2$. At $0.3$ s: $0.15$ m, so (A) is true. At $0.4$ s: $0$, so (B) is false.\n3. At $0.35$ s: $y=0.0875$ m, so (D) is false.\n4. At $0.2$ s: $v_x=1+1\\times0.2=1.2$ m/s. Then $r=\\frac{v_x}{(q/m)B}=\\frac{1.2}6=0.2$ m, so (C) is true.\nAnswer: A,C"
+ },
+ {
+  "id": "2026_JEE-Advanced_P1_q28",
+  "answer": "0.50",
+  "body": "1. Magnetic moment of a spinning charge: $M=\\frac\\omega2\\int r^2dq$.\n2. On the curved face the area up to radius $r$ grows as $r^2$, so $dq=\\frac{2Qr\\,dr}{R^2}$.\n3. $\\int_0^Rr^2dq=\\frac{QR^2}2$, so $M=\\frac{QR^2\\omega}4$.\n4. Far on the axis: $B=\\frac{\\mu_0}{4\\pi}\\frac{2M}{z^3}=\\frac{\\mu_0}{4\\pi}\\frac{QR^2\\omega}{2z^3}$.\n5. $n=0.5$. It does not depend on $h$.\nAnswer: 0.5"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q65",
+  "answer": "B",
+  "body": "1. The optically active product P is 2-chlorobutane, $\\ce{CH3-CHCl-CH2-CH3}$.\n2. A second Cl can go to C1, C2, C3 or C4.\n3. This gives 1,2-, 2,2-, 2,3- and 1,3-dichlorobutane: 4 compounds.\nAnswer: (B)"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q62",
+  "answer": "C",
+  "body": "1. The liquid with the higher boiling point turns back to liquid first. Statement I is true.\n2. The vapour that goes up becomes richer in the **lower** boiling (more volatile) part. Statement II is false.\nAnswer: (C)"
+ },
+ {
+  "id": "2024_JEE-Advanced_P2_q41",
+  "answer": "B,D",
+  "body": "1. Count the oxygen with sulphur at $+6$. Extra oxygen means an $\\ce{O-O}$ link.\n2. $\\ce{H2S2O8}$: two $\\ce{SO3H}$ groups joined by $\\ce{-O-O-}$. It has a peroxide link.\n3. $\\ce{H2SO5}$: one $\\ce{-O-O-H}$ group. It has a peroxide link.\n4. $\\ce{H2S2O7}$ has $\\ce{S-O-S}$ and $\\ce{H2S2O5}$ has $\\ce{S-S}$. No peroxide link.\nAnswer: B,D"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q71",
+  "answer": "6",
+  "body": "1. Paramagnetic: $\\ce{[MnBr4]^2-}$ ($d^5$, 5 unpaired), $\\ce{[NiCl4]^2-}$ ($d^8$ tetrahedral, 2), $\\ce{[CoF6]^3-}$ ($d^6$ weak, 4), $\\ce{[Mn(CN)6]^3-}$ ($d^4$ strong, 2), $\\ce{[Ti(CN)6]^3-}$ ($d^1$, 1), $\\ce{[Cu(H2O)6]^2+}$ ($d^9$, 1).\n2. Diamagnetic: $\\ce{[Ni(CN)4]^2-}$ (square planar), $\\ce{[Ni(CO)4]}$ ($d^{10}$), $\\ce{[Fe(CN)6]^4-}$ and $\\ce{[Co(C2O4)3]^3-}$ ($d^6$ strong).\n3. The number is 6.\nAnswer: 6"
+ },
+ {
+  "id": "2026_JEE-Main_0406-S2_q71",
+  "answer": "5",
+  "body": "1. The compound is $\\ce{[Cr(H2O)4Cl2]Cl}$.\n2. Only the chloride outside the bracket reacts: 1 mol $\\ce{AgCl}$ for each mol.\n3. Moles $=0.1\\times0.05=5\\times10^{-3}$.\nAnswer: 5"
+ },
+ {
+  "id": "2026_JEE-Advanced_P2_q49",
+  "answer": "6",
+  "body": "1. Each of the 8 faces takes one corner from each of the three axes.\n2. cis-$\\ce{[Co(NH3)4Cl2]+}$: the two Cl are on different axes, so they share 2 faces. The third corner is N in both: 2 faces.\n3. mer-$\\ce{[Co(NH3)3Cl3]}$: one axis is Cl–Cl, one is Cl–N, one is N–N. For one N and two Cl choose Cl (2 ways), Cl (1 way), N (2 ways): 4 faces.\n4. Total $=6$.\nAnswer: 6"
+ },
+ {
+  "id": "2026_JEE-Advanced_P1_q42",
+  "answer": "8",
+  "body": "1. Glycinate binds through N and O, so its two ends differ. The other two ligands can be placed in 2 ways.\n2. $\\ce{NCS-}$ can bind through N or S, and $\\ce{NO2-}$ through N or O: $2\\times2=4$ ways.\n3. Total $=2\\times4=8$. Square planar forms have a mirror plane, so there are no optical isomers.\nAnswer: 8"
+ },
+ {
+  "id": "2026_JEE-Main_0408-S2_q74",
+  "answer": "1126",
+  "body": "1. $\\Delta H=2\\Delta_fH(\\ce{H2O})+2\\Delta_fH(\\ce{SO2})-2\\Delta_fH(\\ce{H2S})$; $\\ce{O2}$ is an element, so $0$.\n2. $=2(-286.0)+2(-297.0)-2(-20.1)=-1166+40.2$.\n3. $=-1125.8$ kJ, so the size is $1126$.\nAnswer: 1126"
+ },
+ {
+  "id": "2026_JEE-Main_0406-S2_q54",
+  "answer": "C",
+  "body": "1. Isothermal: $\\Delta U=0$, so $q=-w$.\n2. Reversible expansion: $q=nRT\\ln\\frac{V_2}{V_1}$ (II).\n3. Free expansion: $w=0$, so $q=0$ (I).\n4. Irreversible compression: work against a constant $p_{ext}$ (III).\n5. Reversible cycle: $\\frac{q_{rev}}T$ adds up to $0$ (IV).\nAnswer: (C)"
+ },
+ {
+  "id": "2026_JEE-Advanced_P1_q33",
+  "answer": "B",
+  "body": "1. $nRT=0.5\\times R\\times600=300R$, and the gas pressure equals the outside pressure at the end of each step.\n2. Work on the gas: $W=300R\\left[P\\left(\\frac12-\\frac1P\\right)+8\\left(\\frac1P-\\frac18\\right)\\right]=300R\\left[\\frac P2+\\frac8P-2\\right]$.\n3. This is least when $\\frac P2=\\frac8P$, so $P=4$ bar (the geometric mean of 2 and 8).\n4. $W=300R(2+2-2)=600R$.\nAnswer: (B)"
+ },
+ {
+  "id": "2025_JEE-Advanced_P1_q43",
+  "answer": "-29.95..-29.8|29.8..29.95",
+  "body": "1. $144$ g of water is $8$ mol: $\\ce{2H2O(l) -> 2H2(g) + O2(g)}$ gives $8+4=12$ mol of gas.\n2. At constant pressure the size of the work is $\\Delta n_gRT=12\\times8.3\\times300=29880$ J.\n3. $29.88$ kJ. (IIT also accepted $-29.88$, the work done **on** the gas.)\nAnswer: 29.88"
+ }
+]

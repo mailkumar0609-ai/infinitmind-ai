@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { jeeSolution } from "@/lib/jee/solutions";
+import { MathText } from "@/app/MathText";
 import { QuestionPicture } from "@/app/QuestionPicture";
 import { numericKeyText, parseNumericKey } from "@/lib/numericAnswer";
 import { SUBJECTS, subjectOrder, type SubjectId } from "@/config/neetPattern";
@@ -427,13 +429,13 @@ function ReviewItem(props: { q: ReviewQuestion; lang: Lang; attemptId: string; m
           </p>
         </div>
       )}
-      {sol && sol.answer === q.answer && (
+      {sol && sol.answer === keyText(q) && (
         <details open={q.outcome !== "correct"} className="ml-6 rounded-md border border-emerald-200 bg-emerald-50/60 p-2 dark:border-emerald-900 dark:bg-emerald-950/30">
           <summary className="cursor-pointer text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-            {t(lang, sol.calc ? "solCalcTitle" : "solConceptTitle")} · ✓ {t(lang, sol.calc ? "solCalcChecked" : "solConceptChecked")}
+            {t(lang, sol.calc || sol.official ? "solCalcTitle" : "solConceptTitle")} · ✓ {t(lang, sol.official ? "solJeeChecked" : sol.calc ? "solCalcChecked" : "solConceptChecked")}
             {sol.lang !== lang && ` · ${t(lang, "solInEnglish")}`}
           </summary>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{sol.body}</p>
+          {sol.official ? <MathText className="mt-2 text-sm leading-relaxed">{sol.body}</MathText> : <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{sol.body}</p>}
           {sol.sources.length > 0 && (
             <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               NCERT: {sol.sources.map((x) => `[${x.n}] ${x.heading ?? ""}`).join(" · ")}
@@ -507,17 +509,26 @@ function ExamSkillsCard({ lang, sk, strategy }: { lang: Lang; sk: SkillMarks; st
   );
 }
 
+/** The official key as stored with a solution: "B", "18", "0.14..0.16" or "A,C|A". */
+const keyText = (q: ReviewQuestion) => q.answer ?? q.numericKey ?? q.multiKey?.map((s) => s.join(",")).join("|");
+
 interface Solution {
   body: string;
   answer: string;
   lang: string;
   calc: boolean;
+  /** JEE solution written for a picture question and checked against the official key (text with $maths$). */
+  official: boolean;
   sources: { n: number; heading: string | null }[];
 }
 
 /** Live worked solutions for these questions (RLS: live ones only), in the student's language, else English. */
 async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, Solution>> {
   const out = new Map<string, Solution>();
+  for (const id of ids) {
+    const s = jeeSolution(id);
+    if (s) out.set(id, { body: s.body, answer: s.answer, lang: "en", calc: false, official: true, sources: [] });
+  }
   if (!ids.length) return out;
   const { data } = await (await getSupabaseServer()).from("question_explanations").select("question_id, lang, answer, body, sources, checked_by").in("question_id", ids).is("withdrawn_at", null);
   for (const r of data ?? []) {
@@ -528,6 +539,7 @@ async function workedSolutions(ids: string[], lang: Lang): Promise<Map<string, S
       answer: r.answer as string,
       lang: r.lang as string,
       calc: String(r.checked_by ?? "").startsWith("code:"),
+      official: false,
       sources: ((r.sources as { n: number; heading: string | null }[]) ?? []).map((x) => ({ n: x.n, heading: x.heading })),
     });
   }

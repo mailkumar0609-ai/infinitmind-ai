@@ -3253,3 +3253,17 @@ upload them); the student picks NEET or JEE at signup.
   list does not explain them. NTA's shift-wise notice of 23 April 2026 could not be opened.
 - Each year: add the new round to `ROUNDS` / `FILES`, run fetch, build and check for both scripts, and update `src/config/jeeRank.ts`.
 - Next: UP (UPTAC), Haryana, Jharkhand and Rajasthan closing ranks, if their official sites can be reached or the founder supplies the files.
+
+## 2027-01-02: JEE notes, exam-level practice and solved official questions (/notes)
+
+- Founder asked for JEE content at real exam level. Gap found: 3,759 official questions but no solution, no JEE-level notes, no Maths notes.
+- **Notes** for 9 of the most asked chapters, 3 per subject (`src/content/jee/`): conics, complex numbers and quadratics, integrals; ray optics, rotation,
+  magnetism; organic basics, coordination compounds, thermodynamics. Ideas, "when you see this, do this", traps. Original text.
+- **36 new practice questions** (half Main level, half Advanced; single, multi-correct, numerical). Written after reading 34 real questions of 2024 to 2026
+  for the level. `verify.test.ts` works out every key again by another way (simulation, integration, counting); org-2 uses known pKa values and the
+  coordination and thermodynamics statements are partly fixed facts. Answers typed there are not saved and do not change progress.
+- **34 official questions solved** (`data/processed/jee_solutions.json`, mostly 2026). Solved before opening the key: 33 agreed; the two-prism question
+  (2026 Advanced P2) was a misread figure and was rewritten. Shown on the report and on the notes page; a test checks each against the official key.
+- Maths is drawn with KaTeX on the server (`src/app/MathText.tsx`). 2024 Advanced P2 Q41 (peroxide link) moved to p-block.
+- Not there: Hindi text of these notes, the other ~55 chapters, 3,725 official solutions, 737 official questions without a chapter.
+- Unsure: no teacher has read the notes. Level was judged by comparison with real papers, not by student results.

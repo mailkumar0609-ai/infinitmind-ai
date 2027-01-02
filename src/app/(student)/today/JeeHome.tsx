@@ -16,6 +16,7 @@ import { Reminders } from "./Reminders";
 
 const h2 = "mt-3 text-lg font-semibold text-brand-950 dark:text-white";
 const TOOLS: { href: string; label: MsgKey }[] = [
+  { href: "/notes", label: "jnTitle" },
   { href: "/ask", label: "jeeHomeAsk" },
   { href: "/tests", label: "jeeToolPapers" },
   { href: "/coverage", label: "jeeChancesTitle" },
