@@ -89,7 +89,7 @@ export async function solveBatch(items: BatchItem[], llm: { solver: LLMProvider;
     if (r.ok) right.push({ item, body: r.body });
   });
   if (!right.length) return out;
-  const verdicts = readItems((await llm.checker.complete({ system: CHECK, messages: [ask(right)], maxTokens: 500 + 150 * right.length, json: true, timeoutMs: 60_000 })).text);
+  const verdicts = readItems((await llm.checker.complete({ system: CHECK, messages: [ask(right)], maxTokens: 500 + 150 * right.length, json: true, timeoutMs: 75_000 })).text);
   right.forEach(({ item }, i) => {
     const v = verdicts.find((x) => Number(x.n) === i + 1);
     if (v?.ok !== true) out.set(item.id, { ok: false, why: `checker: ${String(v?.problem || "no clear answer").slice(0, 150)}` });

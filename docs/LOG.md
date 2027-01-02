@@ -3364,7 +3364,7 @@ upload them); the student picks NEET or JEE at signup.
 ## 2027-01-02: explanations for every official question, on the free AI models
 
 - Start: an explanation or NCERT passage for about 1,740 of 5,890 NEET questions, 10 of 3,759 JEE questions. The NEET writer was paused on free models and the JEE one did one question per run.
-- New `freeSolutionsServer.ts` + `batchSolver.ts`: NEET (all four subjects, text, diagrams attached) 15 per request and JEE 6 pictures per request, side by side every 10 minutes. Proof as before: the solver never sees
+- New `freeSolutionsServer.ts` + `batchSolver.ts`: NEET (all four subjects, text, diagrams attached) 8 per request (15 took the strong model too long) and JEE 6 pictures per request, side by side every 10 minutes. Proof as before: the solver never sees
   the key, code compares with the official key, a different model checks every step, formulas must draw. Tried twice at most in 60 days. Questions with nothing to read come first, then newest papers.
 - NEET is solved by Flash-Lite and checked by a strong model, JEE the other way round: strong free models allow about 20 requests a day each, which is the limit of the whole thing.
 - First run: 9 kept (all read: correct), 5 thrown away (3 wrong answers, 2 small factual slips found by the checker). Label for students: AI-written, checked by a second AI, ends in the official answer.

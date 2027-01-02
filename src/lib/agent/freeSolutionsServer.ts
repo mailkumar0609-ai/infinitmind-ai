@@ -19,9 +19,9 @@ import { getSupabaseAdminServer } from "@/lib/supabaseServer";
  * Solver and checker are always two different models.
  */
 export type SolveExam = "neet" | "jee";
-const BATCH: Record<SolveExam, number> = { neet: 15, jee: 6 };
+const BATCH: Record<SolveExam, number> = { neet: 8, jee: 6 };
 /** Pictures in one batch: pictures make a request heavy. */
-const MAX_PICTURES: Record<SolveExam, number> = { neet: 4, jee: 6 };
+const MAX_PICTURES: Record<SolveExam, number> = { neet: 3, jee: 6 };
 const MAX_TRIES = 2;
 const RETRY_AFTER_DAYS = 60;
 const FREE_RESERVE = 15;
