@@ -523,6 +523,17 @@ export function freePictureLLM(order: string[]): LLMProvider {
   return freeModelChain(inner, order);
 }
 
+/**
+ * Keeps one background run inside its 300 seconds: no new call after `startBy` ms, and no model gets longer than `each` ms.
+ * The message reads like a busy service, so the job ends cleanly, keeps what it has and goes on next time.
+ */
+export function withinRun(llm: LLMProvider, startBy: number, each: number, now: () => number = Date.now): LLMProvider {
+  const end = now() + startBy;
+  return {
+    complete: (req) => (now() > end ? Promise.reject(new Error("LLM request failed: 503 this run's time is used")) : llm.complete({ ...req, timeoutMs: Math.min(req.timeoutMs ?? each, each) })),
+  };
+}
+
 export function getLLM(): LLMProvider {
   const provider = process.env.LLM_PROVIDER ?? "anthropic";
   if (provider === "anthropic") {

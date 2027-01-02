@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, freeTestModel, geminiKeyIsFree, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, withinRun, freeTestModel, geminiKeyIsFree, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { fastLLM } from "@/lib/rag/server";
 import { flag } from "@/lib/ops";
@@ -219,11 +219,13 @@ export async function runFreeTranslations(db: SupabaseClient = getSupabaseAdminS
   const total: TranslateRun = { approved: 0, failed: 0, calls: 0, stopped: "" };
   if (process.env.GEMINI_FREE_SOLVER !== "on" || !(await geminiKeyIsFree()).free) return { ...total, stopped: "free Gemini not available" };
   const allowed = Math.min(FREE_PER_RUN, FREE_TRANSLATE_CALLS - (await callsToday(db, ["translate", "translate-check"])));
+  const began = Date.now();
+  const inTime = (order: string[]) => withinRun(freePictureLLM(order), 100_000 - (Date.now() - began), 60_000);
   const opts = () => ({
     purpose: "translate",
     maxCalls: allowed - total.calls,
-    writer: budgetedLLM("translate", db, freePictureLLM([GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT])),
-    checker: budgetedLLM("translate-check", db, freePictureLLM([...GEMMA_FREE, GEMINI_FREE_LIGHT])),
+    writer: budgetedLLM("translate", db, inTime([GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT])),
+    checker: budgetedLLM("translate-check", db, inTime([...GEMMA_FREE, GEMINI_FREE_LIGHT])),
   });
   const add = (r: TranslateRun | null) => {
     if (!r) return;

@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminServer } from "@/lib/supabaseServer";
-import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, freeTestModel, geminiKeyIsFree, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
+import { GEMINI_FREE_LIGHT, GEMINI_FREE_LIGHT2, GEMMA_FREE, freePictureLLM, withinRun, freeTestModel, geminiKeyIsFree, getLLM, llmConfigured, type LLMProvider } from "@/lib/llm";
 import { budgetedLLM, callsToday } from "@/lib/llmBudget";
 import { flag } from "@/lib/ops";
 import { chapterWeight } from "@/lib/course/server";
@@ -25,7 +25,7 @@ const allowance = () => {
 const PURPOSES = ["lesson", "lesson-check"];
 /** On the free models (NCERT and OpenStax text only, never a student's): Gemini writes, Gemma checks; every lesson gate stays the same. */
 const FREE_LESSON_CALLS = 700;
-const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel() ? getLLM() : freePictureLLM(role === "writer" ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : [...GEMMA_FREE, GEMINI_FREE_LIGHT]));
+const lessonLLM = (role: "writer" | "checker"): LLMProvider => (!freeTestModel() ? getLLM() : withinRun(freePictureLLM(role === "writer" ? [GEMINI_FREE_LIGHT2, GEMINI_FREE_LIGHT] : [...GEMMA_FREE, GEMINI_FREE_LIGHT]), 150_000, 45_000));
 const MAX_CALLS_PER_LESSON = 12;
 /** Lessons rejected before this time (the first prompt) are written once more with the improved prompt. */
 const RETRY_REJECTED_BEFORE = "2026-11-08T13:20:00Z";
