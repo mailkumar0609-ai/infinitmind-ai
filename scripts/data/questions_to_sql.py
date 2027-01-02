@@ -44,7 +44,7 @@ def validate(q: dict, line_no: int) -> list[str]:
         errs.append(f"{where}: subject must be one of {sorted(SUBJECTS)}")
     if q.get("style") not in STYLES:
         errs.append(f"{where}: style must be one of {sorted(STYLES)}")
-    if q.get("answer") not in (*LABELS, "BONUS", None):
+    if q.get("answer") not in (*LABELS, "BONUS", None) and not set(q["answer"].split(",")) <= set(LABELS):  # "A,B" = NTA accepts either
         errs.append(f"{where}: answer must be A-D, BONUS or null")
 
     opts = q.get("options_en")

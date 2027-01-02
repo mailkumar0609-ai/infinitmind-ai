@@ -58,7 +58,7 @@ def test_examgoal_files():
         rows = [json.loads(x) for x in p.open(encoding="utf-8") if x.strip()]
         assert rows and len({r["id"] for r in rows}) == len(rows)
         assert all(r["status"] == "draft" and r["needs_review"] and "_EG_q" in r["id"] for r in rows)
-        assert all(r["answer"] in (None, "A", "B", "C", "D") and all(r["options_en"].get(k) for k in "ABCD") for r in rows)
+        assert all((r["answer"] in (None, "BONUS") or set(r["answer"].split(",")) <= set("ABCD")) and all(r["options_en"].get(k) for k in "ABCD") for r in rows)
         subjects = {r["subject"] for r in rows}
         assert subjects <= ({"physics", "chemistry"} if "physics" in name else {"botany", "zoology"})
     print("ok test_examgoal_files")
