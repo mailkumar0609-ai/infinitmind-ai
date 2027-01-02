@@ -3294,3 +3294,6 @@ upload them); the student picks NEET or JEE at signup.
   **Switched off** (`GEMINI_FREE_SOLVER`): Google's Gemini API terms forbid use as part of an app that under-18s are likely to access. Founder to decide.
 - Live run 13:20 IST: Gemma and Nemotron free models all busy (429/503), nothing marked as failed. Added Particle-1 (free, reads pictures) as the first choice.
 - Live run 13:28 IST: Particle-1 solved a question (key matched) in about 15 s, but every checker was busy. The check now tries one other model, then the same model in a new conversation.
+- 13:45 IST: four solutions saved by Particle-1 (2026 Main 8 Apr S2 q70, q72, q73, q75), all read against their pictures and correct. Cron `solutions-at-night` on,
+  every 30 minutes (`2,32 * * * *`) to spread the daily free requests; **set it back to every 10 minutes when a paid model is used**.
+- Left over: q8 and q9 of that paper are marked as failed by the first broken runs (agent_events 1155, 1156), so free models skip them; a paid model will try them.
